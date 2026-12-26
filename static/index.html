@@ -599,7 +599,7 @@ SPELLS.push(
    {id:'backstab',name:'BACKSTAB',cost:15,mult:4.5,c:'#8fa3ff',info:'APPEARS BEHIND AN ENEMY AND STABS'},
    {id:'decoy',name:'SUBSTITUTION',passive:true,time:5,part:.8,c:PASSIVE,info:'A LOG TAKES ONE FATAL HIT'},              // once a round: 1 health left, and enemies attack the log. part: its health, of the ninja's
    {id:'signs',name:'HAND SIGNS',cost:15,c:'#ffcd75',info:'A RANDOM ABILITY. FREE AND AT ONCE'},                         // any other one the ninja knows, cooldown or not
-   {id:'fatal',name:'FATAL STRIKE',cost:35,cool:20,mult:15,c:'#e5484d',info:'ONE DEADLY HIT ON ONE ENEMY'},
+   {id:'fatal',name:'FATAL STRIKE',cost:35,cool:20,mult:15,far:60,c:'#e5484d',info:'ONE DEADLY HIT ON ONE ENEMY'},
    {id:'shadowstep',name:'SHADOW STEP',passive:true,c:PASSIVE,info:'HUNTS THE WEAKEST ENEMY'}]);
 const unlocked=(i,n)=>SPELLS[i].filter((_,j)=>n+1>=UNLOCK[j]); // n = levels bought
 const abilities=(i,n=ups[i]||0)=>unlocked(i,n).filter(S=>!S.passive),passives=(i,n=ups[i]||0)=>Object.fromEntries(unlocked(i,n).filter(S=>S.passive).map(S=>[S.id,true]));
@@ -956,8 +956,8 @@ Object.assign(CAST,{
     const know=u.spells.filter(A=>A!==S),A=know[Math.floor(Math.random()*know.length)];fx.push({type:'signs',on:u,life:.7,max:.7,real:true});
     soon(.3,()=>{const fs=foes.filter(f=>!f.dead),to=t.dead?nearest(u,fs):t;if(u.dead||!to)return;const crit=Math.random()<critOf(u);
       u.weaving=true;CAST[A.id](u,to,A,u.dmg*power(u)*A.mult*(crit?CRIT_MULT:1),crit,units.filter(a=>!a.dead),fs);u.weaving=false;popup(A.name,A.c,u.x,u.y-21,{life:1,by:u,name:true})});return true},
-  fatal(u,t,S,dmg,crit){
-    if(!u.weaving&&!t.boss&&t.hp<dmg*.3)return false; // too good for someone nearly dead
+  fatal(u,t,S,dmg,crit,us,fs){ // goes to the enemy nearby with the most health, so it is not spent on someone nearly dead
+    t=fs.filter(f=>f===t||reaches(u,f,S.far)).reduce((m,f)=>f.hp>m.hp?f:m,t);if(!reaches(u,t,u.range+6))vanish(u,t.x,t.y+(t.r||4)+6);u.face=t;
     hurt(t,dmg,crit,u);fx.push({type:'fatal',x:t.x,y:t.y,life:.8,max:.8,real:true});return true},
 });
 // Summoned helpers of the level 50 abilities. They can't be hit, they last S.time seconds and leave if their hero falls. side: which side of the hero they walk on.
@@ -1062,7 +1062,7 @@ function update(dt){
       if(d<=st+1.5){if(sh.splash){for(const f of foes)if(!f.dead&&dist(f,t)<=sh.splash+(f.r||4)-4&&f!==t)hurt(f,sh.dmg,false,sh.by);hurt(t,sh.dmg,sh.crit,sh.by);fx.push({type:'boom',x:t.x,y:t.y,r:sh.splash,c:sh.c||'',life:.25,max:.25})}else hurt(t,sh.dmg,sh.crit,sh.by);return false}
       sh.dx=(t.x-sh.x)/d;sh.dy=(t.y-sh.y)/d;sh.x+=sh.dx*st;sh.y+=sh.dy*st;return true});
     if(campHp<=0)endRound(false);
-    else if(spawnQ===0&&foes.every(f=>f.dead)){if(wave>=WAVES_PER_ROUND)endRound(true);else{regroup=true;waveT=0;shots=[];zones=zones.filter(z=>z.pet&&!z.by.dead)}}
+    else if(spawnQ===0&&foes.every(f=>f.dead)){if(wave>=WAVES_PER_ROUND)endRound(true);else{regroup=true;waveT=0;shots=[];zones=zones.filter(z=>z.pet&&!z.log&&!z.by.dead)}} // the ninja's log stays behind
   }else if(phase==='return'){
     let all=true;for(const u of units){const h=home(u.k);if(!moveTo(u,h.x,h.y,dt,FAST))all=false}
     if(all&&!banner){phase='idle';units=[];campHp=VMAX;msg.textContent='Round '+round+' ready. Press START when you are.'}
