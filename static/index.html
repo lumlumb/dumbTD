@@ -524,17 +524,17 @@ function drawTip(){ // stats in two columns, then the whole kit with the level t
 // their spells, on top of the cooldowns. Everyone else has cooldowns only.
 const CRIT_MULT=2;
 const STATS=[
-  {role:'melee', hp:60, dmg:12,cd:.9, range:11,agi:30,crit:.1},                       // warrior: hard hitter
-  {role:'melee', hp:110, dmg:6, cd:.8, range:11,agi:24,crit:.05},                       // paladin: tank
+  {role:'melee', hp:120, dmg:13,cd:.9, range:11,agi:30,crit:.1},                      // warrior: the most health of the tanks (james)
+  {role:'melee', hp:110, dmg:6, cd:.8, range:11,agi:24,crit:.05},                       // paladin: shields and heals
   {role:'ranged',hp:35, dmg:7, cd:.7, range:95,agi:28,shot:'arrow',crit:.2},             // bard
   {role:'ranged',hp:30,mp:50, dmg:6, cd:1.4,range:80,agi:26,shot:'orb',splash:14,crit:.1},     // black mage: area damage
   {role:'melee', hp:80, dmg:18,cd:1.2,range:12,agi:26,crit:.15},                        // dark knight: heavy hits
   {role:'healer',hp:32,mp:50, dmg:5, cd:1.3,range:75,agi:26,shot:'light',crit:.05},  // white mage: heals.
-  {role:'melee', hp:55, dmg:12,cd:1,  range:16,agi:32,crit:.15},                         // dragoon: leaps, long reach
-  {role:'melee', hp:90, dmg:9,cd:.95,range:12,agi:28,crit:.1},                          // gunbreaker: tank with explosions
+  {role:'melee', hp:60, dmg:15,cd:1,  range:16,agi:32,crit:.15},                         // dragoon: leaps, long reach
+  {role:'melee', hp:95, dmg:15,cd:.95,range:12,agi:28,crit:.1},                         // gunbreaker: the most damage of the tanks (james)
   {role:'ranged',hp:38, dmg:4.5,cd:.5, range:90,agi:26,shot:'bullet',crit:.15},            // machinist: fast shots
   {role:'healer',hp:34,mp:50, dmg:5, cd:1.3,range:75,agi:26,shot:'rune',crit:.05}, // scholar: shields and a fairy
-  {role:'melee', hp:62, dmg:7,cd:.6, range:11,agi:36,crit:.15}];                          // monk: very fast fists
+  {role:'melee', hp:75, dmg:9,cd:.6, range:11,agi:36,crit:.15}];                          // monk: very fast fists
 // Each level adds the same amount every time (linear): a share of the starting value, and flat points for crit.
 const UP={hp:.1,mp:.02,dmg:.1,agi:.02,crit:.005};
 function heroStats(i,n=ups[i]||0){
@@ -554,7 +554,7 @@ const MP_REGEN=2,REST=6,HEAL_REST=5,UNLOCK=[1,20,30,40,50,60],PASSIVE=C.gold,SPE
    {id:'whirl',name:'WHIRLWIND',wait:30,mult:2.3,r:26,life:1.2,every:.4,c:'#f4f4f4',info:'SPINS AND HITS EVERYONE AROUND'},
    {id:'beast',name:'INNER BEAST',big:true,wait:50,mult:6,r:36,time:6,c:'#ff5a5f',info:'SURE CRITS FOR 6S. RESETS COOLDOWNS'},
    {id:'lastrage',name:'LAST RAGE',passive:true,c:PASSIVE,info:'UP TO +50% DAMAGE WHEN HURT'}],
-  [{id:'shield',name:'SHIELD',wait:16,part:.35,radius:45,time:8,c:'#ffcd75',info:'SHIELDS NEARBY ALLIES'},      // absorbs part of the paladin's max HP
+  [{id:'shield',name:'HOLY SHIELD',wait:16,part:.2,radius:45,time:8,c:'#ffcd75',info:'SHIELDS NEARBY ALLIES'},      // absorbs part of the paladin's max HP
    {id:'heal',name:'HOLY LIGHT',wait:22,part:.45,below:.7,c:'#a7f070',info:'HEALS THE MOST WOUNDED ALLY'},
    {id:'block',name:'SHIELD BLOCK',passive:true,c:PASSIVE,info:'HALVES 1 IN 3 HITS TAKEN'},
    {id:'holy',name:'CONSECRATE',wait:30,mult:1.2,r:32,life:6,every:.5,c:'#ffcd75',info:'HOLY GROUND THAT BURNS ENEMIES'},
@@ -591,11 +591,11 @@ const MP_REGEN=2,REST=6,HEAL_REST=5,UNLOCK=[1,20,30,40,50,60],PASSIVE=C.gold,SPE
    {id:'star',name:'DRAGON STAR',big:true,wait:50,mult:15,r:46,time:1.8,high:260,c:'#73eff7',info:'FALLS FROM THE SKY LIKE A COMET'},
    {id:'dragonblood',name:'DRAGON BLOOD',passive:true,c:PASSIVE,info:'ATTACKS 50% FASTER AFTER A LEAP'}],
   [{id:'burst',name:'BURST SLASH',wait:16,mult:5,r:18,c:'#ffcd75',info:'A SLASH THAT EXPLODES'},
-   {id:'fang',name:'TRIPLE FANG',wait:22,mult:3.8,c:'#73eff7',info:'THREE CUTS AND EACH IS STRONGER'},
+   {id:'fang',name:'TRIPLE FANG',wait:22,mult:4.2,c:'#73eff7',info:'THREE CUTS AND EACH IS STRONGER'},
    {id:'loaded',name:'LOADED BLADE',passive:true,c:PASSIVE,info:'EVERY THIRD HIT EXPLODES'},
    {id:'iron',name:'IRON HEART',wait:30,guard:.6,part:.03,time:10,below:.85,c:'#94b0c2',info:'HEALS AND TAKES 40% LESS DAMAGE'}, // part: of max HP, healed every second
-   {id:'barrel',name:'DOUBLE BLAST',big:true,wait:50,mult:10,r:42,c:'#ffcd75',info:'TWO HUGE EXPLOSIONS ALL AROUND'},
-   {id:'reload',name:'RELOAD',passive:true,cut:.5,c:PASSIVE,info:'CRITS CUT COOLDOWNS BY 0.5S'}],
+   {id:'barrel',name:'DOUBLE BLAST',big:true,wait:50,mult:24,r:42,c:'#ffcd75',info:'TWO HUGE EXPLOSIONS ALL AROUND'},
+   {id:'reload',name:'RELOAD',passive:true,cut:1,c:PASSIVE,info:'CRITS CUT COOLDOWNS BY 1S'}],
   [{id:'drill',name:'DRILL SHOT',wait:16,mult:14,c:'#73eff7',info:'DRILLS INTO ONE ENEMY'},
    {id:'scatter',name:'SCATTER BLAST',wait:22,mult:7.5,reach:48,push:12,c:'#ff9d4d',info:'BLASTS CLOSE ENEMIES BACK'},
    {id:'overheat',name:'OVERHEAT',passive:true,c:PASSIVE,info:'FIRES FASTER EVERY 12 SHOTS'},
@@ -610,7 +610,7 @@ const MP_REGEN=2,REST=6,HEAL_REST=5,UNLOCK=[1,20,30,40,50,60],PASSIVE=C.gold,SPE
    {id:'weakspot',name:'WEAK SPOT',passive:true,c:PASSIVE,info:'POISONED ENEMIES TAKE +15%'}],
   [{id:'palm',name:'PALM STRIKE',wait:14,mult:8,c:'#73eff7',info:'ONE STRONG HIT AT CLOSE RANGE'},
    {id:'flurry',name:'FLURRY OF BLOWS',wait:20,mult:2.2,hits:5,c:'#ffcd75',info:'FIVE QUICK PUNCHES ON ONE ENEMY'},   // mult: each punch
-   {id:'fifth',name:'PERFECT FORM',passive:true,c:PASSIVE,info:'EVERY FIFTH HIT ALWAYS CRITS'},
+   {id:'fifth',name:'PERFECT FORM',passive:true,crit:3,part:.06,c:PASSIVE,info:'EVERY 5TH HIT CRITS X3 AND HEALS'},      // punches and abilities both count. crit: replaces CRIT_MULT for that hit. part: of max HP, healed by it
    {id:'mantra',name:'MANTRA',wait:28,mult:5.6,r:30,c:'#fff3c4',info:'A SHOCKWAVE HITS EVERYONE AROUND'},
    {id:'dragonkick',name:'DRAGON KICK',big:true,wait:50,mult:19,rest:.5,r:30,push:45,c:'#ff9d4d',info:'A HUGE KICK THAT KNOCKS ENEMIES BACK'}, // rest: share of the damage for those near the target
    {id:'chakra',name:'CHAKRA',passive:true,cut:2,c:PASSIVE,info:'EVERY 3 HITS -2S ON ONE COOLDOWN'}]];
@@ -891,14 +891,16 @@ const soon=(t,run)=>zones.push({run,life:t}); // does something after t seconds 
 function explode(f){const b=f.bomb;f.bomb=null;nova(f,b.r,FIRE_PAL,.35);blast(b.by,f,b.r,b.dmg+b.sum*b.part,b.crit,f)}
 const SHOT_SPD={arrow:170,bullet:240,ring:150,quarrel:220,duo:140,star:130,laser:260};
 function calm(u){if(u.passives.hawkeye&&u.hawkT<=0)u.hawkT=kitOf(u,'hawkeye').wait} // HAWKEYE's sure crit is spent
+const FIFTH=()=>SPELLS[HEROES.findIndex(h=>h.id==='monk')].find(S=>S.id==='fifth'),PERFECT=()=>FIFTH().crit;
+const isFifth=(u,n)=>!!u.passives.fifth&&n%5===0; // PERFECT FORM: hit number n is a sure crit
 function countHit(u){ // for the passives that count hits. Returns true when this one is a sure crit
   u.hits++;
   if(u.passives.chakra&&u.hits%3===0){ // shortens one of the cooldowns that are running, picked at random
     const l=u.spells.filter(S=>u.ready[S.id]>T);if(l.length){u.ready[l[Math.floor(Math.random()*l.length)].id]-=SPELLS[u.hero].find(S=>S.id==='chakra').cut;ring(u,9,'#73eff7')}}
-  return!!u.passives.fifth&&u.hits%5===0;
+  const fifth=isFifth(u,u.hits);if(fifth)healUp(u,u.maxhp*FIFTH().part);return fifth;
 }
 function attack(u,t){ // a normal attack
-  const sure=countHit(u),crit=u.rageT>0||sure||Math.random()<critOf(u),dmg=u.dmg*power(u)*(crit?CRIT_MULT:1);if(sure)fx.push({type:'punch',x:t.x,y:t.y,big:true,life:.3,max:.3});
+  const sure=countHit(u),crit=u.rageT>0||sure||Math.random()<critOf(u),dmg=u.dmg*power(u)*(sure?PERFECT():crit?CRIT_MULT:1);if(sure)fx.push({type:'punch',x:t.x,y:t.y,big:true,life:.3,max:.3});
   if(u.passives.hawkeye){if(u.hawkT<=0)calm(u);else u.hawkT-=kitOf(u,'hawkeye').cut}
   if(u.shot){
     const shoot=(x=0)=>shots.push({x:u.x+x,y:u.y-4,t,dmg,crit,by:u,kind:u.shot,splash:u.splash||0,spd:SHOT_SPD[u.shot]||110,dx:0,dy:-1});
@@ -946,8 +948,10 @@ function cast(u,t,liveU,liveF){
   const us=liveU.filter(a=>!a.dead),fs=liveF.filter(f=>!f.dead);if(t.dead||u.restT>0)return false;
   const costs=S=>(S.heals&&u.passives.lily&&u.heals%3===2)||(S.id==='kardion'&&u.passives.rock&&u.kardions%2===1)?0:(S.cost||0)*(u.graced?1-SUMMONER('grace').cut:1),ready=S=>!(u.ready[S.id]>T);
   const go=S=>{
-    const crit=!!S.mult&&(u.rageT>0||(S.heals&&!!u.foretold)||(u.passives.tuning&&u.casts%3===2)||Math.random()<critOf(u)),cost=costs(S);
-    if(!CAST[S.id](u,t,S,u.dmg*power(u)*(S.mult||0)*(crit?CRIT_MULT:1),crit,us,fs))return false;
+    const sure=!!S.mult&&!S.hits&&isFifth(u,u.hits+1); // PERFECT FORM. An ability with several hits counts them itself
+    const crit=!!S.mult&&(sure||u.rageT>0||(S.heals&&!!u.foretold)||(u.passives.tuning&&u.casts%3===2)||Math.random()<critOf(u)),cost=costs(S);
+    if(!CAST[S.id](u,t,S,u.dmg*power(u)*(S.mult||0)*(sure?PERFECT():crit?CRIT_MULT:1),crit,us,fs))return false;
+    if(u.passives.fifth&&!S.hits)countHit(u);
     if(crit)calm(u);
     if(!(u.passives.luck&&Math.random()<.25))u.mp-=cost;
     u.casts++;if(S.heals){u.heals++;u.foretold=false}u.ready[S.id]=T+S.wait;u.castAt=T;u.restT=S.quick?S.quick:u.rageT>0||regroup?1.5:S.heals?HEAL_REST:REST;
@@ -1129,7 +1133,7 @@ const CAST={
     const d=dist(u,t)||1;hurt(t,dmg,crit,u);fx.push({type:'palm',x:t.x,y:t.y,dx:(t.x-u.x)/d,dy:(t.y-u.y)/d,life:.55,max:.55});return true},
   flurry(u,t,S,dmg,crit){ // every punch counts as a hit and can crit on its own
     if(crit)dmg/=CRIT_MULT;
-    for(let n=0;n<S.hits;n++)soon(n*.12,()=>{if(u.dead||t.dead)return;const c=countHit(u)||Math.random()<critOf(u);u.anim=.1;u.face=t;hurt(t,dmg*(c?CRIT_MULT:1),c,u);fx.push({type:'punch',x:t.x+(rnd2(n+T)-.5)*12,y:t.y+(rnd2(n*3+T)-.5)*12,big:c,life:.25,max:.25})});return true},
+    for(let n=0;n<S.hits;n++)soon(n*.12,()=>{if(u.dead||t.dead)return;const sure=countHit(u),c=sure||Math.random()<critOf(u);u.anim=.1;u.face=t;hurt(t,dmg*(sure?PERFECT():c?CRIT_MULT:1),c,u);fx.push({type:'punch',x:t.x+(rnd2(n+T)-.5)*12,y:t.y+(rnd2(n*3+T)-.5)*12,big:c,life:.25,max:.25})});return true},
   mantra(u,t,S,dmg,crit,us,fs){
     if(!isFull(u)&&!t.boss&&fs.filter(f=>reaches(u,f,S.r)).length<2)return false;
     blast(u,u,S.r,dmg,crit,t);fx.push({type:'mantra',on:u.copying?{x:u.x,y:u.y}:u,r:S.r,life:.8,max:.8});return true},
