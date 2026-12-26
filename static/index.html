@@ -612,6 +612,7 @@ const BOSSES={
 let fastFwd=false;
 const HERO_PACE=.92; // walking speed of every hero towards the enemies, on top of agility; attack speed and the walk home are not affected
 const FOE_PACE=1.32; // walking speed of every enemy and boss, on top of its own spd; attacks are not affected
+const MEET=.58; // how far down the field heroes want to meet the enemies: 0 = top, 1 = the camp
 const SPEED=5; // normal game speed; the admin menu can change it until the page is reloaded
 let paused=false,speed=SPEED,noDamage=false; // admin menu switches, all off in normal play
 let best=0; // highest round ever cleared
@@ -639,7 +640,11 @@ const home=k=>k<MAX?{x:spots[k].x+SIZE/2,y:spots[k].y+SIZE/2}:benchSpot(k-MAX);
 const isOut=k=>phase!=='idle'&&units.some(u=>u.k===k);
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function nearest(from,list){let best=null,bd=1e9;for(const o of list){if(o.dead)continue;const d=dist(from,o);if(d<bd){bd=d;best=o}}return best}
-// Heroes go wherever the nearest enemy is. The one rule: while a tank is alive, the melee heroes don't walk ahead of the foremost tank, and
+// Heroes set off for an enemy when the two would run into each other at MEET or further down. Until then they wait wherever they are.
+// Once off they don't turn back, and an enemy that is already fighting someone is fair game anywhere.
+const meetY=()=>BAR+(VY-BAR)*MEET;
+const worthIt=(u,f)=>f.fought||u.goal===f||f.y+(u.y-f.y)*f.spd*FOE_PACE/(f.spd*FOE_PACE+u.spd*HERO_PACE)>=meetY();
+// Heroes go wherever the nearest of those enemies is. The one rule: while a tank is alive, the melee heroes don't walk ahead of the foremost tank, and
 // they stay a step behind it until a tank has struck in this wave. Leaps and teleports are not walking.
 const jobOf=u=>HEROES[u.hero].job,tanks=()=>units.filter(u=>!u.dead&&jobOf(u)==='tank');
 function chase(u,t,dt){
@@ -686,7 +691,7 @@ const CULL=()=>SPELLS[HEROES.findIndex(h=>h.id==='reaper')][5].wait; // CULLING 
 function vanish(u,x,y){nova(u,8,SMOKE,.35);u.x=Math.max(5,Math.min(W-5,x));u.y=Math.max(BAR+15,Math.min(VY-8,y));nova(u,8,SMOKE,.35)} // teleports in a puff of smoke
 function stalk(u,fs){ // SHADOW STEP: stays on one enemy until it falls, then appears next to the one with the least health
   if(u.focus&&!u.focus.dead&&fs.includes(u.focus))return u.focus;
-  const seen=fs.filter(f=>f.y>BAR+20);if(!seen.length)return nearest(u,fs);
+  const seen=fs.filter(f=>f.y>meetY()-30||f.fought);if(!seen.length)return nearest(u,fs);
   const f=u.focus=seen.reduce((m,o)=>o.hp<m.hp?o:m);if(!reaches(u,f,u.range+6))vanish(u,f.x,f.y+(f.r||4)+6);return f}
 const lured=f=>nearest(f,zones.filter(z=>z.log&&!z.dead&&dist(z,f)<75)); // the log this enemy goes for, if any
 function tickHero(u,dt,song){
@@ -1083,17 +1088,18 @@ function update(dt){
     for(const u of liveU){
       if(u.leap){if((u.leap.t-=dt)<=0){const L=u.leap;u.leap=null;L.land()}continue}
       u.cdT-=dt*haste(u);u.anim=Math.max(0,u.anim-dt);u.hit=Math.max(0,u.hit-dt);
-      const t=u.passives.shadowstep?stalk(u,liveF):nearest(u,liveF);if(!t){u.moving=false;continue}
+      const t=u.passives.shadowstep?stalk(u,liveF):nearest(u,liveF.filter(f=>worthIt(u,f)||reaches(u,f,u.range)));if(!t){u.moving=false;continue}
       if(dist(u,t)<=u.range+(t.r||4)-4){u.moving=false;u.face=t;
         if(u.cdT<=0){u.cdT=u.cd;u.anim=.16;u.struck=wave;if(cast(u,t,liveU,liveF))continue;attack(u,t)}}
-      else chase(u,t,dt);
+      else if(worthIt(u,t)){u.goal=t;chase(u,t,dt)}
+      else u.moving=false;
       u.x=Math.max(5,Math.min(W-5,u.x));u.y=Math.max(BAR+15,u.y);
     }
     for(const f of liveF){
       f.weakT=Math.max(0,(f.weakT||0)-dt);f.slowT=Math.max(0,(f.slowT||0)-dt);const fdt=f.slowT>0?dt*f.slow:dt; // slowed enemies move and attack slower
       f.cdT-=fdt;f.hit=Math.max(0,f.hit-dt);
       const t=lured(f)||nearest(f,liveU);
-      if(t){if(dist(f,t)<=f.range+(f.r||4)-4){if(f.cdT<=0){f.cdT=f.cd;hurt(t,f.dmg)}}else moveTo(f,t.x,t.y,fdt,FOE_PACE)}
+      if(t){if(dist(f,t)<=f.range+(f.r||4)-4){if(f.cdT<=0){f.cdT=f.cd;f.fought=true;hurt(t,f.dmg)}}else moveTo(f,t.x,t.y,fdt,FOE_PACE)}
       else if(f.y<VY-3)moveTo(f,f.x,VY-3,fdt,FOE_PACE);
       else if(f.cdT<=0){f.cdT=f.cd;if(!noDamage)campHp=Math.max(0,campHp-f.dmg);fx.push({type:'hit',x:f.x,y:VY+2,life:.2,max:.2})}
     }
