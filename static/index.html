@@ -267,6 +267,21 @@ const HEROES=[
     O(4,7,6,3,'#d9a066');P(4,7,2,2,'#ef7d57');P(6,8,2,1,'#ef7d57');P(4,9,6,1,C.gold);                          // open vest over one shoulder, sash
     O(3,11,3,2,'#ef7d57');O(8,11,3,2,'#ef7d57')}}
 ];
+// The second set of jobs.
+HEROES.push(
+  {name:'Reaper',tag:'REAPER',id:'reaper',job:'melee',draw:(P,O)=>{
+    O(11,2,1,11,'#4a3a4f');                                                     // scythe: a long pole, and a blade that curves over the hood
+    O(3,3,6,4,'#2b3140');P(4,4,4,3,SK);P(4,4,4,1,'#dfe6ea');P(4,5,1,1,'#dfe6ea');P(5,5,1,1,'#3fd6a0');P(7,5,1,1,'#3fd6a0'); // hood, pale hair, green eyes
+    O(3,8,6,3,'#2b3140');P(5,8,2,3,'#1f7a5e');P(3,8,1,1,'#3fd6a0');P(8,8,1,1,'#3fd6a0');P(9,8,2,2,SK);
+    P(2,11,8,2,C.ink);P(3,11,2,1,'#2b3140');P(7,11,2,1,'#2b3140');P(3,12,1,1,'#2b3140');P(8,12,1,1,'#2b3140');P(5,11,2,1,'#1f7a5e');
+    P(3,-1,10,4,C.ink);P(1,0,3,4,C.ink);P(0,2,3,4,C.ink);P(4,0,8,1,'#e3edf2');P(3,1,8,1,'#a9bcc8');P(2,1,2,1,'#e3edf2');P(1,2,3,1,'#c9d6dd');P(1,3,1,2,'#c9d6dd')}}, // torn hem, and the blade
+  {name:'Ninja',tag:'NINJA',id:'ninja',job:'melee',draw:(P,O)=>{
+    O(4,1,6,5,'#33406b');P(4,3,6,1,SK);P(5,3,1,1,C.ink);P(8,3,1,1,C.ink);P(4,1,6,1,'#465792');P(6,1,2,1,STEEL);   // mask and headband
+    P(4,6,6,1,'#ef5d4a');O(4,7,6,3,'#33406b');P(6,7,2,2,'#465792');P(4,9,6,1,'#b13e53');
+    P(0,5,2,5,C.ink);P(0,6,1,3,WH);P(1,9,2,1,C.ink);P(1,8,2,1,WOOD);P(3,8,1,1,SK);                                   // short blade, held low on each side
+    P(11,10,3,1,C.ink);P(10,9,1,1,SK);P(11,9,1,1,WOOD);P(12,10,2,3,C.ink);P(12,10,1,2,WH);
+    O(3,11,2,2,'#33406b');O(9,11,2,2,'#33406b');
+    P(9,4,4,3,C.ink);P(11,3,4,3,C.ink);P(9,5,3,1,'#ef5d4a');P(9,6,2,1,'#b13e53');P(11,4,3,1,'#ef5d4a');P(12,5,1,1,'#b13e53')}});         // red scarf, blown back
 // The shop has one row per job, in this order. `job` on a hero says which row it is in; a job nobody has yet shows a SOON card.
 const JOBS=[{id:'tank',label:['TANKS']},{id:'melee',label:['MELEE']},{id:'ranged',label:['PHYSICAL','RANGED','DPS']},{id:'caster',label:['CASTERS']},{id:'healer',label:['HEALERS']}];
 reset();
@@ -552,6 +567,23 @@ const MP_REGEN=2,UNLOCK=[1,20,30,40,50,60],PASSIVE=C.gold,SPELLS=[
    {id:'mantra',name:'MANTRA',cost:15,wait:10,mult:2.4,r:30,c:'#fff3c4',info:'A SHOCKWAVE HITS EVERYONE AROUND'},
    {id:'dragonkick',name:'DRAGON KICK',cost:30,cool:22,mult:9,rest:.5,r:30,push:45,c:'#ff9d4d',info:'A HUGE KICK THAT KNOCKS ENEMIES BACK'}, // rest: share of the damage for those near the target
    {id:'chakra',name:'CHAKRA',passive:true,cut:3,c:PASSIVE,info:'EVERY 3 HITS -3S ON ONE COOLDOWN'}]];
+// ---- stats and kits of the second set of jobs, in the order of HEROES ----
+STATS.push(
+  {role:'melee', hp:56,mp:35, dmg:11.5,cd:1.1,range:15,agi:28,crit:.1},                             // reaper: slow, wide swings
+  {role:'melee', hp:58,mp:40, dmg:9, cd:.55,range:11,agi:40,crit:.2});                             // ninja: the fastest, but fragile
+SPELLS.push(
+  [{id:'slice',name:'REAPING SLICE',cost:15,mult:1.8,reach:25,c:'#c9d6dd',info:'A WIDE SWING HITS ALL IN FRONT'},      // the reaper's kit is james's design
+   {id:'souldrain',name:'SOUL DRAIN',cost:18,mult:3,part:.4,c:'#3fd6a0',info:'HITS ONE AND HEALS FOR 40% OF IT'},
+   {id:'enshroud',name:'ENSHROUD',passive:true,c:PASSIVE,info:'SHADOW REPEATS EVERY 3RD ABILITY'},
+   {id:'circle',name:'ARCANE CIRCLE',cost:20,radius:60,time:10,c:'#a9f0d6',info:'NEARBY ALLIES DEAL +15% DAMAGE'},
+   {id:'communio',name:'COMMUNIO',cost:35,cool:22,mult:7.5,r:46,c:'#3fd6a0',info:'A HUGE BLAST OF SOULS'},
+   {id:'culling',name:'CULLING TIME',passive:true,wait:10,c:PASSIVE,info:'SURE CRIT EVERY 10S. KILLS -1S'}],                   // wait: seconds until the next sure crit; every enemy that falls takes one off
+  [{id:'shuriken',name:'SHURIKEN',cost:15,mult:1.7,stars:5,spread:.22,far:75,c:'#f4f4f4',info:'THROWS A FAN OF FIVE SHURIKEN'},       // the ninja's kit is james's design
+   {id:'backstab',name:'BACKSTAB',cost:15,mult:4.5,c:'#8fa3ff',info:'APPEARS BEHIND AN ENEMY AND STABS'},
+   {id:'decoy',name:'SUBSTITUTION',passive:true,time:5,part:.8,c:PASSIVE,info:'A LOG TAKES ONE FATAL HIT'},              // once a round: 1 health left, and enemies attack the log. part: its health, of the ninja's
+   {id:'signs',name:'HAND SIGNS',cost:15,c:'#ffcd75',info:'A RANDOM ABILITY. FREE AND AT ONCE'},                         // any other one the ninja knows, cooldown or not
+   {id:'fatal',name:'FATAL STRIKE',cost:35,cool:20,mult:15,c:'#e5484d',info:'ONE DEADLY HIT ON ONE ENEMY'},
+   {id:'shadowstep',name:'SHADOW STEP',passive:true,c:PASSIVE,info:'HUNTS THE WEAKEST ENEMY'}]);
 const unlocked=(i,n)=>SPELLS[i].filter((_,j)=>n+1>=UNLOCK[j]); // n = levels bought
 const abilities=(i,n=ups[i]||0)=>unlocked(i,n).filter(S=>!S.passive),passives=(i,n=ups[i]||0)=>Object.fromEntries(unlocked(i,n).filter(S=>S.passive).map(S=>[S.id,true]));
 const WAVES_PER_ROUND=3,VMAX=100,VY=H-VILL,FAST=10,MAX_ROUND=30; // rounds capped at 30 for testing. FAST: speed-up once one side is wiped out
@@ -614,10 +646,27 @@ function spawnFoe(kind){const st=foeStats(),{imgs,...K}=FOES[kind];
   foes.push({r:4,...st,maxhp:st.hp,x:16+Math.random()*(W-32),y:BAR-6,cdT:Math.random()*.5,hit:0,dead:false,img:imgs[Math.floor(Math.random()*imgs.length)]})}
 const healUp=(a,v)=>{a.hp=Math.min(a.maxhp,a.hp+v)};
 // what the timed effects and passives do to a hero's damage and speed
-const power=u=>(u.passives.lastrage?1+.5*(1-u.hp/u.maxhp):1)*(u.darkT>0?1.2:1)*(u.songT>0?1.25:1);
+const power=u=>(u.passives.lastrage?1+.5*(1-u.hp/u.maxhp):1)*(u.darkT>0?1.2:1)*(u.songT>0?1.25:1)*boons(u);
 const haste=u=>(u.hasteT>0?1.5:1)*(u.heatT>0?2:1)*(u.rageT>0?1.3:1);
 const TIMERS=['regenT','rageT','darkT','songT','hasteT','heatT','guardT','havenT','holyT','undeadT']; // seconds left of each timed effect on a hero
+// ---- effects of the second set of jobs ----
+TIMERS.push('circleT');
+const boons=u=>u.circleT>0?1.15:1;
+const critOf=u=>u.passives.culling&&u.cullT<=0?1:u.crit;
+// ENSHROUD: after every third ability a shadow of the reaper steps out and does the same one again, for free
+function echo(u,S,t){
+  const x=u.x-12,y=u.y;fx.push({type:'shade',x,y,life:.8,max:.8,real:true});
+  soon(.4,()=>{const fs=foes.filter(f=>!f.dead),to=t.dead?nearest(u,fs):t;if(u.dead||!to||!reaches(u,to,u.range+25))return;
+    const crit=!!S.mult&&Math.random()<critOf(u);u.echo=true;CAST[S.id](u,to,S,u.dmg*power(u)*(S.mult||0)*(crit?CRIT_MULT:1),crit,units.filter(a=>!a.dead),fs);u.echo=false})}
+const CULL=()=>SPELLS[HEROES.findIndex(h=>h.id==='reaper')][5].wait; // CULLING TIME: u.cullT counts down to the next sure crit
+function vanish(u,x,y){nova(u,8,SMOKE,.35);u.x=Math.max(5,Math.min(W-5,x));u.y=Math.max(BAR+15,Math.min(VY-8,y));nova(u,8,SMOKE,.35)} // teleports in a puff of smoke
+function stalk(u,fs){ // SHADOW STEP: stays on one enemy until it falls, then appears next to the one with the least health
+  if(u.focus&&!u.focus.dead&&fs.includes(u.focus))return u.focus;
+  const seen=fs.filter(f=>f.y>BAR+20);if(!seen.length)return nearest(u,fs);
+  const f=u.focus=seen.reduce((m,o)=>o.hp<m.hp?o:m);if(!reaches(u,f,u.range+6))vanish(u,f.x,f.y+(f.r||4)+6);return f}
+const lured=f=>nearest(f,zones.filter(z=>z.log&&!z.dead&&dist(z,f)<75)); // the log this enemy goes for, if any
 function tickHero(u,dt,song){
+  if(u.passives.culling)u.cullT=(u.cullT??CULL())-dt;
   u.mp=Math.min(u.maxmp,u.mp+MP_REGEN*song*(u.passives.manaflow?1.5:1)*dt);
   if(u.shield>0&&(u.shieldT-=dt)<=0)u.shield=0;
   if(u.regenT>0)healUp(u,u.regen*dt);
@@ -633,19 +682,23 @@ function hurt(t,d,crit,by){
   if(crit)popup('CRIT',C.gold,t.x,t.y-12,{life:.4,by:t});
   if(t.weakT>0)d*=t.weak;if(t.poisonT>0&&t.exposed)d*=1.15;
   if(!t.img){if(t.guardT>0)d*=t.guard;if(t.havenT>0)d*=.75;if(t.passives.block&&Math.random()<1/3){d*=.5;fx.push({type:'block',x:t.x,y:t.y,life:.3,max:.3})}}
+  if(crit&&by&&by.passives.culling&&by.cullT<=0)by.cullT=CULL();
   if(t.bomb)t.bomb.sum+=d;
   if(t.shield>0){const a=Math.min(t.shield,d);t.shield-=a;d-=a}
   const got=Math.min(d,t.hp);t.hp-=d;t.hit=.12;
   if(by&&!by.dead){if(by.passives.bloodthirst)healUp(by,got*.1);if(by.undeadT>0)healUp(by,got*.3);if(crit&&by.passives.reload)by.mp=Math.min(by.maxmp,by.mp+3)}
-  if(t.hp<=0){if(!t.img&&saved(t))return got;t.hp=0;t.dead=true;if(t.bomb)explode(t);if(t.img)drop(t)}
+  if(t.hp<=0){if(!t.img&&saved(t))return got;t.hp=0;t.dead=true;if(t.bomb)explode(t);if(t.img){drop(t);for(const u of units)if(u.cullT>0)u.cullT--}}
   return got;
 }
 // Passives that stop a hero from falling. Each works once a round; fighters are made new every round.
 function saved(u){
+  if(u.log)return false;
   const say=(t,c)=>popup(t,c,u.x,u.y-21,{life:1,by:u,name:true});
   if(u.undeadT>0){u.hp=1;return true}
   if(!u.spent&&u.passives.holyguard){u.spent=true;u.hp=u.maxhp*.3;u.holyT=6;say('HOLY GUARD',C.gold);return true}
   if(!u.spent&&u.passives.undying){u.spent=true;u.hp=1;u.undeadT=6;say('UNDYING','#ff5a5f');fx.push({type:'nova',x:u.x,y:u.y,r:20,pal:DARK,life:.4,max:.4,real:true});return true} // hits heal her meanwhile
+  if(!u.spent&&u.passives.decoy){u.spent=true;u.hp=1;const x=u.x,y=u.y,S=SPELLS[u.hero][2];
+    summon('log',u,S,0);Object.assign(zones[zones.length-1],{x,y,log:true,passives:{},hp:u.maxhp*S.part,maxhp:u.maxhp*S.part,hit:0});vanish(u,x,y+28);say('SUBSTITUTION','#8fa3ff');return true}
   const w=units.find(w=>w!==u&&!w.dead&&w.passives.raise&&!w.spent);
   if(w){w.spent=true;u.hp=u.maxhp*.5;say('RAISE','#ffb3c7');fx.push({type:'raise',on:u,life:.9,max:.9,real:true});return true}
   return false;
@@ -663,7 +716,7 @@ function countHit(u){ // for the passives that count hits. Returns true when thi
   return!!u.passives.fifth&&u.hits%5===0;
 }
 function attack(u,t){ // a normal attack
-  const sure=countHit(u),crit=u.rageT>0||sure||Math.random()<u.crit,dmg=u.dmg*power(u)*(crit?CRIT_MULT:1);if(sure)fx.push({type:'punch',x:t.x,y:t.y,big:true,life:.3,max:.3});
+  const sure=countHit(u),crit=u.rageT>0||sure||Math.random()<critOf(u),dmg=u.dmg*power(u)*(crit?CRIT_MULT:1);if(sure)fx.push({type:'punch',x:t.x,y:t.y,big:true,life:.3,max:.3});
   if(u.shot){
     const shoot=(x=0)=>shots.push({x:u.x+x,y:u.y-4,t,dmg,crit,by:u,kind:u.shot,splash:u.splash||0,spd:SHOT_SPD[u.shot]||110,dx:0,dy:-1});
     shoot();if(u.passives.doubleshot&&Math.random()<.25)shoot(5);
@@ -710,10 +763,10 @@ function cast(u,t,liveU,liveF){
   const us=liveU.filter(a=>!a.dead),fs=liveF.filter(f=>!f.dead);if(t.dead)return false;
   const costs=S=>u.rageT>0||(S.heals&&u.passives.lily&&u.heals%3===2)?0:S.cost;
   const go=S=>{
-    const crit=!!S.mult&&(u.rageT>0||(u.passives.tuning&&u.casts%3===2)||Math.random()<u.crit),cost=costs(S);
+    const crit=!!S.mult&&(u.rageT>0||(u.passives.tuning&&u.casts%3===2)||Math.random()<critOf(u)),cost=costs(S);
     if(!CAST[S.id](u,t,S,u.dmg*power(u)*(S.mult||0)*(crit?CRIT_MULT:1),crit,us,fs))return false;
     if(!(u.passives.luck&&Math.random()<.25))u.mp-=cost;
-    u.casts++;if(S.heals)u.heals++;if(S.cool||S.wait)u.ready[S.id]=T+(S.cool||S.wait);if(u.passives.darkside)u.darkT=8;
+    u.casts++;if(S.heals)u.heals++;if(S.cool||S.wait)u.ready[S.id]=T+(S.cool||S.wait);if(u.passives.darkside)u.darkT=8;if(u.passives.enshroud&&u.casts%3===0)echo(u,S,t);
     popup(S.name,S.c,u.x,u.y-21,{life:1,by:u,name:true});return true};
   const big=u.spells.find(S=>S.cool);
   if(big&&!(u.ready[big.id]>T)&&u.mp>=costs(big)&&go(big))return true;
@@ -826,7 +879,7 @@ const CAST={
     fx.push({type:'dash',hero:u.hero,...a,to:{x:u.x,y:u.y},life:.5,max:.5},{type:'punch',x:t.x,y:t.y,big:true,life:.3,max:.3});hurt(t,dmg,crit,u);return true},
   flurry(u,t,S,dmg,crit){ // every punch counts as a hit and can crit on its own
     if(crit)dmg/=CRIT_MULT;
-    for(let n=0;n<S.hits;n++)soon(n*.12,()=>{if(u.dead||t.dead)return;const c=countHit(u)||Math.random()<u.crit;u.anim=.1;u.face=t;hurt(t,dmg*(c?CRIT_MULT:1),c,u);fx.push({type:'punch',x:t.x+(rnd2(n+T)-.5)*12,y:t.y+(rnd2(n*3+T)-.5)*12,big:c,life:.25,max:.25})});return true},
+    for(let n=0;n<S.hits;n++)soon(n*.12,()=>{if(u.dead||t.dead)return;const c=countHit(u)||Math.random()<critOf(u);u.anim=.1;u.face=t;hurt(t,dmg*(c?CRIT_MULT:1),c,u);fx.push({type:'punch',x:t.x+(rnd2(n+T)-.5)*12,y:t.y+(rnd2(n*3+T)-.5)*12,big:c,life:.25,max:.25})});return true},
   mantra(u,t,S,dmg,crit,us,fs){
     if(!isFull(u)&&fs.filter(f=>reaches(u,f,S.r)).length<2)return false;
     blast(u,u,S.r,dmg,crit,t);fx.push({type:'mantra',on:u,r:S.r,life:.8,max:.8});return true},
@@ -861,6 +914,34 @@ const CAST={
     const a=weakest(us,u);if(a.hp/a.maxhp>=S.below||us.filter(o=>dist(o,a)<=S.r).length<2||zones.some(z=>z.id==='haven'))return false;
     zones.push({id:'haven',x:a.x,y:a.y,r:S.r,life:S.life,heal:dmg});return true},
 };
+Object.assign(CAST,{
+  // ---- reaper ----
+  slice(u,t,S,dmg,crit,us,fs){
+    const d=dist(u,t)||1,hits=fs.filter(f=>reaches(u,f,S.reach)&&(f===t||(f.x-u.x)*(t.x-u.x)/d+(f.y-u.y)*(t.y-u.y)/d>=0));
+    if(hits.length<2&&!isFull(u)&&!u.echo)return false;
+    hits.forEach(f=>hurt(f,dmg,crit&&f===t,u));fx.push({type:'reap',x:u.x,y:u.y,r:S.reach,a:Math.atan2(t.y-u.y,t.x-u.x)-1.6,life:.35,max:.35});return true},
+  souldrain(u,t,S,dmg,crit){
+    if(u.hp>=u.maxhp*.9&&!t.boss&&!isFull(u)&&!u.echo)return false;
+    healUp(u,hurt(t,dmg,crit,u)*S.part);fx.push({type:'drain',x:t.x,y:t.y,to:u,pal:['#3fd6a0','#c9ffe9'],life:.6,max:.6});return true},
+  circle(u,t,S,dmg,crit,us){
+    const near=us.filter(a=>dist(a,u)<=S.radius);if(!u.echo&&(near.length<2||u.circleT>0))return false;
+    near.forEach(a=>{a.circleT=Math.max(0,a.circleT||0)+S.time});fx.push({type:'circle',on:u,r:S.radius,life:.9,max:.9,real:true});return true}, // the shadow makes it last twice as long
+  communio(u,t,S,dmg,crit,us,fs){
+    if(!u.echo&&!t.boss&&fs.filter(f=>reaches(t,f,S.r)).length<3)return false;
+    blast(u,t,S.r,dmg,crit,t);nova(t,S.r,SOUL,.8);fx.push({type:'reap',x:t.x,y:t.y,r:S.r,a:0,big:true,life:.8,max:.8,real:true});return true},
+  // ---- ninja ----
+  shuriken(u,t,S,dmg,crit,us,fs){
+    if(!u.weaving&&!isFull(u)&&fs.filter(f=>reaches(u,f,S.far)).length<2)return false;
+    for(let i=0;i<S.stars;i++){const a=Math.atan2(t.y-u.y,t.x-u.x)+(i-(S.stars-1)/2)*S.spread;shots.push({x:u.x,y:u.y-4,free:S.far,dmg,crit,by:u,kind:'shuriken',spd:190,dx:Math.cos(a),dy:Math.sin(a)})}return true},
+  backstab(u,t,S,dmg,crit){vanish(u,t.x+(t.x-u.x>0?1:-1)*3,t.y-(t.r||4)-6);hurt(t,dmg,crit,u);fx.push({type:'claw',on:{x:t.x,y:t.y},n:0,c:S.c,life:.35,max:.35});return true},
+  signs(u,t,S){
+    const know=u.spells.filter(A=>A!==S),A=know[Math.floor(Math.random()*know.length)];fx.push({type:'signs',on:u,life:.7,max:.7,real:true});
+    soon(.3,()=>{const fs=foes.filter(f=>!f.dead),to=t.dead?nearest(u,fs):t;if(u.dead||!to)return;const crit=Math.random()<critOf(u);
+      u.weaving=true;CAST[A.id](u,to,A,u.dmg*power(u)*A.mult*(crit?CRIT_MULT:1),crit,units.filter(a=>!a.dead),fs);u.weaving=false;popup(A.name,A.c,u.x,u.y-21,{life:1,by:u,name:true})});return true},
+  fatal(u,t,S,dmg,crit){
+    if(!u.weaving&&!t.boss&&t.hp<dmg*.3)return false; // too good for someone nearly dead
+    hurt(t,dmg,crit,u);fx.push({type:'fatal',x:t.x,y:t.y,life:.8,max:.8,real:true});return true},
+});
 // Summoned helpers of the level 50 abilities. They can't be hit, they last S.time seconds and leave if their hero falls. side: which side of the hero they walk on.
 function summon(id,u,S,side,dmg=0){zones.push({id,pet:true,by:u,S,dmg,side,x:u.x+side,y:u.y,life:S.time,cdT:.4,hits:0,anim:0,face:null});return true}
 function petFight(z,dt,{spd,range,cd},hit){ // walks to the nearest enemy and attacks it
@@ -888,6 +969,12 @@ const PETS={
       for(let i=0;i<8;i++){const a=i/8*6.283+T;rect(Math.round(x+Math.cos(a)*13),Math.round(y+Math.sin(a)*11),1,1,'#c8fff0')}
       ctx.drawImage(ANGEL_IMG[Math.floor(T*5)%2],x-10,y-8);ctx.globalAlpha=1}},
 };
+Object.assign(PETS,{
+  log:{ // the ninja's decoy: enemies nearby go for it until it breaks
+    update(z){if(z.dead)z.life=0},
+    end(z){nova(z,9,SMOKE,.4)},
+    draw(z){const x=Math.round(z.x)+(z.hit>0?1:0),y=Math.round(z.y);z.hit=Math.max(0,z.hit-.016);rect(x-5,y+5,10,2,map().shade);rect(x-5,y-9,10,15,C.ink);rect(x-4,y-8,8,13,'#8d5a3b');rect(x-4,y-8,2,13,'#b57b58');rect(x+1,y-4,1,7,WOOD);rect(x-4,y-8,8,3,'#e8c79a');rect(x-2,y-7,4,1,'#b57b58');rect(x+4,y-3,3,2,C.ink);rect(x+4,y-3,2,1,'#5fae3f');rect(x-4,y-1,8,1,'#ef5d4a')}},
+});
 function updateZones(dt){
   const now=zones;zones=[]; // what goes off now can add new ones
   const keep=now.filter(z=>{
@@ -909,7 +996,7 @@ function sep(list){for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++
   const m=(a.r||4)+(b.r||4);if(d<m&&d>0){const push=(m-d)/2,nx=(a.x-b.x)/d,ny=(a.y-b.y)/d;a.x+=nx*push;a.y+=ny*push;b.x-=nx*push;b.y-=ny*push}else if(d===0){a.x+=.5}}}
 function endRound(win){
   foes=[];shots=[];zones=[];phase='return';
-  for(const u of units){if(u.dead){const h=home(u.k);u.dead=false;u.x=h.x;u.y=h.y}u.hp=u.maxhp;u.mp=u.maxmp;u.shield=0;u.anim=0;u.hit=0;u.face=null;u.leap=null;for(const k of TIMERS)u[k]=0}
+  for(const u of units){if(u.dead){const h=home(u.k);u.dead=false;u.x=h.x;u.y=h.y}u.hp=u.maxhp;u.mp=u.maxmp;u.shield=0;u.anim=0;u.hit=0;u.face=null;u.leap=null;u.focus=null;for(const k of TIMERS)u[k]=0}
   banner=win?{t:'ROUND CLEAR',life:1.8,win}:{t:'REGROUP',life:1.8};
   if(win)best=Math.max(best,round);
   if(win&&round>=MAX_ROUND){banner={t:'VICTORY',life:2.2,win:true};msg.textContent='You beat round '+MAX_ROUND+', the cap for now. You can replay it.'}
@@ -936,7 +1023,7 @@ function update(dt){
     for(const u of liveU){
       if(u.leap){if((u.leap.t-=dt)<=0){const L=u.leap;u.leap=null;L.land()}continue}
       u.cdT-=dt*haste(u);u.anim=Math.max(0,u.anim-dt);u.hit=Math.max(0,u.hit-dt);
-      const t=nearest(u,liveF);if(!t){u.moving=false;continue}
+      const t=u.passives.shadowstep?stalk(u,liveF):nearest(u,liveF);if(!t){u.moving=false;continue}
       if(dist(u,t)<=u.range+(t.r||4)-4){u.moving=false;u.face=t;
         if(u.cdT<=0){u.cdT=u.cd;u.anim=.16;if(cast(u,t,liveU,liveF))continue;attack(u,t)}}
       else if(!dashIn(u,t,liveU,liveF))moveTo(u,t.x,t.y,dt);
@@ -945,7 +1032,7 @@ function update(dt){
     for(const f of liveF){
       f.weakT=Math.max(0,(f.weakT||0)-dt);f.slowT=Math.max(0,(f.slowT||0)-dt);const fdt=f.slowT>0?dt*f.slow:dt; // slowed enemies move and attack slower
       f.cdT-=fdt;f.hit=Math.max(0,f.hit-dt);
-      const t=nearest(f,liveU);
+      const t=lured(f)||nearest(f,liveU);
       if(t){if(dist(f,t)<=f.range+(f.r||4)-4){if(f.cdT<=0){f.cdT=f.cd;hurt(t,f.dmg)}}else moveTo(f,t.x,t.y,fdt)}
       else if(f.y<VY-3)moveTo(f,f.x,VY-3,fdt);
       else if(f.cdT<=0){f.cdT=f.cd;if(!noDamage)campHp=Math.max(0,campHp-f.dmg);fx.push({type:'hit',x:f.x,y:VY+2,life:.2,max:.2})}
@@ -1047,6 +1134,27 @@ const HERO_FX={
   block(f,k){const x=Math.round(f.x)-10,y=Math.round(f.y)-6-Math.round(k*3);rect(x,y,6,7,C.ink);rect(x+1,y+1,4,4,'#3b5dc9');rect(x+2,y+5,2,1,'#3b5dc9');rect(x+2,y+1,2,4,C.gold)},
   fairy(f,k){const x=f.x+(f.to.x-f.x)*k,y=f.y+(f.to.y-8-f.y)*k-Math.sin(k*3.1)*8;for(let i=0;i<4;i++)spot(x-(f.to.x-f.x)*i*.05,y+i,i?1:2,i%2?'#a7f070':'#c8fff0')},
 };
+// pictures and effects of the second set of jobs
+const SOUL=['#e8fff6','#a9f0d6','#3fd6a0','#1f7a5e'],SMOKE=[WH,'#c2c3c7','#8fa3ff','#465792'];
+const tinted=(id,ink,light,dark,isLight)=>{ // a hero in a few shades of one color
+  const c=document.createElement('canvas');c.width=c.height=18;const g=c.getContext('2d'),P=(x,y,w,h,k)=>{g.fillStyle=k===C.ink?ink:isLight.includes(k)?light:dark;g.fillRect(x+2,y+2,w,h)};
+  HEROES.find(h=>h.id===id).draw(P,(x,y,w,h,k)=>{P(x-1,y-1,w+2,h+2,C.ink);P(x,y,w,h,k)});return c};
+const SHADE_IMG=tinted('reaper','#0b1a16','#8ff0cc','#1f5a48',['#e3edf2','#c9d6dd','#a9bcc8','#3fd6a0']);
+Object.assign(HERO_FX,{
+  reap(f,k){ // the blade swings, all the way round when big, leaving a trail that fades
+    const n=f.big?46:26,at=f.a+k*(f.big?7.5:4);ctx.globalAlpha=k>.75?(1-k)*4:1;for(let i=0;i<n;i++){const a=at-i*.09;if(a<f.a)break;const w=Math.max(1,Math.round((f.big?9:5)*(1-i/n)));for(let q=0;q<w;q+=2)spot(f.x+Math.cos(a)*(f.r-q),f.y+Math.sin(a)*(f.r-q),2,q<2?WH:i<n/3?'#a9f0d6':q<5?'#3fd6a0':'#1f7a5e')}
+    if(f.big)for(let i=0;i<12;i++){const a=rnd2(i)*6.283,q=f.r*rnd2(i+20);spot(f.x+Math.cos(a)*q,f.y+Math.sin(a)*q-k*22,2,i%2?'#3fd6a0':'#c9ffe9')}ctx.globalAlpha=1},
+  circle(f,k){ // two rings of runes turning against each other
+    const o=f.on,r=f.r*Math.min(1,k*2.5);ctx.globalAlpha=k>.7?(1-k)/.3:1;for(let i=0;i<48;i++){const a=i/48*6.283+k;spot(o.x+Math.cos(a)*r,o.y+Math.sin(a)*r*.75,i%6?1:4,i%6?'#3fd6a0':'#c9ffe9');if(i%2)spot(o.x+Math.cos(-a*1.5)*r*.7,o.y+Math.sin(-a*1.5)*r*.52,i%5?1:3,'#a9f0d6')}ctx.globalAlpha=1},
+  shade(f,k){ctx.globalAlpha=Math.min(1,k*5,(1-k)*3);ctx.drawImage(SHADE_IMG,Math.round(f.x)-9,Math.round(f.y)-11);for(let i=0;i<5;i++)spot(f.x-6+i*3,f.y+5-((k*1.5+rnd2(i))%1)*18,2,i%2?'#3fd6a0':'#1f7a5e');ctx.globalAlpha=1},
+  signs(f,k){ // three seals light up one after the other
+    const o=f.on;if(o.dead)return;for(let i=0;i<3;i++){if(k<i*.2)continue;const x=Math.round(o.x)-13+i*10,y=Math.round(o.y)-20-(i===1?3:0),c=['#ff9d4d','#73eff7','#a7f070'][i];ctx.globalAlpha=k>.75?(1-k)*4:1;rect(x-1,y-1,8,8,C.ink);rect(x,y,6,6,c);rect(x+1+i,y+1,1,4,C.ink);rect(x+1,y+2+(i>>1),4,1,C.ink);ctx.globalAlpha=1}},
+  fatal(f,k){ // two long red cuts cross
+    const m=Math.min(1,k*5),w=k>.4?(1-k)/.6:1;for(const d of[1,-1])for(let i=-26;i<=-26+52*m;i++){const q=Math.max(1,Math.round((1-Math.abs(i)/27)*7*w));spot(f.x+i*d,f.y-4+i*.8,q,Math.abs(i)<14?WH:'#e5484d');if(q>3)spot(f.x+i*d,f.y-1+i*.8,2,'#8a1c2b')}},
+});
+const SHOT_ART={ // how their shots look
+  shuriken(s,x,y){const a=Math.floor(T*20)%2;spot(x,y,a?7:5,C.ink);if(a){rect(x-3,y,7,1,WH);rect(x,y-3,1,7,WH)}else for(const d of[-2,-1,1,2]){rect(x+d,y+d,1,1,WH);rect(x+d,y-d,1,1,WH)}rect(x,y,1,1,DSTEEL)},
+};
 function note(x,y,c){rect(x-1,y-6,5,8,C.ink);rect(x,y,2,2,c);rect(x+1,y-5,1,5,c);rect(x+2,y-5,2,2,c)}
 function drawLeap(u){ // in the air (leap), or skipping back afterwards (hop)
   const L=u.leap||u.hop,k=1-L.t/L.max;let x,y,h;
@@ -1063,6 +1171,8 @@ function drawLeap(u){ // in the air (leap), or skipping back afterwards (hop)
 function drawAura(u,x,y,front){ // signs of a hero's timed effects, behind (front=false) and in front of the hero
   const rise=(n,c,h,sp=1.4)=>{for(let i=0;i<n;i++){const p=(T*sp+i/n+rnd2(i))%1;rect(x-7+Math.round(i*14/n),Math.round(y+5-p*h),p<.5?2:1,3,c[i%c.length])}};
   if(!front){if(u.rageT>0)rise(8,['#ff5a5f','#ff9d4d','#b13e53'],20,2);if(u.undeadT>0)rise(8,['#5b2a8c','#8a1c2b','#b77dff'],20,2);else if(u.darkT>0)rise(4,['#5b2a8c','#7a3fb8'],15);if(u.hasteT>0)rise(4,['#41a6f6','#73eff7'],16,2);return}
+  if(u.circleT>0)for(let i=0;i<8;i++){const q=i/8*6.283-T;spot(x+Math.cos(q)*8,y+6+Math.sin(q)*3,i%2?2:1,i%2?'#3fd6a0':'#c9ffe9')}
+  if(u.passives.culling&&u.cullT<=0)rise(4,['#3fd6a0','#c9ffe9'],18,2);
   if(u.songT>0)note(x+8,y-5+(Math.floor(T*4)%2),C.gold);
   if(u.passives.chakra)for(let i=0;i<3;i++){const a=T*2+i*2.094;spot(x+Math.cos(a)*10,y-3+Math.sin(a)*5,i<u.hits%3?3:2,i<u.hits%3?'#73eff7':'#3b5dc9')} // three orbs: how close CHAKRA is
   if(u.heatT>0)rise(3,['#ff9d4d','#c2c3c7'],14,2);
@@ -1095,7 +1205,8 @@ function drawBattle(){
   for(const u of units)if(!u.dead&&u.regenT>0)for(let i=0;i<3;i++){const p=(T*.8+i/3)%1;rect(Math.round(u.x)-6+i*6,Math.round(u.y+4-p*14),1,2,'#73eff7')} // regen: small sparks rising
   for(const z of zones)drawZone(z,true);
   for(const sh of shots){const x=Math.round(sh.x),y=Math.round(sh.y);
-    if(sh.kind==='bullet'){for(let i=0;i<4;i++)rect(Math.round(sh.x-sh.dx*i),Math.round(sh.y-sh.dy*i),i?1:2,i?1:2,i?'#ff9d4d':WH)}
+    if(SHOT_ART[sh.kind])SHOT_ART[sh.kind](sh,x,y);
+    else if(sh.kind==='bullet'){for(let i=0;i<4;i++)rect(Math.round(sh.x-sh.dx*i),Math.round(sh.y-sh.dy*i),i?1:2,i?1:2,i?'#ff9d4d':WH)}
     else if(sh.kind==='drill'){for(let i=0;i<8;i++){const q=Math.round(Math.sin(i*1.6+T*60)*2);rect(Math.round(sh.x-sh.dx*i-sh.dy*q),Math.round(sh.y-sh.dy*i+sh.dx*q),2,2,i<2?WH:i%2?STEEL:'#73eff7')}}
     else if(sh.kind==='rune'){rect(x-2,y-2,4,4,'#2c7a5b');rect(x-1,y-1,2,2,'#c8fff0');rect(Math.round(x-sh.dx*4),Math.round(y-sh.dy*4),2,2,'#4fc3a8')}
     else if(sh.kind==='arrow'){for(let i=0;i<4;i++)rect(Math.round(sh.x-sh.dx*i),Math.round(sh.y-sh.dy*i),1,1,i?'#c8793c':WH)}
@@ -1111,7 +1222,7 @@ function drawBattle(){
     else if(f.type==='beam'){const w=Math.max(1,Math.round(5*(1-k))),x=Math.round(f.x),y=Math.round(f.y)+4;rect(x-w-1,Math.max(BAR,y-60),w*2+2,Math.min(60,y-BAR),C.gold);rect(x-w,Math.max(BAR,y-60),w*2,Math.min(60,y-BAR),WH);rect(x-w-4,y-1,w*2+8,2,C.gold)}
     else if(f.type==='bolt'){for(let i=1;i<f.pts.length;i++){const a=f.pts[i-1],b=f.pts[i],m=Math.max(2,Math.ceil(dist(a,b)/5)),flick=Math.floor(k*5);let px=a.x,py=a.y;
       for(let j=1;j<=m;j++){const w=j<m?(rnd2(i*31+j+flick*7)-.5)*9:0,qx=a.x+(b.x-a.x)*j/m+w,qy=a.y+(b.y-a.y)*j/m+w,l=Math.ceil(Math.hypot(qx-px,qy-py));for(let e=0;e<=l;e++)rect(Math.round(px+(qx-px)*e/(l||1)),Math.round(py+(qy-py)*e/(l||1)),e%2?1:2,1,e%3?f.c:WH);px=qx;py=qy}}}
-    else if(f.type==='drain'){for(let i=0;i<8;i++){const p=Math.min(1,Math.max(0,k*1.6-i*.07)),w=Math.sin(p*Math.PI)*(i%2?7:-7),d=dist(f,f.to)||1,x=f.x+(f.to.x-f.x)*p+(f.to.y-f.y)/d*w,y=f.y+(f.to.y-f.y)*p-(f.to.x-f.x)/d*w;if(p<1)rect(Math.round(x)-1,Math.round(y)-1,i%3?2:3,i%3?2:3,i%3?'#e5484d':'#ff6b81')}}
+    else if(f.type==='drain'){for(let i=0;i<8;i++){const p=Math.min(1,Math.max(0,k*1.6-i*.07)),w=Math.sin(p*Math.PI)*(i%2?7:-7),d=dist(f,f.to)||1,x=f.x+(f.to.x-f.x)*p+(f.to.y-f.y)/d*w,y=f.y+(f.to.y-f.y)*p-(f.to.x-f.x)/d*w;if(p<1)rect(Math.round(x)-1,Math.round(y)-1,i%3?2:3,i%3?2:3,(f.pal||['#e5484d','#ff6b81'])[i%3?0:1])}}
     else if(f.type==='dark'){const n=f.len*Math.min(1,k*3);for(let i=9;i<n;i+=2){const w=Math.max(0,Math.round(6*Math.sin(i/f.len*Math.PI)*(1-k)));for(let q=-w;q<=w;q+=2)rect(Math.round(f.x+f.dx*i-f.dy*q),Math.round(f.y+f.dy*i+f.dx*q),2,2,Math.abs(q)>=w-1?'#8a1c2b':Math.abs(q)<2?'#f0e2ff':'#7a3fb8')}}
     else if(f.type==='slash'){for(let i=0;i<=14*Math.min(1,k*2);i++){const a=f.a-1.4+i*.2;for(const q of[f.r-2,f.r])rect(Math.round(f.x+Math.cos(a)*q),Math.round(f.y+Math.sin(a)*q),2,2,WH)}}
     else if(f.type==='slam'){const r=Math.round(3+k*9);for(const[a,b]of[[1,1],[1,-1],[-1,1],[-1,-1]])for(let i=0;i<3;i++)rect(Math.round(f.x)+a*(r-i),Math.round(f.y)+b*(r-i),2,2,'#e5484d')}
