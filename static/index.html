@@ -124,7 +124,11 @@ const UNITS=[
     P(1,3,1,1,WOOD);P(0,4,1,6,WOOD);P(1,10,1,1,WOOD);P(2,4,1,6,WH);   // short bow
     O(4,2,6,4,SK);P(4,2,6,1,TUNIC);P(4,3,1,3,TUNIC);P(9,3,1,3,TUNIC);P(6,4,1,1,C.ink);P(8,4,1,1,C.ink); // hood
     O(4,7,6,3,TUNIC);P(4,9,6,1,WOOD);O(4,11,2,2,WOOD);O(8,11,2,2,WOOD)}},
-  {name:'Mounted knight',tag:'MOUNTED',cost:30,step:15,draw:(P,O)=>{
+  {name:'Priest',tag:'PRIEST',cost:20,step:10,draw:(P,O)=>{
+    O(12,3,1,10,WOOD);O(11,1,3,1,C.gold);P(12,0,1,4,C.gold);             // staff with a golden cross
+    O(4,1,6,5,SK);P(4,1,6,1,WOOD);P(4,2,1,2,WOOD);P(9,2,1,2,WOOD);P(5,3,1,1,C.ink);P(8,3,1,1,C.ink); // brown hair
+    O(3,7,8,6,WH);P(3,7,2,2,TUNIC);P(9,7,2,2,TUNIC);P(6,7,2,5,C.gold);P(3,12,8,1,STEEL)}},  // white robe, blue shoulders, gold stole
+  {name:'Cavalry',tag:'CAVALRY',cost:30,step:15,draw:(P,O)=>{
     O(1,8,9,2,'#a5683c');O(10,5,3,3,'#a5683c');P(9,7,2,2,'#a5683c');P(12,6,1,1,C.ink);P(9,5,1,3,WOOD); // horse
     O(1,11,1,2,WOOD);O(4,11,1,2,WOOD);O(7,11,1,2,WOOD);O(9,11,1,2,WOOD);P(0,8,1,3,WOOD);
     O(4,1,4,3,STEEL);P(6,2,2,1,C.ink);O(4,5,4,3,TUNIC);P(4,8,4,1,C.gold); // rider and saddle
@@ -262,13 +266,14 @@ let tip=-1; // KINDS index
 function drawTip(){
   if(!shopOpen||tip<0)return;
   const unit=isUnit(tip),n=unit?0:ups[tip],st=heroStats(tip,n),up=owned[tip]&&n<MAX_UPS?heroStats(tip,n+1):null; // owned heroes also show what the next upgrade adds
-  const r=unit?cardRect(tip-HEROES.length,1):cardRect(tip),w=106,h=unit?68:70+8*SPELLS[tip].length,x=Math.max(PANEL.x,Math.min(PANEL.x+PANEL.w-w,r.x+((r.w-w)>>1))),y=PANEL.y+PANEL.h+2;
+  const r=unit?cardRect(tip-HEROES.length,1):cardRect(tip),w=106,h=unit?(st.heal?76:68):70+8*SPELLS[tip].length,x=Math.max(PANEL.x,Math.min(PANEL.x+PANEL.w-w,r.x+((r.w-w)>>1))),y=PANEL.y+PANEL.h+2;
   rr(x,y,w,h,C.ink);rr(x+1,y+1,w-2,h-2,C.gold);rr(x+2,y+2,w-4,h-4,C.night);
   text(KINDS[tip].name.toUpperCase()+(n?' +'+n:''),x+6,y+6,C.gold);rect(x+6,y+13,w-12,1,C.slate);
   const num=(v,d=1)=>String(+v.toFixed(d)),vx=x+w-6-(up?24:0);
   [['HP',s=>s.hp],['MP',s=>s.mp||0],['DAMAGE',s=>s.dmg],['AGILITY',s=>s.agi],['ATK SPEED',s=>1/s.cd,2,'/S'],['CRIT',s=>s.crit*100,1,'%']]
     .forEach(([k,f,d,unit=''],j)=>{const ty=y+17+j*8,none=k==='MP'&&!st.mp,t=none?'-':num(f(st),d)+unit;text(k,x+6,ty,C.mist);text(t,vx-tw(t),ty,WH);
       if(up&&!none){const g='+'+num(f(up)-f(st),d);text(g,x+w-6-tw(g),ty,'#a7f070')}});
+  if(st.heal){const t=num(st.heal)+' HP / '+num(st.healCd)+'S',ty=y+65;text('HEAL',x+6,ty,'#a7f070');text(t,x+w-6-tw(t),ty,WH)}
   if(unit)return; // basic units have no abilities
   rect(x+6,y+64,w-12,1,C.slate);
   SPELLS[tip].forEach((S,j)=>{const ty=y+67+j*8,has=n>=ABILITY_AT[j],t=has?S.cost+' MP':'AT +'+ABILITY_AT[j];text(S.name,x+6,ty,has?S.c:C.stone);text(t,x+w-6-tw(t),ty,has?WH:C.stone)}); // abilities: mana cost, or the upgrade that unlocks it
@@ -289,7 +294,8 @@ const STATS=[
   // basic units, same order as UNITS: no mana, no abilities
   {role:'melee', hp:45,dmg:4, cd:1,  range:11,agi:24,crit:.05},                               // sword and shield: cheap front line
   {role:'ranged',hp:22,dmg:4, cd:.9, range:85,agi:26,shot:'arrow',crit:.05},                   // archer: stays back
-  {role:'melee', hp:65,dmg:9, cd:1,  range:12,agi:44,crit:.1},                                // mounted knight: fast
+  {role:'healer',hp:25,dmg:2, cd:1.5,range:70,agi:26,shot:'light',crit:.05,heal:5,healCd:2,healRange:70}, // priest: heal HP to one ally every healCd seconds
+  {role:'melee', hp:65,dmg:9, cd:1,  range:12,agi:44,crit:.1},                                // cavalry: fast
   {role:'ranged',hp:40,dmg:26,cd:3.5,range:130,agi:12,shot:'rock',crit:.05}];                  // trebuchet: slow, long range, hits hard
 // Each upgrade adds the same amount every time (linear): a share of the starting value, and flat points for crit.
 const UP={hp:.1,mp:.1,dmg:.1,agi:.02,crit:.005};
@@ -366,6 +372,19 @@ function cast(u,t,liveU,liveF){
     const crit=!!S.mult&&Math.random()<u.crit;
     if(!CAST[S.id](u,t,S,u.dmg*(S.mult||0)*(crit?CRIT_MULT:1),crit,liveU.filter(a=>!a.dead),liveF.filter(f=>!f.dead)))continue;
     u.next=(i+1)%u.spells.length;u.mp-=S.cost;fx.push({type:'spell',x:u.x,y:u.y,t:S.name,c:S.c,life:.8,max:.8});return true;
+  }
+  return false;
+}
+// Healers mend the ally with the lowest health in reach (themselves included), or walk to the nearest hurt one. Returns true while walking.
+// The heal has its own timer, so a healer also keeps attacking: priests healing each other could otherwise make a round last forever.
+const HEAL_BELOW=.9;
+function tend(u,liveU,dt){
+  u.healT=Math.max(0,(u.healT||0)-dt);
+  const hurtOnes=liveU.filter(a=>!a.dead&&a.hp<a.maxhp*HEAL_BELOW),near=hurtOnes.filter(a=>dist(u,a)<=u.healRange);
+  if(!near.length){const a=nearest(u,hurtOnes);if(!a)return false;moveTo(u,a.x,a.y,dt);return true}
+  if(u.healT<=0){
+    const a=near.reduce((m,o)=>o.hp/o.maxhp<m.hp/m.maxhp?o:m);
+    a.hp=Math.min(a.maxhp,a.hp+u.heal);u.healT=u.healCd;fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8});
   }
   return false;
 }
@@ -447,11 +466,12 @@ function update(dt){
     for(const u of liveU){
       u.cdT-=dt;u.anim=Math.max(0,u.anim-dt);u.hit=Math.max(0,u.hit-dt);
       const t=nearest(u,liveF);if(!t){u.moving=false;continue}
-      if(dist(u,t)<=u.range+(t.r||4)-4){u.moving=false;u.face=t;
+      const walking=u.heal&&tend(u,liveU,dt);
+      if(dist(u,t)<=u.range+(t.r||4)-4){if(!walking)u.moving=false;u.face=t;
         if(u.cdT<=0){u.cdT=u.cd;u.anim=.16;if(cast(u,t,liveU,liveF))continue;const crit=Math.random()<u.crit,dmg=u.dmg*(crit?CRIT_MULT:1);
           if(u.shot)shots.push({x:u.x,y:u.y-4,t,dmg,crit,kind:u.shot,splash:u.splash||0,spd:u.shot==='arrow'?170:110,dx:0,dy:-1});
           else hurt(t,dmg,crit)}}
-      else moveTo(u,t.x,t.y,dt);
+      else if(!walking)moveTo(u,t.x,t.y,dt);
       u.x=Math.max(5,Math.min(W-5,u.x));u.y=Math.max(BAR+15,u.y);
     }
     for(const f of liveF){
@@ -510,6 +530,7 @@ function drawBattle(){
     else if(sh.kind==='fire'){rect(x-3,y-3,6,6,'#b13e53');rect(x-2,y-2,4,4,'#ff9d4d');rect(x-1,y-1,2,2,C.gold)}
     else if(sh.kind==='focus'){for(let i=0;i<9;i++)rect(Math.round(sh.x-sh.dx*i),Math.round(sh.y-sh.dy*i),2,2,i<2?WH:sh.c)}
     else if(sh.kind==='rock'){rect(x-3,y-3,6,6,C.ink);rect(x-2,y-2,4,4,DSTEEL);rect(x-2,y-2,2,2,STEEL)}
+    else if(sh.kind==='light'){rect(x-1,y-2,2,4,C.gold);rect(x-2,y-1,4,2,C.gold);rect(x-1,y-1,2,2,WH)}
     else{rect(x-2,y-2,4,4,C.ink);rect(x-1,y-1,2,2,'#73eff7')}}
   for(const f of fx){const k=1-f.life/f.max;
     if(f.type==='coin'){const y=Math.round(f.y-8-k*12);coin(0,Math.round(f.x)-6,y);text('+'+f.v,Math.round(f.x),y,TIERS[0].h)}
