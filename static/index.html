@@ -751,13 +751,18 @@ function nearest(from,list){let best=null,bd=1e9;for(const o of list){if(o.dead)
 // Once off they don't turn back, and an enemy that is already fighting someone is fair game anywhere.
 const meetY=()=>BAR+(VY-BAR)*MEET;
 const worthIt=(u,f)=>f.fought||u.goal===f||f.y+(u.y-f.y)*f.spd*FOE_PACE/(f.spd*FOE_PACE+u.spd*HERO_PACE)>=meetY();
-// Heroes go wherever the nearest of those enemies is. The one rule: while a tank is alive, the melee heroes don't walk ahead of the foremost tank, and
-// they stay a step behind it until a tank has struck in this wave. Leaps and teleports are not walking.
-const jobOf=u=>HEROES[u.hero].job,tanks=()=>units.filter(u=>!u.dead&&jobOf(u)==='tank');
+// Heroes go wherever the nearest of those enemies is, but they set off in order: tanks, then melee, then ranged, casters and healers. The others wait
+// until someone in front of them is on the way and past them, and walk up no further than BEHIND that hero. Whoever has nobody in front goes freely,
+// and an enemy that got through to someone's own height is always fair game. Leaps and teleports are not walking.
+const jobOf=u=>HEROES[u.hero].job,rankOf=u=>({tank:0,melee:1})[jobOf(u)]??2;
+const BEHIND={melee:8,ranged:14,caster:20,healer:26}; // pixels behind the foremost hero of the front
 function chase(u,t,dt){
-  let y=t.y;const l=jobOf(u)==='melee'&&!u.passives.shadowstep?tanks():[];
-  if(l.length)y=Math.max(y,Math.min(u.y,Math.min(...l.map(k=>k.y))+(l.some(k=>k.struck===wave)?-6:8))); // -6: just enough to reach around the tank
-  moveTo(u,t.x,y,dt,HERO_PACE)}
+  const r=rankOf(u),ahead=u.passives.shadowstep?[]:units.filter(a=>!a.dead&&rankOf(a)<r&&!a.passives.shadowstep);
+  if(!ahead.length||t.y>u.y-12){u.out=wave;moveTo(u,t.x,t.y,dt,HERO_PACE);return}
+  const top=Math.min(...ahead.map(rankOf)),front=ahead.filter(a=>rankOf(a)===top),struck=front.some(a=>a.struck===wave);
+  const lead=front.reduce((a,b)=>b.y<a.y?b:a),y=Math.max(t.y,Math.min(u.y,lead.y+(r===1&&struck?-6:BEHIND[jobOf(u)]))); // -6: just enough to reach around the tank
+  const last=Math.max(...ahead.map(rankOf));if(!struck&&(y>=u.y||!ahead.some(a=>rankOf(a)===last&&a.out===wave))){u.moving=false;return} // not their turn yet
+  u.out=wave;moveTo(u,t.x,y,dt,HERO_PACE);if(lead.moving)u.moving=true}
 function moveTo(o,tx,ty,dt,mul=1){const dx=tx-o.x,dy=ty-o.y,d=Math.hypot(dx,dy);if(d<.6){o.x=tx;o.y=ty;o.moving=false;return true}
   const st=Math.min(d,o.spd*mul*dt);o.x+=dx/d*st;o.y+=dy/d*st;o.moving=true;return false}
 const fighter=k=>{const i=grid[k].hero,st=heroStats(i),h=home(k);return{k,hero:i,...st,maxhp:st.hp,maxmp:st.mp,spells:abilities(i),passives:passives(i),next:Math.floor(Math.random()*3),casts:0,heals:0,hits:0,ready:{},restT:Math.random()*4,castAt:T,shield:0,x:h.x,y:h.y,cdT:0,anim:0,hit:0,moving:false,dead:false,face:null}};
