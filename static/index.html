@@ -29,7 +29,7 @@ button:disabled{opacity:.4;cursor:default}
 <div id="menu">
 <div class="bar"><button id="rst">Reset</button><select id="rnd" aria-label="Round (testing)"></select><button id="goR">Go</button></div>
 <div class="bar" aria-label="Add money (testing)"><input id="amt" type="number" min="1" value="100" aria-label="Amount"><select id="cur"><option value="0">Copper</option><option value="1">Silver</option><option value="2">Gold</option><option value="3">Platinum</option><option value="4">Diamond</option></select><button id="addM">+ Money</button></div>
-<div class="bar" aria-label="Game speed (testing)"><button id="pau" aria-pressed="false">Pause</button><select id="spd" aria-label="Game speed" autocomplete="off"><option value="1">1x</option><option value="2">2x</option><option value="5">5x</option><option value="10">10x</option></select><button id="aut" aria-pressed="false">Auto</button><button id="god" aria-pressed="false">No damage</button></div>
+<div class="bar" aria-label="Game speed (testing)"><button id="pau" aria-pressed="false">Pause</button><select id="spd" aria-label="Game speed" autocomplete="off"><option value="1">1x</option><option value="2">2x</option><option value="5">5x</option><option value="10">10x</option><option value="100">100x</option></select><button id="skip1">Skip 1 h</button><button id="skip8">Skip 8 h</button><button id="aut" aria-pressed="false">Auto</button><button id="god" aria-pressed="false">No damage</button></div>
 <div class="bar" aria-label="Round shortcuts (testing)"><button id="winR">Win</button><button id="losR">Lose</button><button id="killW">Kill wave</button><button id="team">All heroes</button><button id="delH">- Hero</button></div>
 <div class="bar" aria-label="Spawn an enemy, raise hero levels (testing)"><select id="foe" aria-label="Enemy"><option value="goblin">Goblin</option><option value="5">Ogre</option><option value="10">Goblin King</option><option value="troll">Troll</option><option value="15">Troll Goblin</option><option value="20">Troll King</option><option value="orc">Orc</option><option value="25">Orc Rider</option><option value="30">Orc Chieftain</option></select><button id="spn">Spawn</button><button id="up5">+5 levels</button><select id="lvl" aria-label="Hero level"></select><button id="setL">Set level</button></div>
 </div>
@@ -395,10 +395,27 @@ function drawMoney(){ // one line in the top bar, highest tier first, ending jus
   const total=()=>tiers.reduce((w,t)=>w+wide(t)+gap,-gap);while(tiers.length>1&&total()>room)tiers.pop();
   let x=SB.x-6-total();for(const t of tiers){coin(t,x,11);text(String(parts[t]),x+6,11,TIERS[t].h);x+=wide(t)+gap}
 }
-const HERO_STEP=25,price=i=>HERO_STEP*owned.filter(Boolean).length; // 1st hero free, then 25, 50, 75... in any order
-// Heroes start at level 1; rebuying one raises its level for 5, 10, 15... copper. To raise the cap, change MAX_LEVEL and give SPELLS and UNLOCK more entries if it should unlock something.
+// ---- pacing: every number that decides how long the game takes ----
+// The goal is about 24 hours for a stage (10 rounds), with time away counting half. Prices, coins and enemy strength only work together:
+// after a change to waves, enemies or heroes, measure again before touching one of them. Tables are [at, value] points with even growth in between.
+const PACE={
+  strength:[[1,.8],[2,1.6],[5,4.3],[6,7],[10,12.8],[11,10.5],[15,11.6],[16,14],[20,15.5],[21,18],[25,18.5],[26,21],[30,21.5]], // per round: enemy health and damage, 1 = a goblin with 20 health and 4 damage
+  coin:[[1,2],[10,21],[11,36],[20,380],[21,640],[30,6800]],     // per round: copper a goblin drops
+  level:[[1,8],[5,400],[10,6000],[20,38000],[30,85000],[40,340000],[50,2800000],[60,14000000]], // per level: copper to go from it to the next
+  hero:[0,25,60,150,400,1000,2500,6000,20000,40000,70000,110000,200000,350000,600000,900000,1800000,3500000,6000000,10000000], // the 1st, 2nd, 3rd... hero, in any order
+  fits:[[1,1],[5,6],[10,19],[15,30],[20,38],[25,50],[30,54]], // per round: the average level at which 8 heroes usually beat it, only used to place saves from before this pacing
+  round:18,  // seconds a round takes on AUTO, everything included: what time away is counted in
+  away:.5,   // time away earns this share of what playing earns
+  awayMax:24}; // hours of being away that are paid at most
+function paced(points,at){let j=1;while(j<points.length-1&&points[j][0]<at)j++;const[[a,v],[b,w]]=[points[j-1],points[j]];return v*(w/v)**((at-a)/(b-a))}
+const tidy=v=>{const z=10**Math.max(0,Math.floor(Math.log10(v))-1);return Math.max(1,Math.round(v/z)*z)}; // a price with two digits that matter
+// Any amount of money on little space: the highest coin it fills, with up to three digits. price: rounded up, so it never looks cheaper than it is
+function brief(v,price=false){let t=0;while(v>=1000&&t<TIERS.length-1){v/=1000;t++}const z=!t?1:v<10?100:v<100?10:1;return{t,s:String((price?Math.ceil(v*z-1e-6):Math.floor(v*z+1e-6))/z)}}
+const inWords=(v,price=true)=>{const m=brief(v,price);return m.s+' '+TIERS[m.t].n.toLowerCase()};
+const price=i=>PACE.hero[Math.min(PACE.hero.length-1,owned.filter(Boolean).length)];
+// Heroes start at level 1; rebuying one raises its level (PACE.level). To raise the cap, change MAX_LEVEL and give SPELLS and UNLOCK more entries if it should unlock something.
 // ups[i] counts the levels bought, so level = ups + 1. Saves hold ups, which keeps the strength of heroes from before levels.
-const MAX_LEVEL=60,MAX_UPS=MAX_LEVEL-1,UP_STEP=5,upPrice=i=>UP_STEP*(ups[i]+1),level=i=>ups[i]+1;
+const MAX_LEVEL=60,MAX_UPS=MAX_LEVEL-1,upPrice=i=>tidy(paced(PACE.level,ups[i]+1)),level=i=>ups[i]+1;
 const ZT=Math.min(...spots.map(c=>c.y))-8;
 const SB={x:W-6-31,y:5,w:31,h:17};
 const CW=43,CH=39,CG=3,PAD=5,LABELW=35; // one row per job: its name on the left, its heroes to the right
@@ -423,17 +440,17 @@ function uiClick(p){
 function buyHero(i){
   const h=HEROES[i],c=price(i),first=!boughtAny;
   if(owned[i]){upgradeHero(i);return}
-  if(copper<c){msg.textContent='Not enough copper for the '+h.name+'.';return}
+  if(copper<c){say('The '+h.name+' costs '+inWords(c)+'.');return}
   const k=dest();
   copper-=c;owned[i]=true;boughtAny=true;settle({hero:i,paid:c},k);sel=k;pick=-1;info();
   if(k>=MAX)say(h.name+' is at the camp. Tap a square to swap.');else if(phase==='battle')say(h.name+(joinFight(k)?' joins the fight!':' goes in after this round.'));
-  if(first)msg.textContent=h.name+' recruited. From now on heroes cost copper.';
+  if(first)msg.textContent=h.name+' recruited. From now on heroes cost money.';
 }
 function upgradeHero(i){
   const n=HEROES[i].name,c=upPrice(i);
   if(ups[i]>=MAX_UPS){say(n+' is at the top level, '+MAX_LEVEL+'.');return}
-  if(copper<c){say('The next level for the '+n+' costs '+c+' copper.');return}
-  copper-=c;ups[i]++;strengthen(i);const q=at(placeOf(i));q.paid=(q.paid||0)+c;const S=SPELLS[i][UNLOCK.indexOf(level(i))];say(n+(S?' level '+level(i)+' learned '+S.name.toLowerCase()+'!':' is now level '+level(i)+'. '+(ups[i]<MAX_UPS?'Next: '+upPrice(i)+' copper.':'That is the most.'))); // short: a second line would shift the page
+  if(copper<c){say('The next level for the '+n+' costs '+inWords(c)+'.');return}
+  copper-=c;ups[i]++;strengthen(i);const q=at(placeOf(i));q.paid=(q.paid||0)+c;const S=SPELLS[i][UNLOCK.indexOf(level(i))];say(n+(S?' level '+level(i)+' learned '+S.name.toLowerCase()+'!':' is now level '+level(i)+'. '+(ups[i]<MAX_UPS?'Next: '+inWords(upPrice(i))+'.':'That is the most.'))); // short: a second line would shift the page
 }
 // ---- the camp: heroes beyond the 8 on the squares rest around the campfire, and swap in and out ----
 // Drag a hero between the squares and the camp, or tap one at the camp and then a square. This works at any time: during a round
@@ -503,9 +520,9 @@ function drawShop(){
     cardName(h.tag,r,ok?WH:C.stone);
     const y=r.y+33;
     if(full)text('MAX',r.x+((r.w-11)>>1),y-1,C.gold);
-    else{const n=pr?String(pr):'FREE',k=own?'UP':pr?'NEW':'',kw=k?tw(k)+3:0,w=kw+(pr?6+tw(n):tw(n)),x=r.x+((r.w-w)>>1); // says what the price is for: recruiting a NEW hero, or the next level (UP) of one you have
+    else{const m=brief(pr,true),n=pr?m.s:'FREE',k=own?'UP':pr?'NEW':'',kw=k?tw(k)+3:0,w=kw+(pr?6+tw(n):tw(n)),x=r.x+((r.w-w)>>1); // says what the price is for: recruiting a NEW hero, or the next level (UP) of one you have
       if(k)text(k,x,y-1,!ok?C.stone:own?'#a7f070':C.mist);
-      if(pr){coin(0,x+kw,y-1);text(n,x+kw+6,y-1,ok?C.gold:C.stone)}else text(n,x,y-1,C.gold)}
+      if(pr){coin(m.t,x+kw,y-1);text(n,x+kw+6,y-1,ok?C.gold:C.stone)}else text(n,x,y-1,C.gold)}
   });
 }
 // stat popup for the hero card being pointed at (mouse) or tapped once (touch)
@@ -516,7 +533,7 @@ function drawTip(){ // stats in two columns, then the whole kit with the level t
   const w=252,h=99,x=W-6-w,y=PANEL.y+PANEL.h+2,lv=owned[tip]?n+1:0;
   rr(x,y,w,h,C.ink);rr(x+1,y+1,w-2,h-2,C.gold);rr(x+2,y+2,w-4,h-4,C.night);
   text(HEROES[tip].name.toUpperCase()+(lv?' LEVEL '+lv+'/'+MAX_LEVEL:''),x+6,y+6,C.gold);rect(x+6,y+13,w-12,1,C.slate);
-  const pr=lv?upPrice(tip):price(tip),buy=!lv?(pr?'RECRUIT FOR '+pr:'RECRUIT FOR FREE'):up?'NEXT LEVEL FOR '+pr:'TOP LEVEL';text(buy,x+w-6-tw(buy),y+6,lv?'#a7f070':C.mist);
+  const pr=lv?upPrice(tip):price(tip),buy=!lv?(pr?'RECRUIT FOR '+inWords(pr).toUpperCase():'RECRUIT FOR FREE'):up?'NEXT LEVEL FOR '+inWords(pr).toUpperCase():'TOP LEVEL';text(buy,x+w-6-tw(buy),y+6,lv?'#a7f070':C.mist);
   const num=(v,d=1)=>String(+v.toFixed(d));
   [['HP',s=>s.hp],['MP',s=>s.mp||0],['DAMAGE',s=>s.dmg],['AGILITY',s=>s.agi],['ATK SPEED',s=>1/s.cd,2,'/S'],['CRIT',s=>s.crit*100,1,'%']].filter(([k])=>k!=='MP'||st.mp)
     .forEach(([k,f,d,unit=''],j)=>{const cx=x+6+(j%2)*124,ty=y+17+(j>>1)*8,t=num(f(st),d)+unit;text(k,cx,ty,C.mist);text(t,cx+84-tw(t),ty,WH);
@@ -695,12 +712,12 @@ const abilities=(i,n=ups[i]||0)=>unlocked(i,n).filter(S=>!S.passive),passives=(i
 const WAVES_PER_ROUND=3,VMAX=100,VY=H-VILL,FAST=10,MAX_ROUND=30; // rounds capped at 30 for testing. FAST: speed-up once one side is wiped out
 // boss every 10th round, mini boss on the middle rounds (5, 15, 25). They join the last wave of their round.
 const BOSSES={
-  5:{name:'OGRE',tag:'MINI BOSS',img:sprite({k:C.ink,g:'#38b764',y:C.gold,o:'#7a8a4a',w:'#f4f4f4',b:'#73464c'},OGRE_MAP),hp:12,dmg:3,spd:9,range:12,r:8,drop:30},
-  10:{name:'GOBLIN KING',tag:'BOSS',img:sprite({k:C.ink,g:'#38b764',y:C.gold,w:'#f4f4f4',p:'#8a46b8',r:'#b13e53'},KING_MAP),hp:18,dmg:3,spd:10,range:12,r:8,drop:100},
-  15:{name:'TROLL GOBLIN',down:'TROLL GOBLIN',tag:'MINI BOSS',img:sprite({k:C.ink,g:'#38b764',b:'#b13e53',t:'#9a86b8',n:'#beadd6',y:C.gold,w:'#f4f4f4',l:'#73464c'},TROLL_GOBLIN_MAP),hp:40,dmg:6,spd:9,range:13,r:9,drop:40},
-  20:{name:'TROLL KING',down:'TROLL KING',tag:'BOSS',img:sprite({k:C.ink,g:'#7d9cc4',n:'#a9c1de',h:'#d9dde8',y:C.gold,e:'#e5484d',w:'#f4f4f4',p:'#8a46b8',r:'#b13e53'},TROLL_KING_MAP),hp:55,dmg:7,spd:9,range:14,r:11,drop:120},
-  25:{name:'ORC RIDER',down:'ORC RIDER',tag:'MINI BOSS',img:sprite({...ORC_COLORS,g:'#6f8f3a',h:'#b13e53',f:'#566c86',n:'#94b0c2',e:'#ff5a5f'},ORC_RIDER_MAP),hp:105,dmg:6,cd:.7,spd:20,range:14,r:11,drop:60}, // two axes: hits often, and the wolf is fast
-  30:{name:'ORC CHIEFTAIN',down:'CHIEFTAIN',tag:'BOSS',img:sprite({...ORC_COLORS,g:'#6f8f3a',h:'#c8793c',f:'#8a5a3c',r:'#b13e53',e:'#ff5a5f'},ORC_CHIEFTAIN_MAP),hp:180,dmg:14,cd:1.6,spd:10,range:17,r:13,drop:160}}; // one big axe: slow, heavy hits
+  5:{name:'OGRE',tag:'MINI BOSS',img:sprite({k:C.ink,g:'#38b764',y:C.gold,o:'#7a8a4a',w:'#f4f4f4',b:'#73464c'},OGRE_MAP),hp:10,dmg:2.5,spd:9,range:12,r:8,drop:30},
+  10:{name:'GOBLIN KING',tag:'BOSS',img:sprite({k:C.ink,g:'#38b764',y:C.gold,w:'#f4f4f4',p:'#8a46b8',r:'#b13e53'},KING_MAP),hp:14,dmg:2.5,spd:10,range:12,r:8,drop:100},
+  15:{name:'TROLL GOBLIN',down:'TROLL GOBLIN',tag:'MINI BOSS',img:sprite({k:C.ink,g:'#38b764',b:'#b13e53',t:'#9a86b8',n:'#beadd6',y:C.gold,w:'#f4f4f4',l:'#73464c'},TROLL_GOBLIN_MAP),hp:20,dmg:3,spd:9,range:13,r:9,drop:40},
+  20:{name:'TROLL KING',down:'TROLL KING',tag:'BOSS',img:sprite({k:C.ink,g:'#7d9cc4',n:'#a9c1de',h:'#d9dde8',y:C.gold,e:'#e5484d',w:'#f4f4f4',p:'#8a46b8',r:'#b13e53'},TROLL_KING_MAP),hp:24,dmg:3.2,spd:9,range:14,r:11,drop:120},
+  25:{name:'ORC RIDER',down:'ORC RIDER',tag:'MINI BOSS',img:sprite({...ORC_COLORS,g:'#6f8f3a',h:'#b13e53',f:'#566c86',n:'#94b0c2',e:'#ff5a5f'},ORC_RIDER_MAP),hp:55,dmg:3.2,cd:.7,spd:20,range:14,r:11,drop:60}, // two axes: hits often, and the wolf is fast
+  30:{name:'ORC CHIEFTAIN',down:'CHIEFTAIN',tag:'BOSS',img:sprite({...ORC_COLORS,g:'#6f8f3a',h:'#c8793c',f:'#8a5a3c',r:'#b13e53',e:'#ff5a5f'},ORC_CHIEFTAIN_MAP),hp:48,dmg:4,cd:1.6,spd:10,range:17,r:13,drop:160}}; // one big axe: slow, heavy hits
 let fastFwd=false;
 const HERO_PACE=.92; // walking speed of every hero towards the enemies, on top of agility; attack speed and the walk home are not affected
 const FOE_PACE=1.32; // walking speed of every enemy and boss, on top of its own spd; attacks are not affected
@@ -723,8 +740,8 @@ function waveFoes(w){
   if(round>=TROLL_ROUND)return{goblin:6+more(TROLL_ROUND,3),troll:3+more(TROLL_ROUND,3)};
   return{goblin:4+Math.floor((round-1)*.7)+w-1};
 }
-const foeStats=()=>{const m=1+.08*(round-1);return{hp:Math.round(20*m),dmg:Math.round(4*m),cd:1,range:10,spd:14}};
-const dropValue=()=>2+Math.floor((round-1)/2);
+const foeStats=()=>{const m=paced(PACE.strength,round);return{hp:Math.round(20*m),dmg:Math.round(4*m),cd:1,range:10,spd:14}};
+const dropValue=()=>Math.round(paced(PACE.coin,round));
 let regroup=false; // between waves, surviving heroes walk back to their squares
 let phase='idle',round=1,wave=0,campHp=VMAX,units=[],foes=[],shots=[],zones=[],fx=[],spawnQ=0,queue=[],spawnT=0,waveT=0,banner=null,T=0;
 const STB={x:W-8-35,y:ZT-15,w:35,h:11},AUB={x:STB.x-4-39,y:STB.y,w:39,h:STB.h}; // START button, and the auto-battle switch left of it
@@ -957,11 +974,11 @@ function popup(t,c,x,y,{life,by=null,name=false,v=0}){
 function coinPopup(v,x,y){ // coins dropped close together at about the same time are added up in one pop-up
   const f=fx.find(f=>f.type==='pop'&&f.v&&f.max-f.life<.35&&Math.hypot(f.x+popW(f)/2-x,popY(f)-y)<28);
   if(f){fx=fx.filter(o=>o!==f);v+=f.v;x=f.x+popW(f)/2;y=popY(f)}
-  popup('+'+v,TIERS[0].h,x,y,{life:1,v});
+  const m=brief(v);popup('+'+m.s,TIERS[m.t].h,x,y,{life:1,v});
 }
 function drawPops(){
   for(const f of fx)if(f.type==='pop'){const y=Math.round(popY(f));ctx.globalAlpha=.7;rect(f.x,y,popW(f),POP_H,C.ink);ctx.globalAlpha=1; // dark backing: readable on any ground
-    if(f.v)coin(0,f.x+1,y+1);text(f.t,f.x+(f.v?7:1),y+1,f.c)}
+    if(f.v)coin(brief(f.v).t,f.x+1,y+1);text(f.t,f.x+(f.v?7:1),y+1,f.c)}
 }
 const reaches=(u,f,range)=>dist(u,f)<=range+(f.r||4)-4;
 // Casts one of u's abilities at t, unless it still rests from the last one. Casters and healers follow their PLAN. Everyone else uses the big
@@ -1417,7 +1434,7 @@ function endRound(win){
 function update(dt){
   // all heroes down: run the rest of the round at FAST speed so it ends quickly
   // FAST is the total speed, not a factor on top of the game speed
-  const real=dt/speed; // time as the player feels it
+  const real=dt/Math.min(speed,SPEED); // time as the player feels it. Above the normal speed (testing) the walks and pauses speed up as well
   fastFwd=phase==='battle'&&!regroup&&!units.some(u=>!u.dead);if(fastFwd)dt*=Math.max(1,FAST/speed);
   if(phase!=='battle'||regroup)dt=real; // only the fighting is sped up: walking home is already FAST, and the pause between rounds leaves time to move heroes
   T+=dt;if(banner&&(banner.life-=real)<=0)banner=null;
@@ -1814,7 +1831,7 @@ function drawBanner(){
 const SAVE_KEY='pixel-defense-save',SAVE_V=1,SID=Math.random().toString(36).slice(2); // SID: this open page
 let seen=Date.now(); // last moment the game was running here; hidden pages stand still
 let mark=0,playedFor=0,elsewhere=false; // mark: how recent the save we continued from is. playedFor: time played here since then. elsewhere: another open page took over the game
-const state=()=>({v:SAVE_V,sid:SID,at:seen,cols:COLS,cap:MAX_ROUND,copper,round,best,auto,ups:Object.fromEntries(HEROES.map((h,i)=>[h.id,ups[i]])),
+const state=()=>({v:SAVE_V,pace:1,sid:SID,at:seen,cols:COLS,cap:MAX_ROUND,copper,round,best,auto,ups:Object.fromEntries(HEROES.map((h,i)=>[h.id,ups[i]])),
   squares:[...grid,...bench].map((q,k)=>({k,who:q.hero==null?null:HEROES[q.hero].id,paid:q.paid||0}))}); // k from MAX up: resting at the camp
 const whole=(v,min,max=Infinity)=>Number.isFinite(v)?Math.min(max,Math.max(min,Math.floor(v))):min;
 let paidBack=0; // copper the last load() gave back for squares and units that are no longer in the game
@@ -1839,6 +1856,9 @@ function load(d){ // puts a save into the game; anything missing or unknown fall
   copper+=paidBack;
   ups=ups.map((n,i)=>owned[i]?n:0);boughtAny=owned.some(Boolean);
   best=whole(d.best,0,MAX_ROUND);round=whole(d.round,1,MAX_ROUND);if(round===(whole(d.cap,0)||20)&&best===round&&round<MAX_ROUND)round++; // it had beaten the last round there was (saves without a cap are from when that was 20): go on to the new ones
+  if(!d.pace){ // from when all 30 rounds took ten minutes: heroes, levels and money stay, and the team goes on from the round it can hold now
+    const l=ups.filter((_,i)=>owned[i]).map(n=>n+1).sort((a,b)=>b-a).slice(0,MAX),avg=l.reduce((a,b)=>a+b,0)/MAX;
+    while(best>0&&paced(PACE.fits,best)>avg)best--;round=Math.min(round,best+1)}
   seen=mark=whole(d.at,0);playedFor=0;gift=null;
   phase='idle';regroup=false;units=[];foes=[];shots=[];zones=[];fx=[];banner=null;campHp=VMAX;sel=-1;drag=null;setAuto(!!d.auto);
   msg.textContent=paidBack?PAID_BACK():'Welcome back. Round '+round+' is ready.';return true;
@@ -1874,15 +1894,16 @@ function drawElsewhere(){
   ['PLAYING IN ANOTHER WINDOW','TAP TO PLAY HERE'].forEach((t,i)=>text(t,(W-tw(t))>>1,190+i*12,i?C.gold:C.mist));
 }
 function clockIn(){if(elsewhere)return;const now=Date.now(),gap=now-seen;seen=now;if(gap<1000)playedFor+=Math.max(0,gap);else if(gap>=AWAY_MIN)welcome(gap)}
-// ---- offline earnings: copper for the time the game was closed or hidden. Placeholder numbers ----
-// Every AWAY_ROUND of time away pays what the enemies of the highest cleared round drop (bosses not counted), up to AWAY_MAX of time.
-const AWAY_MIN=60e3,AWAY_ROUND=15*60e3,AWAY_MAX=8*3600e3;
+// ---- offline earnings: copper for the time the game was closed or hidden ----
+// The team keeps replaying the highest cleared round (bosses not counted) and earns PACE.away of what it would with the game open. Only
+// playing beats new rounds.
+const AWAY_MIN=60e3,AWAY_MAX=PACE.awayMax*3600e3;
 let gift=null; // the welcome-back summary on screen, until it is tapped
 function roundPay(r){const now=round;round=Math.max(1,r);let v=0;for(let w=1;w<=WAVES_PER_ROUND;w++)for(const[kind,n]of Object.entries(waveFoes(w)))v+=n*FOES[kind].drop;v*=dropValue();round=now;return v}
 function welcome(ms){
   if(!grid.some(q=>q.hero!=null))return; // nobody on the squares to earn anything
-  const v=Math.floor(roundPay(best)*Math.min(ms,AWAY_MAX)/AWAY_ROUND);if(v<1)return;
-  copper+=v;gift={v,ms};say(paidBack?PAID_BACK():'Welcome back. Your team earned '+v+' copper.');save();
+  const v=Math.floor(roundPay(best)*PACE.away*Math.min(ms,AWAY_MAX)/(PACE.round*1000));if(v<1)return;
+  copper+=v;gift={v,ms};say(paidBack?PAID_BACK():'Welcome back. Your team earned '+inWords(v,false)+'.');save();
 }
 const GIFT={x:(W-150)>>1,y:166,w:150,h:62};
 function drawGift(){
@@ -1891,7 +1912,7 @@ function drawGift(){
   rr(b.x,b.y,b.w,b.h,C.ink);rr(b.x+1,b.y+1,b.w-2,b.h-2,C.gold);rr(b.x+2,b.y+2,b.w-4,b.h-4,C.night);
   mid('WELCOME BACK',b.y+8,C.gold,2);
   mid('AWAY '+(d?d+'D ':'')+(h?h+'H ':'')+m%60+'M'+(gift.ms>AWAY_MAX?' - PAID FOR '+AWAY_MAX/3600e3+'H':''),b.y+25,C.mist);
-  const t='+'+gift.v,x=(W-tw(t)*2-12)>>1;coin(0,x,b.y+37);text(t,x+9,b.y+35,TIERS[0].h,2);
+  const won=brief(gift.v),t='+'+won.s,x=(W-tw(t)*2-12)>>1;coin(won.t,x,b.y+37);text(t,x+9,b.y+35,TIERS[won.t].h,2);
   mid('TAP TO CLOSE',b.y+51,C.stone);
 }
 let last=performance.now();
@@ -1914,7 +1935,7 @@ cv.addEventListener('pointerdown',e=>{
   if(elsewhere){resume();return}
   if(gift){gift=null;return}
   const p=pos(e),card=cardAt(p),peek=e.pointerType==='touch'&&card>=0&&card!==tip;tip=card;
-  if(peek){msg.textContent=HEROES[card].name+(owned[card]?(ups[card]<MAX_UPS?': tap again for the next level, '+upPrice(card)+' copper.':' is at the top level.'):': tap again to recruit for '+(price(card)?price(card)+' copper.':'free.'));return} // no hover on touch: first tap shows stats
+  if(peek){msg.textContent=HEROES[card].name+(owned[card]?(ups[card]<MAX_UPS?': tap again for the next level, '+inWords(upPrice(card))+'.':' is at the top level.'):': tap again to recruit for '+(price(card)?inWords(price(card))+'.':'free.'));return} // no hover on touch: first tap shows stats
   if(uiClick(p))return;const k=placeAt(p);
   if(sel>=MAX&&k>=0&&k<MAX){movePlace(sel,k);return} // a hero at the camp was tapped before: it goes to this square
   if(k<0){sel=-1;info();return}
@@ -1949,6 +1970,7 @@ $('aut').onclick=()=>setAuto(!auto);
 toggle('god',()=>{noDamage=!noDamage;say(noDamage?'Heroes and the camp take no damage.':'Damage is back to normal.');return noDamage});
 $('spd').value=speed;
 $('spd').onchange=()=>{speed=+$('spd').value};
+for(const h of[1,8])$('skip'+h).onclick=()=>{if(!gift)welcome(h*3600e3)}; // pays what that much time away would
 $('winR').onclick=()=>{if(fighting())endRound(true)};
 $('losR').onclick=()=>{if(fighting())endRound(false)};
 $('killW').onclick=()=>{if(fighting()){spawnQ=0;foes.forEach(f=>hurt(f,f.hp))}}; // killed enemies still drop their coins
