@@ -501,7 +501,7 @@ function sep(list){for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++
   const m=(a.r||4)+(b.r||4);if(d<m&&d>0){const push=(m-d)/2,nx=(a.x-b.x)/d,ny=(a.y-b.y)/d;a.x+=nx*push;a.y+=ny*push;b.x-=nx*push;b.y-=ny*push}else if(d===0){a.x+=.5}}}
 function endRound(win){
   foes=[];shots=[];zones=[];phase='return';
-  for(const u of units){if(u.dead){const h=home(u.k);u.dead=false;u.x=h.x;u.y=h.y}u.hp=u.maxhp;u.mp=u.maxmp;u.shield=0;u.anim=0;u.face=null}
+  for(const u of units){if(u.dead){const h=home(u.k);u.dead=false;u.x=h.x;u.y=h.y}u.hp=u.maxhp;u.mp=u.maxmp;u.shield=0;u.anim=0;u.hit=0;u.face=null}
   banner=win?{t:'ROUND CLEAR',life:1.8,win}:{t:'REGROUP',life:1.8};
   if(win)best=Math.max(best,round);
   if(win&&round>=MAX_ROUND){banner={t:'VICTORY',life:2.2,win:true};msg.textContent='You beat round '+MAX_ROUND+', the cap for now. You can replay it.'}
@@ -519,7 +519,7 @@ function update(dt){
   fx=fx.filter(f=>(f.life-=dt)>0);
   if(phase==='battle')for(const u of units)if(!u.dead){u.mp=Math.min(u.maxmp,u.mp+MP_REGEN*dt);if(u.shield>0&&(u.shieldT-=dt)<=0)u.shield=0}
   if(phase==='battle'&&regroup){
-    let all=true;for(const u of units)if(!u.dead){u.anim=0;u.face=null;const h=home(u.k);if(!moveTo(u,h.x,h.y,dt,FAST))all=false}
+    let all=true;for(const u of units)if(!u.dead){u.anim=0;u.hit=0;u.face=null;const h=home(u.k);if(!moveTo(u,h.x,h.y,dt,FAST))all=false}
     if(all&&(waveT+=dt)>.5)nextWave();
   }else if(phase==='battle'){
     if(spawnQ>0&&(spawnT-=dt)<=0){const troll=Math.random()<trollQ/spawnQ;if(troll)trollQ--;spawnFoe(troll);spawnQ--;spawnT=.7}
@@ -556,7 +556,18 @@ function update(dt){
     if(all&&!banner){phase='idle';units=[];villageHp=VMAX;msg.textContent='Round '+round+' ready. Press START when you are.'}
   }else if(auto&&!drag&&grid.some(q=>q&&q.hero!=null)){if((autoT+=dt)>1){autoT=0;startRound(true)}}
 }
-function hpBar(o,y,col){if(o.hp>=o.maxhp)return;rect(Math.round(o.x)-5,y,10,2,C.ink);rect(Math.round(o.x)-5,y,Math.max(1,Math.ceil(10*o.hp/o.maxhp)),2,col)}
+// Health bar over anyone below full health, never at full. The lost part is dark red, and at least one pixel of it always shows.
+const isHurt=o=>o.hp<o.maxhp-.01;
+function hpBar(o,y,col){
+  if(!isHurt(o))return;
+  const x=Math.round(o.x)-6;y=Math.max(BAR+1,y); // stay below the top bar
+  rect(x,y,12,4,C.ink);rect(x+1,y+1,10,2,'#6b2737');rect(x+1,y+1,Math.max(1,Math.min(9,Math.round(10*o.hp/o.maxhp))),2,col);
+}
+function drawBars(){ // drawn last, so nobody standing in front and no ability text hides a bar
+  for(const f of foes)if(!f.dead&&!f.boss)hpBar(f,Math.round(f.y)-(f.img.height>>1)-5,'#e5484d'); // bosses have their bar at the top of the screen
+  for(const u of units)if(!u.dead){const x=Math.round(u.x),y=Math.round(u.y);
+    hpBar(u,y-(u.maxmp?16:14),'#38b764');if(u.maxmp){rect(x-6,y-12,12,2,C.ink);rect(x-5,y-12,Math.floor(10*u.mp/u.maxmp),1,'#41a6f6')}} // mana sits under health
+}
 const LV={rain:'#a7f070',holy:'#ffcd75',ice:'#73eff7'};
 // steady pseudo-random 0..1 for effect pixels
 const rnd2=n=>{const v=Math.sin(n*127.1)*43758.5453;return v-Math.floor(v)};
@@ -573,7 +584,7 @@ function drawZone(z,over){ // ground part under the fighters, falling part over 
 }
 function drawBattle(){
   for(const z of zones)drawZone(z,false);
-  for(const f of foes)if(!f.dead){const x=Math.round(f.x),y=Math.round(f.y),w=f.img.width,h=f.img.height,hw=w>>1,hh=h>>1;rect(x-hw+2,y+hh-1,w-4,2,'#171a2a');ctx.drawImage(f.img,x-hw,y-hh);if(!f.boss)hpBar(f,y-hh-3,'#e5484d');
+  for(const f of foes)if(!f.dead){const x=Math.round(f.x),y=Math.round(f.y),w=f.img.width,h=f.img.height,hw=w>>1,hh=h>>1;rect(x-hw+2,y+hh-1,w-4,2,'#171a2a');ctx.drawImage(f.img,x-hw,y-hh);
     if(f.weakT>0){rect(x+hw,y-hh,3,1,'#ff9d4d');rect(x+hw+1,y-hh-2,1,4,'#ff9d4d')} // defenses lowered: small arrow pointing down
     if(f.slowT>0){rect(x-hw+1,y+hh-2,3,2,'#c9f0ff');rect(x+hw-3,y+hh-2,3,2,'#c9f0ff')}} // slowed: ice at the feet
   for(const u of units)if(!u.dead){
@@ -583,7 +594,6 @@ function drawBattle(){
     const x=Math.round(u.x),y=Math.round(u.y);rect(x-5,y+5,10,2,'#171a2a');
     if(!(u.hit>0&&Math.floor(T*40)%2))drawHero(u.hero,x-7+ox,y-9+oy);          // blink when hit
     if(u.shield>0)for(let a=0;a<16;a++)rect(Math.round(u.x+Math.cos(a/8*Math.PI)*10),Math.round(u.y-2+Math.sin(a/8*Math.PI)*10),1,1,C.gold); // shield bubble
-    hpBar(u,y-14,'#38b764');if(u.maxmp){rect(x-5,y-12,10,2,C.ink);rect(x-5,y-12,Math.floor(10*u.mp/u.maxmp),1,'#41a6f6')}   // mana sits under health
   }
   for(const z of zones)drawZone(z,true);
   for(const sh of shots){const x=Math.round(sh.x),y=Math.round(sh.y);
@@ -606,6 +616,7 @@ function drawBattle(){
     else if(f.type==='slash'){for(let i=0;i<=14*Math.min(1,k*2);i++){const a=f.a-1.4+i*.2;for(const q of[f.r-2,f.r])rect(Math.round(f.x+Math.cos(a)*q),Math.round(f.y+Math.sin(a)*q),2,2,WH)}}
     else if(f.type==='slam'){const r=Math.round(3+k*9);for(const[a,b]of[[1,1],[1,-1],[-1,1],[-1,-1]])for(let i=0;i<3;i++)rect(Math.round(f.x)+a*(r-i),Math.round(f.y)+b*(r-i),2,2,'#e5484d')}
     else rect(Math.round(f.x)-2,f.y,4,2,'#e5484d')}
+  drawBars();
 }
 function drawHud(){
   rect(0,0,W,BAR,'#000');
