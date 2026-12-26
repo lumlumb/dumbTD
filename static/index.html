@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Pixel Defense</title>
-<meta name="claude:search" content="A minimal pixel-art idle tower defense game in portrait view. Recruit pixel heroes from a shop sorted by job (tanks, melee, physical ranged, casters, healers), raise their level by buying them again to unlock new abilities and passives, send up to eight of them out from squares above a camp with a campfire, a tent, a wagon and two big yellow riding birds while the others rest at the campfire, swap them at any time, then press Start: heroes march up the field to fight waves of goblins, joined later by trolls and orcs, that drop copper coins. There is no way to lose: when the camp is overrun the heroes fall back one round, and nothing is taken away. An auto switch starts the rounds by itself, progress is saved, and the team earns copper while the game is closed.">
+<meta name="claude:search" content="A minimal pixel-art idle tower defense game in portrait view. Recruit pixel heroes from a shop sorted by job (tanks, melee, ranged, casters, healers), raise their level by buying them again to unlock new abilities and passives, send up to eight of them out from squares above a camp with a campfire, a tent, a wagon and two big yellow riding birds while the others rest at the campfire, swap them at any time, then press Start: heroes march up the field to fight waves of goblins, joined later by trolls and orcs, that drop copper coins. There is no way to lose: when the camp is overrun the heroes fall back one round, and nothing is taken away. An auto switch starts the rounds by itself, progress is saved, and the team earns copper while the game is closed.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#e8eaf0;--fg:#1a1c2c;--mut:#566c86;--btn:#fff;--bd:#566c86;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -334,7 +334,7 @@ HEROES.push(
     O(2,7,8,5,'#fff3dc');P(3,8,1,1,'#ff6f91');P(5,10,2,1,'#41c7e8');P(8,9,1,1,'#7ed957');P(3,11,1,1,C.gold);P(5,7,2,1,'#7f6df2');P(10,8,2,1,SK); // smock with paint on it
     P(3,12,2,1,WOOD);P(7,12,2,1,WOOD)}});
 // The shop has one row per job, in this order. `job` on a hero says which row it is in; a job nobody has yet shows a SOON card.
-const JOBS=[{id:'tank',label:['TANKS']},{id:'melee',label:['MELEE']},{id:'ranged',label:['PHYSICAL','RANGED','DPS']},{id:'caster',label:['CASTERS']},{id:'healer',label:['HEALERS']}];
+const JOBS=[{id:'tank',label:['TANKS']},{id:'melee',label:['MELEE']},{id:'ranged',label:['RANGED']},{id:'caster',label:['CASTERS']},{id:'healer',label:['HEALERS']}];
 reset();
 function drawHero(i,x,y,out=false){const P=(dx,dy,w,h,c)=>rect(x+dx,y+dy,w,h,c),O=(dx,dy,w,h,c)=>{P(dx-1,dy-1,w+2,h+2,C.ink);P(dx,dy,w,h,c)};HEROES[i].draw(P,O,out)}
 // 13x13 pixel goblin. k=outline g=skin y=eyes (ringed in black) b=tunic
