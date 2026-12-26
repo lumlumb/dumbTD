@@ -80,7 +80,7 @@ const bg=document.createElement('canvas');bg.width=W;bg.height=H;
 const SK='#f0c9a0',WOOD='#73464c',STEEL='#94b0c2',DSTEEL='#566c86',WH='#f4f4f4',HAIR='#7a1f2e',SHINE='#a8324a';
 // id is what saves use to find a hero or unit: never change or reuse one. Names, tags and the order can change freely.
 const HEROES=[
-  {name:'Axe warrior',tag:'AXE',id:'axe',cost:0,draw:(P,O)=>{
+  {name:'Barbarian',tag:'BARBARIAN',id:'axe',cost:0,draw:(P,O)=>{
     O(11,5,1,8,WOOD);O(9,1,4,4,WH);P(9,4,4,1,STEEL);               // big axe
     O(2,1,6,5,SK);P(2,1,6,2,'#b13e53');P(2,3,1,3,'#b13e53');P(7,3,1,3,'#b13e53');P(3,4,1,1,C.ink);P(6,4,1,1,C.ink);
     O(2,7,6,3,DSTEEL);P(3,7,4,1,STEEL);P(2,9,6,1,WOOD);P(8,8,3,2,SK);
@@ -103,7 +103,7 @@ const HEROES=[
     O(3,9,8,4,'#3b5dc9');P(3,12,8,1,'#2a3f8f');P(6,9,2,1,C.gold);
     P(5,0,4,2,C.ink);P(4,2,6,1,C.ink);P(3,3,8,1,C.ink);P(2,4,10,1,C.ink);                 // hat outline
     P(6,1,2,1,'#8a46b8');P(5,2,4,1,'#8a46b8');P(4,3,6,1,'#8a46b8');P(3,4,8,1,'#8a46b8')}},   // hat
-  {name:'Dark knight',tag:'KNIGHT',id:'darkknight',cost:200,draw:(P,O)=>{
+  {name:'Dark Knight',tag:'DARK KNIGHT',id:'darkknight',cost:200,draw:(P,O)=>{
     O(10,1,3,8,'#c2c3c7');P(11,2,1,6,'#8a8f9e');O(9,9,4,1,'#8a1c2b');O(10,10,2,2,'#2a2f45');       // massive greatsword
     O(2,7,6,3,'#3a3f5c');P(3,7,4,1,'#566c86');P(2,9,6,1,'#8a1c2b');O(8,7,1,2,'#8a1c2b');                       // black armor, red trim
     O(0,3,2,8,HAIR);O(2,1,6,5,SK);P(1,2,1,9,HAIR);P(0,10,1,1,C.ink);                                          // long dark red hair, down past her waist
@@ -191,7 +191,7 @@ function buySlot(k){
 }
 const ZT=Math.min(...spots.map(c=>c.y))-8;
 const SB={x:W-6-31,y:5,w:31,h:17};
-const CW=32,CH=33,CG=3,PAD=5,HEAD=11;
+const CW=39,CH=39,CG=3,PAD=5,HEAD=11;
 const ROWH=HEAD+CH+2,UNIT_SLOTS=5;
 const PANEL={y:BAR+4,w:HEROES.length*CW+(HEROES.length-1)*CG+PAD*2,h:ROWH*2+PAD-2};PANEL.x=W-6-PANEL.w;
 const cardRect=(i,row=0)=>({x:PANEL.x+PAD+i*(CW+CG),y:PANEL.y+HEAD+row*ROWH,w:CW,h:CH});
@@ -256,6 +256,8 @@ function drawShopButton(){
   rr(b.x,b.y,b.w,b.h,C.ink);rr(b.x+1,b.y+1,b.w-2,b.h-2,open?C.gold:C.stone);rr(b.x+2,b.y+2,b.w-4,b.h-4,C.night);
   text('SHOP',b.x+8,b.y+6,open?C.gold:C.mist);
 }
+// name on a shop card, centred; a two-word name takes two lines
+function cardName(t,r,c){const l=t.split(' ');l.forEach((w,j)=>text(w,r.x+((r.w-tw(w))>>1),r.y+(l.length>1?19:22)+j*6,c))}
 function drawShop(){
   if(!shopOpen)return;
   const P=PANEL;rr(P.x,P.y,P.w,P.h,C.ink);rr(P.x+1,P.y+1,P.w-2,P.h-2,C.stone);rr(P.x+2,P.y+2,P.w-4,P.h-4,C.night);
@@ -264,8 +266,8 @@ function drawShop(){
     const r=cardRect(i),own=owned[i],full=own&&ups[i]>=MAX_UPS,pr=own?upPrice(i):price(i),ok=full||copper>=pr;
     rr(r.x,r.y,r.w,r.h,ok?C.stone:C.dot);rr(r.x+1,r.y+1,r.w-2,r.h-2,C.slate);
     drawHero(i,r.x+(own?3:(r.w-14)>>1),r.y+3);if(own){const t='+'+ups[i];text(t,r.x+r.w-2-tw(t),r.y+3,'#a7f070')}
-    text(h.tag,r.x+((r.w-tw(h.tag))>>1),r.y+19,ok?WH:C.stone);
-    const y=r.y+26;
+    cardName(h.tag,r,ok?WH:C.stone);
+    const y=r.y+33;
     if(full)text('MAX',r.x+((r.w-11)>>1),y-1,C.gold);
     else{const n=pr?String(pr):'FREE',w=pr?6+tw(n):tw(n),x=r.x+((r.w-w)>>1);
       if(pr){coin(0,x,y-1);text(n,x+6,y-1,ok?C.gold:C.stone)}else text(n,x,y-1,C.gold)}
@@ -275,10 +277,10 @@ function drawShop(){
     const i=HEROES.length+j,r=cardRect(j,1),n=unitCount(i),pr=unitPrice(i),ok=copper>=pr,t=String(pr);
     rr(r.x,r.y,r.w,r.h,ok?C.stone:C.dot);rr(r.x+1,r.y+1,r.w-2,r.h-2,C.slate);
     drawHero(i,r.x+(n?3:(r.w-14)>>1),r.y+3);if(n){const t='X'+n;text(t,r.x+r.w-2-tw(t),r.y+3,'#a7f070')}
-    text(u.tag,r.x+((r.w-tw(u.tag))>>1),r.y+19,ok?WH:C.stone);
-    const x=r.x+((r.w-6-tw(t))>>1);coin(0,x,r.y+25);text(t,x+6,r.y+25,ok?C.gold:C.stone)});
+    cardName(u.tag,r,ok?WH:C.stone);
+    const x=r.x+((r.w-6-tw(t))>>1);coin(0,x,r.y+32);text(t,x+6,r.y+32,ok?C.gold:C.stone)});
   for(let i=UNITS.length;i<UNIT_SLOTS;i++){const r=cardRect(i,1);rr(r.x,r.y,r.w,r.h,C.dot);rr(r.x+1,r.y+1,r.w-2,r.h-2,C.night);
-    text('?',r.x+((r.w-5)>>1),r.y+6,C.slate,2);text('SOON',r.x+((r.w-15)>>1),r.y+23,C.stone)}
+    text('?',r.x+((r.w-5)>>1),r.y+9,C.slate,2);text('SOON',r.x+((r.w-15)>>1),r.y+27,C.stone)}
 }
 // stat popup for the hero or unit card being pointed at (mouse) or tapped once (touch)
 let tip=-1; // KINDS index
@@ -305,7 +307,7 @@ function drawTip(){
 // mp = mana pool: full at the start of a round, refills by MP_REGEN a second and is spent on the hero's abilities or a healer's heals.
 const CRIT_MULT=2;
 const STATS=[
-  {role:'melee', hp:60,mp:30, dmg:12,cd:.9, range:11,agi:30,crit:.1},                       // axe warrior: hard hitter
+  {role:'melee', hp:60,mp:30, dmg:12,cd:.9, range:11,agi:30,crit:.1},                       // barbarian: hard hitter
   {role:'melee', hp:110,mp:40,dmg:6, cd:.8, range:11,agi:24,crit:.05},                       // paladin: tank
   {role:'ranged',hp:35,mp:30, dmg:7, cd:.7, range:95,agi:28,shot:'arrow',crit:.2},             // elf archer
   {role:'ranged',hp:30,mp:50, dmg:6, cd:1.4,range:80,agi:26,shot:'orb',splash:14,crit:.1},     // mage: area damage
@@ -326,7 +328,7 @@ function heroStats(i,n=ups[i]||0){
 // normal attack, taking turns through the ones they have. mult = damage compared to a normal attack. Abilities can crit too.
 // Areas (life) stay on the ground and deal mult every `every` seconds.
 const MP_REGEN=2,ABILITY_AT=[0,30,50],SPELLS=[
-  [{id:'cleave',name:'CLEAVE',cost:15,mult:1.5,reach:22,c:'#f4f4f4'},                       // every enemy in front of the warrior
+  [{id:'cleave',name:'CLEAVE',cost:15,mult:1.5,reach:22,c:'#f4f4f4'},                       // every enemy in front of the barbarian
    {id:'shout',name:'SHOUT',cost:15,radius:45,weak:1.3,time:6,c:'#ff9d4d'},                 // lowers defenses: nearby enemies take more damage
    {id:'whirl',name:'WHIRLWIND',cost:20,mult:1,r:26,life:1.2,every:.4,c:'#f4f4f4'}],        // spins, hitting everything around him
   [{id:'shield',name:'SHIELD',cost:20,part:.2,radius:45,time:6,c:'#ffcd75'},                // self and nearby allies absorb part of the paladin's max HP
