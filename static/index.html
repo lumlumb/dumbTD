@@ -38,7 +38,7 @@ const W=264,H=424,cv=document.getElementById('c'),ctx=cv.getContext('2d'),msg=do
 cv.width=W;cv.height=H;
 const C={ink:'#1a1c2c',night:'#21263d',dot:'#2a3050',slate:'#333c57',stone:'#566c86',mist:'#94b0c2',gold:'#ffcd75'};
 // Grid: 36 fixed spots in the bottom bar. Unlocked squares can sit on any spot and be dragged to any other spot.
-const COLS=12,ROWS=3,MAX=COLS*ROWS,SIZE=18,GAP=3,VILL=44,BOTTOM=52,START=3;
+const COLS=12,ROWS=3,MAX=COLS*ROWS,SIZE=18,GAP=3,VILL=44,BOTTOM=52,START=3,BAR=28; // BAR: height of the black status bar at the top; the field starts below it
 const ORD=[5,6,4,7,3,8,2,9,1,10,0,11],spots=[],ranked=[];
 (function(){
   const w=COLS*SIZE+(COLS-1)*GAP,x0=Math.round((W-w)/2);
@@ -131,17 +131,17 @@ function drawSpot(k){
 }
 const FONT={A:'010101111101101',B:'110101110101110',C:'011100100100011',D:'110101101101110',E:'111100110100111',F:'111100110100100',G:'011100101101011',H:'101101111101101',I:'111010010010111',J:'001001001101010',K:'101101110101101',L:'100100100100111',M:'101111111101101',N:'110101101101101',O:'010101101101010',P:'110101110100100',Q:'010101101111011',R:'110101110101101',S:'011100010001110',T:'111010010010010',U:'101101101101111',V:'101101101101010',W:'101101101111101',X:'101101010101101',Y:'101101010010010',Z:'111001010100111','0':'111101101101111','1':'010110010010111','2':'110001010100111','3':'110001010001110','4':'101101111001001','5':'111100110001110','6':'011100111101111','7':'111001010100100','8':'111101111101111','9':'111101111001110','?':'111001010000010','/':'001001010100100','+':'000010111010000','-':'000000111000000','.':'000000000000010','%':'101001010100101'};
 function text(s,x,y,c,z=1){for(const ch of s){const g=FONT[ch];if(g)for(let i=0;i<15;i++)if(g[i]==='1')rect(x+(i%3)*z,y+(i/3|0)*z,z,z,c);x+=4*z}return x}
-// ---- shop: toggled by the button above the bottom-left of the grid; rows are categories ----
+// ---- shop: toggled by the button at the right end of the top bar, opens downward; rows are categories ----
 let copper=30,shopOpen=false; // all money is stored as copper; 1000 of a tier = 1 of the next
 const TIERS=[{n:'Copper',c:'#c8793c',h:'#e8a46a'},{n:'Silver',c:'#a9b3c1',h:'#f4f4f4'},{n:'Gold',c:'#ffcd75',h:'#fff2c2'},{n:'Platinum',c:'#73eff7',h:'#e6fdff'},{n:'Diamond',c:'#b77dff',h:'#f0e2ff'}];
 function coin(t,x,y){const T=TIERS[t];rect(x+1,y,3,5,C.ink);rect(x,y+1,5,3,C.ink);rect(x+1,y+1,3,3,T.c);rect(x+1,y+1,1,1,T.h)}
 function split(v){const out=[];for(let t=0;t<TIERS.length;t++){const d=t<TIERS.length-1?v%1000:v;out.push(d);v=Math.floor(v/1000)}return out}
-function drawMoney(){
-  const parts=split(copper);let rows=[];for(let t=TIERS.length-1;t>=0;t--)if(parts[t])rows.push(t);if(!rows.length)rows=[0];
-  rows=rows.slice(0,3); // show the three highest tiers you have
-  const lw=Math.max(...rows.map(t=>tw(String(parts[t]))))+8,bx=W-lw-8,bh=rows.length*7+5;
-  rr(bx-1,3,lw+6,bh,C.ink);rr(bx,4,lw+4,bh-2,C.night);
-  rows.forEach((t,j)=>{const s=String(parts[t]),y=7+j*7;coin(t,bx+2,y);text(s,W-6-tw(s),y,TIERS[t].h)});
+function drawMoney(){ // one line in the top bar, highest tier first, ending just left of the SHOP button
+  const parts=split(copper),wide=t=>6+tw(String(parts[t])),gap=5,room=SB.x-6-163; // 163: clear of the round and wave text in the middle
+  let tiers=[];for(let t=TIERS.length-1;t>=0;t--)if(parts[t])tiers.push(t);if(!tiers.length)tiers=[0];
+  tiers=tiers.slice(0,3); // show the three highest tiers you have, fewer if the numbers get too long
+  const total=()=>tiers.reduce((w,t)=>w+wide(t)+gap,-gap);while(tiers.length>1&&total()>room)tiers.pop();
+  let x=SB.x-6-total();for(const t of tiers){coin(t,x,11);text(String(parts[t]),x+6,11,TIERS[t].h);x+=wide(t)+gap}
 }
 const HERO_STEP=25,price=i=>HERO_STEP*owned.filter(Boolean).length; // 1st hero free, then 25, 50, 75... in any order
 const MAX_UPS=50,UP_STEP=5,upPrice=i=>UP_STEP*(ups[i]+1); // rebuying a hero upgrades it: 5, 10, 15... per hero, up to 50 times
@@ -151,10 +151,10 @@ function buySlot(k){
   copper-=c;grid[k]={hero:null};sel=-1;ui();say('New square unlocked for '+c+' copper.'+(count()<MAX?' The next one costs '+slotPrice()+'.':''));
 }
 const ZT=Math.min(...spots.map(c=>c.y))-8;
-const SB={x:8,y:ZT-15,w:27,h:11};
+const SB={x:W-6-31,y:5,w:31,h:17};
 const CW=32,CH=33,CG=3,PAD=5,HEAD=11;
 const ROWH=HEAD+CH+2,UNIT_SLOTS=5;
-const PANEL={x:8,w:HEROES.length*CW+(HEROES.length-1)*CG+PAD*2,h:ROWH*2+PAD-2};PANEL.y=SB.y-4-PANEL.h;
+const PANEL={y:BAR+4,w:HEROES.length*CW+(HEROES.length-1)*CG+PAD*2,h:ROWH*2+PAD-2};PANEL.x=W-6-PANEL.w;
 const cardRect=(i,row=0)=>({x:PANEL.x+PAD+i*(CW+CG),y:PANEL.y+HEAD+row*ROWH,w:CW,h:CH});
 const unitCardAt=p=>shopOpen?[...Array(UNIT_SLOTS).keys()].findIndex(i=>inR(p,cardRect(i,1))):-1;
 const inR=(p,r)=>p.x>=r.x&&p.x<r.x+r.w&&p.y>=r.y&&p.y<r.y+r.h;
@@ -184,11 +184,13 @@ function upgradeHero(i){
   if(copper<c){say('Upgrading the '+n+' costs '+c+' copper.');return}
   copper-=c;ups[i]++;ui();say(n+' is now +'+ups[i]+'. '+(ups[i]<MAX_UPS?'Next: '+upPrice(i)+' copper.':'That is the most.')); // short: a second line would shift the page
 }
-function drawShop(){
+function drawShopButton(){
   const b=SB,open=shopOpen;
   rr(b.x,b.y,b.w,b.h,C.ink);rr(b.x+1,b.y+1,b.w-2,b.h-2,open?C.gold:C.stone);rr(b.x+2,b.y+2,b.w-4,b.h-4,C.night);
-  text('SHOP',b.x+6,b.y+3,open?C.gold:C.mist);
-  if(!open)return;
+  text('SHOP',b.x+8,b.y+6,open?C.gold:C.mist);
+}
+function drawShop(){
+  if(!shopOpen)return;
   const P=PANEL;rr(P.x,P.y,P.w,P.h,C.ink);rr(P.x+1,P.y+1,P.w-2,P.h-2,C.stone);rr(P.x+2,P.y+2,P.w-4,P.h-4,C.night);
   text('HEROES',P.x+PAD,P.y+4,C.mist);
   HEROES.forEach((h,i)=>{
@@ -210,7 +212,7 @@ let tip=-1;
 function drawTip(){
   if(!shopOpen||tip<0)return;
   const n=ups[tip],st=heroStats(tip,n),up=owned[tip]&&n<MAX_UPS?heroStats(tip,n+1):null; // owned heroes also show what the next upgrade adds
-  const r=cardRect(tip),w=106,h=84,x=Math.max(PANEL.x,Math.min(PANEL.x+PANEL.w-w,r.x+((r.w-w)>>1))),y=PANEL.y-h-2;
+  const r=cardRect(tip),w=106,h=84,x=Math.max(PANEL.x,Math.min(PANEL.x+PANEL.w-w,r.x+((r.w-w)>>1))),y=PANEL.y+PANEL.h+2;
   rr(x,y,w,h,C.ink);rr(x+1,y+1,w-2,h-2,C.gold);rr(x+2,y+2,w-4,h-4,C.night);
   text(HEROES[tip].name.toUpperCase()+(n?' +'+n:''),x+6,y+6,C.gold);rect(x+6,y+13,w-12,1,C.slate);
   const num=(v,d=1)=>String(+v.toFixed(d)),vx=x+w-6-(up?24:0);
@@ -273,8 +275,8 @@ function startRound(){
 }
 function nextWave(){regroup=false;wave++;waveT=0;spawnQ=waveSize(wave);spawnT=.6;banner={t:'WAVE '+wave,life:1.1};
   const B=BOSSES[round];if(B&&wave===WAVES_PER_ROUND){spawnBoss(B);spawnT=2.5;banner={t:B.tag,life:1.6,boss:true}}}
-function spawnBoss(B){const st=foeStats(),hp=st.hp*B.hp;foes.push({hp,maxhp:hp,dmg:st.dmg*B.dmg,cd:1.3,range:B.range,spd:B.spd,r:B.r,x:W/2,y:-12,cdT:1,hit:0,dead:false,img:B.img,boss:B.name,drop:B.drop})}
-function spawnFoe(){const st=foeStats();foes.push({...st,maxhp:st.hp,r:4,x:16+Math.random()*(W-32),y:-6,cdT:Math.random()*.5,hit:0,dead:false,img:GOBIMG[Math.floor(Math.random()*GOBIMG.length)]})}
+function spawnBoss(B){const st=foeStats(),hp=st.hp*B.hp;foes.push({hp,maxhp:hp,dmg:st.dmg*B.dmg,cd:1.3,range:B.range,spd:B.spd,r:B.r,x:W/2,y:BAR-12,cdT:1,hit:0,dead:false,img:B.img,boss:B.name,drop:B.drop})}
+function spawnFoe(){const st=foeStats();foes.push({...st,maxhp:st.hp,r:4,x:16+Math.random()*(W-32),y:BAR-6,cdT:Math.random()*.5,hit:0,dead:false,img:GOBIMG[Math.floor(Math.random()*GOBIMG.length)]})}
 function hurt(t,d,crit){if(t.dead||(noDamage&&!t.img))return;if(crit)fx.push({type:'crit',x:t.x,y:t.y,life:.5,max:.5});if(t.shield>0){const a=Math.min(t.shield,d);t.shield-=a;d-=a}t.hp-=d;t.hit=.12;if(t.hp<=0){t.hp=0;t.dead=true;if(t.img)drop(t)}}
 const reaches=(u,f,range)=>dist(u,f)<=range+(f.r||4)-4;
 // Casts u's spell at t if there is mana for it and it is worth casting now. Returns true if it was cast.
@@ -327,7 +329,7 @@ function update(dt){
           if(u.shot)shots.push({x:u.x,y:u.y-4,t,dmg,crit,kind:u.shot,splash:u.splash||0,spd:u.shot==='arrow'?170:110,dx:0,dy:-1});
           else hurt(t,dmg,crit)}}
       else moveTo(u,t.x,t.y,dt);
-      u.x=Math.max(5,Math.min(W-5,u.x));u.y=Math.max(8,u.y);
+      u.x=Math.max(5,Math.min(W-5,u.x));u.y=Math.max(BAR+15,u.y);
     }
     for(const f of liveF){
       f.cdT-=dt;f.hit=Math.max(0,f.hit-dt);
@@ -375,14 +377,15 @@ function drawBattle(){
     else rect(Math.round(f.x)-2,f.y,4,2,'#e5484d')}
 }
 function drawHud(){
+  rect(0,0,W,BAR,'#000');
   text('ROUND '+round+'/'+MAX_ROUND,6,6,C.mist);
-  if(phase==='idle'&&BOSSES[round]){const t=BOSSES[round].tag+' ROUND';text(t,(W-tw(t))>>1,6,'#e5484d')}
+  if(phase==='idle'&&BOSSES[round]){const t=BOSSES[round].tag+' ROUND';text(t,(W-tw(t))>>1,4,'#e5484d')}
   const boss=foes.find(f=>f.boss&&!f.dead);
-  if(boss){const bw=120,bx=(W-bw)>>1;text(boss.boss,(W-tw(boss.boss))>>1,24,'#e5484d');rect(bx,31,bw,5,C.ink);rect(bx+1,32,Math.max(1,Math.round((bw-2)*boss.hp/boss.maxhp)),3,'#e5484d')}
-  const hx=6,hy=14,HEART=['01010','11111','11111','01110','00100'];
+  if(boss){const bw=96,bx=(W-bw)>>1;text(boss.boss,(W-tw(boss.boss))>>1,12,'#e5484d');rect(bx,19,bw,5,C.slate);rect(bx+1,20,Math.max(1,Math.round((bw-2)*boss.hp/boss.maxhp)),3,'#e5484d')}
+  const hx=6,hy=16,HEART=['01010','11111','11111','01110','00100'];
   HEART.forEach((r,j)=>[...r].forEach((c,i)=>{if(c==='1')rect(hx+i,hy+j,1,1,'#e5484d')}));
-  rect(hx+7,hy,42,5,C.ink);const fr=villageHp/VMAX;rect(hx+8,hy+1,Math.round(40*fr),3,fr>.5?'#38b764':fr>.25?C.gold:'#e5484d');
-  if(phase==='battle'){const t='WAVE '+wave+'/'+WAVES_PER_ROUND;text(t,(W-tw(t))>>1,6,C.mist);if(fastFwd&&Math.floor(T*3)%2)text('X'+FAST,(W-tw('X'+FAST))>>1,14,C.gold)}
+  rect(hx+7,hy,42,5,C.slate);const fr=villageHp/VMAX;rect(hx+8,hy+1,Math.round(40*fr),3,fr>.5?'#38b764':fr>.25?C.gold:'#e5484d');
+  if(phase==='battle'){const t='WAVE '+wave+'/'+WAVES_PER_ROUND;text(t,(W-tw(t))>>1,4,C.mist);if(fastFwd&&Math.floor(T*3)%2)text('X'+FAST,((W+tw(t))>>1)+4,4,C.gold)}
   if(paused||speed>1){const t=paused?'PAUSED':'SPEED X'+speed;text(t,W-tw(t)-6,ZT-24,C.gold)}
   const b=STB,on=phase==='idle';
   rr(b.x,b.y,b.w,b.h,C.ink);rr(b.x+1,b.y+1,b.w-2,b.h-2,on?'#38b764':C.slate);rr(b.x+2,b.y+2,b.w-4,b.h-4,C.night);
@@ -394,7 +397,7 @@ let last=performance.now();
 function frame(now=performance.now()){
   const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;if(!paused)for(let i=0;i<speed;i++)update(dt);
   ctx.drawImage(bg,0,0);
-  spots.forEach((_,k)=>drawSpot(k));drawBattle();drawShop();drawHud();drawMoney();drawTip();
+  spots.forEach((_,k)=>drawSpot(k));drawBattle();drawShop();drawHud();drawMoney();drawShopButton();drawTip();
   if(drag&&drag.moved){const sl=grid[drag.from];drawSquare(Math.round(drag.x-SIZE/2),Math.round(drag.y-SIZE/2),C.gold,true,sl&&sl.hero)}
   requestAnimationFrame(frame);
 }
