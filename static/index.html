@@ -14,6 +14,10 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block;touch
 #msg{color:var(--mut);min-height:20px;text-align:center;padding:0 12px}
 .bar{display:flex;gap:8px}
 .bar{flex-wrap:wrap;justify-content:center}
+body{overflow-y:auto;justify-content:safe center}body>*{flex:none}
+#menu{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:100%}#menu[hidden]{display:none}
+#menu .bar{gap:6px}
+button[aria-pressed="true"]{background:#ffcd75;color:#1a1c2c}
 select,input{font:inherit;color:var(--fg);background:var(--btn);border:2px solid var(--bd);border-radius:0;padding:3px 6px}
 input{width:64px}
 button{font:inherit;color:var(--fg);background:var(--btn);border:2px solid var(--bd);border-radius:0;padding:4px 10px;cursor:pointer}
@@ -21,8 +25,14 @@ button:disabled{opacity:.4;cursor:default}
 </style></head><body>
 <canvas id="c" aria-label="Game field"></canvas>
 <div id="msg">Tap a square.</div>
+<button id="adm" aria-controls="menu" aria-expanded="true">Admin menu</button>
+<div id="menu">
 <div class="bar"><button id="addS">+ Slot</button><button id="rst">Reset</button><select id="rnd" aria-label="Round (testing)"><option value="1">Round 1</option><option value="2">Round 2</option><option value="3">Round 3</option><option value="4">Round 4</option><option value="5">Round 5</option><option value="6">Round 6</option><option value="7">Round 7</option><option value="8">Round 8</option><option value="9">Round 9</option><option value="10">Round 10</option></select><button id="goR">Go</button></div>
 <div class="bar" aria-label="Add money (testing)"><input id="amt" type="number" min="1" value="100" aria-label="Amount"><select id="cur"><option value="0">Copper</option><option value="1">Silver</option><option value="2">Gold</option><option value="3">Platinum</option><option value="4">Diamond</option></select><button id="addM">+ Money</button></div>
+<div class="bar" aria-label="Game speed (testing)"><button id="pau" aria-pressed="false">Pause</button><select id="spd" aria-label="Game speed"><option value="1">1x</option><option value="2">2x</option><option value="5">5x</option><option value="10">10x</option></select><button id="aut" aria-pressed="false">Auto</button><button id="god" aria-pressed="false">No damage</button></div>
+<div class="bar" aria-label="Round shortcuts (testing)"><button id="winR">Win</button><button id="losR">Lose</button><button id="killW">Kill wave</button><button id="team">All heroes</button><button id="delH">- Hero</button></div>
+<div class="bar" aria-label="Spawn an enemy (testing)"><select id="foe" aria-label="Enemy"><option value="0">Goblin</option><option value="5">Ogre</option><option value="10">Goblin King</option></select><button id="spn">Spawn</button></div>
+</div>
 <script>
 const W=264,H=424,cv=document.getElementById('c'),ctx=cv.getContext('2d'),msg=document.getElementById('msg');
 cv.width=W;cv.height=H;
@@ -198,6 +208,7 @@ const BOSSES={
   5:{name:'OGRE',tag:'MINI BOSS',img:sprite({k:C.ink,g:'#38b764',y:C.gold,o:'#7a8a4a',w:'#f4f4f4',b:'#73464c'},OGRE_MAP),hp:12,dmg:3,spd:9,range:12,r:8,drop:30},
   10:{name:'GOBLIN KING',tag:'BOSS',img:sprite({k:C.ink,g:'#38b764',y:C.gold,w:'#f4f4f4',p:'#8a46b8',r:'#b13e53'},KING_MAP),hp:18,dmg:3,spd:10,range:12,r:8,drop:100}}; // FAST: speed-up once one side is wiped out
 let fastFwd=false;
+let paused=false,speed=1,auto=false,autoT=0,noDamage=false; // admin menu switches, all off in normal play
 const waveSize=w=>3+Math.floor((round-1)/2)+(w-1);
 const foeStats=()=>{const m=1+.08*(round-1);return{hp:Math.round(20*m),dmg:Math.round(4*m),cd:1,range:10,spd:14}};
 const dropValue=()=>2+Math.floor((round-1)/2);
@@ -220,7 +231,7 @@ function nextWave(){regroup=false;wave++;waveT=0;spawnQ=waveSize(wave);spawnT=.6
   const B=BOSSES[round];if(B&&wave===WAVES_PER_ROUND){spawnBoss(B);spawnT=2.5;banner={t:B.tag,life:1.6,boss:true}}}
 function spawnBoss(B){const st=foeStats(),hp=st.hp*B.hp;foes.push({hp,maxhp:hp,dmg:st.dmg*B.dmg,cd:1.3,range:B.range,spd:B.spd,r:B.r,x:W/2,y:-12,cdT:1,hit:0,dead:false,img:B.img,boss:B.name,drop:B.drop})}
 function spawnFoe(){const st=foeStats();foes.push({...st,maxhp:st.hp,r:4,x:16+Math.random()*(W-32),y:-6,cdT:Math.random()*.5,hit:0,dead:false,img:GOBIMG[Math.floor(Math.random()*GOBIMG.length)]})}
-function hurt(t,d){if(t.dead)return;t.hp-=d;t.hit=.12;if(t.hp<=0){t.hp=0;t.dead=true;if(t.img)drop(t)}}
+function hurt(t,d){if(t.dead||(noDamage&&!t.img))return;t.hp-=d;t.hit=.12;if(t.hp<=0){t.hp=0;t.dead=true;if(t.img)drop(t)}}
 function drop(f){const v=f.drop?f.drop*dropValue():dropValue();if(f.boss)banner={t:f.boss.split(' ').pop()+' DOWN',life:1.2,win:true};copper+=v;fx.push({type:'coin',x:f.x,y:f.y,v,life:.9,max:.9})}
 function sep(list){for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const a=list[i],b=list[j],d=dist(a,b);
   const m=(a.r||4)+(b.r||4);if(d<m&&d>0){const push=(m-d)/2,nx=(a.x-b.x)/d,ny=(a.y-b.y)/d;a.x+=nx*push;a.y+=ny*push;b.x-=nx*push;b.y-=ny*push}else if(d===0){a.x+=.5}}}
@@ -258,7 +269,7 @@ function update(dt){
       const t=nearest(f,liveU);
       if(t){if(dist(f,t)<=f.range+(f.r||4)-4){if(f.cdT<=0){f.cdT=f.cd;hurt(t,f.dmg)}}else moveTo(f,t.x,t.y,dt)}
       else if(f.y<VY-3)moveTo(f,f.x,VY-3,dt);
-      else if(f.cdT<=0){f.cdT=f.cd;villageHp=Math.max(0,villageHp-f.dmg);fx.push({type:'hit',x:f.x,y:VY+2,life:.2,max:.2})}
+      else if(f.cdT<=0){f.cdT=f.cd;if(!noDamage)villageHp=Math.max(0,villageHp-f.dmg);fx.push({type:'hit',x:f.x,y:VY+2,life:.2,max:.2})}
     }
     sep(liveU);sep(liveF);
     shots=shots.filter(sh=>{const t=sh.t;if(t.dead)return false;const d=dist(sh,t),st=sh.spd*dt;
@@ -269,7 +280,7 @@ function update(dt){
   }else if(phase==='return'){
     let all=true;for(const u of units){const h=home(u.k);if(!moveTo(u,h.x,h.y,dt,FAST))all=false}
     if(all&&!banner){phase='idle';units=[];villageHp=VMAX;msg.textContent='Round '+round+' ready. Press START when you are.'}
-  }
+  }else if(auto&&!shopOpen&&!drag&&grid.some(q=>q&&q.hero!=null)){if((autoT+=dt)>1){autoT=0;startRound()}}
 }
 function hpBar(o,y,col){if(o.hp>=o.maxhp)return;rect(Math.round(o.x)-5,y,10,2,C.ink);rect(Math.round(o.x)-5,y,Math.max(1,Math.ceil(10*o.hp/o.maxhp)),2,col)}
 function drawBattle(){
@@ -299,6 +310,7 @@ function drawHud(){
   HEART.forEach((r,j)=>[...r].forEach((c,i)=>{if(c==='1')rect(hx+i,hy+j,1,1,'#e5484d')}));
   rect(hx+7,hy,42,5,C.ink);const fr=villageHp/VMAX;rect(hx+8,hy+1,Math.round(40*fr),3,fr>.5?'#38b764':fr>.25?C.gold:'#e5484d');
   if(phase==='battle'){const t='WAVE '+wave+'/'+WAVES_PER_ROUND;text(t,(W-tw(t))>>1,6,C.mist);if(fastFwd&&Math.floor(T*3)%2)text('X'+FAST,(W-tw('X'+FAST))>>1,14,C.gold)}
+  if(paused||speed>1){const t=paused?'PAUSED':'SPEED X'+speed;text(t,W-tw(t)-6,ZT-24,C.gold)}
   const b=STB,on=phase==='idle';
   rr(b.x,b.y,b.w,b.h,C.ink);rr(b.x+1,b.y+1,b.w-2,b.h-2,on?'#38b764':C.slate);rr(b.x+2,b.y+2,b.w-4,b.h-4,C.night);
   text(on?'START':'FIGHT',b.x+8,b.y+3,on?'#a7f070':C.stone);
@@ -307,7 +319,7 @@ function drawHud(){
 }
 let last=performance.now();
 function frame(now=performance.now()){
-  const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;update(dt);
+  const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;if(!paused)for(let i=0;i<speed;i++)update(dt);
   ctx.drawImage(bg,0,0);
   spots.forEach((_,k)=>drawSpot(k));drawBattle();drawShop();drawHud();drawMoney();
   if(drag&&drag.moved){const sl=grid[drag.from];drawSquare(Math.round(drag.x-SIZE/2),Math.round(drag.y-SIZE/2),C.gold,true,sl&&sl.hero)}
@@ -342,8 +354,25 @@ document.getElementById('addM').onclick=()=>{const a=Math.max(1,Math.floor(+docu
 bS.onclick=()=>{const k=nextFree();if(k!==undefined){grid[k]={hero:null};ui()}};
 document.getElementById('rst').onclick=()=>{reset();copper=30;shopOpen=false;sel=-1;phase='idle';regroup=false;round=1;units=[];foes=[];shots=[];fx=[];banner=null;villageHp=VMAX;info();ui()};
 document.getElementById('goR').onclick=()=>{if(phase!=='idle'){msg.textContent='Finish the current round first.';return}round=+document.getElementById('rnd').value;msg.textContent='Jumped to round '+round+(BOSSES[round]?' ('+BOSSES[round].tag.toLowerCase()+': '+BOSSES[round].name.toLowerCase()+')':'')+'.'};
+const $=id=>document.getElementById(id),say=t=>{msg.textContent=t},fighting=()=>phase==='battle'||(say('Press START first.'),false),resting=()=>phase==='idle'||(say('Finish the current round first.'),false);
+const toggle=(id,f)=>{$(id).onclick=()=>$(id).setAttribute('aria-pressed',f())};
+toggle('pau',()=>paused=!paused);
+toggle('aut',()=>{auto=!auto;autoT=0;say(auto?'Auto is on: the next round starts by itself.':'Auto is off.');return auto});
+toggle('god',()=>{noDamage=!noDamage;say(noDamage?'Heroes and the village take no damage.':'Damage is back to normal.');return noDamage});
+$('spd').onchange=()=>{speed=+$('spd').value};
+$('winR').onclick=()=>{if(fighting())endRound(true)};
+$('losR').onclick=()=>{if(fighting())endRound(false)};
+$('killW').onclick=()=>{if(fighting()){spawnQ=0;foes.forEach(f=>hurt(f,f.hp))}}; // killed enemies still drop their coins
+$('spn').onclick=()=>{if(!fighting())return;const B=BOSSES[$('foe').value];regroup=false;waveT=0;if(B)spawnBoss(B);else spawnFoe()};
+$('team').onclick=()=>{if(!resting())return;HEROES.forEach((_,i)=>{if(owned[i])return;let k=ranked.find(k=>grid[k]&&grid[k].hero==null);if(k===undefined)k=nextFree();grid[k]={hero:i};owned[i]=true});boughtAny=true;say('All five heroes are on your team.');ui()};
+$('delH').onclick=()=>{if(!resting())return;const q=grid[sel];if(!q||q.hero==null){say('Tap a hero first, then - Hero.');return}const n=HEROES[q.hero].name;owned[q.hero]=false;q.hero=null;boughtAny=owned.some(Boolean);say(n+' removed.')};
+$('adm').onclick=()=>{menuOpen(menu.hidden);fit()};
 ui();
 // crisp pixels: scale the canvas by whole device pixels only
-function fit(){const d=window.devicePixelRatio||1,m=Math.min((innerWidth-32)/W,(innerHeight-120)/H),s=Math.max(1/d,Math.floor(m*d)/d);cv.style.width=W*s+'px';cv.style.height=H*s+'px'}
+// the menu starts closed where it would not fit under a full-size game; opened there, the page scrolls
+const menu=$('menu'),menuOpen=o=>{menu.hidden=!o;$('adm').setAttribute('aria-expanded',o);$('adm').textContent='Admin menu '+(o?'-':'+')};
+const room=()=>innerHeight-8-[...document.body.children].reduce((h,el)=>el===cv||!el.offsetHeight?h:h+el.offsetHeight+8,8);
+function fit(){const d=window.devicePixelRatio||1,step=v=>Math.floor(v*d)/d,wide=(innerWidth-32)/W,s=Math.max(1/d,step(Math.min(wide,room()/H)),step(Math.min(wide,1,(innerHeight-120)/H)));cv.style.width=W*s+'px';cv.style.height=H*s+'px'}
+menuOpen(true);if(room()<H)menuOpen(false);
 addEventListener('resize',fit);fit();
 </script></body></html>
