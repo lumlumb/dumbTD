@@ -21,7 +21,7 @@ button:disabled{opacity:.4;cursor:default}
 </style></head><body>
 <canvas id="c" aria-label="Game field"></canvas>
 <div id="msg">Tap a square.</div>
-<div class="bar"><button id="addS">+ Slot</button><button id="rst">Reset</button></div>
+<div class="bar"><button id="addS">+ Slot</button><button id="rst">Reset</button><select id="rnd" aria-label="Round (testing)"><option value="1">Round 1</option><option value="2">Round 2</option><option value="3">Round 3</option><option value="4">Round 4</option><option value="5">Round 5</option><option value="6">Round 6</option><option value="7">Round 7</option><option value="8">Round 8</option><option value="9">Round 9</option><option value="10">Round 10</option></select><button id="goR">Go</button></div>
 <div class="bar" aria-label="Add money (testing)"><input id="amt" type="number" min="1" value="100" aria-label="Amount"><select id="cur"><option value="0">Copper</option><option value="1">Silver</option><option value="2">Gold</option><option value="3">Platinum</option><option value="4">Diamond</option></select><button id="addM">+ Money</button></div>
 <script>
 const W=264,H=424,cv=document.getElementById('c'),ctx=cv.getContext('2d'),msg=document.getElementById('msg');
@@ -102,19 +102,21 @@ function drawHero(i,x,y){const P=(dx,dy,w,h,c)=>rect(x+dx,y+dy,w,h,c),O=(dx,dy,w
 function drawLock(cx,cy){const k='#3e4668';rect(cx-3,cy,6,4,k);rect(cx-2,cy-3,4,1,k);rect(cx-2,cy-2,1,2,k);rect(cx+1,cy-2,1,2,k)}
 // 13x13 pixel goblin. k=outline g=skin y=eyes (ringed in black) b=tunic
 const GOB=['.............','....kkkkk....','...kgggggk...','.k.kkkgkkk.k.','kgkkykgkykkgk','.kgkkkgkkkgk.','..kkggkggkk..','...kgggggk...','...kkkkkkk...','..kkbbbbbkk..','..kgbbbbbgk..','...kbbbbbk...','...kk...kk...'];
-function sprite(pal){const c=document.createElement('canvas');c.width=c.height=13;const g=c.getContext('2d');
-  GOB.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='.'){g.fillStyle=pal[ch];g.fillRect(x,y,1,1)}}));return c}
+const OGRE_MAP=['......k.kkk.k......', '.....kgkgggkgk.....', '......kgygygk......', '......kkgggkk......', '.....kkkkkkkkk.....', '....kooooooooook...', '....kokkooookkok...', '....kooooooooook...', '....kowkwwwkwook...', '..kkkookkkkkkookkk.', '.kooookooooooooook.', 'koookkooooooooookok', 'kook.koooooooook.kk', 'kok..kbbbbbbbbbk.kw', 'kok..kbbbbbbbbbk.kw', 'kook.kkbbbbbbbkk.kw', '.kk..koook.kooook.k', '.....koook.koook...', '.....kkkkk.kkkkk...'];
+const KING_MAP=['.....k.k.k.k.....', '.....kykykyk.....', '.....kyyyyyk.....', '....kkkkkkkkk....', '..k.kgggggggk.k..', '.kgkkkkgkgkkkkgk.', 'kggkkykgkgkykkggk', '.kgkkkkgggkkkkgk.', '..kkgggkgkgggkk..', '...kkgggggggkk...', '..kpkkkkkkkkkpk..', '.kppkrrrrrrrkppkw', '.kppkrrryrrrkppky', '.kppkrrrrrrrkppkw', '..kpkkrrrrrkkpk..', '...kkk.kkk.kkk...', '....kk.....kk....'];
+function sprite(pal,map=GOB){const c=document.createElement('canvas');c.width=map[0].length;c.height=map.length;const g=c.getContext('2d');
+  map.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='.'){g.fillStyle=pal[ch];g.fillRect(x,y,1,1)}}));return c}
 const GOBIMG=[{g:'#38b764',b:'#73464c'},{g:'#a7f070',b:'#b13e53'},{g:'#257179',b:'#566c86'}].map(p=>sprite({k:C.ink,y:C.gold,...p}));
 let hover=-1,sel=-1,drag=null;
 function drawSquare(x,y,edge,on,hero,out){
   const s=SIZE,cx=x+s/2,cy=y+s/2;
-  rr(x,y+1,s,s,'#171a2a');rr(x,y,s,s,edge);rr(x+1,y+1,s-2,s-2,'#2c3352');   // stone tile: shadow, rim, face
+  rr(x-1,y-1,s+2,s+3,C.ink);rr(x,y,s,s,edge);rr(x+1,y+1,s-2,s-2,'#2c3352');   // stone tile: shadow, rim, face
   rect(x+2,y+1,s-4,1,'#363e60');rect(x+s-5,y+s-6,2,1,'#252b47');rect(x+s-4,y+s-5,1,2,'#252b47');rect(x+4,y+5,1,1,'#252b47'); // highlight + little cracks
   if(out)return;if(hero!=null)drawHero(hero,x+2,y+2);else{const k=on?C.gold:'#4a5578';rect(cx-2,cy-1,4,2,k);rect(cx-1,cy-2,2,4,k)}
 }
 function drawSpot(k){
   const{x,y}=spots[k],s=SIZE,sl=grid[k],dragging=drag&&drag.moved,lifted=dragging&&drag.from===k,target=dragging&&k===hover&&k!==drag.from;
-  if(!sl||lifted){if(target){rr(x,y,s,s,C.mist);rr(x+1,y+1,s-2,s-2,C.night)}else{rr(x,y,s,s,'#252a44');rr(x+1,y+1,s-2,s-2,'#22273f')}if(!sl&&!dragging&&k===nextFree())drawLock(x+s/2,y+s/2);return}
+  if(!sl||lifted){if(target){rr(x,y,s,s,C.mist);rr(x+1,y+1,s-2,s-2,C.night)}else{rr(x-1,y-1,s+2,s+2,'#191c30');rr(x,y,s,s,'#252a44');rr(x+1,y+1,s-2,s-2,'#22273f')}if(!sl&&!dragging&&k===nextFree())drawLock(x+s/2,y+s/2);return}
   const o=isOut(k);drawSquare(x,y,o?'#2c3352':k===sel?C.gold:(target||(!drag&&k===hover))?C.mist:'#3f4870',k===sel&&!o,sl.hero,o);
 }
 const FONT={A:'010101111101101',B:'110101110101110',C:'011100100100011',D:'110101101101110',E:'111100110100111',F:'111100110100100',G:'011100101101011',H:'101101111101101',I:'111010010010111',J:'001001001101010',K:'101101110101101',L:'100100100100111',M:'101111111101101',N:'110101101101101',O:'010101101101010',P:'110101110100100',Q:'010101101111011',R:'110101110101101',S:'011100010001110',T:'111010010010010',U:'101101101101111',V:'101101101101010',W:'101101101111101',X:'101101010101101',Y:'101101010010010',Z:'111001010100111','0':'111101101101111','1':'010110010010111','2':'110001010100111','3':'110001010001110','4':'101101111001001','5':'111100110001110','6':'011100111101111','7':'111001010100100','8':'111101111101111','9':'111101111001110','?':'111001010000010','/':'001001010100100','+':'000010111010000'};
@@ -190,10 +192,14 @@ const STATS=[
   {role:'ranged',hp:35, dmg:7, cd:.7, range:95,spd:28,shot:'arrow'},             // elf archer
   {role:'ranged',hp:30, dmg:6, cd:1.4,range:80,spd:26,shot:'orb',splash:14},     // mage: area damage
   {role:'melee', hp:80, dmg:18,cd:1.2,range:12,spd:26}];                         // dark knight: heavy hits
-const WAVES_PER_ROUND=3,VMAX=100,VY=H-VILL,FAST=10; // FAST: speed-up once one side is wiped out
+const WAVES_PER_ROUND=3,VMAX=100,VY=H-VILL,FAST=10,MAX_ROUND=10; // rounds capped at 10 for testing
+// boss every 10th round, mini boss on the middle round (5). They join the last wave of their round.
+const BOSSES={
+  5:{name:'OGRE',tag:'MINI BOSS',img:sprite({k:C.ink,g:'#38b764',y:C.gold,o:'#7a8a4a',w:'#f4f4f4',b:'#73464c'},OGRE_MAP),hp:12,dmg:3,spd:9,range:12,r:8,drop:30},
+  10:{name:'GOBLIN KING',tag:'BOSS',img:sprite({k:C.ink,g:'#38b764',y:C.gold,w:'#f4f4f4',p:'#8a46b8',r:'#b13e53'},KING_MAP),hp:18,dmg:3,spd:10,range:12,r:8,drop:100}}; // FAST: speed-up once one side is wiped out
 let fastFwd=false;
 const waveSize=w=>3+Math.floor((round-1)/2)+(w-1);
-const foeStats=()=>{const m=1+.25*(round-1);return{hp:Math.round(20*m),dmg:Math.round(4*m),cd:1,range:10,spd:14}};
+const foeStats=()=>{const m=1+.08*(round-1);return{hp:Math.round(20*m),dmg:Math.round(4*m),cd:1,range:10,spd:14}};
 const dropValue=()=>2+Math.floor((round-1)/2);
 let regroup=false; // between waves, surviving heroes walk back to their squares
 let phase='idle',round=1,wave=0,villageHp=VMAX,units=[],foes=[],shots=[],fx=[],spawnQ=0,spawnT=0,waveT=0,banner=null,T=0;
@@ -210,17 +216,20 @@ function startRound(){
   foes=[];shots=[];fx=[];wave=0;villageHp=VMAX;phase='battle';regroup=false;shopOpen=false;sel=-1;drag=null;nextWave();
   msg.textContent=units.length?'Round '+round+': defend the village!':'No heroes placed. The goblins head straight for the village!';
 }
-function nextWave(){regroup=false;wave++;waveT=0;spawnQ=waveSize(wave);spawnT=.6;banner={t:'WAVE '+wave,life:1.1}}
-function spawnFoe(){const st=foeStats();foes.push({...st,maxhp:st.hp,x:16+Math.random()*(W-32),y:-6,cdT:Math.random()*.5,hit:0,dead:false,img:GOBIMG[Math.floor(Math.random()*GOBIMG.length)]})}
+function nextWave(){regroup=false;wave++;waveT=0;spawnQ=waveSize(wave);spawnT=.6;banner={t:'WAVE '+wave,life:1.1};
+  const B=BOSSES[round];if(B&&wave===WAVES_PER_ROUND){spawnBoss(B);spawnT=2.5;banner={t:B.tag,life:1.6,boss:true}}}
+function spawnBoss(B){const st=foeStats(),hp=st.hp*B.hp;foes.push({hp,maxhp:hp,dmg:st.dmg*B.dmg,cd:1.3,range:B.range,spd:B.spd,r:B.r,x:W/2,y:-12,cdT:1,hit:0,dead:false,img:B.img,boss:B.name,drop:B.drop})}
+function spawnFoe(){const st=foeStats();foes.push({...st,maxhp:st.hp,r:4,x:16+Math.random()*(W-32),y:-6,cdT:Math.random()*.5,hit:0,dead:false,img:GOBIMG[Math.floor(Math.random()*GOBIMG.length)]})}
 function hurt(t,d){if(t.dead)return;t.hp-=d;t.hit=.12;if(t.hp<=0){t.hp=0;t.dead=true;if(t.img)drop(t)}}
-function drop(f){const v=dropValue();copper+=v;fx.push({type:'coin',x:f.x,y:f.y,v,life:.9,max:.9})}
+function drop(f){const v=f.drop?f.drop*dropValue():dropValue();if(f.boss)banner={t:f.boss.split(' ').pop()+' DOWN',life:1.2,win:true};copper+=v;fx.push({type:'coin',x:f.x,y:f.y,v,life:.9,max:.9})}
 function sep(list){for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const a=list[i],b=list[j],d=dist(a,b);
-  if(d<8&&d>0){const push=(8-d)/2,nx=(a.x-b.x)/d,ny=(a.y-b.y)/d;a.x+=nx*push;a.y+=ny*push;b.x-=nx*push;b.y-=ny*push}else if(d===0){a.x+=.5}}}
+  const m=(a.r||4)+(b.r||4);if(d<m&&d>0){const push=(m-d)/2,nx=(a.x-b.x)/d,ny=(a.y-b.y)/d;a.x+=nx*push;a.y+=ny*push;b.x-=nx*push;b.y-=ny*push}else if(d===0){a.x+=.5}}}
 function endRound(win){
   foes=[];shots=[];phase='return';
   for(const u of units){if(u.dead){const h=home(u.k);u.dead=false;u.x=h.x;u.y=h.y}u.hp=u.maxhp;u.anim=0;u.face=null}
   banner={t:win?'ROUND CLEAR':'DEFEATED',life:1.8,win};
-  if(win){msg.textContent='Round '+round+' cleared! Heroes are heading home.';round++}
+  if(win&&round>=MAX_ROUND){banner={t:'VICTORY',life:2.2,win:true};msg.textContent='You beat round '+MAX_ROUND+', the cap for now. You can replay it.'}
+  else if(win){msg.textContent='Round '+round+' cleared! Heroes are heading home.';round++}
   else msg.textContent='The village fell. The round resets; try again.';
 }
 function update(dt){
@@ -237,7 +246,7 @@ function update(dt){
     for(const u of liveU){
       u.cdT-=dt;u.anim=Math.max(0,u.anim-dt);u.hit=Math.max(0,u.hit-dt);
       const t=nearest(u,liveF);if(!t){u.moving=false;continue}
-      if(dist(u,t)<=u.range){u.moving=false;u.face=t;
+      if(dist(u,t)<=u.range+(t.r||4)-4){u.moving=false;u.face=t;
         if(u.cdT<=0){u.cdT=u.cd;u.anim=.16;
           if(u.shot)shots.push({x:u.x,y:u.y-4,t,dmg:u.dmg,kind:u.shot,splash:u.splash||0,spd:u.shot==='arrow'?170:110,dx:0,dy:-1});
           else hurt(t,u.dmg)}}
@@ -247,13 +256,13 @@ function update(dt){
     for(const f of liveF){
       f.cdT-=dt;f.hit=Math.max(0,f.hit-dt);
       const t=nearest(f,liveU);
-      if(t){if(dist(f,t)<=f.range){if(f.cdT<=0){f.cdT=f.cd;hurt(t,f.dmg)}}else moveTo(f,t.x,t.y,dt)}
+      if(t){if(dist(f,t)<=f.range+(f.r||4)-4){if(f.cdT<=0){f.cdT=f.cd;hurt(t,f.dmg)}}else moveTo(f,t.x,t.y,dt)}
       else if(f.y<VY-3)moveTo(f,f.x,VY-3,dt);
       else if(f.cdT<=0){f.cdT=f.cd;villageHp=Math.max(0,villageHp-f.dmg);fx.push({type:'hit',x:f.x,y:VY+2,life:.2,max:.2})}
     }
     sep(liveU);sep(liveF);
     shots=shots.filter(sh=>{const t=sh.t;if(t.dead)return false;const d=dist(sh,t),st=sh.spd*dt;
-      if(d<=st+1.5){if(sh.splash){for(const f of foes)if(!f.dead&&dist(f,t)<=sh.splash&&f!==t)hurt(f,sh.dmg);hurt(t,sh.dmg);fx.push({type:'boom',x:t.x,y:t.y,r:sh.splash,life:.25,max:.25})}else hurt(t,sh.dmg);return false}
+      if(d<=st+1.5){if(sh.splash){for(const f of foes)if(!f.dead&&dist(f,t)<=sh.splash+(f.r||4)-4&&f!==t)hurt(f,sh.dmg);hurt(t,sh.dmg);fx.push({type:'boom',x:t.x,y:t.y,r:sh.splash,life:.25,max:.25})}else hurt(t,sh.dmg);return false}
       sh.dx=(t.x-sh.x)/d;sh.dy=(t.y-sh.y)/d;sh.x+=sh.dx*st;sh.y+=sh.dy*st;return true});
     if(villageHp<=0)endRound(false);
     else if(spawnQ===0&&foes.every(f=>f.dead)){if(wave>=WAVES_PER_ROUND)endRound(true);else{regroup=true;waveT=0}}
@@ -264,7 +273,7 @@ function update(dt){
 }
 function hpBar(o,y,col){if(o.hp>=o.maxhp)return;rect(Math.round(o.x)-5,y,10,2,C.ink);rect(Math.round(o.x)-5,y,Math.max(1,Math.ceil(10*o.hp/o.maxhp)),2,col)}
 function drawBattle(){
-  for(const f of foes)if(!f.dead){const x=Math.round(f.x),y=Math.round(f.y);rect(x-5,y+6,10,2,'#171a2a');ctx.drawImage(f.img,x-6,y-6);hpBar(f,y-9,'#e5484d')}
+  for(const f of foes)if(!f.dead){const x=Math.round(f.x),y=Math.round(f.y),w=f.img.width,h=f.img.height,hw=w>>1,hh=h>>1;rect(x-hw+2,y+hh-1,w-4,2,'#171a2a');ctx.drawImage(f.img,x-hw,y-hh);if(!f.boss)hpBar(f,y-hh-3,'#e5484d')}
   for(const u of units)if(!u.dead){
     let ox=0,oy=0;
     if(u.moving)oy=Math.floor(T*8)%2?-1:0;                                       // walk bob (heroes only)
@@ -282,7 +291,10 @@ function drawBattle(){
     else rect(Math.round(f.x)-2,f.y,4,2,'#e5484d')}
 }
 function drawHud(){
-  text('ROUND '+round,6,6,C.mist);
+  text('ROUND '+round+'/'+MAX_ROUND,6,6,C.mist);
+  if(phase==='idle'&&BOSSES[round]){const t=BOSSES[round].tag+' ROUND';text(t,(W-tw(t))>>1,6,'#e5484d')}
+  const boss=foes.find(f=>f.boss&&!f.dead);
+  if(boss){const bw=120,bx=(W-bw)>>1;text(boss.boss,(W-tw(boss.boss))>>1,24,'#e5484d');rect(bx,31,bw,5,C.ink);rect(bx+1,32,Math.max(1,Math.round((bw-2)*boss.hp/boss.maxhp)),3,'#e5484d')}
   const hx=6,hy=14,HEART=['01010','11111','11111','01110','00100'];
   HEART.forEach((r,j)=>[...r].forEach((c,i)=>{if(c==='1')rect(hx+i,hy+j,1,1,'#e5484d')}));
   rect(hx+7,hy,42,5,C.ink);const fr=villageHp/VMAX;rect(hx+8,hy+1,Math.round(40*fr),3,fr>.5?'#38b764':fr>.25?C.gold:'#e5484d');
@@ -291,7 +303,7 @@ function drawHud(){
   rr(b.x,b.y,b.w,b.h,C.ink);rr(b.x+1,b.y+1,b.w-2,b.h-2,on?'#38b764':C.slate);rr(b.x+2,b.y+2,b.w-4,b.h-4,C.night);
   text(on?'START':'FIGHT',b.x+8,b.y+3,on?'#a7f070':C.stone);
   if(banner){const z=2,t=banner.t,w=tw(t)*z,x=(W-w)>>1,y=140;rr(x-6,y-6,w+12,10*z+2,C.ink);rr(x-5,y-5,w+10,10*z,C.night);
-    text(t,x,y,banner.win===false?'#e5484d':banner.win?'#a7f070':C.gold,z)}
+    text(t,x,y,banner.win===false||banner.boss?'#e5484d':banner.win?'#a7f070':C.gold,z)}
 }
 let last=performance.now();
 function frame(now=performance.now()){
@@ -329,6 +341,7 @@ function ui(){bS.disabled=count()>=MAX}
 document.getElementById('addM').onclick=()=>{const a=Math.max(1,Math.floor(+document.getElementById('amt').value||0)),t=+document.getElementById('cur').value;copper+=a*1000**t;ui()};
 bS.onclick=()=>{const k=nextFree();if(k!==undefined){grid[k]={hero:null};ui()}};
 document.getElementById('rst').onclick=()=>{reset();copper=30;shopOpen=false;sel=-1;phase='idle';regroup=false;round=1;units=[];foes=[];shots=[];fx=[];banner=null;villageHp=VMAX;info();ui()};
+document.getElementById('goR').onclick=()=>{if(phase!=='idle'){msg.textContent='Finish the current round first.';return}round=+document.getElementById('rnd').value;msg.textContent='Jumped to round '+round+(BOSSES[round]?' ('+BOSSES[round].tag.toLowerCase()+': '+BOSSES[round].name.toLowerCase()+')':'')+'.'};
 ui();
 // crisp pixels: scale the canvas by whole device pixels only
 function fit(){const d=window.devicePixelRatio||1,m=Math.min((innerWidth-32)/W,(innerHeight-120)/H),s=Math.max(1/d,Math.floor(m*d)/d);cv.style.width=W*s+'px';cv.style.height=H*s+'px'}
