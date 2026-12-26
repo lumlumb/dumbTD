@@ -444,13 +444,14 @@ function drawShop(){
   });
   HEROES.forEach((h,i)=>{
     const r=cardRect(i),own=owned[i],full=own&&ups[i]>=MAX_UPS,pr=own?upPrice(i):price(i),ok=full||copper>=pr;
-    rr(r.x,r.y,r.w,r.h,ok?C.stone:C.dot);rr(r.x+1,r.y+1,r.w-2,r.h-2,C.slate);
+    rr(r.x,r.y,r.w,r.h,own?(ok?'#38b764':'#2c5a4a'):ok?C.stone:C.dot);rr(r.x+1,r.y+1,r.w-2,r.h-2,C.slate); // green: already on the team
     drawHero(i,r.x+(own?3:(r.w-14)>>1),r.y+3);if(own){const t='LV'+level(i);text(t,r.x+r.w-3-tw(t),r.y+3,'#a7f070')}
     cardName(h.tag,r,ok?WH:C.stone);
     const y=r.y+33;
     if(full)text('MAX',r.x+((r.w-11)>>1),y-1,C.gold);
-    else{const n=pr?String(pr):'FREE',w=pr?6+tw(n):tw(n),x=r.x+((r.w-w)>>1);
-      if(pr){coin(0,x,y-1);text(n,x+6,y-1,ok?C.gold:C.stone)}else text(n,x,y-1,C.gold)}
+    else{const n=pr?String(pr):'FREE',k=own?'UP':pr?'NEW':'',kw=k?tw(k)+3:0,w=kw+(pr?6+tw(n):tw(n)),x=r.x+((r.w-w)>>1); // says what the price is for: recruiting a NEW hero, or the next level (UP) of one you have
+      if(k)text(k,x,y-1,!ok?C.stone:own?'#a7f070':C.mist);
+      if(pr){coin(0,x+kw,y-1);text(n,x+kw+6,y-1,ok?C.gold:C.stone)}else text(n,x,y-1,C.gold)}
   });
 }
 // stat popup for the hero card being pointed at (mouse) or tapped once (touch)
@@ -461,6 +462,7 @@ function drawTip(){ // stats in two columns, then the whole kit with the level t
   const w=252,h=99,x=(W-w)>>1,y=PANEL.y+PANEL.h+2,lv=owned[tip]?n+1:0;
   rr(x,y,w,h,C.ink);rr(x+1,y+1,w-2,h-2,C.gold);rr(x+2,y+2,w-4,h-4,C.night);
   text(HEROES[tip].name.toUpperCase()+(lv?' LEVEL '+lv+'/'+MAX_LEVEL:''),x+6,y+6,C.gold);rect(x+6,y+13,w-12,1,C.slate);
+  const pr=lv?upPrice(tip):price(tip),buy=!lv?(pr?'RECRUIT FOR '+pr:'RECRUIT FOR FREE'):up?'NEXT LEVEL FOR '+pr:'TOP LEVEL';text(buy,x+w-6-tw(buy),y+6,lv?'#a7f070':C.mist);
   const num=(v,d=1)=>String(+v.toFixed(d));
   [['HP',s=>s.hp],['MP',s=>s.mp||0],['DAMAGE',s=>s.dmg],['AGILITY',s=>s.agi],['ATK SPEED',s=>1/s.cd,2,'/S'],['CRIT',s=>s.crit*100,1,'%']]
     .forEach(([k,f,d,unit=''],j)=>{const cx=x+6+(j%2)*124,ty=y+17+(j>>1)*8,t=num(f(st),d)+unit;text(k,cx,ty,C.mist);text(t,cx+84-tw(t),ty,WH);
@@ -1364,7 +1366,7 @@ cv.addEventListener('pointerdown',e=>{
   if(elsewhere){resume();return}
   if(gift){gift=null;return}
   const p=pos(e),card=cardAt(p),peek=e.pointerType==='touch'&&card>=0&&card!==tip;tip=card;
-  if(peek){msg.textContent=HEROES[card].name+(owned[card]?(ups[card]<MAX_UPS?': tap again for the next level, '+upPrice(card)+' copper.':' is at the top level.'):': tap again to recruit.');return} // no hover on touch: first tap shows stats
+  if(peek){msg.textContent=HEROES[card].name+(owned[card]?(ups[card]<MAX_UPS?': tap again for the next level, '+upPrice(card)+' copper.':' is at the top level.'):': tap again to recruit for '+(price(card)?price(card)+' copper.':'free.'));return} // no hover on touch: first tap shows stats
   if(uiClick(p))return;const k=placeAt(p);
   if(sel>=MAX&&k>=0&&k<MAX){movePlace(sel,k);return} // a hero at the camp was tapped before: it goes to this square
   if(k<0){sel=-1;info();return}
@@ -1403,7 +1405,7 @@ $('winR').onclick=()=>{if(fighting())endRound(true)};
 $('losR').onclick=()=>{if(fighting())endRound(false)};
 $('killW').onclick=()=>{if(fighting()){spawnQ=0;foes.forEach(f=>hurt(f,f.hp))}}; // killed enemies still drop their coins
 $('spn').onclick=()=>{if(!fighting())return;const B=BOSSES[$('foe').value];regroup=false;waveT=0;if(B)spawnBoss(B);else spawnFoe($('foe').value)};
-$('team').onclick=()=>{if(!resting())return;HEROES.forEach((_,i)=>{if(!owned[i]){settle({hero:i});owned[i]=true}});boughtAny=true;say('Every hero is on your team.')};
+$('team').onclick=()=>{if(!resting())return;HEROES.forEach((_,i)=>{if(!owned[i]){settle({hero:i});owned[i]=true}});boughtAny=true;say('You have every hero. Cards now show the price of a level.')};
 $('delH').onclick=()=>{if(!resting())return;const q=at(sel);if(!q||q.hero==null){say('Tap a hero first, then - Hero.');return}const n=HEROES[q.hero].name;removeHero(sel);say(n+' removed.')};
 $('up5').onclick=()=>{if(!resting())return;if(!owned.some(Boolean)){say('Recruit a hero first.');return}owned.forEach((o,i)=>{if(o)ups[i]=Math.min(MAX_UPS,ups[i]+5)});say('Every hero on your team went up 5 levels.')}; // free, for testing
 for(const n of UNLOCK)$('lvl').add(new Option('Level '+n,n));
