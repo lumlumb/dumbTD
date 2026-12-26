@@ -217,7 +217,8 @@ const SK='#f0c9a0',WOOD='#73464c',STEEL='#94b0c2',DSTEEL='#566c86',WH='#f4f4f4',
 // id is what saves use to find a hero: never change or reuse one. Names, tags and the order can change freely.
 const HEROES=[
   {name:'Warrior',tag:'WARRIOR',id:'axe',job:'tank',cost:0,draw:(P,O)=>{
-    O(11,5,1,8,WOOD);O(9,1,4,4,WH);P(9,4,4,1,STEEL);               // big axe
+    O(10,0,1,13,'#b07a45');P(11,-1,3,9,C.ink);P(14,0,1,7,C.ink);P(8,2,2,3,C.ink);                        // axe: long handle
+    P(11,2,1,3,DSTEEL);P(12,1,1,5,STEEL);P(13,1,1,5,WH);P(12,0,1,1,WH);P(12,6,1,1,WH);P(9,3,1,1,STEEL);     // blade flaring out to a bright curved edge, small spike behind
     O(2,1,6,5,SK);P(2,1,6,2,'#b13e53');P(2,3,1,3,'#b13e53');P(7,3,1,3,'#b13e53');P(3,4,1,1,C.ink);P(6,4,1,1,C.ink);
     O(2,7,6,3,DSTEEL);P(3,7,4,1,STEEL);P(2,9,6,1,WOOD);P(8,8,3,2,SK);
     O(2,11,2,2,DSTEEL);O(6,11,2,2,DSTEEL)}},
