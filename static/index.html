@@ -167,7 +167,7 @@ MAPS.forEach(M=>{
     forest:x=>{shadow(x-5,13);ob(x-1,yb-7,4,7,'#4a3529');oval(x,yb-14,9,8,'#0f1d18');oval(x,yb-14,8,7,'#174132');oval(x-1,yb-15,6,5,M.tree);oval(x-3,yb-17,3,2,'#2b7051')},
     barrens:x=>{shadow(x-5,13);ob(x-1,yb-18,4,18,M.tree);ob(x-6,yb-13,2,6,M.tree);ob(x+6,yb-15,2,6,M.tree);R(x-6,yb-8,6,2,M.tree);R(x+2,yb-10,6,2,M.tree);R(x-1,yb-18,1,18,'#a3a451')}, // cactus
   }[M.id];
-  PLANT(6);tent(11);PLANT(W-5);wagon(W-48);
+  PLANT(6);tent(11);PLANT(W-3);wagon(W-45);
   for(const x of[-8,-5,5,8])ob(FIRE.x+x-1,yb-2,2,2,C.stone); // ring of stones
   R(FIRE.x-7,yb-3,15,3,C.ink);R(FIRE.x-6,yb-2,13,1,PLANK);R(FIRE.x-4,yb-3,9,1,WOOD); // firewood
 });
@@ -205,7 +205,7 @@ const BIRD_HEAD=['.......YY..YY........','......YYYYYYYY.......','.....YY.YYYYYY
   BIRD_LEGS=['.......OO..OO........','.......OO..OO........','........O...O........','........O...O........','.......oO..oO........','.......OOO.OOO.......'],
   SADDLE=['.YYY.GGGGGYYYYYY.....','YYYYYSSSSSSYYYYYY....','.YYYYSSSSSSGGGGYY....'];
 // look: up, dipped (the neck one pixel shorter) and with the eyes closed
-const flock=[{x:42,y:H-6,saddle:true},{x:W-72,y:H-6,flip:true}].map((b,i)=>{
+const flock=[{x:41,y:H-6,saddle:true},{x:W-68,y:H-6,flip:true}].map((b,i)=>{
   const body=[...(b.saddle?SADDLE:BIRD_BODY.slice(0,3)),...BIRD_BODY.slice(3),...BIRD_LEGS],shut=BIRD_HEAD.map(r=>r.replace('WE','YY').replace('EE','DD'));
   return{...b,i,up:inked([...BIRD_HEAD,...BIRD_NECK,...body],b.flip),dip:inked([...BIRD_HEAD,...BIRD_NECK.slice(1),...body],b.flip),shut:inked([...shut,...BIRD_NECK,...body],b.flip)}});
 function drawFlock(){ // in real time, like the fire
@@ -438,12 +438,15 @@ function upgradeHero(i){
 // Drag a hero between the squares and the camp, or tap one at the camp and then a square. This works at any time: during a round
 // whoever is fighting finishes it, and the new line-up starts with the next one. So auto-battle never locks anyone out.
 const CAMP={x:0,y:H-VILL+7,w:W,h:VILL-7}; // starts a little below its edge, so a drop just under the bottom row still misses it
-function benchSpot(n){ // taking turns right and left of the fire, every other one a step further back; closer together when there are many
-  const i=n>>1,rows=Math.ceil(bench.length/2),step=Math.max(15,Math.min(24,84/Math.max(1,rows-1)));
-  return{x:Math.round(FIRE.x+(n%2?-1:1)*(28+i*step)),y:H-(i%2?16:10)};
+// Two rows, taking turns right and left of the fire: one beside it, one further back in the gaps. They move closer together when there are
+// many, but never past REACH from the fire, where the chocobos stand. Room for 20.
+const REACH=101;
+function benchSpot(n){
+  const i=n>>1,front=Math.ceil(bench.length/4),step=Math.min(26,(REACH-26)/Math.max(1,front-1)),back=i%2;
+  return{x:Math.round(FIRE.x+(n%2?-1:1)*(26+(i>>1)*step-(back?step/2:0))),y:H-(back?27:10)};
 }
 const benchAt=p=>{ // place of the resting hero under p, or -1
-  let k=-1,d=11;if(inR(p,CAMP)&&p.y>=H-33)bench.forEach((_,n)=>{const x=Math.abs(benchSpot(n).x-p.x);if(x<d){d=x;k=MAX+n}});return k};
+  let k=-1,d=13;bench.forEach((_,n)=>{const q=dist(benchSpot(n),p);if(q<d){d=q;k=MAX+n}});return k};
 function movePlace(from,to){ // to: a square, a hero at the camp to swap with, or CAMP to just rest
   const q=at(from),i=q.hero;
   if(to===CAMP){grid[from]={hero:null};bench.push(q)}
