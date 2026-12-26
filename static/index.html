@@ -164,7 +164,7 @@ function drawSquare(x,y,edge,on,hero,out){
 }
 function drawSpot(k){
   const{x,y}=spots[k],s=SIZE,sl=grid[k],dragging=drag&&drag.moved,lifted=dragging&&drag.from===k,target=dragging&&k===hover&&k!==drag.from;
-  if(!sl||lifted){if(target){rr(x,y,s,s,C.mist);rr(x+1,y+1,s-2,s-2,C.night)}else{rr(x-1,y-1,s+2,s+2,'#191c30');rr(x,y,s,s,'#252a44');rr(x+1,y+1,s-2,s-2,'#22273f')}if(!sl&&!dragging&&k===nextFree()){const n=String(slotPrice()),ok=copper>=slotPrice()&&phase==='idle';drawLock(x+s/2,y+6,ok?C.gold:C.stone);text(n,x+((s-tw(n)+1)>>1),y+11,ok?C.gold:C.stone)}return}
+  if(!sl||lifted){if(target){rr(x,y,s,s,C.mist);rr(x+1,y+1,s-2,s-2,C.night)}else{rr(x-1,y-1,s+2,s+2,'#191c30');rr(x,y,s,s,'#252a44');rr(x+1,y+1,s-2,s-2,'#22273f')}if(!sl&&!dragging&&k===nextFree()){const n=String(slotPrice()),ok=copper>=slotPrice();drawLock(x+s/2,y+6,ok?C.gold:C.stone);text(n,x+((s-tw(n)+1)>>1),y+11,ok?C.gold:C.stone)}return}
   const o=isOut(k);drawSquare(x,y,o?'#2c3352':k===sel?C.gold:(target||(!drag&&k===hover))?C.mist:'#3f4870',k===sel&&!o,sl.hero,o);
 }
 const FONT={A:'010101111101101',B:'110101110101110',C:'011100100100011',D:'110101101101110',E:'111100110100111',F:'111100110100100',G:'011100101101011',H:'101101111101101',I:'111010010010111',J:'001001001101010',K:'101101110101101',L:'100100100100111',M:'101111111101101',N:'110101101101101',O:'010101101101010',P:'110101110100100',Q:'010101101111011',R:'110101110101101',S:'011100010001110',T:'111010010010010',U:'101101101101111',V:'101101101101010',W:'101101101111101',X:'101101010101101',Y:'101101010010010',Z:'111001010100111','0':'111101101101111','1':'010110010010111','2':'110001010100111','3':'110001010001110','4':'101101111001001','5':'111100110001110','6':'011100111101111','7':'111001010100100','8':'111101111101111','9':'111101111001110','?':'111001010000010','/':'001001010100100','+':'000010111010000','-':'000000111000000','.':'000000000000010','%':'101001010100101'};
@@ -212,28 +212,26 @@ function uiClick(p){
   return shopOpen&&inR(p,PANEL);
 }
 function buyHero(i){
-  if(phase!=='idle'){msg.textContent='You can recruit between rounds.';return}
   const h=HEROES[i],c=price(i),first=!boughtAny;
   if(owned[i]){upgradeHero(i);return}
   if(copper<c){msg.textContent='Not enough copper for the '+h.name+'.';return}
   const k=ranked.find(k=>grid[k]&&grid[k].hero==null);
   if(k===undefined){msg.textContent='No empty square. Tap the lock to buy one.';return}
-  copper-=c;owned[i]=true;boughtAny=true;grid[k].hero=i;grid[k].paid=c;sel=k;info();ui();
+  copper-=c;owned[i]=true;boughtAny=true;grid[k].hero=i;grid[k].paid=c;sel=k;info();ui();if(joinFight(k))say(h.name+' joins the fight!');
   if(first)msg.textContent=h.name+' recruited. From now on heroes cost copper.';
 }
 function buyUnit(i){
-  if(phase!=='idle'){say('You can recruit between rounds.');return}
   const n=KINDS[i].name,c=unitPrice(i);
   if(copper<c){say('Not enough copper: '+n+' costs '+c+'.');return}
   const k=ranked.find(k=>grid[k]&&grid[k].hero==null);
   if(k===undefined){say(count()<MAX?'No empty square. Tap the lock to buy one.':'Every square is full.');return}
-  copper-=c;grid[k].hero=i;grid[k].paid=c;sel=k;ui();say(n+' x'+unitCount(i)+'. Next: '+unitPrice(i)+' copper.');
+  copper-=c;grid[k].hero=i;grid[k].paid=c;sel=k;ui();joinFight(k);say(n+' x'+unitCount(i)+'. Next: '+unitPrice(i)+' copper.');
 }
 function upgradeHero(i){
   const n=HEROES[i].name,c=upPrice(i);
   if(ups[i]>=MAX_UPS){say(n+' is fully upgraded (+'+MAX_UPS+').');return}
   if(copper<c){say('Upgrading the '+n+' costs '+c+' copper.');return}
-  copper-=c;ups[i]++;const q=grid.find(q=>q&&q.hero===i);q.paid=(q.paid||0)+c;ui();const S=SPELLS[i][ABILITY_AT.indexOf(ups[i])];say(S?n+' +'+ups[i]+' learned '+S.name.toLowerCase()+'!':n+' is now +'+ups[i]+'. '+(ups[i]<MAX_UPS?'Next: '+upPrice(i)+' copper.':'That is the most.')); // short: a second line would shift the page
+  copper-=c;ups[i]++;strengthen(i);const q=grid.find(q=>q&&q.hero===i);q.paid=(q.paid||0)+c;ui();const S=SPELLS[i][ABILITY_AT.indexOf(ups[i])];say(S?n+' +'+ups[i]+' learned '+S.name.toLowerCase()+'!':n+' is now +'+ups[i]+'. '+(ups[i]<MAX_UPS?'Next: '+upPrice(i)+' copper.':'That is the most.')); // short: a second line would shift the page
 }
 // Retiring: drop a hero or unit on the town to get back half of the copper spent on it, upgrades included. Its square stays unlocked where it was.
 const REFUND=.5,refund=q=>Math.floor((q.paid||0)*REFUND),TOWN={x:0,y:H-VILL+7,w:W,h:VILL-7}; // TOWN starts below the wall, so a drop just under the bottom row is not a retirement
@@ -354,7 +352,7 @@ const BOSSES={
 let fastFwd=false;
 let paused=false,speed=1,noDamage=false; // admin menu switches, all off in normal play
 let best=0; // highest round ever cleared
-let auto=false,autoT=0; // auto-battle: the next round starts by itself, unless the shop is open or a square is being dragged
+let auto=false,autoT=0; // auto-battle: the next round starts by itself, unless a square is being dragged
 const TROLL_ROUND=11; // only goblins before this round, trolls and goblins mixed from it on
 // Trolls: fewer, slower and bigger than goblins. hp, dmg and drop multiply what a goblin of the same round would have.
 const TROLL={hp:4,dmg:3,drop:3,cd:1.3,range:12,spd:11,r:6};
@@ -372,10 +370,14 @@ const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function nearest(from,list){let best=null,bd=1e9;for(const o of list){if(o.dead)continue;const d=dist(from,o);if(d<bd){bd=d;best=o}}return best}
 function moveTo(o,tx,ty,dt,mul=1){const dx=tx-o.x,dy=ty-o.y,d=Math.hypot(dx,dy);if(d<.6){o.x=tx;o.y=ty;o.moving=false;return true}
   const st=Math.min(d,o.spd*mul*dt);o.x+=dx/d*st;o.y+=dy/d*st;o.moving=true;return false}
-function startRound(){
+const fighter=k=>{const i=grid[k].hero,st=heroStats(i),h=home(k);return{k,hero:i,...st,maxhp:st.hp,maxmp:st.mp,spells:abilities(i),next:0,shield:0,shieldT:0,x:h.x,y:h.y,cdT:0,anim:0,hit:0,moving:false,dead:false,face:null}};
+// Shopping works during a round too: a new hero or unit walks out from its square at once, and an upgrade counts at once.
+function joinFight(k){if(phase!=='battle')return false;units.push(fighter(k));return true}
+function strengthen(i){for(const u of units)if(u.hero===i){const st=heroStats(i);Object.assign(u,st,{maxhp:st.hp,maxmp:st.mp,hp:st.hp*u.hp/u.maxhp,mp:u.maxmp?st.mp*u.mp/u.maxmp:0,spells:abilities(i)})}} // keeps the share of health and mana it had: no free heal, no revival
+function startRound(byAuto=false){
   if(phase!=='idle')return;
-  units=[];grid.forEach((sq,k)=>{if(sq&&sq.hero!=null){const st=heroStats(sq.hero),h=home(k);units.push({k,hero:sq.hero,...st,maxhp:st.hp,maxmp:st.mp,spells:abilities(sq.hero),next:0,shield:0,shieldT:0,x:h.x,y:h.y,cdT:0,anim:0,hit:0,moving:false,dead:false,face:null})}});
-  foes=[];shots=[];zones=[];fx=[];wave=0;villageHp=VMAX;phase='battle';regroup=false;shopOpen=false;sel=-1;drag=null;nextWave();
+  units=[];grid.forEach((sq,k)=>{if(sq&&sq.hero!=null)units.push(fighter(k))});
+  foes=[];shots=[];zones=[];fx=[];wave=0;villageHp=VMAX;phase='battle';regroup=false;if(!byAuto)shopOpen=false;sel=-1;drag=null;nextWave();
   msg.textContent=units.length?'Round '+round+': defend the village!':'No heroes placed. The '+(trolls()?'trolls and goblins':'goblins')+' head straight for the village!';
 }
 function nextWave(){regroup=false;wave++;waveT=0;trollQ=trollsIn(wave);spawnQ=trollQ+goblinsIn(wave);spawnT=.6;banner={t:'WAVE '+wave,life:1.1};
@@ -519,7 +521,7 @@ function update(dt){
   }else if(phase==='return'){
     let all=true;for(const u of units){const h=home(u.k);if(!moveTo(u,h.x,h.y,dt,FAST))all=false}
     if(all&&!banner){phase='idle';units=[];villageHp=VMAX;msg.textContent='Round '+round+' ready. Press START when you are.'}
-  }else if(auto&&!shopOpen&&!drag&&grid.some(q=>q&&q.hero!=null)){if((autoT+=dt)>1){autoT=0;startRound()}}
+  }else if(auto&&!drag&&grid.some(q=>q&&q.hero!=null)){if((autoT+=dt)>1){autoT=0;startRound(true)}}
 }
 function hpBar(o,y,col){if(o.hp>=o.maxhp)return;rect(Math.round(o.x)-5,y,10,2,C.ink);rect(Math.round(o.x)-5,y,Math.max(1,Math.ceil(10*o.hp/o.maxhp)),2,col)}
 const LV={rain:'#a7f070',holy:'#ffcd75',ice:'#73eff7'};
@@ -686,15 +688,15 @@ cv.addEventListener('pointerdown',e=>{
   const p=pos(e),card=kindAt(p),peek=e.pointerType==='touch'&&card>=0&&card!==tip;tip=card;
   if(peek){msg.textContent=KINDS[card].name+(isUnit(card)?': tap again to buy for '+unitPrice(card)+' copper.':owned[card]?(ups[card]<MAX_UPS?': tap again to upgrade for '+upPrice(card)+' copper.':' is fully upgraded.'):': tap again to recruit.');return} // no hover on touch: first tap shows stats
   if(uiClick(p))return;const k=hitAt(p);
-  if(phase!=='idle'){if(k>=0&&grid[k])msg.textContent='Squares are locked during a round.';return}
   if(k>=0&&k===nextFree()){buySlot(k);return}
+  if(phase!=='idle'){if(k>=0&&grid[k])msg.textContent='You can move squares between rounds.';return}
   if(k<0||!grid[k]){sel=-1;info();return}
   sel=k;info();drag={from:k,x:p.x,y:p.y,sx:p.x,sy:p.y,moved:false};cv.setPointerCapture(e.pointerId);
 });
 cv.addEventListener('pointermove',e=>{
   const p=pos(e);hover=hitAt(p);tip=kindAt(p);
   if(drag){drag.x=p.x;drag.y=p.y;if(!drag.moved&&Math.hypot(p.x-drag.sx,p.y-drag.sy)>3)drag.moved=true}
-  cv.style.cursor=uiAt(p)||(!drag&&phase==='idle'&&hover>=0&&hover===nextFree())?'pointer':drag&&drag.moved?'grabbing':grid[hover]?'grab':'default';
+  cv.style.cursor=uiAt(p)||(!drag&&hover>=0&&hover===nextFree())?'pointer':drag&&drag.moved?'grabbing':grid[hover]?'grab':'default';
 });
 cv.addEventListener('pointerup',e=>{
   if(!drag)return;const d=drag;drag=null;
