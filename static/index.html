@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Pixel Defense</title>
-<meta name="claude:search" content="A minimal pixel-art idle tower defense game in portrait view. Recruit pixel heroes from a shop, upgrade them by buying them again, add basic units such as archers and trebuchets, place them on a grid of squares above a village, then press Start: heroes march up the field to fight waves of goblins, joined later by trolls and orcs, that drop copper coins. There is no way to lose: when the village is overrun the heroes fall back one round, and nothing is taken away. An auto switch starts the rounds by itself, progress is saved, and the team earns copper while the game is closed.">
+<meta name="claude:search" content="A minimal pixel-art idle tower defense game in portrait view. Recruit pixel heroes from a shop, upgrade them by buying them again, add basic units such as archers and trebuchets, place them on a grid of squares above a caravan camp, then press Start: heroes march up the field to fight waves of goblins, joined later by trolls and orcs, that drop copper coins. There is no way to lose: when the camp is overrun the heroes fall back one round, and nothing is taken away. An auto switch starts the rounds by itself, progress is saved, and the team earns copper while the game is closed.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#e8eaf0;--fg:#1a1c2c;--mut:#566c86;--btn:#fff;--bd:#566c86;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -37,7 +37,7 @@ button:disabled{opacity:.4;cursor:default}
 const W=264,H=424,cv=document.getElementById('c'),ctx=cv.getContext('2d'),msg=document.getElementById('msg');
 cv.width=W;cv.height=H;
 const C={ink:'#1a1c2c',night:'#21263d',dot:'#2a3050',slate:'#333c57',stone:'#566c86',mist:'#94b0c2',gold:'#ffcd75'};
-// Grid: 33 fixed spots above the village. Any locked spot can be unlocked, and unlocked squares can be dragged to any other spot.
+// Grid: 33 fixed spots above the camp. Any locked spot can be unlocked, and unlocked squares can be dragged to any other spot.
 const COLS=11,ROWS=3,MAX=COLS*ROWS,SIZE=18,GAP=3,VILL=44,BOTTOM=52,START=3,BAR=28; // BAR: height of the black status bar at the top; the field starts below it
 const ORD=[5,6,4,7,3,8,2,9,1,10,0],spots=[],ranked=[];
 (function(){
@@ -60,7 +60,7 @@ const rr=(x,y,w,h,c)=>{rect(x+1,y,w-2,h,c);rect(x,y+1,w,h-2,c)}; // rounded corn
 // sq: ring = dark border of a square, lock/lockRim/lockOn = locked square (On: while dragging or when it needs attention), key = padlock,
 // face/rim/hi/crack = unlocked stone tile, plus = the + on an empty one
 const MAPS=[
-  {id:'village',from:1,ground:C.night,shade:'#171a2a',soil:'#4e4038',soil2:'#43362f',road:'#6b5a4a',road2:'#7d6a58',tree:'#257179',
+  {id:'night',from:1,ground:C.night,shade:'#171a2a',soil:'#4e4038',soil2:'#43362f',road:'#6b5a4a',road2:'#7d6a58',tree:'#257179',
     sq:{ring:'#191c30',lock:'#22273f',lockRim:'#252a44',lockOn:'#3f4870',key:'#343b5a',face:'#2c3352',rim:'#3f4870',hi:'#363e60',crack:'#252b47',plus:'#4a5578'}},
   {id:'forest',from:11,ground:'#1c3329',shade:'#0f1d18',soil:'#3f3b2c',soil2:'#353224',road:'#5b5340',road2:'#6d644c',tree:'#1f6046',
     sq:{ring:'#101f19',lock:'#1b2f27',lockRim:'#24402f',lockOn:'#47704f',key:'#3b5c47',face:'#2b4038',rim:'#4a6b52',hi:'#38534a',crack:'#22342d',plus:'#5d8268'}},
@@ -68,6 +68,7 @@ const MAPS=[
     sq:{ring:'#3b2a20',lock:'#8f6e45',lockRim:'#a58154',lockOn:'#e0bd84',key:'#5e452e',face:'#54402f',rim:'#cfa873',hi:'#665040',crack:'#443325',plus:'#9c7c58'}},
 ];
 const mapAt=r=>MAPS.reduce((a,m,i)=>r>=m.from?i:a,0);
+const FIRE={x:132,y:H-9}; // where the campfire's flames stand
 const fieldTop=BAR,zoneTop=Math.min(...spots.map(c=>c.y))-8; // zoneTop: where the squares' patch of ground begins
 MAPS.forEach(M=>{
   const bg=M.img=document.createElement('canvas');bg.width=W;bg.height=H;
@@ -79,9 +80,9 @@ MAPS.forEach(M=>{
   // worn, trampled ground with a ragged edge, so the squares sit in the land and not on a panel
   const worn=c=>{for(let x=0;x<W;x+=2){const y=zoneTop-3+Math.round(Math.sin(x*.09)*2+rnd()*3);R(x,y,2,vy-y,c)}};
   const GROUND={
-    village(){
+    night(){
       for(let i=0;i<940;i++)R(Math.floor(rnd()*W),Math.floor(rnd()*vy),2,2,C.dot);
-      // the squares sit in a patch of worn, trampled ground just above the village wall (no separate bar)
+      // the squares sit in a patch of worn, trampled ground just above the camp (no separate bar)
       for(let i=0;i<260;i++){const y=zoneTop+Math.floor(Math.pow(rnd(),.7)*(vy-zoneTop));R(Math.floor(rnd()*W),y,1+Math.floor(rnd()*2),1,'#262b45')}
       for(let i=0;i<70;i++)R(Math.floor(rnd()*W),zoneTop-6+Math.floor(rnd()*10),1,1,'#262b45');
     },
@@ -136,21 +137,47 @@ MAPS.forEach(M=>{
     },
   };
   R(0,0,W,H,M.ground);GROUND[M.id]();
-  // the village we are protecting
-  const yb=H-6,WALL='#d9b98a',WOOD='#73464c',ROOF='#b13e53',TEAL=M.tree;
-  R(0,vy,W,VILL,M.soil);
-  for(let i=0;i<110;i++)R(Math.floor(rnd()*W),vy+8+Math.floor(rnd()*(VILL-8)),2,1,M.soil2);
-  R(0,H-5,W,5,M.road);for(let i=0;i<40;i++)R(Math.floor(rnd()*W),H-5+Math.floor(rnd()*4),2,1,M.road2);
-  R(0,vy,W,6,C.stone);for(let x=0;x<W;x+=8)R(x+3,vy,3,2,C.slate);R(0,vy+6,W,1,C.ink); // village wall
-  const house=(x,w,h,roof)=>{const y=yb-h,rh=Math.floor((w+2)/2);
-    ob(x,y,w,h,WALL);R(x+Math.floor(w/2)-1,y+h-4,3,4,WOOD);R(x+2,y+2,2,2,C.gold);if(w>=16)R(x+w-4,y+2,2,2,C.gold);
-    for(let j=0;j<=rh;j++)R(x-2+j,y-2-j,w+4-2*j,1,C.ink);
-    for(let j=0;j<rh;j++)R(x-1+j,y-2-j,w+2-2*j,1,roof)};
-  const tree=x=>{R(x,yb-4,2,4,WOOD);ob(x-5,yb-9,12,4,TEAL);ob(x-3,yb-13,8,4,TEAL);ob(x-1,yb-17,4,4,TEAL)};
-  const well=x=>{ob(x,yb-6,10,6,C.stone);R(x+2,yb-5,6,2,'#1c2f4a');R(x+1,yb-12,1,6,WOOD);R(x+8,yb-12,1,6,WOOD);ob(x-1,yb-14,12,2,ROOF)};
-  tree(14);well(30);house(50,14,9,ROOF);house(80,18,11,WOOD);house(120,24,14,ROOF);house(166,18,11,WOOD);house(198,14,9,ROOF);well(224);tree(250);
+  // the camp we are protecting: the same caravan on every map, with ground and plants that match. The campfire's flames are drawn live by drawFire
+  const yb=H-6,WOOD='#73464c',PLANK='#8f5d46',DARKW='#4f3138',CLOTH='#e6d6b4',FOLD='#c2ab86';
+  R(0,vy+4,W,VILL-4,M.soil);for(let x=0;x<W;x+=2)R(x,vy+1+Math.round(Math.sin(x*.13)+rnd()*2),2,5,M.soil); // ragged edge, no wall: a camp in the open
+  for(let i=0;i<110;i++)R(int(W),vy+8+int(VILL-8),2,1,M.soil2);
+  R(0,H-5,W,5,M.road);for(let i=0;i<40;i++)R(int(W),H-5+int(4),2,1,M.road2);
+  oval(FIRE.x,yb-1,26,6,M.soil2);oval(FIRE.x,yb-1,18,4,M.road);oval(FIRE.x,yb-1,11,3,M.road2); // firelight on the ground
+  const shadow=(x,w)=>R(x,yb,w,2,M.shade);
+  const wheel=(x,r)=>{const y=yb-r;oval(x,y,r,r,C.ink);oval(x,y,r-1,r-1,PLANK);oval(x,y,r-2,r-2,DARKW);R(x-r+2,y,r*2-3,1,PLANK);R(x,y-r+2,1,r*2-3,PLANK);R(x,y,1,1,C.gold)};
+  const covered=x=>{ // wagon with a canvas cover, 42 wide
+    shadow(x-1,44);const top=yb-29,h=17,cut=j=>[5,3,2,1,1][j]||0;
+    for(let j=-1;j<h;j++){const i=cut(Math.max(0,j));R(x+i-1,top+j,42-2*i+2,1,C.ink)}
+    for(let j=0;j<h;j++){const i=cut(j);R(x+i,top+j,42-2*i,1,j<2?'#f6ecd2':j>12?FOLD:CLOTH)}
+    for(const i of[10,20,30])R(x+i,top+1,1,h-1,FOLD); // hoops under the canvas
+    R(x+35,top+4,5,h-4,C.ink);R(x+36,top+3,3,1,C.ink);R(x+36,top+11,3,2,C.gold); // the open end, facing the fire, with a lantern
+    ob(x+1,yb-12,40,5,WOOD);R(x+1,yb-12,40,1,PLANK);for(const i of[11,21,31])R(x+i,yb-11,1,4,DARKW);
+    wheel(x+9,6);wheel(x+33,5)};
+  const house=x=>{ // painted wooden caravan with a curved roof, 34 wide
+    shadow(x-3,40);ob(x,yb-24,34,17,'#b13e53');for(let i=5;i<34;i+=6)R(x+i,yb-24,1,17,'#8f3048');
+    R(x,yb-9,34,2,C.gold);
+    [[6,22],[3,28],[-1,36],[-2,38]].forEach(([i,w],j)=>{R(x+i-1,yb-30+j,w+2,2,C.ink)});[[6,22],[3,28],[-1,36]].forEach(([i,w],j)=>R(x+i,yb-29+j,w,1,j?'#2f8f8a':'#48b3a6'));R(x-2,yb-26,38,1,'#257179');
+    R(x+26,yb-34,3,5,C.ink);R(x+27,yb-33,1,4,C.stone); // stove pipe
+    ob(x+3,yb-20,7,13,WOOD);R(x+4,yb-18,5,4,C.gold);R(x+6,yb-18,1,4,WOOD);R(x+8,yb-12,1,1,C.gold); // door, facing the fire
+    ob(x+17,yb-19,9,6,C.gold);R(x+21,yb-19,1,6,WOOD);R(x+15,yb-20,2,8,'#48b3a6');R(x+26,yb-20,2,8,'#48b3a6'); // window and shutters
+    wheel(x+8,5);wheel(x+26,5)};
+  const horse=x=>{const c='#9a6a48',d='#6e4836',m='#3a2530';shadow(x-1,23); // head down, grazing to the left
+    ob(x+6,yb-13,14,7,c);for(const i of[6,9,15,18])ob(x+i,yb-6,2,6,i%2?d:c);R(x+6,yb-13,14,7,c);R(x+7,yb-7,12,1,d);
+    ob(x+3,yb-13,4,7,c);ob(x-1,yb-8,6,4,c);R(x+3,yb-12,4,6,c);R(x+4,yb-14,4,2,m);R(x+6,yb-12,1,4,m);R(x-1,yb-6,2,2,d);R(x+2,yb-7,1,1,C.ink);R(x+4,yb-10,1,2,C.ink);R(x+4,yb-10,1,2,c);
+    R(x+20,yb-13,2,8,m);R(x+10,yb-13,7,4,'#b13e53');R(x+10,yb-10,7,1,C.gold)}; // tail and blanket
+  const seat=x=>{shadow(x-1,12);ob(x,yb-4,10,4,WOOD);R(x,yb-4,10,1,PLANK);ob(x+8,yb-4,2,4,'#c79a6b')};
+  const crate=(x,y)=>{ob(x,y-8,8,8,PLANK);R(x,y-8,8,1,'#b57b58');R(x,y-5,8,1,DARKW);R(x+3,y-8,1,8,WOOD)};
+  const barrel=x=>{ob(x,yb-9,7,9,WOOD);R(x+1,yb-9,2,9,PLANK);R(x,yb-7,7,1,C.stone);R(x,yb-3,7,1,C.stone)};
+  const PLANT={
+    night:x=>{R(x,yb-4,2,4,WOOD);ob(x-5,yb-9,12,4,M.tree);ob(x-3,yb-13,8,4,M.tree);ob(x-1,yb-17,4,4,M.tree)},
+    forest:x=>{shadow(x-5,13);ob(x-1,yb-7,4,7,'#4a3529');oval(x,yb-14,9,8,'#0f1d18');oval(x,yb-14,8,7,'#174132');oval(x-1,yb-15,6,5,M.tree);oval(x-3,yb-17,3,2,'#2b7051')},
+    barrens:x=>{shadow(x-5,13);ob(x-1,yb-18,4,18,M.tree);ob(x-6,yb-13,2,6,M.tree);ob(x+6,yb-15,2,6,M.tree);R(x-6,yb-8,6,2,M.tree);R(x+2,yb-10,6,2,M.tree);R(x-1,yb-18,1,18,'#a3a451')}, // cactus
+  }[M.id];
+  PLANT(11);horse(27);covered(58);seat(107);seat(147);house(170);barrel(214);crate(225,yb);crate(227,yb-9);PLANT(251);
+  for(const x of[-8,-5,5,8])ob(FIRE.x+x-1,yb-2,2,2,C.stone); // ring of stones
+  R(FIRE.x-7,yb-3,15,3,C.ink);R(FIRE.x-6,yb-2,13,1,PLANK);R(FIRE.x-4,yb-3,9,1,WOOD); // firewood
 });
-// The map follows the round number, also when the town is overrun and the round drops back. It fades over; the squares change halfway.
+// The map follows the round number, also when the camp is overrun and the round drops back. It fades over; the squares change halfway.
 const MAP_FADE=.7;let mapNow=0,mapOld=0,mapT=1; // mapT: 0..1 through the fade from mapOld to mapNow
 const map=()=>MAPS[mapT<.5?mapOld:mapNow];
 function drawMap(dt){
@@ -158,6 +185,18 @@ function drawMap(dt){
   mapT=Math.min(1,mapT+dt/MAP_FADE);
   ctx.drawImage(MAPS[mapT<1?mapOld:mapNow].img,0,0);
   if(mapT<1){ctx.globalAlpha=mapT;ctx.drawImage(MAPS[mapNow].img,0,0);ctx.globalAlpha=1}
+  drawFire();
+}
+// The campfire: three flame shapes taking turns in real time, at any game speed. Each row is [left, width] from the bottom up.
+const FLAMES=[
+  {out:[[-6,13],[-6,13],[-6,13],[-6,12],[-5,11],[-5,10],[-4,8],[-3,6],[-3,5],[-2,4],[-2,3],[-1,2],[-1,1]],mid:[[-4,9],[-4,9],[-4,8],[-3,7],[-3,6],[-2,4],[-1,2],[-1,1]],spark:[4,-15]},
+  {out:[[-6,13],[-6,13],[-6,13],[-5,12],[-5,11],[-4,10],[-3,8],[-2,7],[-1,5],[0,4],[1,2],[1,2],[1,1],[1,1]],mid:[[-4,9],[-4,9],[-3,8],[-3,7],[-2,6],[-1,4],[0,3],[1,1]],spark:[-4,-16]},
+  {out:[[-6,13],[-6,13],[-6,12],[-5,11],[-5,11],[-4,8],[-4,7],[-3,6],[-2,4],[-1,3],[0,1]],mid:[[-4,9],[-4,9],[-4,8],[-3,7],[-2,5],[-1,3],[0,1]],spark:[1,-17]},
+];
+const stillFire=matchMedia('(prefers-reduced-motion: reduce)');
+function drawFire(){
+  const f=FLAMES[stillFire.matches?0:Math.floor(performance.now()/170)%3],row=(rows,c)=>rows.forEach(([x,w],j)=>rect(FIRE.x+x,FIRE.y-j,w,1,c));
+  row(f.out,'#ef7d57');row(f.mid,C.gold);rect(FIRE.x-2,FIRE.y-2,4,3,'#fff3c4');rect(FIRE.x+f.spark[0],FIRE.y+f.spark[1],1,1,C.gold);
 }
 // ---- heroes: 14x14 pixel characters drawn with rectangles (P = plain rect, O = rect with ink outline) ----
 const SK='#f0c9a0',WOOD='#73464c',STEEL='#94b0c2',DSTEEL='#566c86',WH='#f4f4f4',HAIR='#7a1f2e',SHINE='#a8324a';
@@ -349,8 +388,8 @@ function upgradeHero(i){
   if(copper<c){say('Upgrading the '+n+' costs '+c+' copper.');return}
   copper-=c;ups[i]++;strengthen(i);const q=grid.find(q=>q&&q.hero===i);q.paid=(q.paid||0)+c;ui();const S=SPELLS[i][ABILITY_AT.indexOf(ups[i])];say(S?n+' +'+ups[i]+' learned '+S.name.toLowerCase()+'!':n+' is now +'+ups[i]+'. '+(ups[i]<MAX_UPS?'Next: '+upPrice(i)+' copper.':'That is the most.')); // short: a second line would shift the page
 }
-// Retiring: drop a hero or unit on the town to get back half of the copper spent on it, upgrades included. Its square stays unlocked where it was.
-const REFUND=.5,refund=q=>Math.floor((q.paid||0)*REFUND),TOWN={x:0,y:H-VILL+7,w:W,h:VILL-7}; // TOWN starts below the wall, so a drop just under the bottom row is not a retirement
+// Retiring: drop a hero or unit on the camp to get back half of the copper spent on it, upgrades included. Its square stays unlocked where it was.
+const REFUND=.5,refund=q=>Math.floor((q.paid||0)*REFUND),CAMP={x:0,y:H-VILL+7,w:W,h:VILL-7}; // CAMP starts a little below its edge, so a drop just under the bottom row is not a retirement
 function clearSquare(q){if(!isUnit(q.hero)){owned[q.hero]=false;ups[q.hero]=0}q.hero=null;q.paid=0;boughtAny=owned.some(Boolean)}
 function retire(k,p){
   const q=grid[k];if(!q||q.hero==null){say('Only heroes and units can retire.');return}
@@ -358,12 +397,13 @@ function retire(k,p){
   if(v)coinPopup(v,p.x,p.y-8);
   say(n+' retired'+(v?' for '+v+' copper.':'. It was free, so no refund.'));
 }
-function drawTown(){ // while a hero or unit is dragged: outline the town, and show the refund once it is held over it
+function drawCamp(){ // while a hero or unit is dragged: outline the camp, and show the refund once it is held over it
   const q=drag&&drag.moved&&grid[drag.from];if(!q||q.hero==null)return;
-  const over=inR(drag,TOWN),c=over?C.gold:C.mist,b=TOWN;
+  const over=inR(drag,CAMP),c=over?C.gold:C.mist,b=CAMP;
   for(let x=0;x<W;x+=over?1:6){const w=over?1:3;rect(x,b.y,w,1,c);rect(x,H-1,w,1,c)}
   for(let y=b.y;y<H;y+=over?1:6){const h=over?1:3;rect(0,y,1,h,c);rect(W-1,y,1,h,c)}
-  const t='RETIRE',v='+'+refund(q),w=tw(t)+(over?10+tw(v):0)+8,x=over?Math.max(2,Math.min(W-w-2,Math.round(drag.x-w/2))):(W-w)>>1,y=over?Math.round(drag.y)-SIZE/2-14:b.y+13;
+  const t='RETIRE',v='+'+refund(q),w=tw(t)+(over?10+tw(v):0)+8,x=over?Math.max(2,Math.min(W-w-2,Math.round(drag.x-w/2))):(W-w)>>1,y=over?Math.round(drag.y)-SIZE/2-14:b.y+2; // at rest it sits just above the campfire
+
   rr(x,y,w,11,C.ink);rr(x+1,y+1,w-2,9,c);rr(x+2,y+2,w-4,7,C.night);text(t,x+4,y+3,c);
   if(over){coin(0,x+tw(t)+8,y+3);text(v,x+tw(t)+14,y+3,TIERS[0].h)}
 }
@@ -491,7 +531,7 @@ function waveFoes(w){
 const foeStats=()=>{const m=1+.08*(round-1);return{hp:Math.round(20*m),dmg:Math.round(4*m),cd:1,range:10,spd:14}};
 const dropValue=()=>2+Math.floor((round-1)/2);
 let regroup=false; // between waves, surviving heroes walk back to their squares
-let phase='idle',round=1,wave=0,villageHp=VMAX,units=[],foes=[],shots=[],zones=[],fx=[],spawnQ=0,queue=[],spawnT=0,waveT=0,banner=null,T=0;
+let phase='idle',round=1,wave=0,campHp=VMAX,units=[],foes=[],shots=[],zones=[],fx=[],spawnQ=0,queue=[],spawnT=0,waveT=0,banner=null,T=0;
 const STB={x:W-8-35,y:ZT-15,w:35,h:11},AUB={x:STB.x-4-39,y:STB.y,w:39,h:STB.h}; // START button, and the auto-battle switch left of it
 const home=k=>({x:spots[k].x+SIZE/2,y:spots[k].y+SIZE/2});
 const isOut=k=>phase!=='idle'&&units.some(u=>u.k===k);
@@ -506,8 +546,8 @@ function strengthen(i){for(const u of units)if(u.hero===i){const st=heroStats(i)
 function startRound(byAuto=false){
   if(phase!=='idle')return;
   units=[];grid.forEach((sq,k)=>{if(sq&&sq.hero!=null)units.push(fighter(k))});
-  foes=[];shots=[];zones=[];fx=[];wave=0;villageHp=VMAX;phase='battle';regroup=false;if(!byAuto)shopOpen=false;sel=-1;drag=null;nextWave();
-  msg.textContent=units.length?'Round '+round+': defend the village!':'No heroes placed. The '+(round>=ORC_ROUND?'orcs, trolls and goblins':round>=TROLL_ROUND?'trolls and goblins':'goblins')+' head straight for the village!';
+  foes=[];shots=[];zones=[];fx=[];wave=0;campHp=VMAX;phase='battle';regroup=false;if(!byAuto)shopOpen=false;sel=-1;drag=null;nextWave();
+  msg.textContent=units.length?'Round '+round+': defend the camp!':'No heroes placed. The '+(round>=ORC_ROUND?'orcs, trolls and goblins':round>=TROLL_ROUND?'trolls and goblins':'goblins')+' head straight for the camp!';
 }
 function nextWave(){regroup=false;wave++;waveT=0;
   queue=Object.entries(waveFoes(wave)).flatMap(([kind,n])=>Array(n).fill(kind));spawnQ=queue.length; // spawnQ: how many are still to come
@@ -676,7 +716,7 @@ function update(dt){
       const t=nearest(f,liveU);
       if(t){if(dist(f,t)<=f.range+(f.r||4)-4){if(f.cdT<=0){f.cdT=f.cd;hurt(t,f.dmg)}}else moveTo(f,t.x,t.y,fdt)}
       else if(f.y<VY-3)moveTo(f,f.x,VY-3,fdt);
-      else if(f.cdT<=0){f.cdT=f.cd;if(!noDamage)villageHp=Math.max(0,villageHp-f.dmg);fx.push({type:'hit',x:f.x,y:VY+2,life:.2,max:.2})}
+      else if(f.cdT<=0){f.cdT=f.cd;if(!noDamage)campHp=Math.max(0,campHp-f.dmg);fx.push({type:'hit',x:f.x,y:VY+2,life:.2,max:.2})}
     }
     sep(liveU);sep(liveF);updateZones(dt);
     shots=shots.filter(sh=>{
@@ -684,11 +724,11 @@ function update(dt){
       const t=sh.t;if(t.dead)return false;const d=dist(sh,t),st=sh.spd*dt;
       if(d<=st+1.5){if(sh.splash){for(const f of foes)if(!f.dead&&dist(f,t)<=sh.splash+(f.r||4)-4&&f!==t)hurt(f,sh.dmg);hurt(t,sh.dmg,sh.crit);fx.push({type:'boom',x:t.x,y:t.y,r:sh.splash,c:sh.c||'',life:.25,max:.25})}else hurt(t,sh.dmg,sh.crit);return false}
       sh.dx=(t.x-sh.x)/d;sh.dy=(t.y-sh.y)/d;sh.x+=sh.dx*st;sh.y+=sh.dy*st;return true});
-    if(villageHp<=0)endRound(false);
+    if(campHp<=0)endRound(false);
     else if(spawnQ===0&&foes.every(f=>f.dead)){if(wave>=WAVES_PER_ROUND)endRound(true);else{regroup=true;waveT=0;shots=[];zones=[]}}
   }else if(phase==='return'){
     let all=true;for(const u of units){const h=home(u.k);if(!moveTo(u,h.x,h.y,dt,FAST))all=false}
-    if(all&&!banner){phase='idle';units=[];villageHp=VMAX;msg.textContent='Round '+round+' ready. Press START when you are.'}
+    if(all&&!banner){phase='idle';units=[];campHp=VMAX;msg.textContent='Round '+round+' ready. Press START when you are.'}
   }else if(auto&&!drag&&grid.some(q=>q&&q.hero!=null)){if((autoT+=dt)>1){autoT=0;startRound(true)}}
 }
 // Health bar over anyone below full health, never at full. The lost part is dark red, and at least one pixel of it always shows.
@@ -758,7 +798,7 @@ function drawHud(){
   if(phase==='idle'&&BOSSES[round]){const t=BOSSES[round].tag+' ROUND';text(t,(W-tw(t))>>1,4,'#e5484d')}
   const boss=foes.find(f=>f.boss&&!f.dead);
   if(boss){const bw=96,bx=(W-bw)>>1;text(boss.boss,(W-tw(boss.boss))>>1,12,'#e5484d');rect(bx,19,bw,5,C.slate);rect(bx+1,20,Math.max(1,Math.round((bw-2)*boss.hp/boss.maxhp)),3,'#e5484d')}
-  // the space under the round text is kept empty on purpose (the village health bar was there); village health still counts, it is just not shown
+  // the space under the round text is kept empty on purpose (the camp's health bar was there); camp health still counts, it is just not shown
   if(phase==='battle'){const t='WAVE '+wave+'/'+WAVES_PER_ROUND;text(t,(W-tw(t))>>1,4,C.mist);if(fastFwd&&Math.floor(T*3)%2)text('X'+Math.max(FAST,speed),((W+tw(t))>>1)+4,4,C.gold)}
 }
 // The buttons above the squares and the banner are drawn before the fighters, so nobody is ever hidden behind them
@@ -809,7 +849,7 @@ function load(d){ // puts a save into the game; anything missing or unknown fall
   ups=ups.map((n,i)=>owned[i]?n:0);boughtAny=owned.some(Boolean);
   best=whole(d.best,0,MAX_ROUND);round=whole(d.round,1,MAX_ROUND);if(round===(whole(d.cap,0)||20)&&best===round&&round<MAX_ROUND)round++; // it had beaten the last round there was (saves without a cap are from when that was 20): go on to the new ones
   seen=mark=whole(d.at,0);playedFor=0;gift=null;
-  phase='idle';regroup=false;units=[];foes=[];shots=[];zones=[];fx=[];banner=null;villageHp=VMAX;sel=-1;drag=null;setAuto(!!d.auto);ui();
+  phase='idle';regroup=false;units=[];foes=[];shots=[];zones=[];fx=[];banner=null;campHp=VMAX;sel=-1;drag=null;setAuto(!!d.auto);ui();
   msg.textContent='Welcome back. Round '+round+' is ready.';return true;
 }
 function readLocal(){try{return JSON.parse(localStorage.getItem(SAVE_KEY))}catch(e){return null}}
@@ -867,14 +907,14 @@ let last=performance.now();
 function frame(now=performance.now()){
   const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;clockIn();if(!paused&&!elsewhere)for(let i=0;i<speed;i++)update(dt);
   drawMap(dt);
-  spots.forEach((_,k)=>drawSpot(k));drawMark();drawLabels();drawBanner();drawBattle();drawShop();drawHud();drawMoney();drawShopButton();drawTip();drawTown();drawGift();drawElsewhere();
+  spots.forEach((_,k)=>drawSpot(k));drawMark();drawLabels();drawBanner();drawBattle();drawShop();drawHud();drawMoney();drawShopButton();drawTip();drawCamp();drawGift();drawElsewhere();
   if(drag&&drag.moved){const sl=grid[drag.from],to=spots[hover];drawSquare(to?to.x:Math.round(drag.x-SIZE/2),to?to.y-1:Math.round(drag.y-SIZE/2),C.gold,true,sl&&sl.hero)}
   requestAnimationFrame(frame);
 }
 frame();
 const pos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}};
 const hitAt=p=>spots.findIndex(s=>inR(p,{x:s.x-GAP/2,y:s.y-GAP/2,w:SIZE+GAP,h:SIZE+GAP})); // no dead gaps between squares
-function info(){msg.textContent=sel<0?'Recruit heroes and units in the shop, arrange their squares, then press START.':(grid[sel]&&grid[sel].hero!=null?KINDS[grid[sel].hero].name+(ups[grid[sel].hero]?' +'+ups[grid[sel].hero]:''):'Empty square')+'. '+(grid[sel]&&grid[sel].hero!=null?'Drag to move, or to the town to retire.':'The next one you buy goes here.')}
+function info(){msg.textContent=sel<0?'Recruit heroes and units in the shop, arrange their squares, then press START.':(grid[sel]&&grid[sel].hero!=null?KINDS[grid[sel].hero].name+(ups[grid[sel].hero]?' +'+ups[grid[sel].hero]:''):'Empty square')+'. '+(grid[sel]&&grid[sel].hero!=null?'Drag to move, or to the camp to retire.':'The next one you buy goes here.')}
 cv.addEventListener('pointerdown',e=>{
   if(elsewhere){resume();return}
   if(gift){gift=null;return}
@@ -894,7 +934,7 @@ cv.addEventListener('pointermove',e=>{
 });
 cv.addEventListener('pointerup',e=>{
   if(!drag)return;const d=drag;drag=null;
-  if(d.moved){const p=pos(e),j=hitAt(p);if(inR(p,TOWN)){retire(d.from,p);ui();return}if(j>=0&&j!==d.from){[grid[d.from],grid[j]]=[grid[j],grid[d.from]];sel=j;pick=pick===d.from?j:pick===j?d.from:pick}}
+  if(d.moved){const p=pos(e),j=hitAt(p);if(inR(p,CAMP)){retire(d.from,p);ui();return}if(j>=0&&j!==d.from){[grid[d.from],grid[j]]=[grid[j],grid[d.from]];sel=j;pick=pick===d.from?j:pick===j?d.from:pick}}
   else if(isEmpty(d.from))pick=d.from;
   info();ui();
 });
@@ -905,7 +945,7 @@ const bS=document.getElementById('addS');
 function ui(){bS.disabled=count()>=MAX}
 document.getElementById('addM').onclick=()=>{const a=Math.max(1,Math.floor(+document.getElementById('amt').value||0)),t=+document.getElementById('cur').value;copper+=a*1000**t;ui()};
 bS.onclick=()=>{const k=nextFree();if(k!==undefined){grid[k]={hero:null};ui()}};
-document.getElementById('rst').onclick=()=>{reset();copper=30;shopOpen=false;sel=-1;phase='idle';regroup=false;round=1;best=0;units=[];foes=[];shots=[];zones=[];fx=[];banner=null;villageHp=VMAX;setAuto(false);elsewhere=false;mark=seen=Date.now();playedFor=0;gift=null;save();pushOnline(true);info();ui()};
+document.getElementById('rst').onclick=()=>{reset();copper=30;shopOpen=false;sel=-1;phase='idle';regroup=false;round=1;best=0;units=[];foes=[];shots=[];zones=[];fx=[];banner=null;campHp=VMAX;setAuto(false);elsewhere=false;mark=seen=Date.now();playedFor=0;gift=null;save();pushOnline(true);info();ui()};
 for(let r=1;r<=MAX_ROUND;r++)document.getElementById('rnd').add(new Option('Round '+r,r));
 document.getElementById('goR').onclick=()=>{if(phase!=='idle'){msg.textContent='Finish the current round first.';return}round=+document.getElementById('rnd').value;msg.textContent='Jumped to round '+round+(BOSSES[round]?' ('+BOSSES[round].tag.toLowerCase()+': '+BOSSES[round].name.toLowerCase()+')':'')+'.'};
 const $=id=>document.getElementById(id),say=t=>{msg.textContent=t},fighting=()=>phase==='battle'||(say('Press START first.'),false),resting=()=>phase==='idle'||(say('Finish the current round first.'),false);
@@ -913,7 +953,7 @@ const toggle=(id,f)=>{$(id).onclick=()=>$(id).setAttribute('aria-pressed',f())};
 toggle('pau',()=>paused=!paused);
 function setAuto(on){auto=on;autoT=0;$('aut').setAttribute('aria-pressed',on);say(on?'Auto is on: rounds start by themselves.':'Auto is off.')} // the switch in the game and the admin button are the same thing
 $('aut').onclick=()=>setAuto(!auto);
-toggle('god',()=>{noDamage=!noDamage;say(noDamage?'Heroes and the village take no damage.':'Damage is back to normal.');return noDamage});
+toggle('god',()=>{noDamage=!noDamage;say(noDamage?'Heroes and the camp take no damage.':'Damage is back to normal.');return noDamage});
 $('spd').value=speed;
 $('spd').onchange=()=>{speed=+$('spd').value};
 $('winR').onclick=()=>{if(fighting())endRound(true)};
