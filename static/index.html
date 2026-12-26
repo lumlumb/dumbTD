@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Pixel Defense</title>
-<meta name="claude:search" content="A minimal pixel-art idle tower defense game in portrait view. Recruit pixel heroes from a shop, upgrade them by buying them again, add basic units such as archers and trebuchets, place them on a grid of squares above a village, then press Start: heroes march up the field to fight waves of goblins, joined later by trolls, that drop copper coins. Lose and the round simply resets.">
+<meta name="claude:search" content="A minimal pixel-art idle tower defense game in portrait view. Recruit pixel heroes from a shop, upgrade them by buying them again, add basic units such as archers and trebuchets, place them on a grid of squares above a village, then press Start: heroes march up the field to fight waves of goblins, joined later by trolls, that drop copper coins. There is no way to lose: when the village is overrun the heroes fall back one round, and nothing is taken away. An auto switch starts the rounds by itself.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#e8eaf0;--fg:#1a1c2c;--mut:#566c86;--btn:#fff;--bd:#566c86;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -198,12 +198,14 @@ const unitCardAt=p=>shopOpen?[...Array(UNIT_SLOTS).keys()].findIndex(i=>inR(p,ca
 const inR=(p,r)=>p.x>=r.x&&p.x<r.x+r.w&&p.y>=r.y&&p.y<r.y+r.h;
 const cardAt=p=>shopOpen?HEROES.findIndex((_,i)=>inR(p,cardRect(i))):-1;
 const kindAt=p=>{const u=unitCardAt(p);return u>=0&&u<UNITS.length?HEROES.length+u:cardAt(p)}; // whose card is under the pointer, or -1
-const uiAt=p=>inR(p,SB)||inR(p,STB)||cardAt(p)>=0||unitCardAt(p)>=0;
+const onAuto=p=>inR(p,{x:AUB.x-4,y:AUB.y-4,w:AUB.w+6,h:AUB.h+8}); // a bit larger than it looks, for fingers
+const uiAt=p=>inR(p,SB)||inR(p,STB)||onAuto(p)||cardAt(p)>=0||unitCardAt(p)>=0;
 const tw=t=>t.length*4-1;
 function uiClick(p){
   if(inR(p,SB)){shopOpen=!shopOpen;return true}
   if(inR(p,STB)){startRound();return true}
   const i=cardAt(p);if(i>=0){buyHero(i);return true}
+  if(onAuto(p)){setAuto(!auto);return true}
   const u=kindAt(p);if(u>=0){buyUnit(u);return true}
   if(unitCardAt(p)>=0){msg.textContent='More units are coming soon.';return true}
   return shopOpen&&inR(p,PANEL);
@@ -349,7 +351,8 @@ const BOSSES={
   15:{name:'TROLL GOBLIN',down:'TROLL GOBLIN',tag:'MINI BOSS',img:sprite({k:C.ink,g:'#38b764',b:'#b13e53',t:'#9a86b8',n:'#beadd6',y:C.gold,w:'#f4f4f4',l:'#73464c'},TROLL_GOBLIN_MAP),hp:40,dmg:6,spd:9,range:13,r:9,drop:40},
   20:{name:'TROLL KING',down:'TROLL KING',tag:'BOSS',img:sprite({k:C.ink,g:'#7d9cc4',n:'#a9c1de',h:'#d9dde8',y:C.gold,e:'#e5484d',w:'#f4f4f4',p:'#8a46b8',r:'#b13e53'},TROLL_KING_MAP),hp:55,dmg:7,spd:9,range:14,r:11,drop:120}}; // FAST: speed-up once one side is wiped out
 let fastFwd=false;
-let paused=false,speed=1,auto=false,autoT=0,noDamage=false; // admin menu switches, all off in normal play
+let paused=false,speed=1,noDamage=false; // admin menu switches, all off in normal play
+let auto=false,autoT=0; // auto-battle: the next round starts by itself, unless the shop is open or a square is being dragged
 const TROLL_ROUND=11; // only goblins before this round, trolls and goblins mixed from it on
 // Trolls: fewer, slower and bigger than goblins. hp, dmg and drop multiply what a goblin of the same round would have.
 const TROLL={hp:4,dmg:3,drop:3,cd:1.3,range:12,spd:11,r:6};
@@ -360,7 +363,7 @@ const foeStats=()=>{const m=1+.08*(round-1);return{hp:Math.round(20*m),dmg:Math.
 const dropValue=()=>2+Math.floor((round-1)/2);
 let regroup=false; // between waves, surviving heroes walk back to their squares
 let phase='idle',round=1,wave=0,villageHp=VMAX,units=[],foes=[],shots=[],zones=[],fx=[],spawnQ=0,trollQ=0,spawnT=0,waveT=0,banner=null,T=0;
-const STB={x:W-8-35,y:ZT-15,w:35,h:11};
+const STB={x:W-8-35,y:ZT-15,w:35,h:11},AUB={x:STB.x-4-39,y:STB.y,w:39,h:STB.h}; // START button, and the auto-battle switch left of it
 const home=k=>({x:spots[k].x+SIZE/2,y:spots[k].y+SIZE/2});
 const isOut=k=>phase!=='idle'&&units.some(u=>u.k===k);
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -464,10 +467,11 @@ function sep(list){for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++
 function endRound(win){
   foes=[];shots=[];zones=[];phase='return';
   for(const u of units){if(u.dead){const h=home(u.k);u.dead=false;u.x=h.x;u.y=h.y}u.hp=u.maxhp;u.mp=u.maxmp;u.shield=0;u.anim=0;u.face=null}
-  banner={t:win?'ROUND CLEAR':'DEFEATED',life:1.8,win};
+  banner=win?{t:'ROUND CLEAR',life:1.8,win}:{t:'REGROUP',life:1.8};
   if(win&&round>=MAX_ROUND){banner={t:'VICTORY',life:2.2,win:true};msg.textContent='You beat round '+MAX_ROUND+', the cap for now. You can replay it.'}
   else if(win){msg.textContent='Round '+round+' cleared! Heroes are heading home.';round++}
-  else msg.textContent='The village fell. The round resets; try again.';
+  else if(round>1){round--;msg.textContent='Fell back to round '+round+'. You keep everything.'} // no way to lose: only the round number moves
+  else msg.textContent='Fell back. Round 1 again, nothing is lost.';
 }
 function update(dt){
   // all heroes down: run the rest of the round at FAST speed so it ends quickly
@@ -576,6 +580,9 @@ function drawHud(){
   const b=STB,on=phase==='idle';
   rr(b.x,b.y,b.w,b.h,C.ink);rr(b.x+1,b.y+1,b.w-2,b.h-2,on?'#38b764':C.slate);rr(b.x+2,b.y+2,b.w-4,b.h-4,C.night);
   text(on?'START':'FIGHT',b.x+8,b.y+3,on?'#a7f070':C.stone);
+  const a=AUB,t=auto?'AUTO ON':'AUTO OFF';
+  rr(a.x,a.y,a.w,a.h,C.ink);rr(a.x+1,a.y+1,a.w-2,a.h-2,auto?C.gold:C.stone);rr(a.x+2,a.y+2,a.w-4,a.h-4,C.night);
+  text(t,a.x+((a.w-tw(t))>>1),a.y+3,auto?C.gold:C.mist);
   if(banner){const z=2,t=banner.t,w=tw(t)*z,x=(W-w)>>1,y=140;rr(x-6,y-6,w+12,10*z+2,C.ink);rr(x-5,y-5,w+10,10*z,C.night);
     text(t,x,y,banner.win===false||banner.boss?'#e5484d':banner.win?'#a7f070':C.gold,z)}
 }
@@ -623,7 +630,8 @@ document.getElementById('goR').onclick=()=>{if(phase!=='idle'){msg.textContent='
 const $=id=>document.getElementById(id),say=t=>{msg.textContent=t},fighting=()=>phase==='battle'||(say('Press START first.'),false),resting=()=>phase==='idle'||(say('Finish the current round first.'),false);
 const toggle=(id,f)=>{$(id).onclick=()=>$(id).setAttribute('aria-pressed',f())};
 toggle('pau',()=>paused=!paused);
-toggle('aut',()=>{auto=!auto;autoT=0;say(auto?'Auto is on: the next round starts by itself.':'Auto is off.');return auto});
+function setAuto(on){auto=on;autoT=0;$('aut').setAttribute('aria-pressed',on);say(on?'Auto is on: rounds start by themselves.':'Auto is off.')} // the switch in the game and the admin button are the same thing
+$('aut').onclick=()=>setAuto(!auto);
 toggle('god',()=>{noDamage=!noDamage;say(noDamage?'Heroes and the village take no damage.':'Damage is back to normal.');return noDamage});
 $('spd').onchange=()=>{speed=+$('spd').value};
 $('winR').onclick=()=>{if(fighting())endRound(true)};
