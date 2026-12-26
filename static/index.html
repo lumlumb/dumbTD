@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Pixel Defense</title>
-<meta name="claude:search" content="A minimal pixel-art idle tower defense game in portrait view. Recruit pixel heroes from a shop, upgrade them by buying them again, place them on eight squares above a caravan camp, then press Start: heroes march up the field to fight waves of goblins, joined later by trolls and orcs, that drop copper coins. There is no way to lose: when the camp is overrun the heroes fall back one round, and nothing is taken away. An auto switch starts the rounds by itself, progress is saved, and the team earns copper while the game is closed.">
+<meta name="claude:search" content="A minimal pixel-art idle tower defense game in portrait view. Recruit pixel heroes from a shop sorted by job (tanks, melee, physical ranged, casters, healers), upgrade them by buying them again, place them on eight squares above a caravan camp, then press Start: heroes march up the field to fight waves of goblins, joined later by trolls and orcs, that drop copper coins. There is no way to lose: when the camp is overrun the heroes fall back one round, and nothing is taken away. An auto switch starts the rounds by itself, progress is saved, and the team earns copper while the game is closed.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#e8eaf0;--fg:#1a1c2c;--mut:#566c86;--btn:#fff;--bd:#566c86;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -50,8 +50,8 @@ let grid=noOne(); // grid[square] = {hero,paid}; hero is an index into HEROES, o
 const isEmpty=k=>!!grid[k]&&grid[k].hero==null;
 let pick=-1; // the empty square the player tapped for the next purchase
 const dest=()=>isEmpty(pick)?pick:ranked.find(isEmpty); // where the next hero goes: there are more squares than heroes, so one is always empty
-let owned=[false,false,false,false,false],ups=[0,0,0,0,0],boughtAny=false; // ups[i]: upgrades bought for hero i; boughtAny: prices only apply after the first hero is bought
-function reset(){pick=-1;grid=noOne();owned=[false,false,false,false,false];ups=[0,0,0,0,0];boughtAny=false}
+let owned=[],ups=[],boughtAny=false; // filled by reset(), one entry per hero. // ups[i]: upgrades bought for hero i; boughtAny: prices only apply after the first hero is bought
+function reset(){pick=-1;grid=noOne();owned=HEROES.map(()=>false);ups=HEROES.map(()=>0);boughtAny=false}
 const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
 const rr=(x,y,w,h,c)=>{rect(x+1,y,w-2,h,c);rect(x,y+1,w,h-2,c)}; // rounded corners: cut the 4 corner pixels
 // ---- maps: one per stage of 10 rounds ----
@@ -201,38 +201,45 @@ function drawFire(){
 const SK='#f0c9a0',WOOD='#73464c',STEEL='#94b0c2',DSTEEL='#566c86',WH='#f4f4f4',HAIR='#7a1f2e',SHINE='#a8324a';
 // id is what saves use to find a hero: never change or reuse one. Names, tags and the order can change freely.
 const HEROES=[
-  {name:'Barbarian',tag:'BARBARIAN',id:'axe',cost:0,draw:(P,O)=>{
+  {name:'Warrior',tag:'WARRIOR',id:'axe',job:'tank',cost:0,draw:(P,O)=>{
     O(11,5,1,8,WOOD);O(9,1,4,4,WH);P(9,4,4,1,STEEL);               // big axe
     O(2,1,6,5,SK);P(2,1,6,2,'#b13e53');P(2,3,1,3,'#b13e53');P(7,3,1,3,'#b13e53');P(3,4,1,1,C.ink);P(6,4,1,1,C.ink);
     O(2,7,6,3,DSTEEL);P(3,7,4,1,STEEL);P(2,9,6,1,WOOD);P(8,8,3,2,SK);
     O(2,11,2,2,DSTEEL);O(6,11,2,2,DSTEEL)}},
-  {name:'Paladin',tag:'PALADIN',id:'paladin',cost:25,draw:(P,O)=>{
+  {name:'Paladin',tag:'PALADIN',id:'paladin',job:'tank',cost:25,draw:(P,O)=>{
     O(1,6,3,5,'#3b5dc9');P(2,7,1,3,C.gold);P(1,8,3,1,C.gold);       // shield
     O(11,2,1,7,WH);P(10,9,3,1,C.gold);P(11,10,1,2,WOOD);            // sword
     O(4,1,6,5,'#8d5a3b');P(4,1,6,2,'#c2c3c7');P(4,3,1,3,'#c2c3c7');P(9,3,1,3,'#c2c3c7');
     P(4,3,6,1,C.ink);P(5,3,2,2,C.ink);P(8,4,1,1,C.ink);              // eye patch + strap
     O(4,7,6,3,STEEL);P(4,7,1,1,C.gold);P(9,7,1,1,C.gold);P(4,9,6,1,C.gold);
     O(4,11,2,2,DSTEEL);O(8,11,2,2,DSTEEL)}},
-  {name:'Elf archer',tag:'ELF',id:'elf',cost:50,draw:(P,O)=>{
+  {name:'Archer',tag:'ARCHER',id:'elf',job:'ranged',cost:50,draw:(P,O)=>{
     P(1,2,1,1,'#c8793c');P(0,3,1,8,'#c8793c');P(1,11,1,1,'#c8793c');P(2,3,1,8,WH);   // bow
     O(4,1,6,5,SK);P(4,1,6,2,C.gold);P(4,3,1,2,C.gold);P(9,3,1,2,C.gold);P(5,4,1,1,C.ink);P(8,4,1,1,C.ink);
     O(2,2,2,1,SK);O(10,2,2,1,SK);                                      // pointed ears
     O(4,7,6,3,'#38b764');P(4,9,6,1,WOOD);O(4,11,2,2,WOOD);O(8,11,2,2,WOOD)}},
-  {name:'Mage',tag:'MAGE',id:'mage',cost:100,draw:(P,O)=>{
-    O(11,2,1,11,WOOD);O(11,0,2,2,'#73eff7');                           // staff + orb
-    O(4,5,6,3,SK);P(5,6,1,1,C.ink);P(8,6,1,1,C.ink);P(5,7,4,1,WH);P(6,8,2,1,WH);
-    O(3,9,8,4,'#3b5dc9');P(3,12,8,1,'#2a3f8f');P(6,9,2,1,C.gold);
-    P(5,0,4,2,C.ink);P(4,2,6,1,C.ink);P(3,3,8,1,C.ink);P(2,4,10,1,C.ink);                 // hat outline
-    P(6,1,2,1,'#8a46b8');P(5,2,4,1,'#8a46b8');P(4,3,6,1,'#8a46b8');P(3,4,8,1,'#8a46b8')}},   // hat
-  {name:'Dark Knight',tag:'DARK KNIGHT',id:'darkknight',cost:200,draw:(P,O)=>{
+  {name:'Black Mage',tag:'BLACK MAGE',id:'mage',job:'caster',cost:100,draw:(P,O)=>{
+    O(11,3,1,10,WOOD);O(10,0,3,3,'#b13e53');P(11,0,1,2,'#ff9d4d');      // staff with an ember
+    O(4,5,6,3,'#241c33');P(5,6,1,1,C.gold);P(8,6,1,1,C.gold);           // face in the shadow of the hat, eyes glowing
+    O(4,8,6,5,'#5b4796');P(6,9,2,4,'#3a2d66');P(4,12,6,1,'#b13e53');O(3,9,1,2,'#5b4796');O(10,9,1,2,'#5b4796');P(4,9,1,2,'#5b4796');P(9,9,1,2,'#5b4796'); // robe and sleeves
+    P(6,0,4,1,C.ink);P(5,1,5,1,C.ink);P(4,2,6,1,C.ink);P(3,3,8,1,C.ink);P(1,4,12,2,C.ink); // hat outline
+    P(7,0,2,1,'#6a4fa3');P(6,1,2,1,'#6a4fa3');P(5,2,4,1,'#6a4fa3');P(4,3,6,1,'#b13e53');P(2,4,10,1,'#6a4fa3')}}, // bent hat with a red band
+  {name:'Dark Knight',tag:'DARK KNIGHT',id:'darkknight',job:'tank',cost:200,draw:(P,O)=>{
     O(10,1,3,8,'#c2c3c7');P(11,2,1,6,'#8a8f9e');O(9,9,4,1,'#8a1c2b');O(10,10,2,2,'#2a2f45');       // massive greatsword
     O(2,7,6,3,'#3a3f5c');P(3,7,4,1,'#566c86');P(2,9,6,1,'#8a1c2b');O(8,7,1,2,'#8a1c2b');                       // black armor, red trim
     O(0,3,2,8,HAIR);O(2,1,6,5,SK);P(1,2,1,9,HAIR);P(0,10,1,1,C.ink);                                          // long dark red hair, down past her waist
     P(2,1,6,2,HAIR);P(2,3,1,7,HAIR);P(7,3,1,6,HAIR);P(3,3,1,1,HAIR);                                          // fringe, and locks over both shoulders
     P(4,1,2,1,SHINE);P(3,2,1,1,SHINE);P(1,4,1,3,SHINE);P(0,6,1,3,SHINE);P(2,7,1,2,SHINE);P(7,6,1,2,SHINE);    // shine
     P(3,4,1,1,'#ff5a5f');P(6,4,1,1,'#ff5a5f');                                                                // glowing eyes
-    O(2,11,2,2,'#2a2f45');O(6,11,2,2,'#2a2f45')}}
+    O(2,11,2,2,'#2a2f45');O(6,11,2,2,'#2a2f45')}},
+  {name:'White Mage',tag:'WHITE MAGE',id:'whitemage',job:'healer',cost:0,draw:(P,O)=>{
+    O(12,3,1,10,WOOD);O(11,0,3,3,'#a7f070');P(12,1,1,1,WH);             // staff with a green crystal
+    O(3,1,7,6,WH);P(3,1,1,1,C.ink);P(9,1,1,1,C.ink);P(4,3,5,3,SK);P(4,3,5,1,'#c8793c');P(5,4,1,1,C.ink);P(7,4,1,1,C.ink); // white hood
+    O(2,8,9,5,WH);P(6,8,1,4,'#d8dee9');P(2,11,9,1,'#e58aa0');P(2,12,9,1,'#d8dee9');P(5,7,3,1,'#e58aa0')}} // white robe with a rose hem and clasp
 ];
+// The shop has one row per job, in this order. `job` on a hero says which row it is in; a job nobody has yet shows a SOON card.
+const JOBS=[{id:'tank',label:['TANKS']},{id:'melee',label:['MELEE']},{id:'ranged',label:['PHYSICAL','RANGED','DPS']},{id:'caster',label:['CASTERS']},{id:'healer',label:['HEALERS']}];
+reset();
 function drawHero(i,x,y){const P=(dx,dy,w,h,c)=>rect(x+dx,y+dy,w,h,c),O=(dx,dy,w,h,c)=>{P(dx-1,dy-1,w+2,h+2,C.ink);P(dx,dy,w,h,c)};HEROES[i].draw(P,O)}
 // 13x13 pixel goblin. k=outline g=skin y=eyes (ringed in black) b=tunic
 const GOB=['.............','....kkkkk....','...kgggggk...','.k.kkkgkkk.k.','kgkkykgkykkgk','.kgkkkgkkkgk.','..kkggkggkk..','...kgggggk...','...kkkkkkk...','..kkbbbbbkk..','..kgbbbbbgk..','...kbbbbbk...','...kk...kk...'];
@@ -296,9 +303,12 @@ const HERO_STEP=25,price=i=>HERO_STEP*owned.filter(Boolean).length; // 1st hero 
 const MAX_UPS=50,UP_STEP=5,upPrice=i=>UP_STEP*(ups[i]+1); // rebuying a hero upgrades it: 5, 10, 15... per hero, up to 50 times
 const ZT=Math.min(...spots.map(c=>c.y))-8;
 const SB={x:W-6-31,y:5,w:31,h:17};
-const CW=39,CH=39,CG=3,PAD=5,HEAD=11;
-const PANEL={y:BAR+4,w:HEROES.length*CW+(HEROES.length-1)*CG+PAD*2,h:HEAD+CH+PAD};PANEL.x=W-6-PANEL.w;
-const cardRect=i=>({x:PANEL.x+PAD+i*(CW+CG),y:PANEL.y+HEAD,w:CW,h:CH});
+const CW=39,CH=39,CG=3,PAD=5,LABELW=35; // one row per job: its name on the left, its heroes to the right
+const inJob=j=>HEROES.flatMap((h,i)=>h.job===JOBS[j].id?[i]:[]),SHOP_COLS=Math.max(...JOBS.map((_,j)=>inJob(j).length));
+const PANEL={y:BAR+4,w:LABELW+SHOP_COLS*(CW+CG)-CG+PAD*2,h:JOBS.length*(CH+CG)-CG+PAD*2};PANEL.x=W-6-PANEL.w;
+const slotRect=(row,col)=>({x:PANEL.x+PAD+LABELW+col*(CW+CG),y:PANEL.y+PAD+row*(CH+CG),w:CW,h:CH});
+const cardRect=i=>{const row=JOBS.findIndex(j=>j.id===HEROES[i].job);return slotRect(row,inJob(row).indexOf(i))}; // i is a HEROES index
+const soonAt=p=>shopOpen?JOBS.findIndex((_,j)=>!inJob(j).length&&inR(p,slotRect(j,0))):-1; // the SOON card of a job without heroes
 const inR=(p,r)=>p.x>=r.x&&p.x<r.x+r.w&&p.y>=r.y&&p.y<r.y+r.h;
 const cardAt=p=>shopOpen?HEROES.findIndex((_,i)=>inR(p,cardRect(i))):-1;
 const onAuto=p=>inR(p,{x:AUB.x-4,y:AUB.y-4,w:AUB.w+6,h:AUB.h+8}); // a bit larger than it looks, for fingers
@@ -309,6 +319,7 @@ function uiClick(p){
   if(inR(p,STB)){startRound();return true}
   const i=cardAt(p);if(i>=0){buyHero(i);return true}
   if(onAuto(p)){setAuto(!auto);return true}
+  const j=soonAt(p);if(j>=0){msg.textContent='The first '+JOBS[j].id+' hero is coming soon.';return true}
   return shopOpen&&inR(p,PANEL);
 }
 function buyHero(i){
@@ -354,7 +365,12 @@ function cardName(t,r,c){const l=t.split(' ');l.forEach((w,j)=>text(w,r.x+((r.w-
 function drawShop(){
   if(!shopOpen)return;
   const P=PANEL;rr(P.x,P.y,P.w,P.h,C.ink);rr(P.x+1,P.y+1,P.w-2,P.h-2,C.stone);rr(P.x+2,P.y+2,P.w-4,P.h-4,C.night);
-  text('HEROES',P.x+PAD,P.y+4,C.mist);
+  JOBS.forEach((J,j)=>{
+    const r=slotRect(j,0),n=J.label.length;
+    if(j)rect(P.x+PAD,r.y-2,P.w-PAD*2,1,C.slate);
+    J.label.forEach((w,l)=>text(w,P.x+PAD,r.y+((CH-n*7+2)>>1)+l*7,C.mist));
+    if(!inJob(j).length){rr(r.x,r.y,r.w,r.h,C.dot);rr(r.x+1,r.y+1,r.w-2,r.h-2,C.night);text('?',r.x+((r.w-5)>>1),r.y+9,C.stone,2);text('SOON',r.x+((r.w-15)>>1),r.y+27,C.mist)}
+  });
   HEROES.forEach((h,i)=>{
     const r=cardRect(i),own=owned[i],full=own&&ups[i]>=MAX_UPS,pr=own?upPrice(i):price(i),ok=full||copper>=pr;
     rr(r.x,r.y,r.w,r.h,ok?C.stone:C.dot);rr(r.x+1,r.y+1,r.w-2,r.h-2,C.slate);
@@ -389,11 +405,12 @@ function drawTip(){
 // mp = mana pool: full at the start of a round, refills by MP_REGEN a second and is spent on the hero's abilities.
 const CRIT_MULT=2;
 const STATS=[
-  {role:'melee', hp:60,mp:30, dmg:12,cd:.9, range:11,agi:30,crit:.1},                       // barbarian: hard hitter
+  {role:'melee', hp:60,mp:30, dmg:12,cd:.9, range:11,agi:30,crit:.1},                       // warrior: hard hitter
   {role:'melee', hp:110,mp:40,dmg:6, cd:.8, range:11,agi:24,crit:.05},                       // paladin: tank
-  {role:'ranged',hp:35,mp:30, dmg:7, cd:.7, range:95,agi:28,shot:'arrow',crit:.2},             // elf archer
-  {role:'ranged',hp:30,mp:50, dmg:6, cd:1.4,range:80,agi:26,shot:'orb',splash:14,crit:.1},     // mage: area damage
-  {role:'melee', hp:80,mp:30, dmg:18,cd:1.2,range:12,agi:26,crit:.15}];                        // dark knight: heavy hits
+  {role:'ranged',hp:35,mp:30, dmg:7, cd:.7, range:95,agi:28,shot:'arrow',crit:.2},             // archer
+  {role:'ranged',hp:30,mp:50, dmg:6, cd:1.4,range:80,agi:26,shot:'orb',splash:14,crit:.1},     // black mage: area damage
+  {role:'melee', hp:80,mp:30, dmg:18,cd:1.2,range:12,agi:26,crit:.15},                        // dark knight: heavy hits
+  {role:'healer',hp:32,mp:50, dmg:5, cd:1.3,range:75,agi:26,shot:'light',crit:.05,careful:true}];  // white mage: heals. careful = tries the abilities in order every time, the most important first
 // Each upgrade adds the same amount every time (linear): a share of the starting value, and flat points for crit.
 const UP={hp:.1,mp:.1,dmg:.1,agi:.02,crit:.005};
 function heroStats(i,n=ups[i]||0){
@@ -404,7 +421,7 @@ function heroStats(i,n=ups[i]||0){
 // normal attack, taking turns through the ones they have. mult = damage compared to a normal attack. Abilities can crit too.
 // Areas (life) stay on the ground and deal mult every `every` seconds.
 const MP_REGEN=2,ABILITY_AT=[0,30,50],SPELLS=[
-  [{id:'cleave',name:'CLEAVE',cost:15,mult:1.5,reach:22,c:'#f4f4f4'},                       // every enemy in front of the barbarian
+  [{id:'cleave',name:'CLEAVE',cost:15,mult:1.5,reach:22,c:'#f4f4f4'},                       // every enemy in front of the warrior
    {id:'shout',name:'SHOUT',cost:15,radius:45,weak:1.3,time:6,c:'#ff9d4d'},                 // lowers defenses: nearby enemies take more damage
    {id:'whirl',name:'WHIRLWIND',cost:20,mult:1,r:26,life:1.2,every:.4,c:'#f4f4f4'}],        // spins, hitting everything around him
   [{id:'shield',name:'SHIELD',cost:20,part:.2,radius:45,time:6,c:'#ffcd75'},                // self and nearby allies absorb part of the paladin's max HP
@@ -418,7 +435,10 @@ const MP_REGEN=2,ABILITY_AT=[0,30,50],SPELLS=[
    {id:'ice',name:'BLIZZARD',cost:30,mult:.6,r:34,life:5,every:.5,slow:.5,c:'#c9f0ff'}],    // area that also halves movement and attack speed
   [{id:'heavy',name:'HEAVY BLOW',cost:15,mult:3,c:'#e5484d'},                                // one enemy, one huge hit
    {id:'drain',name:'LIFE DRAIN',cost:20,mult:2.5,part:.5,c:'#ff6b81'},                     // hits one enemy and heals her for part of the damage
-   {id:'dark',name:'DARK SLASH',cost:25,mult:3,len:80,wide:7,c:'#b77dff'}]];                // everything in a line
+   {id:'dark',name:'DARK SLASH',cost:25,mult:3,len:80,wide:7,c:'#b77dff'}],                // everything in a line
+  [{id:'cure',name:'CURE',cost:20,mult:3,below:.75,c:'#a7f070'},                             // heals the most wounded ally in range; mult times the White Mage's damage
+   {id:'regen',name:'REGEN',cost:25,mult:.3,below:.85,radius:50,time:6,c:'#73eff7'},          // everyone nearby heals a little every second
+   {id:'light',name:'HOLY',cost:35,mult:6,c:'#fff3c4'}]];                                     // one enemy, one big hit; only with full mana, so it never takes mana from healing
 const abilities=(i,n=ups[i]||0)=>(SPELLS[i]||[]).filter((_,j)=>n>=ABILITY_AT[j]);
 const WAVES_PER_ROUND=3,VMAX=100,VY=H-VILL,FAST=10,MAX_ROUND=30; // rounds capped at 30 for testing. FAST: speed-up once one side is wiped out
 // boss every 10th round, mini boss on the middle rounds (5, 15, 25). They join the last wave of their round.
@@ -521,7 +541,7 @@ function cast(u,t,liveU,liveF){
     if(u.mp<S.cost)return false;
     const crit=!!S.mult&&Math.random()<u.crit;
     if(!CAST[S.id](u,t,S,u.dmg*(S.mult||0)*(crit?CRIT_MULT:1),crit,liveU.filter(a=>!a.dead),liveF.filter(f=>!f.dead)))continue;
-    u.next=(i+1)%u.spells.length;u.mp-=S.cost;popup(S.name,S.c,u.x,u.y-21,{life:1,by:u,name:true});return true;
+    u.next=u.careful?0:(i+1)%u.spells.length;u.mp-=S.cost;popup(S.name,S.c,u.x,u.y-21,{life:1,by:u,name:true});return true;
   }
   return false;
 }
@@ -548,6 +568,15 @@ const CAST={
     const a=us.reduce((m,o)=>o.hp/o.maxhp<m.hp/m.maxhp?o:m,u);
     if(a.hp/a.maxhp>=S.below)return false;
     a.hp=Math.min(a.maxhp,a.hp+u.maxhp*S.part);fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8});return true},
+  cure(u,t,S,dmg,crit,us){ // the crit doubles the heal
+    const near=us.filter(a=>dist(u,a)<=u.range),a=near.reduce((m,o)=>o.hp/o.maxhp<m.hp/m.maxhp?o:m,u);
+    if(a.hp/a.maxhp>=S.below)return false;
+    a.hp=Math.min(a.maxhp,a.hp+dmg);fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8});return true},
+  regen(u,t,S,dmg,crit,us){ // two or more wounded allies nearby who don't have it yet
+    const near=us.filter(a=>dist(a,u)<=S.radius);
+    if(near.filter(a=>a.hp<a.maxhp*S.below&&!(a.regenT>0)).length<2)return false;
+    near.forEach(a=>{a.regen=u.dmg*S.mult;a.regenT=S.time});ring(u,S.radius,S.c);return true},
+  light(u,t,S,dmg,crit){if(!isFull(u))return false;hurt(t,dmg,crit);fx.push({type:'beam',x:t.x,y:t.y,life:.45,max:.45});return true},
   holy(u,t,S,dmg,crit){return addZone(S,u,dmg,crit)},
   rain(u,t,S,dmg,crit,us,fs){return(isFull(u)||!!t.boss||fs.filter(f=>dist(f,t)<=S.r).length>=2)&&addZone(S,t,dmg,crit)},
   focus(u,t,S,dmg,crit){shots.push({x:u.x,y:u.y-4,t,dmg,crit,kind:'focus',c:S.c,spd:260,dx:0,dy:-1});return true},
@@ -598,7 +627,7 @@ function update(dt){
   if(phase!=='battle'||regroup)dt=real; // only the fighting is sped up: walking home is already FAST, and the pause between rounds leaves time to move heroes
   T+=dt;if(banner&&(banner.life-=real)<=0)banner=null;
   fx=fx.filter(f=>(f.life-=f.type==='pop'?real:dt)>0); // words stay up equally long at any game speed
-  if(phase==='battle')for(const u of units)if(!u.dead){u.mp=Math.min(u.maxmp,u.mp+MP_REGEN*dt);if(u.shield>0&&(u.shieldT-=dt)<=0)u.shield=0}
+  if(phase==='battle')for(const u of units)if(!u.dead){u.mp=Math.min(u.maxmp,u.mp+MP_REGEN*dt);if(u.shield>0&&(u.shieldT-=dt)<=0)u.shield=0;if(u.regenT>0){u.regenT-=dt;u.hp=Math.min(u.maxhp,u.hp+u.regen*dt)}}
   if(phase==='battle'&&regroup){
     let all=true;for(const u of units)if(!u.dead){u.anim=0;u.hit=0;u.face=null;const h=home(u.k);if(!moveTo(u,h.x,h.y,dt,FAST))all=false}
     if(all&&(waveT+=dt)>.5)nextWave();
@@ -676,16 +705,19 @@ function drawBattle(){
     if(!(u.hit>0&&Math.floor(T*40)%2))drawHero(u.hero,x-7+ox,y-9+oy);          // blink when hit
     if(u.shield>0)for(let a=0;a<16;a++)rect(Math.round(u.x+Math.cos(a/8*Math.PI)*10),Math.round(u.y-2+Math.sin(a/8*Math.PI)*10),1,1,C.gold); // shield bubble
   }
+  for(const u of units)if(!u.dead&&u.regenT>0)for(let i=0;i<3;i++){const p=(T*.8+i/3)%1;rect(Math.round(u.x)-6+i*6,Math.round(u.y+4-p*14),1,2,'#73eff7')} // regen: small sparks rising
   for(const z of zones)drawZone(z,true);
   for(const sh of shots){const x=Math.round(sh.x),y=Math.round(sh.y);
     if(sh.kind==='arrow'){for(let i=0;i<4;i++)rect(Math.round(sh.x-sh.dx*i),Math.round(sh.y-sh.dy*i),1,1,i?'#c8793c':WH)}
     else if(sh.kind==='fire'){rect(x-3,y-3,6,6,'#b13e53');rect(x-2,y-2,4,4,'#ff9d4d');rect(x-1,y-1,2,2,C.gold)}
+    else if(sh.kind==='light'){rect(x-1,y-2,2,4,C.gold);rect(x-2,y-1,4,2,C.gold);rect(x-1,y-1,2,2,WH)}
     else if(sh.kind==='focus'){for(let i=0;i<9;i++)rect(Math.round(sh.x-sh.dx*i),Math.round(sh.y-sh.dy*i),2,2,i<2?WH:sh.c)}
     else{rect(x-2,y-2,4,4,C.ink);rect(x-1,y-1,2,2,'#73eff7')}}
   for(const f of fx){const k=1-f.life/f.max;
     if(f.type==='pop')continue; // drawn last, over the other effects
     if(f.type==='boom'){const r=Math.round(4+k*f.r);for(let a=0;a<12;a++)rect(Math.round(f.x+Math.cos(a/12*6.283)*r),Math.round(f.y+Math.sin(a/12*6.283)*r),f.c?2:1,f.c?2:1,f.c||'#73eff7')}
     else if(f.type==='heal'){for(const[a,b]of[[-7,0],[0,-6],[6,1]]){const x=Math.round(f.x)+a,y=Math.round(f.y-4-k*10)+b;rect(x-2,y,5,1,'#a7f070');rect(x,y-2,1,5,'#a7f070')}}
+    else if(f.type==='beam'){const w=Math.max(1,Math.round(5*(1-k))),x=Math.round(f.x),y=Math.round(f.y)+4;rect(x-w-1,Math.max(BAR,y-60),w*2+2,Math.min(60,y-BAR),C.gold);rect(x-w,Math.max(BAR,y-60),w*2,Math.min(60,y-BAR),WH);rect(x-w-4,y-1,w*2+8,2,C.gold)}
     else if(f.type==='bolt'){for(let i=1;i<f.pts.length;i++){const a=f.pts[i-1],b=f.pts[i],m=Math.max(2,Math.ceil(dist(a,b)/5)),flick=Math.floor(k*5);let px=a.x,py=a.y;
       for(let j=1;j<=m;j++){const w=j<m?(rnd2(i*31+j+flick*7)-.5)*9:0,qx=a.x+(b.x-a.x)*j/m+w,qy=a.y+(b.y-a.y)*j/m+w,l=Math.ceil(Math.hypot(qx-px,qy-py));for(let e=0;e<=l;e++)rect(Math.round(px+(qx-px)*e/(l||1)),Math.round(py+(qy-py)*e/(l||1)),e%2?1:2,1,e%3?f.c:WH);px=qx;py=qy}}}
     else if(f.type==='drain'){for(let i=0;i<8;i++){const p=Math.min(1,Math.max(0,k*1.6-i*.07)),w=Math.sin(p*Math.PI)*(i%2?7:-7),d=dist(f,f.to)||1,x=f.x+(f.to.x-f.x)*p+(f.to.y-f.y)/d*w,y=f.y+(f.to.y-f.y)*p-(f.to.x-f.x)/d*w;if(p<1)rect(Math.round(x)-1,Math.round(y)-1,i%3?2:3,i%3?2:3,i%3?'#e5484d':'#ff6b81')}}
@@ -860,7 +892,7 @@ $('winR').onclick=()=>{if(fighting())endRound(true)};
 $('losR').onclick=()=>{if(fighting())endRound(false)};
 $('killW').onclick=()=>{if(fighting()){spawnQ=0;foes.forEach(f=>hurt(f,f.hp))}}; // killed enemies still drop their coins
 $('spn').onclick=()=>{if(!fighting())return;const B=BOSSES[$('foe').value];regroup=false;waveT=0;if(B)spawnBoss(B);else spawnFoe($('foe').value)};
-$('team').onclick=()=>{if(!resting())return;HEROES.forEach((_,i)=>{if(!owned[i]){grid[dest()]={hero:i};owned[i]=true}});boughtAny=true;say('All five heroes are on your team.')};
+$('team').onclick=()=>{if(!resting())return;HEROES.forEach((_,i)=>{if(!owned[i]){grid[dest()]={hero:i};owned[i]=true}});boughtAny=true;say('Every hero is on your team.')};
 $('delH').onclick=()=>{if(!resting())return;const q=grid[sel];if(!q||q.hero==null){say('Tap a hero first, then - Hero.');return}const n=HEROES[q.hero].name;clearSquare(q);say(n+' removed.')};
 $('up5').onclick=()=>{if(!resting())return;if(!owned.some(Boolean)){say('Recruit a hero first.');return}owned.forEach((o,i)=>{if(o)ups[i]=Math.min(MAX_UPS,ups[i]+5)});say('Every hero on your team got 5 free upgrades.')}; // free, for testing
 $('setL').onclick=()=>{if(!resting())return;if(!owned.some(Boolean)){say('Recruit a hero first.');return}const n=+$('lvl').value;owned.forEach((o,i)=>{if(o)ups[i]=n});say('Every hero on your team is now +'+n+'.')}; // free, for testing
