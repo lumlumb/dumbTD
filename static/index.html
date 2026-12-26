@@ -34,7 +34,7 @@ button:disabled{opacity:.4;cursor:default}
 <div class="bar" aria-label="Spawn an enemy, raise hero levels (testing)"><select id="foe" aria-label="Enemy"><option value="goblin">Goblin</option><option value="5">Ogre</option><option value="10">Goblin King</option><option value="troll">Troll</option><option value="15">Troll Goblin</option><option value="20">Troll King</option><option value="orc">Orc</option><option value="25">Orc Rider</option><option value="30">Orc Chieftain</option></select><button id="spn">Spawn</button><button id="up5">+5 levels</button><select id="lvl" aria-label="Hero level"></select><button id="setL">Set level</button></div>
 </div>
 <script>
-const W=264,H=424,cv=document.getElementById('c'),ctx=cv.getContext('2d'),msg=document.getElementById('msg');
+const W=360,H=424,cv=document.getElementById('c'),ctx=cv.getContext('2d'),msg=document.getElementById('msg');
 cv.width=W;cv.height=H;
 const C={ink:'#1a1c2c',night:'#21263d',dot:'#2a3050',slate:'#333c57',stone:'#566c86',mist:'#94b0c2',gold:'#ffcd75'};
 // Grid: 8 squares above the camp, a front and a back row, all open from the start. Heroes can be dragged from one to another.
@@ -71,7 +71,7 @@ const MAPS=[
     sq:{ring:'#3b2a20',away:'#8f6e45',face:'#54402f',rim:'#cfa873',hi:'#665040',crack:'#443325',plus:'#9c7c58'}},
 ];
 const mapAt=r=>MAPS.reduce((a,m,i)=>r>=m.from?i:a,0);
-const FIRE={x:132,y:H-9}; // where the campfire's flames stand
+const FIRE={x:W/2,y:H-9}; // where the campfire's flames stand
 const fieldTop=BAR,zoneTop=Math.min(...spots.map(c=>c.y))-8; // zoneTop: where the squares' patch of ground begins
 MAPS.forEach(M=>{
   const bg=M.img=document.createElement('canvas');bg.width=W;bg.height=H;
@@ -84,17 +84,17 @@ MAPS.forEach(M=>{
   const worn=c=>{for(let x=0;x<W;x+=2){const y=zoneTop-3+Math.round(Math.sin(x*.09)*2+rnd()*3);R(x,y,2,vy-y,c)}};
   const GROUND={
     night(){
-      for(let i=0;i<940;i++)R(Math.floor(rnd()*W),Math.floor(rnd()*vy),2,2,C.dot);
+      for(let i=0;i<1280;i++)R(Math.floor(rnd()*W),Math.floor(rnd()*vy),2,2,C.dot);
       // the squares sit in a patch of worn, trampled ground just above the camp (no separate bar)
-      for(let i=0;i<260;i++){const y=zoneTop+Math.floor(Math.pow(rnd(),.7)*(vy-zoneTop));R(Math.floor(rnd()*W),y,1+Math.floor(rnd()*2),1,'#262b45')}
-      for(let i=0;i<70;i++)R(Math.floor(rnd()*W),zoneTop-6+Math.floor(rnd()*10),1,1,'#262b45');
+      for(let i=0;i<355;i++){const y=zoneTop+Math.floor(Math.pow(rnd(),.7)*(vy-zoneTop));R(Math.floor(rnd()*W),y,1+Math.floor(rnd()*2),1,'#262b45')}
+      for(let i=0;i<95;i++)R(Math.floor(rnd()*W),zoneTop-6+Math.floor(rnd()*10),1,1,'#262b45');
     },
     forest(){ // deep troll woods: moss, ferns, glowing mushrooms, totems; the big things stay at the sides, where nobody fights
-      for(let i=0;i<16;i++)oval(int(W),fieldTop+int(vy-fieldTop),12+int(20),5+int(8),i%2?'#1f392d':'#192e25');
+      for(let i=0;i<22;i++)oval(int(W),fieldTop+int(vy-fieldTop),12+int(20),5+int(8),i%2?'#1f392d':'#192e25');
       worn('#1a2c23');
-      scatter(520,(x,y)=>R(x,y,2,1,'#244233'));
-      scatter(120,(x,y)=>{R(x,y,1,2,'#2f5740');R(x+2,y,1,2,'#2f5740');R(x+1,y+1,1,2,'#2f5740')}); // grass
-      scatter(46,(x,y)=>R(x,y,2,1,['#5a4a2c','#4a3f2a','#3d5a35'][int(3)])); // fallen leaves
+      scatter(710,(x,y)=>R(x,y,2,1,'#244233'));
+      scatter(165,(x,y)=>{R(x,y,1,2,'#2f5740');R(x+2,y,1,2,'#2f5740');R(x+1,y+1,1,2,'#2f5740')}); // grass
+      scatter(63,(x,y)=>R(x,y,2,1,['#5a4a2c','#4a3f2a','#3d5a35'][int(3)])); // fallen leaves
       const fern=(x,y)=>{for(const d of[-1,1])for(let i=1;i<5;i++)R(x+d*i,y-(i<3?i:4-(i>>1)),1,2,i%2?'#2f6b4a':'#275a40');R(x,y-4,1,5,'#2f6b4a')};
       const stone=(x,y,w)=>{R(x-1,y+3,w+3,2,M.shade);ob(x,y,w,4,'#43564f');R(x,y,w-1,1,'#5c7266');R(x+1,y,2,2,'#3f7a52')};
       const shroom=(x,y)=>{R(x+1,y+2,2,3,'#a9c9b8');R(x-1,y-1,6,4,M.shade);R(x,y-1,4,1,'#4fc3a8');R(x-1,y,6,2,'#2f9c8c');R(x+1,y,1,1,'#c8fff0');R(x+3,y+1,1,1,'#c8fff0')};
@@ -107,21 +107,21 @@ MAPS.forEach(M=>{
         ob(x-9,y+3,4,3,'#80593f');ob(x+6,y+3,4,3,'#80593f');
         for(const[j,c]of[[2,'#3f8f86'],[12,'#a8483f'],[22,'#8a6fa8']]){R(x-4,y+j,9,8,c);R(x-3,y+j+2,2,2,C.gold);R(x+2,y+j+2,2,2,C.gold);R(x-2,y+j+5,5,2,C.ink);R(x-2,y+j+5,1,3,'#f4f4f4');R(x+2,y+j+5,1,3,'#f4f4f4');R(x-4,y+j+9,9,1,C.ink)}};
       const log=(x,y)=>{R(x,y+6,26,2,M.shade);ob(x,y,24,6,'#4a3529');R(x,y,24,2,'#5d4433');ob(x+20,y,4,6,'#8a6a4a');R(x+21,y+2,2,2,'#5d4433');R(x+4,y-1,8,2,'#2f6b4a');R(x+7,y+1,3,1,'#2f6b4a')};
-      for(const[x,y]of[[34,96],[222,64],[60,214],[206,262],[36,272],[246,206],[110,50],[158,150]])fern(x,y);
-      for(const[x,y,w]of[[30,146,7],[228,120,8],[214,226,6],[84,276,5],[146,92,5]])stone(x,y,w);
-      tree(4,60,17);tree(262,48,19);tree(24,42,11);tree(256,104,14);tree(3,128,15);tree(261,176,16);tree(2,204,17);tree(262,252,17);tree(5,264,13);
-      totem(24,166);log(224,146);
-      for(const[x,y]of[[20,110],[25,113],[240,136],[236,222],[241,226],[17,240],[12,300],[250,304],[4,350],[254,372]])shroom(x,y);
-      for(const[x,y]of[[8,330],[256,340],[7,372]])fern(x,y);
+      for(const[x,y]of[[34,96],[318,64],[60,214],[302,262],[36,272],[342,206],[150,50],[215,150]])fern(x,y);
+      for(const[x,y,w]of[[30,146,7],[324,120,8],[310,226,6],[115,276,5],[199,92,5]])stone(x,y,w);
+      tree(4,60,17);tree(358,48,19);tree(24,42,11);tree(352,104,14);tree(3,128,15);tree(357,176,16);tree(2,204,17);tree(358,252,17);tree(5,264,13);
+      totem(24,166);log(320,146);
+      for(const[x,y]of[[20,110],[25,113],[336,136],[332,222],[337,226],[17,240],[12,300],[346,304],[4,350],[350,372]])shroom(x,y);
+      for(const[x,y]of[[8,330],[352,340],[7,372]])fern(x,y);
     },
     barrens(){ // dry orc plains: cracked tan earth, red rock, bleached bones, thorn trees and a few war banners
-      for(let i=0;i<16;i++)oval(int(W),fieldTop+int(vy-fieldTop),14+int(24),4+int(7),i%2?'#b8925d':'#a78150');
+      for(let i=0;i<22;i++)oval(int(W),fieldTop+int(vy-fieldTop),14+int(24),4+int(7),i%2?'#b8925d':'#a78150');
       worn('#a27c4c');
-      scatter(420,(x,y)=>R(x,y,2,1,'#a07b4b'));scatter(160,(x,y)=>R(x,y,2,1,'#c09b66'));
+      scatter(570,(x,y)=>R(x,y,2,1,'#a07b4b'));scatter(220,(x,y)=>R(x,y,2,1,'#c09b66'));
       const crack=(x,y)=>{const d=rnd()<.5?1:-1;for(let i=0;i<5+int(6);i++){R(x,y,2,1,'#8c6a40');x+=d*(1+int(2));y+=int(3)-(i%3?0:1)}};
-      scatter(26,crack,fieldTop+4,zoneTop-10);
-      scatter(60,(x,y)=>{R(x,y,1,3,'#cdb063');R(x+2,y,1,3,'#cdb063');R(x+1,y+1,1,2,'#8f7a3a')}); // dry grass
-      scatter(34,(x,y)=>{R(x,y,2,2,'#8a6847');R(x,y,2,1,'#c9a878')}); // pebbles
+      scatter(35,crack,fieldTop+4,zoneTop-10);
+      scatter(82,(x,y)=>{R(x,y,1,3,'#cdb063');R(x+2,y,1,3,'#cdb063');R(x+1,y+1,1,2,'#8f7a3a')}); // dry grass
+      scatter(46,(x,y)=>{R(x,y,2,2,'#8a6847');R(x,y,2,1,'#c9a878')}); // pebbles
       const rock=(x,y,w,h)=>{oval(x+(w>>1)+2,y+h,(w>>1)+3,2,M.shade);
         for(let j=0;j<h;j++){const i=Math.max(0,Math.round((1-j/h)*(1-j/h)*w*.32));R(x+i-1,y+j-(j?0:1),w-2*i+2,j?1:2,'#3b2a20');R(x+i,y+j,w-2*i,1,j<h*.35?'#b5764c':j<h*.7?'#99603f':'#7d4c35');if(j<h*.7)R(x+i,y+j,Math.max(2,w>>3),1,'#cf9263')}
         R(x-1,y+h,w+2,1,'#3b2a20');for(let i=0;i<w/5;i++)R(x+3+int(w-6),y+(h>>1)+int(h>>1)-1,3,1,'#6b402d')};
@@ -132,19 +132,19 @@ MAPS.forEach(M=>{
         ob(x-8,y+1,8,6,'#e9dcc0');R(x-6,y+3,2,2,C.ink);R(x-10,y-1,2,3,'#cbb893');R(x-1,y-1,2,2,'#cbb893')};
       const banner=(x,y)=>{R(x-3,y+29,9,2,M.shade);ob(x,y,2,29,'#6b4a33');ob(x-5,y+3,12,2,'#80593f');R(x-5,y+5,12,13,'#3b2a20');R(x-4,y+5,10,11,'#9c3434');R(x-4,y+16,3,2,'#9c3434');R(x+2,y+16,3,2,'#9c3434');for(let i=0;i<7;i++)for(const q of[-2,1,4])R(x+q-(i>>1),y+7+i,1,1,'#e9dcc0');ob(x,y-3,2,2,'#e9dcc0')};
       const spikes=(x,y,n)=>{R(x-1,y+13,n*5+2,2,M.shade);for(let i=0;i<n;i++){ob(x+i*5,y+(i%2),3,13,'#80593f');R(x+i*5,y+(i%2),1,13,'#9c7250');R(x+i*5+1,y-3+(i%2),1,3,'#3b2a20')}R(x-1,y+7,n*5+1,2,'#59402e')};
-      rock(-8,40,30,20);rock(238,34,34,26);rock(18,54,11,7);rock(232,58,9,6);
-      thorn(14,92);rock(246,118,24,17);banner(244,82);rock(-6,146,20,14);bones(232,166);spikes(-2,184,4);rock(24,176,8,5);
-      thorn(251,204);rock(-9,238,26,19);rock(15,252,9,6);rock(240,256,30,18);banner(15,206);
-      rock(150,60,7,4);rock(76,118,6,4);rock(188,206,7,4);rock(104,262,6,4);
-      rock(3,318,8,5);rock(252,330,9,6);rock(2,362,9,6);rock(253,368,8,5);
+      rock(-8,40,30,20);rock(334,34,34,26);rock(18,54,11,7);rock(328,58,9,6);
+      thorn(14,92);rock(342,118,24,17);banner(340,82);rock(-6,146,20,14);bones(328,166);spikes(-2,184,4);rock(24,176,8,5);
+      thorn(347,204);rock(-9,238,26,19);rock(15,252,9,6);rock(336,256,30,18);banner(15,206);
+      rock(205,60,7,4);rock(104,118,6,4);rock(256,206,7,4);rock(142,262,6,4);
+      rock(3,318,8,5);rock(348,330,9,6);rock(2,362,9,6);rock(349,368,8,5);
     },
   };
   R(0,0,W,H,M.ground);GROUND[M.id]();
   // the camp we are protecting: the same on every map, with ground and plants that match. The fire and the chocobos are drawn live, by drawFire and drawFlock
   const yb=H-6,WOOD='#73464c',PLANK='#8f5d46',DARKW='#4f3138',CLOTH='#e6d6b4',FOLD='#c2ab86';
   R(0,vy+4,W,VILL-4,M.soil);for(let x=0;x<W;x+=2)R(x,vy+1+Math.round(Math.sin(x*.13)+rnd()*2),2,5,M.soil); // ragged edge, no wall: a camp in the open
-  for(let i=0;i<110;i++)R(int(W),vy+8+int(VILL-8),2,1,M.soil2);
-  R(0,H-5,W,5,M.road);for(let i=0;i<40;i++)R(int(W),H-5+int(4),2,1,M.road2);
+  for(let i=0;i<150;i++)R(int(W),vy+8+int(VILL-8),2,1,M.soil2);
+  R(0,H-5,W,5,M.road);for(let i=0;i<55;i++)R(int(W),H-5+int(4),2,1,M.road2);
   oval(FIRE.x,yb-1,26,6,M.soil2);oval(FIRE.x,yb-1,18,4,M.road);oval(FIRE.x,yb-1,11,3,M.road2); // firelight on the ground
   const shadow=(x,w)=>R(x,yb,w,2,M.shade);
   const wheel=(x,r)=>{const y=yb-r;oval(x,y,r,r,C.ink);oval(x,y,r-1,r-1,PLANK);oval(x,y,r-2,r-2,DARKW);R(x-r+2,y,r*2-3,1,PLANK);R(x,y-r+2,1,r*2-3,PLANK);R(x,y,1,1,C.gold)};
@@ -167,7 +167,7 @@ MAPS.forEach(M=>{
     forest:x=>{shadow(x-5,13);ob(x-1,yb-7,4,7,'#4a3529');oval(x,yb-14,9,8,'#0f1d18');oval(x,yb-14,8,7,'#174132');oval(x-1,yb-15,6,5,M.tree);oval(x-3,yb-17,3,2,'#2b7051')},
     barrens:x=>{shadow(x-5,13);ob(x-1,yb-18,4,18,M.tree);ob(x-6,yb-13,2,6,M.tree);ob(x+6,yb-15,2,6,M.tree);R(x-6,yb-8,6,2,M.tree);R(x+2,yb-10,6,2,M.tree);R(x-1,yb-18,1,18,'#a3a451')}, // cactus
   }[M.id];
-  PLANT(8);tent(19);PLANT(258);wagon(212);
+  PLANT(6);tent(11);PLANT(W-5);wagon(W-48);
   for(const x of[-8,-5,5,8])ob(FIRE.x+x-1,yb-2,2,2,C.stone); // ring of stones
   R(FIRE.x-7,yb-3,15,3,C.ink);R(FIRE.x-6,yb-2,13,1,PLANK);R(FIRE.x-4,yb-3,9,1,WOOD); // firewood
 });
@@ -205,7 +205,7 @@ const BIRD_HEAD=['.......YY..YY........','......YYYYYYYY.......','.....YY.YYYYYY
   BIRD_LEGS=['.......OO..OO........','.......OO..OO........','........O...O........','........O...O........','.......oO..oO........','.......OOO.OOO.......'],
   SADDLE=['.YYY.GGGGGYYYYYY.....','YYYYYSSSSSSYYYYYY....','.YYYYSSSSSSGGGGYY....'];
 // look: up, dipped (the neck one pixel shorter) and with the eyes closed
-const flock=[{x:54,y:H-6,saddle:true},{x:187,y:H-6,flip:true}].map((b,i)=>{
+const flock=[{x:42,y:H-6,saddle:true},{x:W-72,y:H-6,flip:true}].map((b,i)=>{
   const body=[...(b.saddle?SADDLE:BIRD_BODY.slice(0,3)),...BIRD_BODY.slice(3),...BIRD_LEGS],shut=BIRD_HEAD.map(r=>r.replace('WE','YY').replace('EE','DD'));
   return{...b,i,up:inked([...BIRD_HEAD,...BIRD_NECK,...body],b.flip),dip:inked([...BIRD_HEAD,...BIRD_NECK.slice(1),...body],b.flip),shut:inked([...shut,...BIRD_NECK,...body],b.flip)}});
 function drawFlock(){ // in real time, like the fire
@@ -399,12 +399,12 @@ function upgradeHero(i){
 // Drag a hero between the squares and the camp, or tap one at the camp and then a square. This works at any time: during a round
 // whoever is fighting finishes it, and the new line-up starts with the next one. So auto-battle never locks anyone out.
 const CAMP={x:0,y:H-VILL+7,w:W,h:VILL-7}; // starts a little below its edge, so a drop just under the bottom row still misses it
-function benchSpot(n){ // taking turns right and left of the fire, closer together when there are many
-  const rows=Math.ceil(bench.length/2),step=Math.min(20,97/Math.max(1,rows-1));
-  return{x:Math.round(FIRE.x+(n%2?-1:1)*(25+(n>>1)*step)),y:H-10};
+function benchSpot(n){ // taking turns right and left of the fire, every other one a step further back; closer together when there are many
+  const i=n>>1,rows=Math.ceil(bench.length/2),step=Math.max(15,Math.min(24,84/Math.max(1,rows-1)));
+  return{x:Math.round(FIRE.x+(n%2?-1:1)*(28+i*step)),y:H-(i%2?16:10)};
 }
 const benchAt=p=>{ // place of the resting hero under p, or -1
-  let k=-1,d=11;if(inR(p,CAMP)&&p.y>=H-27)bench.forEach((_,n)=>{const x=Math.abs(benchSpot(n).x-p.x);if(x<d){d=x;k=MAX+n}});return k};
+  let k=-1,d=11;if(inR(p,CAMP)&&p.y>=H-33)bench.forEach((_,n)=>{const x=Math.abs(benchSpot(n).x-p.x);if(x<d){d=x;k=MAX+n}});return k};
 function movePlace(from,to){ // to: a square, a hero at the camp to swap with, or CAMP to just rest
   const q=at(from),i=q.hero;
   if(to===CAMP){grid[from]={hero:null};bench.push(q)}
@@ -421,8 +421,8 @@ function movePlace(from,to){ // to: a square, a hero at the camp to swap with, o
 function removeHero(k){const q=at(k);owned[q.hero]=false;ups[q.hero]=0;if(k<MAX)grid[k]={hero:null};else bench.splice(k-MAX,1);sel=-1;boughtAny=owned.some(Boolean)} // admin menu only: in the game nobody ever loses a hero
 function drawBench(){
   const moving=drag&&drag.moved;
-  bench.forEach((q,n)=>{
-    const k=MAX+n,{x,y}=benchSpot(n),o=moving&&k===drag.from&&hover!==k&&at(hover);
+  bench.map((q,n)=>({q,n,...benchSpot(n)})).sort((a,b)=>a.y-b.y).forEach(({q,n,x,y})=>{ // those further back first
+    const k=MAX+n,o=moving&&k===drag.from&&hover!==k&&at(hover);
     rect(x-6,y+5,12,2,map().shade);
     if(k===sel||k===hover){const c=k===sel?C.gold:C.mist;rect(x-8,y+6,16,2,C.ink);rect(x-7,y+6,14,1,c)}
     if(moving&&k===drag.from){if(o&&o.hero!=null)ghost(o.hero,x-SIZE/2,y-SIZE/2-2,.6)} // it is being dragged: shows who comes here if the drop is a swap
@@ -470,7 +470,7 @@ let tip=-1; // HEROES index
 function drawTip(){ // stats in two columns, then the whole kit with the level that unlocks each part
   if(!shopOpen||tip<0)return;
   const n=ups[tip],st=heroStats(tip,n),up=owned[tip]&&n<MAX_UPS?heroStats(tip,n+1):null; // owned heroes also show what the next level adds
-  const w=252,h=99,x=(W-w)>>1,y=PANEL.y+PANEL.h+2,lv=owned[tip]?n+1:0;
+  const w=252,h=99,x=W-6-w,y=PANEL.y+PANEL.h+2,lv=owned[tip]?n+1:0;
   rr(x,y,w,h,C.ink);rr(x+1,y+1,w-2,h-2,C.gold);rr(x+2,y+2,w-4,h-4,C.night);
   text(HEROES[tip].name.toUpperCase()+(lv?' LEVEL '+lv+'/'+MAX_LEVEL:''),x+6,y+6,C.gold);rect(x+6,y+13,w-12,1,C.slate);
   const pr=lv?upPrice(tip):price(tip),buy=!lv?(pr?'RECRUIT FOR '+pr:'RECRUIT FOR FREE'):up?'NEXT LEVEL FOR '+pr:'TOP LEVEL';text(buy,x+w-6-tw(buy),y+6,lv?'#a7f070':C.mist);
@@ -1432,7 +1432,7 @@ const cannotSave=()=>{if(blocked&&!online)say('This browser blocks saving here.'
 // the menu starts closed where it would not fit under a full-size game; opened there, the page scrolls
 const menu=$('menu'),menuOpen=o=>{menu.hidden=!o;$('adm').setAttribute('aria-expanded',o);$('adm').textContent='Admin menu '+(o?'-':'+')};
 const room=()=>innerHeight-8-[...document.body.children].reduce((h,el)=>el===cv||!el.offsetHeight?h:h+el.offsetHeight+8,8);
-function fit(){const d=window.devicePixelRatio||1,step=v=>Math.floor(v*d)/d,wide=(innerWidth-32)/W,s=Math.max(1/d,step(Math.min(wide,room()/H)),step(Math.min(wide,1,(innerHeight-120)/H)));cv.style.width=W*s+'px';cv.style.height=H*s+'px'}
+function fit(){const d=window.devicePixelRatio||1,step=v=>Math.floor(v*d)/d,wide=(innerWidth-16)/W,s=Math.max(1/d,step(Math.min(wide,room()/H)),step(Math.min(wide,1,(innerHeight-120)/H)));cv.style.width=W*s+'px';cv.style.height=H*s+'px'}
 menuOpen(true);if(room()<H)menuOpen(false);
 addEventListener('resize',fit);fit();
 </script></body></html>
