@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Pixel Defense</title>
-<meta name="claude:search" content="A minimal pixel-art idle tower defense game in portrait view. Recruit pixel heroes from a shop, place them on a grid of squares above a village, then press Start: heroes march up the field to fight waves of goblins that drop copper coins. Lose and the round simply resets.">
+<meta name="claude:search" content="A minimal pixel-art idle tower defense game in portrait view. Recruit pixel heroes from a shop, upgrade them by buying them again, place them on a grid of squares above a village, then press Start: heroes march up the field to fight waves of goblins that drop copper coins. Lose and the round simply resets.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#e8eaf0;--fg:#1a1c2c;--mut:#566c86;--btn:#fff;--bd:#566c86;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -31,7 +31,7 @@ button:disabled{opacity:.4;cursor:default}
 <div class="bar" aria-label="Add money (testing)"><input id="amt" type="number" min="1" value="100" aria-label="Amount"><select id="cur"><option value="0">Copper</option><option value="1">Silver</option><option value="2">Gold</option><option value="3">Platinum</option><option value="4">Diamond</option></select><button id="addM">+ Money</button></div>
 <div class="bar" aria-label="Game speed (testing)"><button id="pau" aria-pressed="false">Pause</button><select id="spd" aria-label="Game speed"><option value="1">1x</option><option value="2">2x</option><option value="5">5x</option><option value="10">10x</option></select><button id="aut" aria-pressed="false">Auto</button><button id="god" aria-pressed="false">No damage</button></div>
 <div class="bar" aria-label="Round shortcuts (testing)"><button id="winR">Win</button><button id="losR">Lose</button><button id="killW">Kill wave</button><button id="team">All heroes</button><button id="delH">- Hero</button></div>
-<div class="bar" aria-label="Spawn an enemy (testing)"><select id="foe" aria-label="Enemy"><option value="0">Goblin</option><option value="5">Ogre</option><option value="10">Goblin King</option></select><button id="spn">Spawn</button></div>
+<div class="bar" aria-label="Spawn an enemy, upgrade heroes (testing)"><select id="foe" aria-label="Enemy"><option value="0">Goblin</option><option value="5">Ogre</option><option value="10">Goblin King</option></select><button id="spn">Spawn</button><button id="up5">+5 upgrades</button></div>
 </div>
 <script>
 const W=264,H=424,cv=document.getElementById('c'),ctx=cv.getContext('2d'),msg=document.getElementById('msg');
@@ -47,8 +47,8 @@ const ORD=[5,6,4,7,3,8,2,9,1,10,0,11],spots=[],ranked=[];
 })();
 let grid=Array(MAX).fill(null); // grid[spot] = {hero} for an unlocked square, or null
 const nextFree=()=>ranked.find(k=>!grid[k]),count=()=>grid.filter(Boolean).length;
-let owned=[false,false,false,false,false],boughtAny=false; // boughtAny: prices only apply after the first hero is bought
-function reset(){grid=Array(MAX).fill(null);owned=[false,false,false,false,false];boughtAny=false;ranked.slice(0,START).forEach((k,i)=>{grid[k]={hero:null}})}
+let owned=[false,false,false,false,false],ups=[0,0,0,0,0],boughtAny=false; // ups[i]: upgrades bought for hero i; boughtAny: prices only apply after the first hero is bought
+function reset(){grid=Array(MAX).fill(null);owned=[false,false,false,false,false];ups=[0,0,0,0,0];boughtAny=false;ranked.slice(0,START).forEach((k,i)=>{grid[k]={hero:null}})}
 reset();
 const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
 const rr=(x,y,w,h,c)=>{rect(x+1,y,w-2,h,c);rect(x,y+1,w,h-2,c)}; // rounded corners: cut the 4 corner pixels
@@ -144,6 +144,7 @@ function drawMoney(){
   rows.forEach((t,j)=>{const s=String(parts[t]),y=7+j*7;coin(t,bx+2,y);text(s,W-6-tw(s),y,TIERS[t].h)});
 }
 const HERO_STEP=25,price=i=>HERO_STEP*owned.filter(Boolean).length; // 1st hero free, then 25, 50, 75... in any order
+const MAX_UPS=50,UP_STEP=5,upPrice=i=>UP_STEP*(ups[i]+1); // rebuying a hero upgrades it: 5, 10, 15... per hero, up to 50 times
 const SLOT_STEP=25,slotPrice=()=>SLOT_STEP*(count()-START+1); // extra squares: 25, 50, 75...
 function buySlot(k){
   const c=slotPrice();if(copper<c){say('A new square costs '+c+' copper.');return}
@@ -170,12 +171,18 @@ function uiClick(p){
 function buyHero(i){
   if(phase!=='idle'){msg.textContent='You can recruit between rounds.';return}
   const h=HEROES[i],c=price(i),first=!boughtAny;
-  if(owned[i]){msg.textContent=h.name+' is already on your team.';return}
+  if(owned[i]){upgradeHero(i);return}
   if(copper<c){msg.textContent='Not enough copper for the '+h.name+'.';return}
   const k=ranked.find(k=>grid[k]&&grid[k].hero==null);
   if(k===undefined){msg.textContent='No empty square. Tap the lock to buy one.';return}
   copper-=c;owned[i]=true;boughtAny=true;grid[k].hero=i;sel=k;info();ui();
   if(first)msg.textContent=h.name+' recruited. From now on heroes cost copper.';
+}
+function upgradeHero(i){
+  const n=HEROES[i].name,c=upPrice(i);
+  if(ups[i]>=MAX_UPS){say(n+' is fully upgraded (+'+MAX_UPS+').');return}
+  if(copper<c){say('Upgrading the '+n+' costs '+c+' copper.');return}
+  copper-=c;ups[i]++;ui();say(n+' is now +'+ups[i]+'. '+(ups[i]<MAX_UPS?'Next: '+upPrice(i)+' copper.':'That is the most.')); // short: a second line would shift the page
 }
 function drawShop(){
   const b=SB,open=shopOpen;
@@ -185,12 +192,12 @@ function drawShop(){
   const P=PANEL;rr(P.x,P.y,P.w,P.h,C.ink);rr(P.x+1,P.y+1,P.w-2,P.h-2,C.stone);rr(P.x+2,P.y+2,P.w-4,P.h-4,C.night);
   text('HEROES',P.x+PAD,P.y+4,C.mist);
   HEROES.forEach((h,i)=>{
-    const r=cardRect(i),own=owned[i],pr=price(i),ok=own||copper>=pr;
+    const r=cardRect(i),own=owned[i],full=own&&ups[i]>=MAX_UPS,pr=own?upPrice(i):price(i),ok=full||copper>=pr;
     rr(r.x,r.y,r.w,r.h,ok?C.stone:C.dot);rr(r.x+1,r.y+1,r.w-2,r.h-2,C.slate);
-    drawHero(i,r.x+((r.w-14)>>1),r.y+3);
+    drawHero(i,r.x+(own?3:(r.w-14)>>1),r.y+3);if(own){const t='+'+ups[i];text(t,r.x+r.w-2-tw(t),r.y+3,'#a7f070')}
     text(h.tag,r.x+((r.w-tw(h.tag))>>1),r.y+19,ok?WH:C.stone);
     const y=r.y+26;
-    if(own)text('OWNED',r.x+((r.w-19)>>1),y,C.gold);
+    if(full)text('MAX',r.x+((r.w-11)>>1),y-1,C.gold);
     else{const n=pr?String(pr):'FREE',w=pr?6+tw(n):tw(n),x=r.x+((r.w-w)>>1);
       if(pr){coin(0,x,y-1);text(n,x+6,y-1,ok?C.gold:C.stone)}else text(n,x,y-1,C.gold)}
   });
@@ -202,24 +209,34 @@ function drawShop(){
 let tip=-1;
 function drawTip(){
   if(!shopOpen||tip<0)return;
-  const st=STATS[tip],r=cardRect(tip),w=84,h=60,x=Math.max(PANEL.x,Math.min(PANEL.x+PANEL.w-w,r.x+((r.w-w)>>1))),y=PANEL.y-h-2;
+  const n=ups[tip],st=heroStats(tip,n),up=owned[tip]&&n<MAX_UPS?heroStats(tip,n+1):null; // owned heroes also show what the next upgrade adds
+  const r=cardRect(tip),w=106,h=68,x=Math.max(PANEL.x,Math.min(PANEL.x+PANEL.w-w,r.x+((r.w-w)>>1))),y=PANEL.y-h-2;
   rr(x,y,w,h,C.ink);rr(x+1,y+1,w-2,h-2,C.gold);rr(x+2,y+2,w-4,h-4,C.night);
-  text(HEROES[tip].name.toUpperCase(),x+6,y+6,C.gold);rect(x+6,y+13,w-12,1,C.slate);
-  [['HP',st.hp],['MP',st.mp||'-'],['AGILITY',st.spd],['ATK SPEED',(1/st.cd).toFixed(1)+'/S'],['CRIT',Math.round(st.crit*100)+'%']]
-    .forEach(([k,v],j)=>{const t=String(v),ty=y+17+j*8;text(k,x+6,ty,C.mist);text(t,x+w-6-tw(t),ty,WH)});
+  text(HEROES[tip].name.toUpperCase()+(n?' +'+n:''),x+6,y+6,C.gold);rect(x+6,y+13,w-12,1,C.slate);
+  const num=(v,d=1)=>String(+v.toFixed(d)),vx=x+w-6-(up?24:0);
+  [['HP',s=>s.hp],['MP',s=>s.mp||0],['DAMAGE',s=>s.dmg],['AGILITY',s=>s.agi],['ATK SPEED',s=>1/s.cd,2,'/S'],['CRIT',s=>s.crit*100,1,'%']]
+    .forEach(([k,f,d,unit=''],j)=>{const ty=y+17+j*8,none=k==='MP'&&!st.mp,t=none?'-':num(f(st),d)+unit;text(k,x+6,ty,C.mist);text(t,vx-tw(t),ty,WH);
+      if(up&&!none){const g='+'+num(f(up)-f(st),d);text(g,x+w-6-tw(g),ty,'#a7f070')}});
 }
 
 // ---- battle: press START, heroes leave their squares, fight waves of goblins, then walk home ----
 // Placeholder numbers, all easy to tune here. The shop's stat popup reads them directly.
-// spd = agility (movement speed), cd = seconds between attacks, crit = chance of a CRIT_MULT hit,
+// agi = agility: it is the movement speed, and it also scales attack speed. cd = seconds between attacks at the
+// hero's starting agility, so twice the agility means twice the attacks. crit = chance of a CRIT_MULT hit,
 // mp = mana; leave it out for heroes without any (nothing spends mana yet).
 const CRIT_MULT=2;
 const STATS=[
-  {role:'melee', hp:60, dmg:12,cd:.9, range:11,spd:30,crit:.1},                       // axe warrior: hard hitter
-  {role:'melee', hp:110,dmg:6, cd:.8, range:11,spd:24,crit:.05},                       // paladin: tank
-  {role:'ranged',hp:35, dmg:7, cd:.7, range:95,spd:28,shot:'arrow',crit:.2},             // elf archer
-  {role:'ranged',hp:30, dmg:6, cd:1.4,range:80,spd:26,shot:'orb',splash:14,crit:.1},     // mage: area damage
-  {role:'melee', hp:80, dmg:18,cd:1.2,range:12,spd:26,crit:.15}];                         // dark knight: heavy hits
+  {role:'melee', hp:60, dmg:12,cd:.9, range:11,agi:30,crit:.1},                       // axe warrior: hard hitter
+  {role:'melee', hp:110,dmg:6, cd:.8, range:11,agi:24,crit:.05},                       // paladin: tank
+  {role:'ranged',hp:35, dmg:7, cd:.7, range:95,agi:28,shot:'arrow',crit:.2},             // elf archer
+  {role:'ranged',hp:30, dmg:6, cd:1.4,range:80,agi:26,shot:'orb',splash:14,crit:.1},     // mage: area damage
+  {role:'melee', hp:80, dmg:18,cd:1.2,range:12,agi:26,crit:.15}];                         // dark knight: heavy hits
+// Each upgrade adds the same amount every time (linear): a share of the starting value, and flat points for crit.
+const UP={hp:.1,mp:.1,dmg:.1,agi:.02,crit:.005};
+function heroStats(i,n=ups[i]){
+  const b=STATS[i],g=k=>(b[k]||0)*(1+UP[k]*n),agi=g('agi');
+  return{...b,hp:g('hp'),mp:g('mp'),dmg:g('dmg'),agi,spd:agi,cd:b.cd*b.agi/agi,crit:b.crit+UP.crit*n};
+}
 const WAVES_PER_ROUND=3,VMAX=100,VY=H-VILL,FAST=10,MAX_ROUND=10; // rounds capped at 10 for testing
 // boss every 10th round, mini boss on the middle round (5). They join the last wave of their round.
 const BOSSES={
@@ -241,7 +258,7 @@ function moveTo(o,tx,ty,dt,mul=1){const dx=tx-o.x,dy=ty-o.y,d=Math.hypot(dx,dy);
   const st=Math.min(d,o.spd*mul*dt);o.x+=dx/d*st;o.y+=dy/d*st;o.moving=true;return false}
 function startRound(){
   if(phase!=='idle')return;
-  units=[];grid.forEach((sq,k)=>{if(sq&&sq.hero!=null){const st=STATS[sq.hero],h=home(k);units.push({k,hero:sq.hero,...st,maxhp:st.hp,x:h.x,y:h.y,cdT:0,anim:0,hit:0,moving:false,dead:false,face:null})}});
+  units=[];grid.forEach((sq,k)=>{if(sq&&sq.hero!=null){const st=heroStats(sq.hero),h=home(k);units.push({k,hero:sq.hero,...st,maxhp:st.hp,x:h.x,y:h.y,cdT:0,anim:0,hit:0,moving:false,dead:false,face:null})}});
   foes=[];shots=[];fx=[];wave=0;villageHp=VMAX;phase='battle';regroup=false;shopOpen=false;sel=-1;drag=null;nextWave();
   msg.textContent=units.length?'Round '+round+': defend the village!':'No heroes placed. The goblins head straight for the village!';
 }
@@ -347,10 +364,10 @@ function frame(now=performance.now()){
 frame();
 const pos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}};
 const hitAt=p=>spots.findIndex(s=>p.x>=s.x&&p.x<s.x+SIZE&&p.y>=s.y&&p.y<s.y+SIZE);
-function info(){msg.textContent=sel<0?'Recruit heroes in the shop, arrange their squares, then press START.':'Square selected: '+(grid[sel]&&grid[sel].hero!=null?HEROES[grid[sel].hero].name:'empty')+'. Drag it anywhere.'}
+function info(){msg.textContent=sel<0?'Recruit heroes in the shop, arrange their squares, then press START.':'Square selected: '+(grid[sel]&&grid[sel].hero!=null?HEROES[grid[sel].hero].name+(ups[grid[sel].hero]?' +'+ups[grid[sel].hero]:''):'empty')+'. Drag it anywhere.'}
 cv.addEventListener('pointerdown',e=>{
   const p=pos(e),card=cardAt(p),peek=e.pointerType==='touch'&&card>=0&&card!==tip;tip=card;
-  if(peek){msg.textContent=HEROES[card].name+(owned[card]?' is on your team.':': tap again to recruit.');return} // no hover on touch: first tap shows stats
+  if(peek){msg.textContent=HEROES[card].name+(owned[card]?(ups[card]<MAX_UPS?': tap again to upgrade for '+upPrice(card)+' copper.':' is fully upgraded.'):': tap again to recruit.');return} // no hover on touch: first tap shows stats
   if(uiClick(p))return;const k=hitAt(p);
   if(phase!=='idle'){if(k>=0&&grid[k])msg.textContent='Squares are locked during a round.';return}
   if(k>=0&&k===nextFree()){buySlot(k);return}
@@ -387,7 +404,8 @@ $('losR').onclick=()=>{if(fighting())endRound(false)};
 $('killW').onclick=()=>{if(fighting()){spawnQ=0;foes.forEach(f=>hurt(f,f.hp))}}; // killed enemies still drop their coins
 $('spn').onclick=()=>{if(!fighting())return;const B=BOSSES[$('foe').value];regroup=false;waveT=0;if(B)spawnBoss(B);else spawnFoe()};
 $('team').onclick=()=>{if(!resting())return;HEROES.forEach((_,i)=>{if(owned[i])return;let k=ranked.find(k=>grid[k]&&grid[k].hero==null);if(k===undefined)k=nextFree();grid[k]={hero:i};owned[i]=true});boughtAny=true;say('All five heroes are on your team.');ui()};
-$('delH').onclick=()=>{if(!resting())return;const q=grid[sel];if(!q||q.hero==null){say('Tap a hero first, then - Hero.');return}const n=HEROES[q.hero].name;owned[q.hero]=false;q.hero=null;boughtAny=owned.some(Boolean);say(n+' removed.')};
+$('delH').onclick=()=>{if(!resting())return;const q=grid[sel];if(!q||q.hero==null){say('Tap a hero first, then - Hero.');return}const n=HEROES[q.hero].name;owned[q.hero]=false;ups[q.hero]=0;q.hero=null;boughtAny=owned.some(Boolean);say(n+' removed.')};
+$('up5').onclick=()=>{if(!resting())return;if(!owned.some(Boolean)){say('Recruit a hero first.');return}owned.forEach((o,i)=>{if(o)ups[i]=Math.min(MAX_UPS,ups[i]+5)});say('Every hero on your team got 5 free upgrades.')}; // free, for testing
 $('adm').onclick=()=>{menuOpen(menu.hidden);fit()};
 ui();
 // crisp pixels: scale the canvas by whole device pixels only
