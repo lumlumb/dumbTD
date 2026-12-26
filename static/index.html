@@ -316,7 +316,16 @@ HEROES.push(
     O(4,4,6,2,SK);P(4,4,1,2,WH);P(9,4,1,2,WH);P(5,4,1,1,C.ink);P(8,4,1,1,C.ink);
     P(1,2,12,2,C.ink);P(3,0,8,2,C.ink);P(4,1,6,1,'#c22f3d');P(2,3,10,1,'#e5484d');P(4,2,6,1,C.ink);P(1,0,3,2,C.ink);P(1,1,3,1,WH);P(0,0,2,1,WH); // wide flat hat with a white plume
     O(4,7,6,4,'#c22f3d');P(6,7,2,4,'#2b2230');P(6,7,2,1,WH);P(3,7,1,5,'#8a1c2b');P(2,7,1,6,C.ink);P(10,8,1,1,WH);
-    P(3,11,8,2,C.ink);P(3,11,2,2,'#8a1c2b');P(5,11,1,2,'#2b2230');P(8,11,2,2,'#2b2230')}});
+    P(3,11,8,2,C.ink);P(3,11,2,2,'#8a1c2b');P(5,11,1,2,'#2b2230');P(8,11,2,2,'#2b2230')}},
+  {name:'Astrologian',tag:'ASTRO- LOGIAN',id:'astrologian',job:'healer',draw:(P,O)=>{
+    P(9,2,6,6,C.ink);P(10,3,4,4,'#2f4fb0');P(9,4,1,2,C.gold);P(10,6,1,1,C.gold);P(13,3,1,1,C.gold);P(14,4,1,2,C.gold);P(11,4,2,2,'#bfe3ff');P(10,3,2,1,'#5f86ea'); // star globe, floating
+    O(3,1,5,5,SK);P(3,1,5,2,'#e8d08a');P(2,2,1,6,'#e8d08a');P(1,2,1,6,C.ink);P(7,3,1,1,'#e8d08a');P(5,2,1,1,'#73eff7');P(4,4,1,1,C.ink);P(6,4,1,1,C.ink);   // pale gold hair, gem on the brow
+    O(3,7,5,6,'#26306b');P(5,7,1,6,C.gold);P(3,12,5,1,C.gold);P(3,9,1,1,WH);P(7,10,1,1,WH);P(8,8,2,2,C.ink);P(8,8,1,1,SK);O(2,8,1,3,'#26306b')}},
+  {name:'Sage',tag:'SAGE',id:'sage',job:'healer',draw:(P,O)=>{
+    const n=(x,y)=>{P(x-1,y-1,3,5,C.ink);P(x,y,1,3,WH);P(x,y+1,1,1,'#4fe0ff')};n(1,1);n(12,1);n(0,7);n(13,7);     // four floating rods
+    O(4,1,6,5,SK);P(4,1,6,2,'#6d7fa8');P(4,3,1,1,'#6d7fa8');P(5,4,1,1,'#4fe0ff');P(8,4,1,1,'#4fe0ff');P(4,4,6,1,C.ink);P(5,4,1,1,'#4fe0ff');P(8,4,1,1,'#4fe0ff'); // glasses
+    O(3,7,8,4,'#e9f1f5');P(6,7,2,4,'#1f8fa8');P(3,7,1,3,'#b9cad6');P(10,7,1,3,'#b9cad6');P(3,10,3,1,'#1f8fa8');P(8,10,3,1,'#1f8fa8');  // long white coat
+    O(4,11,2,2,'#2a4a5a');O(8,11,2,2,'#2a4a5a')}});
 // The shop has one row per job, in this order. `job` on a hero says which row it is in; a job nobody has yet shows a SOON card.
 const JOBS=[{id:'tank',label:['TANKS']},{id:'melee',label:['MELEE']},{id:'ranged',label:['PHYSICAL','RANGED','DPS']},{id:'caster',label:['CASTERS']},{id:'healer',label:['HEALERS']}];
 reset();
@@ -504,7 +513,7 @@ function drawTip(){ // stats in two columns, then the whole kit with the level t
       if(up){const g='+'+num(f(up)-f(st),d);text(g,cx+114-tw(g),ty,'#a7f070')}});
   rect(x+6,y+42,w-12,1,C.slate);
   SPELLS[tip].forEach((S,j)=>{const ty=y+46+j*8,has=lv>=UNLOCK[j],t=S.passive?'PASSIVE':(S.cost?S.cost+'MP ':'')+S.wait+'S',lt=String(UNLOCK[j]);
-    text(lt,x+13-tw(lt),ty,has?'#a7f070':C.stone);text(S.name,x+18,ty,has?S.c:C.stone);text(S.info,x+82,ty,has?WH:C.stone);text(t,x+w-6-tw(t),ty,has?C.mist:C.stone)});
+    text(lt,x+13-tw(lt),ty,has?'#a7f070':C.stone);text(S.name,x+18,ty,has?S.c:C.stone);text(S.info,x+Math.max(82,22+tw(S.name)),ty,has?WH:C.stone);text(t,x+w-6-tw(t),ty,has?C.mist:C.stone)});
 }
 
 // ---- battle: press START, heroes leave their squares, fight waves of goblins, then walk home ----
@@ -612,7 +621,9 @@ STATS.push(
   {role:'ranged',hp:38, dmg:5.2,cd:.7,range:80,agi:32,shot:'ring',crit:.2},                   // dancer: stuns, and lifts a partner
   {role:'ranged',hp:38, dmg:9, cd:1,  range:95,agi:26,shot:'quarrel',crit:.15},              // falconer: crossbow and falcon
   {role:'ranged',hp:31,mp:55,dmg:5.5,cd:1.3,range:80,agi:26,shot:'gem',splash:10,crit:.1},     // summoner: calls beasts and elementals
-  {role:'ranged',hp:36,mp:50, dmg:6, cd:1.3,range:75,agi:28,shot:'duo',crit:.1});              // red mage: spells, a sword, and borrowed tricks
+  {role:'ranged',hp:36,mp:50, dmg:6, cd:1.3,range:75,agi:28,shot:'duo',crit:.1},               // red mage: spells, a sword, and borrowed tricks
+  {role:'healer',hp:33,mp:50, dmg:5, cd:1.3,range:75,agi:26,shot:'star',crit:.05},    // astrologian: heals by the stars, and draws cards
+  {role:'healer',hp:34,mp:50, dmg:5, cd:1,  range:80,agi:26,shot:'laser',crit:.05});  // sage: shields, so that less has to be healed
 SPELLS.push(
   [{id:'slice',name:'REAPING SLICE',wait:16,mult:5,reach:25,c:'#c9d6dd',info:'A WIDE SWING HITS ALL IN FRONT'},      // the reaper's kit is james's design
    {id:'souldrain',name:'SOUL DRAIN',wait:22,mult:8.5,part:.4,c:'#3fd6a0',info:'HITS ONE AND HEALS FOR 40% OF IT'},
@@ -649,7 +660,19 @@ SPELLS.push(
    {id:'twincast',name:'TWIN CAST',passive:true,c:PASSIVE,info:'EACH SPELL CASTS ANOTHER FREE'},                               // a random other one; the free one never sets off another
    {id:'verblizzard',name:'VERBLIZZARD',cost:37,wait:26,mult:5.5,r:30,slow:.5,time:5,c:'#c9f0ff',info:'HITS AND SLOWS A GROUP FOR 5S'},
    {id:'engarde',name:'EN GARDE',cost:45,big:true,wait:50,mult:20,r:38,time:.7,high:7,c:'#ff5a5f',info:'DASHES IN AND SLASHES ALL AROUND'},
-   {id:'jack',name:'JACK OF TRADES',passive:true,wait:10,c:PASSIVE,info:'COPIES AN ALLY SPELL EVERY 10S'}]);
+   {id:'jack',name:'JACK OF TRADES',passive:true,wait:10,c:PASSIVE,info:'COPIES AN ALLY SPELL EVERY 10S'}],
+  [{id:'signal',name:'SIGNAL OF STARS',cost:24,wait:10,mult:4.2,r:34,below:.78,heals:true,c:'#bfe3ff',info:'HEALS ALL AROUND A HURT ALLY'},     // the astrologian's kit is james's design
+   {id:'constellation',name:'CONSTELLATION',cost:8,wait:20,quick:.5,c:'#a89bff',info:'THE NEXT HEAL IS A SURE CRIT'},                          // quick: the rest after it, short, so the heal follows at once
+   {id:'tarot',name:'TAROT READER',passive:true,wait:5,c:PASSIVE,info:'A RANDOM CARD EVERY 5S'},                                              // see CARDS
+   {id:'nocturnal',name:'NOCTURNAL STANCE',cost:28,wait:26,mult:7,r:32,radius:75,part:.12,heals:true,c:'#5f86ea',info:'HURTS A GROUP AND HEALS ALLIES'}, // part: of all the damage, for each ally in radius
+   {id:'cosmo',name:'COSMO CALLING',cost:42,big:true,wait:50,mult:1,cards:10,every:.4,c:'#ffcd75',info:'DRAWS TEN CARDS IN A ROW'},
+   {id:'deck',name:'DECK BUILDER',passive:true,c:PASSIVE,info:'3 NEW CARDS THAT HARM ENEMIES'}],
+  [{id:'kardion',name:'KARDION',cost:20,wait:8,mult:6,time:9,heals:true,c:'#7fe3f5',info:'SHIELDS THE ALLY IN MOST DANGER'},                  // the sage's kit is james's design
+   {id:'kera',name:'KERA',cost:20,wait:24,time:10,less:.9,c:'#c8fff0',info:'ALLIES TAKE 10% LESS DAMAGE'},
+   {id:'party',name:'PARTY LIKE KARDI',passive:true,wait:15,c:PASSIVE,info:'KARDION HITS ALL EVERY 15S'},
+   {id:'prognosis',name:'PROGNOSIS',cost:28,wait:20,mult:8,heal:.7,len:150,wide:11,heals:true,c:'#73eff7',info:'A BEAM THAT HURTS AND HEALS'}, // heal: share of the damage of one hit
+   {id:'holos',name:'HOLOS',cost:25,big:true,wait:50,time:15,amp:1.2,c:'#fff3c4',info:'OWN HEALS AND SHIELDS +20%'},     // the sage's own only (james)
+   {id:'rock',name:'KARDI ROCK',passive:true,c:PASSIVE,info:'EVERY OTHER KARDION IS FREE'}]);
 const unlocked=(i,n)=>SPELLS[i].filter((_,j)=>n+1>=UNLOCK[j]); // n = levels bought
 const abilities=(i,n=ups[i]||0)=>unlocked(i,n).filter(S=>!S.passive),passives=(i,n=ups[i]||0)=>Object.fromEntries(unlocked(i,n).filter(S=>S.passive).map(S=>[S.id,true]));
 const WAVES_PER_ROUND=3,VMAX=100,VY=H-VILL,FAST=10,MAX_ROUND=30; // rounds capped at 30 for testing. FAST: speed-up once one side is wiped out
@@ -730,25 +753,38 @@ const power=u=>(u.passives.lastrage?1+.5*(1-u.hp/u.maxhp):1)*(u.darkT>0?1.2:1)*(
 const haste=u=>(u.hasteT>0?1.5:1)*(u.heatT>0?2:1)*(u.rageT>0?1.3:1)*tempo(u);
 const TIMERS=['regenT','rageT','darkT','songT','hasteT','heatT','guardT','havenT','holyT','undeadT']; // seconds left of each timed effect on a hero
 // ---- effects of the second set of jobs ----
-TIMERS.push('circleT','partnerT','tangoT','treatT');
-const boons=u=>(u.circleT>0?1.15:1)*(u.partnerT>0?1.2:1)*(treat(u,'DAMAGE UP')?1.25:1);
+TIMERS.push('keraT','holosT','cardT','circleT','partnerT','tangoT','treatT');
+const boons=u=>(u.circleT>0?1.15:1)*(u.cardT>0?1.25:1)*(u.partnerT>0?1.2:1)*(treat(u,'DAMAGE UP')?1.25:1);
 const tempo=u=>(u.partnerT>0?1.2:1)*(treat(u,'SPEED UP')?1.25:1)*(1+(u.warm||0));
 const critOf=u=>(u.passives.culling&&u.cullT<=0)||(u.passives.hawkeye&&u.hawkT<=0)?1:u.crit+(treat(u,'CRIT UP')?.25:0);
 const kitOf=(u,id)=>SPELLS[u.hero].find(S=>S.id===id);
+// ---- astrologian: the tarot cards ----
+// use(target, base, u): base is the damage of the one who draws. The first three are for a random ally, the last three (DECK BUILDER) for a random enemy.
+const CARDS=[
+  {id:'sword',c:'#e5484d',use(a){a.cardT=10}},                                                        // +25% damage
+  {id:'heart',c:'#7ed957',use(a,base){healUp(a,base*3.5)}},
+  {id:'shield',c:C.gold,use(a,base){a.shield=Math.max(a.shield,base*3.5);a.shieldT=8}},
+  {id:'curse',c:'#b77dff',foe:true,use(f){f.weak=f.weakT>0?Math.max(f.weak,1.25):1.25;f.weakT=8}},     // takes 25% more damage
+  {id:'comet',c:'#ff9d4d',foe:true,use(f,base,u){blast(u,f,26,base*7);nova(f,26,COMET,.5)}},
+  {id:'stars',c:'#73eff7',foe:true,use(f){stun(f,3)}}];
+function drawCard(u,base,deck,n=0){ // n: how many came before it in the same burst, so they don't cover each other
+  const C=CARDS[Math.floor(Math.random()*(deck?6:3))],l=C.foe?foes.filter(f=>!f.dead&&f.y>BAR+4):units.filter(a=>!a.dead);if(!l.length)return;
+  const to=l[Math.floor(Math.random()*l.length)];C.use(to,base,u);fx.push({type:'tarot',from:{x:u.x,y:u.y},to,card:C,n,life:1.1,max:1.1,real:true})}
+function tickTarot(u,dt){if(regroup||!foes.some(f=>!f.dead))return;if((u.tarotT=(u.tarotT??1)-dt)<=0){u.tarotT=kitOf(u,'tarot').wait;drawCard(u,u.dmg*power(u),u.passives.deck)}}
 // ---- red mage ----
 // Casts S for free: no mana, no cooldown, and nothing that reacts to casting. from = the ally it is copied from, whose damage it uses.
 const FROM_AFAR=['jump','dive','star','finale','heal','iron','circle'],NO_COPY=['signs']; // signs picks among the ninja's own abilities
 function freeCast(u,S,t,from=u){
   const fs=foes.filter(f=>!f.dead),us=units.filter(a=>!a.dead);if(u.dead||u.leap||!fs.length)return false;
   if(!t||t.dead)t=nearest(u,fs);if(!reaches(u,t,u.range+25))return false;
-  const crit=!!S.mult&&Math.random()<critOf(u),keep={x:u.x,y:u.y,bird:u.bird,partner:u.partner},copy=from!==u,close=copy&&(from.role==='melee'||!!S.reach)&&!FROM_AFAR.includes(S.id);
+  const crit=!!S.mult&&((S.heals&&!!u.foretold)||Math.random()<critOf(u)),keep={x:u.x,y:u.y,bird:u.bird,partner:u.partner},copy=from!==u,close=copy&&(from.role==='melee'||!!S.reach)&&!FROM_AFAR.includes(S.id);
   if(copy){
     if(S.id==='shield'||S.id==='heal')S={...S,part:S.part*from.maxhp/u.maxhp}; // these go by the caster's health
     u.bird=from.bird;u.partner=from;u.copying=true; // sends the falconer's falcon, or dances with the dancer
     if(close){const d=dist(u,t)||1,q=(t.r||4)+7;if(d>q){u.x=t.x+(u.x-t.x)/d*q;u.y=t.y+(u.y-t.y)/d*q}}} // sword work happens next to the enemy
   const done=CAST[S.id](u,t,S,from.dmg*power(u)*(S.mult||0)*(crit?CRIT_MULT:1),crit,us,fs),at={x:u.x,y:u.y};
   if(copy)Object.assign(u,keep,{copying:false});
-  if(!done)return false;
+  if(!done)return false;if(S.heals)u.foretold=false;
   if(close&&!u.leap&&dist(at,u)>6){fx.push({type:'dashin',x:u.x,y:u.y,to:at,life:.3,max:.3});u.hop={...at,t:.35,max:.35}} // and she skips back
   popup(S.name,S.c,u.x,u.y-21,{life:1,by:u,name:true});return true}
 const shuffled=l=>l.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]);
@@ -808,6 +844,8 @@ function tickHero(u,dt,song){
   if(u.passives.warmed||u.passives.partner)tickDancer(u,dt);
   if(HEROES[u.hero].falcon)tickFalcon(u,dt);
   if(u.passives.jack)tickJack(u,dt);
+  if(u.passives.tarot)tickTarot(u,dt);
+  if(u.passives.party)u.partyT=(u.partyT??kitOf(u,'party').wait)-dt; // PARTY LIKE KARDI is ready at 0
   u.restT-=dt;
   u.mp=Math.min(u.maxmp,u.mp+MP_REGEN*song*(u.passives.manaflow?1.5:1)*dt);
   if(u.shield>0&&(u.shieldT-=dt)<=0)u.shield=0;
@@ -824,7 +862,7 @@ function hurt(t,d,crit,by){
   if(t.tangoT>0&&Math.random()<.5){popup('DODGE','#ff8fb3',t.x,t.y-12,{life:.4,by:t});return 0} // TANGO
   if(crit)popup('CRIT',C.gold,t.x,t.y-12,{life:.4,by:t});
   if(t.weakT>0)d*=t.weak;if(t.poisonT>0&&t.exposed)d*=1.15;if(t.preyT>0)d*=t.prey;
-  if(!t.img){if(t.guardT>0)d*=t.guard;if(t.havenT>0)d*=.75;if(t.partnerT>0)d*=.85;if(t.passives.block&&Math.random()<1/3){d*=.5;fx.push({type:'block',x:t.x,y:t.y,life:.3,max:.3})}}
+  if(!t.img){if(t.guardT>0)d*=t.guard;if(t.havenT>0)d*=.75;if(t.partnerT>0)d*=.85;if(t.keraT>0)d*=t.kera;if(t.passives.block&&Math.random()<1/3){d*=.5;fx.push({type:'block',x:t.x,y:t.y,life:.3,max:.3})}}
   if(crit&&by&&by.passives.culling&&by.cullT<=0)by.cullT=CULL();
   if(t.bomb)t.bomb.sum+=d;
   if(t.shield>0){const a=Math.min(t.shield,d);t.shield-=a;d-=a}
@@ -851,7 +889,7 @@ function blast(u,at,r,dmg,crit,t){for(const f of foes)if(!f.dead&&reaches(at,f,r
 const nova=(o,r,pal,life=.6)=>fx.push({type:'nova',x:o.x,y:o.y,r,pal,life,max:life,real:true});
 const soon=(t,run)=>zones.push({run,life:t}); // does something after t seconds of the fight; dropped when the wave ends
 function explode(f){const b=f.bomb;f.bomb=null;nova(f,b.r,FIRE_PAL,.35);blast(b.by,f,b.r,b.dmg+b.sum*b.part,b.crit,f)}
-const SHOT_SPD={arrow:170,bullet:240,ring:150,quarrel:220,duo:140};
+const SHOT_SPD={arrow:170,bullet:240,ring:150,quarrel:220,duo:140,star:130,laser:260};
 function calm(u){if(u.passives.hawkeye&&u.hawkT<=0)u.hawkT=kitOf(u,'hawkeye').wait} // HAWKEYE's sure crit is spent
 function countHit(u){ // for the passives that count hits. Returns true when this one is a sure crit
   u.hits++;
@@ -906,13 +944,13 @@ const reaches=(u,f,range)=>dist(u,f)<=range+(f.r||4)-4;
 // one first when it is ready, then the others in turn. What is not worth using right now is skipped. Returns true if something was cast.
 function cast(u,t,liveU,liveF){
   const us=liveU.filter(a=>!a.dead),fs=liveF.filter(f=>!f.dead);if(t.dead||u.restT>0)return false;
-  const costs=S=>S.heals&&u.passives.lily&&u.heals%3===2?0:(S.cost||0)*(u.graced?1-SUMMONER('grace').cut:1),ready=S=>!(u.ready[S.id]>T);
+  const costs=S=>(S.heals&&u.passives.lily&&u.heals%3===2)||(S.id==='kardion'&&u.passives.rock&&u.kardions%2===1)?0:(S.cost||0)*(u.graced?1-SUMMONER('grace').cut:1),ready=S=>!(u.ready[S.id]>T);
   const go=S=>{
-    const crit=!!S.mult&&(u.rageT>0||(u.passives.tuning&&u.casts%3===2)||Math.random()<critOf(u)),cost=costs(S);
+    const crit=!!S.mult&&(u.rageT>0||(S.heals&&!!u.foretold)||(u.passives.tuning&&u.casts%3===2)||Math.random()<critOf(u)),cost=costs(S);
     if(!CAST[S.id](u,t,S,u.dmg*power(u)*(S.mult||0)*(crit?CRIT_MULT:1),crit,us,fs))return false;
     if(crit)calm(u);
     if(!(u.passives.luck&&Math.random()<.25))u.mp-=cost;
-    u.casts++;if(S.heals)u.heals++;u.ready[S.id]=T+S.wait;u.castAt=T;u.restT=u.rageT>0||regroup?1.5:S.heals?HEAL_REST:REST;
+    u.casts++;if(S.heals){u.heals++;u.foretold=false}u.ready[S.id]=T+S.wait;u.castAt=T;u.restT=S.quick?S.quick:u.rageT>0||regroup?1.5:S.heals?HEAL_REST:REST;
     if(u.passives.bookworm)for(const o of u.spells)if(o!==S)u.ready[o.id]-=SUMMONER('bookworm').cut;
     if(u.passives.grace)u.graced=true; // from the first cast on: it never adds up
     if(u.passives.darkside)u.darkT=8;if(u.passives.enshroud&&u.casts%3===0)echo(u,S,t);if(u.passives.twincast)twinCast(u,S,t);
@@ -966,6 +1004,20 @@ const PLAN={
     if(q>=.6&&u.mp>=u.maxmp*.4&&(t.boss||around(t,fs,22)>1||u.mp>=u.maxmp*.9))list.push('blight');
     return{list}},
 };
+PLAN.astrologian=(u,t,us,fs)=>{ // reads the stars first when someone is badly hurt, so that the heal after it is a big one
+  const near=us.filter(a=>dist(u,a)<=u.range),q=low(weakest(near,u)),S=u.spells[0],list=[];
+  if(u.mp>=42&&(t.boss||us.some(a=>low(a)<.6)||fs.length>5))list.push('cosmo');
+  if(q<.55&&!u.foretold&&!(u.ready.signal>T+1)&&u.mp>=S.cost+8)list.push('constellation');
+  list.push('signal');
+  if(q<.9||u.mp>=u.maxmp*.6)list.push('nocturnal');
+  return{at:toughest(u,t,fs),list}};
+const holos=u=>u.holosT>0?u.holos:1; // what HOLOS does to the caster's own healing and shields
+PLAN.sage=(u,t,us,fs)=>{ // shields before it hurts; the beam when it hits several or heals someone
+  const list=[],rich=u.mp>=u.maxmp*.5;
+  if(rich&&(t.boss||fs.length>3))list.push('holos');
+  list.push('kardion');
+  if(rich)list.push('prognosis','kera');else if(us.some(a=>low(a)<.6))list.push('prognosis');
+  return{list}};
 PLAN.redmage=(u,t,us,fs)=>{ // the area spells for groups, fire for strong enemies, and little on a lone weak one: every spell brings a second one for free
   const seen=inReach(u,fs),boss=seen.find(f=>f.boss),most=r=>Math.max(...seen.map(f=>around(f,fs,r))),n=most(34),rich=u.mp>=u.maxmp*.8,list=[];
   if(boss||n>2)list.push('engarde');
@@ -1184,6 +1236,35 @@ Object.assign(CAST,{
     soon(S.charge,()=>{const l=foes.filter(f=>!f.dead);if(u.dead||!l.length)return;
       let at=nearest(u,l),n=0;for(const f of l){const h=line(u,f,S,l).hits,v=h.length+(h.some(o=>o.boss)?3:0);if(reaches(u,f,S.len)&&v>n){n=v;at=f}}
       const{dx,dy,hits}=line(u,at,S,l);u.face=at;u.anim=.16;hits.forEach(f=>hurt(f,dmg,crit&&f===at,u));fx.push({type:'armbow',x:u.x,y:u.y-3,dx,dy,len:S.len,wide:S.wide,life:.8,max:.8,real:true})});return true},
+  // ---- astrologian ----
+  signal(u,t,S,dmg,crit,us){
+    const near=us.filter(a=>dist(u,a)<=u.range);if(!near.length)return false;const a=weakest(near,near[0]);if(low(a)>=hurtBelow(S))return false;
+    for(const o of us)if(dist(a,o)<=S.r&&isHurt(o)){healUp(o,dmg);fx.push({type:'heal',x:o.x,y:o.y,life:.8,max:.8})}
+    if(crit)popup('CRIT',C.gold,a.x,a.y-12,{life:.5,by:a});fx.push({type:'signal',on:a,r:S.r,crit,life:.8,max:.8,real:true});return true},
+  constellation(u,t,S,dmg,crit,us){if(u.foretold||!us.some(a=>low(a)<.95))return false;u.foretold=true;fx.push({type:'constellation',on:u,life:.9,max:.9,real:true});return true},
+  nocturnal(u,t,S,dmg,crit,us,fs){
+    if(!fs.length)return false;t=inReach(u,fs).reduce((m,f)=>around(f,fs,S.r)>around(m,fs,S.r)?f:m,t);if(around(t,fs,S.r)<2&&!t.boss&&!isFull(u))return false;
+    let sum=0;for(const f of fs)if(reaches(t,f,S.r))sum+=hurt(f,dmg,crit&&f===t,u);
+    for(const a of us)if(dist(a,u)<=S.radius&&isHurt(a)){healUp(a,sum*S.part);fx.push({type:'moonlight',x:t.x,y:t.y,to:a,life:.7,max:.7,real:true})}
+    fx.push({type:'night',x:t.x,y:t.y,r:S.r,life:.9,max:.9,real:true});return true},
+  cosmo(u,t,S,dmg,crit,us,fs){
+    if(!crowd(t,fs))return false;const deck=!!(u.copying?u.partner:u).passives.deck; // a copy uses the deck it is copied from
+    for(let n=0;n<S.cards;n++)soon(n*S.every,()=>{if(!u.dead)drawCard(u,dmg,deck,n)});fx.push({type:'cosmos',on:u,life:1.6,max:1.6,real:true});return true},
+  // ---- sage ----
+  kardion(u,t,S,dmg,crit,us,fs){ // for whoever is in danger and has no shield; for everyone when PARTY LIKE KARDI is ready
+    const v=dmg*holos(u),need=us.filter(a=>dist(u,a)<=u.range&&a.shield<v*.4&&fs.some(f=>dist(a,f)<(f.boss?45:30)));if(!need.length)return false;
+    const a=weakest(need,need[0]),all=!!u.passives.party&&u.partyT<=0;if(all)u.partyT=kitOf(u,'party').wait;u.kardions=(u.kardions||0)+1;
+    for(const o of all?us:[a]){o.shield=Math.max(o.shield,v);o.shieldT=S.time;fx.push({type:'kardion',on:o,life:.7,max:.7,real:true})}
+    if(all)popup('PARTY',C.gold,u.x,u.y-30,{life:1,by:u});return true},
+  kera(u,t,S,dmg,crit,us,fs){
+    if(us.every(a=>a.keraT>0)||!fs.some(f=>us.some(a=>dist(a,f)<40)))return false;
+    us.forEach(a=>{a.keraT=S.time;a.kera=S.less;fx.push({type:'kera',on:a,life:.7,max:.7,real:true})});return true},
+  prognosis(u,t,S,dmg,crit,us,fs){ // aimed where it does the most: enemies hit and wounded allies healed
+    const L=fs.filter(f=>reaches(u,f,S.len)).map(f=>{const l=line(u,f,S,fs),al=us.filter(a=>{const x=a.x-u.x,y=a.y-u.y,q=x*l.dx+y*l.dy;return a===u||(q>=0&&q<=S.len&&Math.abs(x*l.dy-y*l.dx)<=S.wide+4)});return{...l,f,al,v:l.hits.length+(l.hits.some(h=>h.boss)?1:0)+al.filter(a=>low(a)<.85).length*1.5}});
+    if(!L.length)return false;const b=L.reduce((m,l)=>l.v>m.v?l:m);if(b.v<2&&!isFull(u))return false;
+    u.face=b.f;b.hits.forEach(f=>hurt(f,dmg,crit&&f===b.f,u));b.al.filter(isHurt).forEach(a=>{healUp(a,dmg*S.heal*holos(u));fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8})});
+    fx.push({type:'prognosis',x:u.x,y:u.y-4,dx:b.dx,dy:b.dy,len:S.len,r:S.wide,life:.7,max:.7,real:true});return true},
+  holos(u,t,S,dmg,crit,us,fs){if(u.holosT>0||!(crowd(t,fs)||us.some(a=>low(a)<.6)))return false;u.holosT=S.time;u.holos=S.amp;fx.push({type:'holos',on:u,life:1.1,max:1.1,real:true});return true},
   // ---- red mage ----
   verfire(u,t,S,dmg,crit,us,fs){
     const cold=inReach(u,fs).filter(f=>!(f.burnT>1));if(cold.length)t=cold.reduce((m,f)=>f.hp>m.hp?f:m);
@@ -1269,7 +1350,7 @@ function sep(list){for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++
   const m=(a.r||4)+(b.r||4);if(d<m&&d>0){const push=(m-d)/2,nx=(a.x-b.x)/d,ny=(a.y-b.y)/d;a.x+=nx*push;a.y+=ny*push;b.x-=nx*push;b.y-=ny*push}else if(d===0){a.x+=.5}}}
 function endRound(win){
   foes=[];shots=[];zones=[];phase='return';
-  for(const u of units){if(u.dead){const h=home(u.k);u.dead=false;u.x=h.x;u.y=h.y}u.hp=u.maxhp;u.mp=u.maxmp;u.shield=0;u.anim=0;u.hit=0;u.face=null;u.leap=null;u.focus=null;u.bird=null;u.partner=null;for(const k of TIMERS)u[k]=0}
+  for(const u of units){if(u.dead){const h=home(u.k);u.dead=false;u.x=h.x;u.y=h.y}u.hp=u.maxhp;u.mp=u.maxmp;u.shield=0;u.anim=0;u.hit=0;u.face=null;u.leap=null;u.focus=null;u.bird=null;u.partner=null;u.foretold=false;for(const k of TIMERS)u[k]=0}
   banner=win?{t:'ROUND CLEAR',life:1.8,win}:{t:'REGROUP',life:1.8};
   if(win)best=Math.max(best,round);
   if(win&&round>=MAX_ROUND){banner={t:'VICTORY',life:2.2,win:true};msg.textContent='You beat round '+MAX_ROUND+', the cap for now. You can replay it.'}
@@ -1439,6 +1520,38 @@ Object.assign(HERO_FX,{
     const a=f.on,b=f.to;ctx.globalAlpha=k>.6?(1-k)/.4:1;const n=Math.max(8,dist(a,b)/2);for(let i=0;i<=n*Math.min(1,k*3);i++){const q=i/n,w=Math.sin(q*9+k*12)*5*Math.sin(q*3.1416);spot(a.x+(b.x-a.x)*q,a.y-3+(b.y-a.y)*q+w,2,i%5?'#ff6f91':'#ffb3c6')}ctx.globalAlpha=1},
   screech(f,k){ // rings of sound
     for(let b=0;b<4;b++){const q=k*1.6-b*.18;if(q<=0||q>1)continue;const r=f.r*q;for(let i=0;i<r*2.2;i++){const a=i/(r*2.2)*6.283;if(i%4)spot(f.x+Math.cos(a)*r,f.y+Math.sin(a)*r,q<.7?2:1,b%2?WH:'#f4d58a')}}},
+  tarot(f,k){ // a card flies over, turns around and shows what it is
+    const p=Math.min(1,k*3.5),e=p*(2-p),x=Math.round(f.from.x+(f.to.x-f.from.x)*e)+(f.n?(f.n%5-2)*5:0),y=Math.max(BAR+9,Math.round(f.from.y-10+(f.to.y-14-f.from.y)*e-Math.sin(p*3.1416)*16)),w=p<1?Math.max(1,Math.round(Math.abs(Math.cos(p*9))*5)):5,c=f.card.c;
+    ctx.globalAlpha=k>.8?(1-k)*5:1;rect(x-w-1,y-8,w*2+2,16,C.ink);rect(x-w,y-7,w*2,14,p<.7?'#26306b':'#fff3c4');
+    if(p<.7){if(w>2){spot(x,y,4,C.gold);spot(x,y,2,WH)}}else if(w>3){rect(x-5,y-7,10,1,c);rect(x-5,y+6,10,1,c);const R=(a,b,m,n)=>rect(x+a,y+b,m,n,c);
+      if(f.card.id==='sword'){R(-1,-5,2,7);R(-3,1,6,1);R(-1,2,2,3)}
+      else if(f.card.id==='heart'){R(-3,-3,2,3);R(1,-3,2,3);R(-3,-2,6,3);R(-2,1,4,1);R(-1,2,2,1)}
+      else if(f.card.id==='shield'){R(-3,-4,6,5);R(-2,1,4,2);R(-1,3,2,1)}
+      else if(f.card.id==='curse'){R(-1,-5,2,6);R(-3,0,6,2);R(-2,2,4,1);R(-1,3,2,1)}
+      else if(f.card.id==='comet'){R(-3,0,4,4);R(0,-2,2,2);R(2,-4,1,2);R(-1,-3,1,2);R(2,0,1,1)}
+      else{R(-1,-5,2,9);R(-4,-1,8,2);R(-2,-2,4,4)}}
+    ctx.globalAlpha=1;if(k>.28&&k<.5){const r=(k-.28)*70;for(let i=0;i<10;i++){const a=i/10*6.283;spot(f.to.x+Math.cos(a)*r,f.to.y-3+Math.sin(a)*r,2,c)}}},
+  signal(f,k){ // starlight comes down on the ally and spreads
+    const o=f.on,r=f.r*Math.min(1,k*2.2);ctx.globalAlpha=k>.6?(1-k)/.4:1;for(let i=0;i<36;i++){const a=i/36*6.283+k;spot(o.x+Math.cos(a)*r,o.y+3+Math.sin(a)*r*.75,i%6?1:4,i%6?'#bfe3ff':f.crit?C.gold:WH)}
+    for(let i=0;i<14;i++){const p=(k*1.5+rnd2(i))%1,a=rnd2(i+30)*6.283,q=Math.sqrt(rnd2(i+60))*f.r,x=o.x+Math.cos(a)*q,y=o.y+Math.sin(a)*q*.75-(1-p)*30;rect(Math.round(x)-1,Math.round(y),3,1,i%2?C.gold:WH);rect(Math.round(x),Math.round(y)-1,1,3,i%2?C.gold:WH)}ctx.globalAlpha=1},
+  constellation(f,k){ // stars light up over the head, joined by lines
+    const o=f.on,P=[[-13,-20],[-6,-28],[1,-22],[8,-30],[14,-21]],n=k*8;ctx.globalAlpha=k>.75?(1-k)*4:1;P.forEach(([a,b],i)=>{if(n<i)return;if(i){const[c,d]=P[i-1];for(let q=0;q<1;q+=.15)spot(o.x+c+(a-c)*q,o.y+d+(b-d)*q,1,'#a89bff')}spot(o.x+a,o.y+b,3,C.gold);spot(o.x+a,o.y+b,1,WH)});ctx.globalAlpha=1},
+  night(f,k){ // a patch of night, and a moon over it
+    ctx.globalAlpha=(k>.6?(1-k)/.4:1)*.6;const r=Math.round(f.r*Math.min(1,k*4));for(let j=-r;j<=r;j+=2){const w=Math.round(Math.sqrt(r*r-j*j));rect(f.x-w,f.y+j,w*2,2,j%4?'#2a2466':'#1d1850')}ctx.globalAlpha=k>.6?(1-k)/.4:1;
+    for(let i=0;i<18;i++){const a=rnd2(i+2)*6.283,q=Math.sqrt(rnd2(i+70))*r;spot(f.x+Math.cos(a)*q,f.y+Math.sin(a)*q,Math.sin(k*20+i)>.3?2:1,i%3?'#a89bff':WH)}for(let i=0;i<40;i++){const a=i/40*6.283;spot(f.x+Math.cos(a)*r,f.y+Math.sin(a)*r,1,'#5f86ea')}
+    const y=Math.round(f.y)-26+Math.round(k*6),x=Math.round(f.x);for(let j=-6;j<=6;j++){const w=Math.round(Math.sqrt(38-j*j));rect(x-w,y+j,Math.max(2,Math.round(w*(1.1+Math.abs(j)*.08))),1,'#fff3c4')}ctx.globalAlpha=1},
+  moonlight(f,k){for(let i=0;i<6;i++){const q=Math.min(1,Math.max(0,k*1.6-i*.08));if(q>0&&q<1)spot(f.x+(f.to.x-f.x)*q,f.y+(f.to.y-4-f.y)*q-Math.sin(q*3.1416)*10,i<2?3:2,i%2?'#a89bff':'#fff3c4')}},
+  cosmos(f,k){ // stars and planets turn around the astrologian
+    const o=f.on;if(o.dead)return;const g=Math.min(1,k*4,(1-k)*4);for(let i=0;i<3;i++){const r=(13+i*8)*g;for(let q=0;q<30;q++){const a=q/30*6.283;spot(o.x+Math.cos(a)*r,o.y+Math.sin(a)*r*.55,1,'#5f86ea')}for(let q=0;q<2+i;q++){const a=q/(2+i)*6.283+k*(9-i*2);spot(o.x+Math.cos(a)*r,o.y+Math.sin(a)*r*.55,q%2?3:4,[C.gold,'#bfe3ff','#a89bff'][(q+i)%3])}}},
+  kardion(f,k){ // six small blades of light turn around the ally and close into the shield
+    const o=f.on;if(o.dead)return;ctx.globalAlpha=k>.7?(1-k)/.3:1;const r=22-12*Math.min(1,k*2);for(let i=0;i<6;i++){const a=i*1.047+k*5,x=o.x+Math.cos(a)*r,y=o.y-2+Math.sin(a)*r;for(let q=-3;q<4;q++)spot(x+Math.cos(a+1.57)*q,y+Math.sin(a+1.57)*q,q%3?2:3,q>1?WH:'#7fe3f5')}ctx.globalAlpha=1},
+  kera(f,k){ // a green ring rises along the body
+    const o=f.on;if(o.dead)return;ctx.globalAlpha=k>.7?(1-k)/.3:1;for(let b=0;b<2;b++)for(let i=0;i<20;i++){const a=i/20*6.283,y=o.y+6-((k*1.3+b*.4)%1)*18;spot(o.x+Math.cos(a)*9,y+Math.sin(a)*3,i%5?1:2,i%5?'#a7f070':WH)}ctx.globalAlpha=1},
+  prognosis(f,k){ // four thin beams join into a wide one
+    const n=f.len*Math.min(1,k*6),w=k>.4?(1-k)/.6:1;for(const[m,c]of[[1.6,'#1f7a9c'],[1.1,'#73eff7'],[.5,WH]])for(let i=10;i<n;i+=2){const x=f.x+f.dx*i,y=f.y+f.dy*i;if(y<BAR+f.r)break;spot(x,y,Math.max(1,Math.round(f.r*m*w*Math.min(1,i/24))),c)}
+    for(const d of[-9,-4,4,9]){const x=f.x-f.dy*d,y=f.y+f.dx*d;spot(x,y,3,C.ink);spot(x,y,2,'#c9f0ff');for(let q=2;q<16;q+=2)spot(x+(f.x+f.dx*18-x)*q/16,y+(f.y+f.dy*18-y)*q/16,1,'#73eff7')}},
+  holos(f,k){ // a golden ring opens, with light rising inside
+    const o=f.on;if(o.dead)return;const r=24*Math.min(1,k*3);ctx.globalAlpha=k>.6?(1-k)/.4:1;for(let i=0;i<40;i++){const a=i/40*6.283-k*4;spot(o.x+Math.cos(a)*r,o.y+3+Math.sin(a)*r*.6,i%5?1:3,i%5?C.gold:WH)}for(let i=0;i<12;i++){const p=(k*2+rnd2(i))%1,a=rnd2(i+8)*6.283,q=rnd2(i+20)*r;rect(Math.round(o.x+Math.cos(a)*q),Math.round(o.y+3+Math.sin(a)*q*.6-p*24),1,4,i%2?C.gold:'#fff3c4')}ctx.globalAlpha=1},
   zslash(f,k){ // a big Z of light flies along the line, with a fading trail
     for(let g=3;g>=0;g--){const q=k*f.len-g*7;if(q<4)continue;const x=f.x+f.dx*q,y=f.y-3+f.dy*q,r=f.r-g,c=g?['#ff8f8f','#c22f3d','#6e1a26'][g-1]:WH,w=g?2:3;if(y-r<BAR)continue;
       for(let i=-r;i<=r;i++){spot(x+i,y-r,w,c);spot(x+i,y+r,w,c);spot(x-i,y+i,w,c)}}},
@@ -1490,6 +1603,8 @@ function drawFalcon(b){ // seen from the side; the wings beat faster on a missio
   R(-5,-2,12,5,C.ink);R(-2,up?-6:-2,6,up?6:8,C.ink);R(-4,-1,8,3,'#a87b50');R(-4,0,2,2,'#6b4d35');R(0,1,4,1,'#f4ead2');R(3,-1,2,2,'#f4ead2');R(4,-1,1,1,C.ink);R(5,0,1,1,C.gold);
   if(up)R(-1,-5,4,4,'#8a6a4a');else R(-1,1,4,4,'#8a6a4a');R(-1,up?-5:4,4,1,'#6b4d35')}
 const SHOT_ART={ // how their shots look
+  laser(s,x,y){for(let i=0;i<7;i++)spot(s.x-s.dx*i,s.y-s.dy*i,i<4?2:1,i<2?WH:'#73eff7')},
+  star(s,x,y){rect(x-3,y,7,1,'#bfe3ff');rect(x,y-3,1,7,'#bfe3ff');spot(x+1,y+1,3,C.gold)},
   duo(s,x,y){spot(x,y,4,C.ink);rect(x-1,y-1,1,2,'#e5484d');rect(x,y-1,1,2,WH)},
   ring(s,x,y){ringAt(x,y,3,C.ink);ringAt(x,y,2,C.gold)},
   quarrel(s,x,y){const n=s.big?9:6;for(let i=0;i<n;i++)rect(Math.round(s.x-s.dx*i),Math.round(s.y-s.dy*i),i&&!s.big?1:2,i&&!s.big?1:2,i<2?STEEL:i>n-3?'#e5484d':'#c8793c')},
@@ -1514,6 +1629,11 @@ function drawAura(u,x,y,front){ // signs of a hero's timed effects, behind (fron
   const rise=(n,c,h,sp=1.4)=>{for(let i=0;i<n;i++){const p=(T*sp+i/n+rnd2(i))%1;rect(x-7+Math.round(i*14/n),Math.round(y+5-p*h),p<.5?2:1,3,c[i%c.length])}};
   if(!front){if(u.rageT>0)rise(8,['#ff5a5f','#ff9d4d','#b13e53'],20,2);if(u.undeadT>0)rise(8,['#5b2a8c','#8a1c2b','#b77dff'],20,2);else if(u.darkT>0)rise(4,['#5b2a8c','#7a3fb8'],15);if(u.hasteT>0)rise(4,['#41a6f6','#73eff7'],16,2);return}
   if(u.partnerT>0){const b=Math.floor(T*3)%2;rect(x+7,y-11-b,5,4,C.ink);rect(x+8,y-12-b,1,1,C.ink);rect(x+8,y-10-b,3,1,'#ff6f91');rect(x+8,y-11-b,1,1,'#ff8fb3');rect(x+10,y-11-b,1,1,'#ff8fb3');rect(x+9,y-9-b,1,1,'#ff6f91')} // a small heart: the dance partner
+  if(u.keraT>0)for(const d of[-1,1])rect(x+d*8,y-4,1,7,'#a7f070');
+  if(u.holosT>0)rise(3,[C.gold,'#fff3c4'],17,1.6);
+  if(u.passives.party&&u.partyT<=0){const b=y-14+Math.floor(T*4)%2;for(let i=-1;i<2;i++)rect(x+i*4-1,b-(i?0:2),2,2,'#7fe3f5')} // the next KARDION is for everyone
+  if(u.cardT>0)rise(3,['#e5484d',C.gold],15,2);
+  if(u.foretold){const b=y-15+Math.floor(T*4)%2;rect(x-2,b,5,1,C.gold);rect(x,b-2,1,5,C.gold);rect(x,b,1,1,WH)} // the stars are read: a sure crit is waiting
   if(u.tangoT>0)for(let i=0;i<10;i++){const q=i/10*6.283+T*5;spot(x+Math.cos(q)*10,y+3+Math.sin(q)*4,i%3?1:2,i%2?'#ff6f91':'#ffb3c6')}
   if(u.treatT>0)rise(3,u.treat==='DAMAGE UP'?['#ff5a5f']:u.treat==='SPEED UP'?['#73eff7']:[C.gold],14,2);
   if(u.warm>.25)rise(u.warm>.45?4:2,['#ff8fb3',C.gold],15,2);
