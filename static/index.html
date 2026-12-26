@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Pixel Defense</title>
-<meta name="claude:search" content="A minimal pixel-art idle tower defense game in portrait view. Recruit pixel heroes from a shop sorted by job (tanks, melee, physical ranged, casters, healers), upgrade them by buying them again, place them on eight squares above a caravan camp, then press Start: heroes march up the field to fight waves of goblins, joined later by trolls and orcs, that drop copper coins. There is no way to lose: when the camp is overrun the heroes fall back one round, and nothing is taken away. An auto switch starts the rounds by itself, progress is saved, and the team earns copper while the game is closed.">
+<meta name="claude:search" content="A minimal pixel-art idle tower defense game in portrait view. Recruit pixel heroes from a shop sorted by job (tanks, melee, physical ranged, casters, healers), raise their level by buying them again to unlock new abilities and passives, place them on eight squares above a caravan camp, then press Start: heroes march up the field to fight waves of goblins, joined later by trolls and orcs, that drop copper coins. There is no way to lose: when the camp is overrun the heroes fall back one round, and nothing is taken away. An auto switch starts the rounds by itself, progress is saved, and the team earns copper while the game is closed.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#e8eaf0;--fg:#1a1c2c;--mut:#566c86;--btn:#fff;--bd:#566c86;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -31,7 +31,7 @@ button:disabled{opacity:.4;cursor:default}
 <div class="bar" aria-label="Add money (testing)"><input id="amt" type="number" min="1" value="100" aria-label="Amount"><select id="cur"><option value="0">Copper</option><option value="1">Silver</option><option value="2">Gold</option><option value="3">Platinum</option><option value="4">Diamond</option></select><button id="addM">+ Money</button></div>
 <div class="bar" aria-label="Game speed (testing)"><button id="pau" aria-pressed="false">Pause</button><select id="spd" aria-label="Game speed" autocomplete="off"><option value="1">1x</option><option value="2">2x</option><option value="5">5x</option><option value="10">10x</option></select><button id="aut" aria-pressed="false">Auto</button><button id="god" aria-pressed="false">No damage</button></div>
 <div class="bar" aria-label="Round shortcuts (testing)"><button id="winR">Win</button><button id="losR">Lose</button><button id="killW">Kill wave</button><button id="team">All heroes</button><button id="delH">- Hero</button></div>
-<div class="bar" aria-label="Spawn an enemy, upgrade heroes (testing)"><select id="foe" aria-label="Enemy"><option value="goblin">Goblin</option><option value="5">Ogre</option><option value="10">Goblin King</option><option value="troll">Troll</option><option value="15">Troll Goblin</option><option value="20">Troll King</option><option value="orc">Orc</option><option value="25">Orc Rider</option><option value="30">Orc Chieftain</option></select><button id="spn">Spawn</button><button id="up5">+5 upgrades</button><select id="lvl" aria-label="Upgrade level"><option>+0</option><option>+10</option><option>+20</option><option selected>+30</option><option>+40</option><option>+50</option></select><button id="setL">Set level</button></div>
+<div class="bar" aria-label="Spawn an enemy, raise hero levels (testing)"><select id="foe" aria-label="Enemy"><option value="goblin">Goblin</option><option value="5">Ogre</option><option value="10">Goblin King</option><option value="troll">Troll</option><option value="15">Troll Goblin</option><option value="20">Troll King</option><option value="orc">Orc</option><option value="25">Orc Rider</option><option value="30">Orc Chieftain</option></select><button id="spn">Spawn</button><button id="up5">+5 levels</button><select id="lvl" aria-label="Hero level"></select><button id="setL">Set level</button></div>
 </div>
 <script>
 const W=264,H=424,cv=document.getElementById('c'),ctx=cv.getContext('2d'),msg=document.getElementById('msg');
@@ -50,7 +50,7 @@ let grid=noOne(); // grid[square] = {hero,paid}; hero is an index into HEROES, o
 const isEmpty=k=>!!grid[k]&&grid[k].hero==null;
 let pick=-1; // the empty square the player tapped for the next purchase
 const dest=()=>isEmpty(pick)?pick:ranked.find(isEmpty); // where the next hero goes: there are more squares than heroes, so one is always empty
-let owned=[],ups=[],boughtAny=false; // filled by reset(), one entry per hero. // ups[i]: upgrades bought for hero i; boughtAny: prices only apply after the first hero is bought
+let owned=[],ups=[],boughtAny=false; // filled by reset(), one entry per hero. // ups[i]: levels bought for hero i; boughtAny: prices only apply after the first hero is bought
 function reset(){pick=-1;grid=noOne();owned=HEROES.map(()=>false);ups=HEROES.map(()=>0);boughtAny=false}
 const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
 const rr=(x,y,w,h,c)=>{rect(x+1,y,w-2,h,c);rect(x,y+1,w,h-2,c)}; // rounded corners: cut the 4 corner pixels
@@ -235,7 +235,28 @@ const HEROES=[
   {name:'White Mage',tag:'WHITE MAGE',id:'whitemage',job:'healer',cost:0,draw:(P,O)=>{
     O(12,3,1,10,WOOD);O(11,0,3,3,'#a7f070');P(12,1,1,1,WH);             // staff with a green crystal
     O(3,1,7,6,WH);P(3,1,1,1,C.ink);P(9,1,1,1,C.ink);P(4,3,5,3,SK);P(4,3,5,1,'#c8793c');P(5,4,1,1,C.ink);P(7,4,1,1,C.ink); // white hood
-    O(2,8,9,5,WH);P(6,8,1,4,'#d8dee9');P(2,11,9,1,'#e58aa0');P(2,12,9,1,'#d8dee9');P(5,7,3,1,'#e58aa0')}} // white robe with a rose hem and clasp
+    O(2,8,9,5,WH);P(6,8,1,4,'#d8dee9');P(2,11,9,1,'#e58aa0');P(2,12,9,1,'#d8dee9');P(5,7,3,1,'#e58aa0')}}, // white robe with a rose hem and clasp
+  {name:'Dragoon',tag:'DRAGOON',id:'dragoon',job:'melee',draw:(P,O)=>{
+    O(12,3,1,10,WOOD);O(11,1,3,2,WH);P(12,0,1,1,WH);P(12,2,1,1,STEEL);                                       // long lance
+    P(1,0,1,3,C.ink);P(8,0,1,3,C.ink);P(2,0,1,2,'#73eff7');P(7,0,1,2,'#73eff7');                              // swept-back horns
+    O(2,2,6,4,'#2f5f8a');P(3,2,4,1,'#5f9cc9');P(3,4,4,1,C.ink);P(3,4,1,1,C.gold);P(6,4,1,1,C.gold);P(4,5,2,1,'#1f3f63'); // dragon helm, eyes in the slit
+    O(2,7,6,3,'#2f5f8a');P(1,7,2,1,'#73eff7');P(7,7,2,1,'#73eff7');P(4,7,2,3,'#1f3f63');P(8,8,3,2,'#5f9cc9');P(2,9,6,1,C.gold); // spiked shoulders
+    O(2,11,2,2,'#1f3f63');O(6,11,2,2,'#1f3f63')}},
+  {name:'Gunbreaker',tag:'GUNBREAKER',id:'gunbreaker',job:'tank',draw:(P,O)=>{
+    O(11,0,2,8,WH);P(12,0,1,8,STEEL);O(10,7,3,3,DSTEEL);P(11,8,1,1,C.gold);O(11,11,1,1,WOOD);                  // blade with a revolver drum at its base
+    O(2,1,6,5,'#b8794f');P(2,1,6,2,'#dfe3ea');P(2,3,1,2,'#dfe3ea');P(1,2,1,2,'#dfe3ea');P(2,2,6,1,'#2f9c8c');P(4,4,1,1,C.ink);P(7,4,1,1,C.ink); // short white hair, teal headband
+    O(1,7,8,3,'#4b4f5e');P(4,7,2,3,'#d9c08a');P(1,7,8,1,'#6b7080');P(9,8,1,2,'#b8794f');P(1,9,8,1,'#2f9c8c');P(1,10,2,2,'#4b4f5e');P(7,10,2,2,'#4b4f5e'); // long open coat
+    O(3,11,1,2,WOOD);O(6,11,1,2,WOOD)}},
+  {name:'Machinist',tag:'MACHINIST',id:'machinist',job:'ranged',draw:(P,O)=>{
+    O(0,6,4,2,STEEL);P(0,6,4,1,WH);P(3,8,1,2,WOOD);P(1,8,1,1,C.gold);                                         // big pistol
+    O(5,1,6,5,SK);P(5,1,6,1,'#e0763c');P(10,2,1,4,'#e0763c');P(11,3,1,4,'#e0763c');P(5,2,6,1,WOOD);P(5,2,2,1,'#73eff7');P(8,2,2,1,'#73eff7');P(6,4,1,1,C.ink);P(9,4,1,1,C.ink); // ginger hair, goggles
+    O(5,7,6,3,'#8d5a3b');P(7,7,2,3,WH);P(4,8,1,1,SK);P(5,9,6,1,C.gold);O(12,8,1,4,DSTEEL);P(12,7,1,1,C.gold);  // leather coat, tool on the belt
+    O(5,11,2,2,DSTEEL);O(9,11,2,2,DSTEEL)}},
+  {name:'Scholar',tag:'SCHOLAR',id:'scholar',job:'healer',draw:(P,O)=>{
+    O(4,2,6,4,SK);P(4,2,1,3,'#4a3529');P(9,2,1,3,'#4a3529');P(5,4,1,1,C.ink);P(8,4,1,1,C.ink);
+    P(1,0,12,3,C.ink);P(2,1,10,1,'#2c7a5b');P(4,0,6,1,'#3f9c76');P(12,1,1,4,C.gold);                           // flat scholar's cap with a tassel
+    O(3,7,8,6,'#2c7a5b');P(6,7,2,6,'#e6d6b4');P(3,12,8,1,C.gold);P(3,7,1,5,'#3f9c76');
+    O(1,8,5,3,'#8a46b8');P(1,8,5,2,WH);P(3,8,1,3,'#8a46b8')}} // open book
 ];
 // The shop has one row per job, in this order. `job` on a hero says which row it is in; a job nobody has yet shows a SOON card.
 const JOBS=[{id:'tank',label:['TANKS']},{id:'melee',label:['MELEE']},{id:'ranged',label:['PHYSICAL','RANGED','DPS']},{id:'caster',label:['CASTERS']},{id:'healer',label:['HEALERS']}];
@@ -300,10 +321,12 @@ function drawMoney(){ // one line in the top bar, highest tier first, ending jus
   let x=SB.x-6-total();for(const t of tiers){coin(t,x,11);text(String(parts[t]),x+6,11,TIERS[t].h);x+=wide(t)+gap}
 }
 const HERO_STEP=25,price=i=>HERO_STEP*owned.filter(Boolean).length; // 1st hero free, then 25, 50, 75... in any order
-const MAX_UPS=50,UP_STEP=5,upPrice=i=>UP_STEP*(ups[i]+1); // rebuying a hero upgrades it: 5, 10, 15... per hero, up to 50 times
+// Heroes start at level 1; rebuying one raises its level for 5, 10, 15... copper. To raise the cap, change MAX_LEVEL and give SPELLS and UNLOCK more entries if it should unlock something.
+// ups[i] counts the levels bought, so level = ups + 1. Saves hold ups, which keeps the strength of heroes from before levels.
+const MAX_LEVEL=60,MAX_UPS=MAX_LEVEL-1,UP_STEP=5,upPrice=i=>UP_STEP*(ups[i]+1),level=i=>ups[i]+1;
 const ZT=Math.min(...spots.map(c=>c.y))-8;
 const SB={x:W-6-31,y:5,w:31,h:17};
-const CW=39,CH=39,CG=3,PAD=5,LABELW=35; // one row per job: its name on the left, its heroes to the right
+const CW=43,CH=39,CG=3,PAD=5,LABELW=35; // one row per job: its name on the left, its heroes to the right
 const inJob=j=>HEROES.flatMap((h,i)=>h.job===JOBS[j].id?[i]:[]),SHOP_COLS=Math.max(...JOBS.map((_,j)=>inJob(j).length));
 const PANEL={y:BAR+4,w:LABELW+SHOP_COLS*(CW+CG)-CG+PAD*2,h:JOBS.length*(CH+CG)-CG+PAD*2};PANEL.x=W-6-PANEL.w;
 const slotRect=(row,col)=>({x:PANEL.x+PAD+LABELW+col*(CW+CG),y:PANEL.y+PAD+row*(CH+CG),w:CW,h:CH});
@@ -332,9 +355,9 @@ function buyHero(i){
 }
 function upgradeHero(i){
   const n=HEROES[i].name,c=upPrice(i);
-  if(ups[i]>=MAX_UPS){say(n+' is fully upgraded (+'+MAX_UPS+').');return}
-  if(copper<c){say('Upgrading the '+n+' costs '+c+' copper.');return}
-  copper-=c;ups[i]++;strengthen(i);const q=grid.find(q=>q.hero===i);q.paid=(q.paid||0)+c;const S=SPELLS[i][ABILITY_AT.indexOf(ups[i])];say(S?n+' +'+ups[i]+' learned '+S.name.toLowerCase()+'!':n+' is now +'+ups[i]+'. '+(ups[i]<MAX_UPS?'Next: '+upPrice(i)+' copper.':'That is the most.')); // short: a second line would shift the page
+  if(ups[i]>=MAX_UPS){say(n+' is at the top level, '+MAX_LEVEL+'.');return}
+  if(copper<c){say('The next level for the '+n+' costs '+c+' copper.');return}
+  copper-=c;ups[i]++;strengthen(i);const q=grid.find(q=>q.hero===i);q.paid=(q.paid||0)+c;const S=SPELLS[i][UNLOCK.indexOf(level(i))];say(n+(S?' level '+level(i)+' learned '+S.name.toLowerCase()+'!':' is now level '+level(i)+'. '+(ups[i]<MAX_UPS?'Next: '+upPrice(i)+' copper.':'That is the most.'))); // short: a second line would shift the page
 }
 // Retiring: drop a hero on the camp to get back half of the copper spent on it, upgrades included.
 const REFUND=.5,refund=q=>Math.floor((q.paid||0)*REFUND),CAMP={x:0,y:H-VILL+7,w:W,h:VILL-7}; // CAMP starts a little below its edge, so a drop just under the bottom row is not a retirement
@@ -374,7 +397,7 @@ function drawShop(){
   HEROES.forEach((h,i)=>{
     const r=cardRect(i),own=owned[i],full=own&&ups[i]>=MAX_UPS,pr=own?upPrice(i):price(i),ok=full||copper>=pr;
     rr(r.x,r.y,r.w,r.h,ok?C.stone:C.dot);rr(r.x+1,r.y+1,r.w-2,r.h-2,C.slate);
-    drawHero(i,r.x+(own?3:(r.w-14)>>1),r.y+3);if(own){const t='+'+ups[i];text(t,r.x+r.w-2-tw(t),r.y+3,'#a7f070')}
+    drawHero(i,r.x+(own?3:(r.w-14)>>1),r.y+3);if(own){const t='LV'+level(i);text(t,r.x+r.w-3-tw(t),r.y+3,'#a7f070')}
     cardName(h.tag,r,ok?WH:C.stone);
     const y=r.y+33;
     if(full)text('MAX',r.x+((r.w-11)>>1),y-1,C.gold);
@@ -384,18 +407,19 @@ function drawShop(){
 }
 // stat popup for the hero card being pointed at (mouse) or tapped once (touch)
 let tip=-1; // HEROES index
-function drawTip(){
+function drawTip(){ // stats in two columns, then the whole kit with the level that unlocks each part
   if(!shopOpen||tip<0)return;
-  const n=ups[tip],st=heroStats(tip,n),up=owned[tip]&&n<MAX_UPS?heroStats(tip,n+1):null; // owned heroes also show what the next upgrade adds
-  const r=cardRect(tip),w=106,h=70+8*SPELLS[tip].length,x=Math.max(PANEL.x,Math.min(PANEL.x+PANEL.w-w,r.x+((r.w-w)>>1))),y=PANEL.y+PANEL.h+2;
+  const n=ups[tip],st=heroStats(tip,n),up=owned[tip]&&n<MAX_UPS?heroStats(tip,n+1):null; // owned heroes also show what the next level adds
+  const w=252,h=99,x=(W-w)>>1,y=PANEL.y+PANEL.h+2,lv=owned[tip]?n+1:0;
   rr(x,y,w,h,C.ink);rr(x+1,y+1,w-2,h-2,C.gold);rr(x+2,y+2,w-4,h-4,C.night);
-  text(HEROES[tip].name.toUpperCase()+(n?' +'+n:''),x+6,y+6,C.gold);rect(x+6,y+13,w-12,1,C.slate);
-  const num=(v,d=1)=>String(+v.toFixed(d)),vx=x+w-6-(up?24:0);
+  text(HEROES[tip].name.toUpperCase()+(lv?' LEVEL '+lv+'/'+MAX_LEVEL:''),x+6,y+6,C.gold);rect(x+6,y+13,w-12,1,C.slate);
+  const num=(v,d=1)=>String(+v.toFixed(d));
   [['HP',s=>s.hp],['MP',s=>s.mp||0],['DAMAGE',s=>s.dmg],['AGILITY',s=>s.agi],['ATK SPEED',s=>1/s.cd,2,'/S'],['CRIT',s=>s.crit*100,1,'%']]
-    .forEach(([k,f,d,unit=''],j)=>{const ty=y+17+j*8,none=k==='MP'&&!st.mp,t=none?'-':num(f(st),d)+unit;text(k,x+6,ty,C.mist);text(t,vx-tw(t),ty,WH);
-      if(up&&!none){const g='+'+num(f(up)-f(st),d);text(g,x+w-6-tw(g),ty,'#a7f070')}});
-  rect(x+6,y+64,w-12,1,C.slate);
-  SPELLS[tip].forEach((S,j)=>{const ty=y+67+j*8,has=n>=ABILITY_AT[j],t=has?S.cost+' MP':'AT +'+ABILITY_AT[j];text(S.name,x+6,ty,has?S.c:C.stone);text(t,x+w-6-tw(t),ty,has?WH:C.stone)}); // abilities: mana cost, or the upgrade that unlocks it
+    .forEach(([k,f,d,unit=''],j)=>{const cx=x+6+(j%2)*124,ty=y+17+(j>>1)*8,t=num(f(st),d)+unit;text(k,cx,ty,C.mist);text(t,cx+84-tw(t),ty,WH);
+      if(up){const g='+'+num(f(up)-f(st),d);text(g,cx+114-tw(g),ty,'#a7f070')}});
+  rect(x+6,y+42,w-12,1,C.slate);
+  SPELLS[tip].forEach((S,j)=>{const ty=y+46+j*8,has=lv>=UNLOCK[j],t=S.passive?'PASSIVE':S.cost+'MP',lt=String(UNLOCK[j]);
+    text(lt,x+13-tw(lt),ty,has?'#a7f070':C.stone);text(S.name,x+18,ty,has?S.c:C.stone);text(S.info,x+82,ty,has?WH:C.stone);text(t,x+w-6-tw(t),ty,has?C.mist:C.stone)});
 }
 
 // ---- battle: press START, heroes leave their squares, fight waves of goblins, then walk home ----
@@ -410,36 +434,85 @@ const STATS=[
   {role:'ranged',hp:35,mp:30, dmg:7, cd:.7, range:95,agi:28,shot:'arrow',crit:.2},             // archer
   {role:'ranged',hp:30,mp:50, dmg:6, cd:1.4,range:80,agi:26,shot:'orb',splash:14,crit:.1},     // black mage: area damage
   {role:'melee', hp:80,mp:30, dmg:18,cd:1.2,range:12,agi:26,crit:.15},                        // dark knight: heavy hits
-  {role:'healer',hp:32,mp:50, dmg:5, cd:1.3,range:75,agi:26,shot:'light',crit:.05,careful:true}];  // white mage: heals. careful = tries the abilities in order every time, the most important first
-// Each upgrade adds the same amount every time (linear): a share of the starting value, and flat points for crit.
+  {role:'healer',hp:32,mp:50, dmg:5, cd:1.3,range:75,agi:26,shot:'light',crit:.05,careful:true},  // white mage: heals. careful = tries the abilities in order every time, the most important first
+  {role:'melee', hp:55,mp:35, dmg:12,cd:1,  range:16,agi:32,crit:.15},                         // dragoon: leaps, long reach
+  {role:'melee', hp:90,mp:35, dmg:9,cd:.95,range:12,agi:28,crit:.1},                          // gunbreaker: tank with explosions
+  {role:'ranged',hp:38,mp:35, dmg:4.5,cd:.5, range:90,agi:26,shot:'bullet',crit:.15},            // machinist: fast shots
+  {role:'healer',hp:34,mp:50, dmg:5, cd:1.3,range:75,agi:26,shot:'rune',crit:.05,careful:true}]; // scholar: shields and a fairy
+// Each level adds the same amount every time (linear): a share of the starting value, and flat points for crit.
 const UP={hp:.1,mp:.1,dmg:.1,agi:.02,crit:.005};
 function heroStats(i,n=ups[i]||0){
   const b=STATS[i],g=k=>(b[k]||0)*(1+UP[k]*n),agi=g('agi');
-  return{...b,hp:g('hp'),mp:g('mp'),dmg:g('dmg'),agi,spd:agi,cd:b.cd*b.agi/agi,crit:b.crit+UP.crit*n};
+  return{...b,hp:g('hp'),mp:g('mp'),dmg:g('dmg'),agi,spd:agi,cd:b.cd*b.agi/agi,crit:b.crit+UP.crit*n+(passives(i,n).dragoneye?.15:0)};
 }
-// Abilities per hero, same order as HEROES, unlocked at upgrade ABILITY_AT[0], [1], [2]. Heroes cast on their own, in place of a
-// normal attack, taking turns through the ones they have. mult = damage compared to a normal attack. Abilities can crit too.
-// Areas (life) stay on the ground and deal mult every `every` seconds.
-const MP_REGEN=2,ABILITY_AT=[0,30,50],SPELLS=[
-  [{id:'cleave',name:'CLEAVE',cost:15,mult:1.5,reach:22,c:'#f4f4f4'},                       // every enemy in front of the warrior
-   {id:'shout',name:'SHOUT',cost:15,radius:45,weak:1.3,time:6,c:'#ff9d4d'},                 // lowers defenses: nearby enemies take more damage
-   {id:'whirl',name:'WHIRLWIND',cost:20,mult:1,r:26,life:1.2,every:.4,c:'#f4f4f4'}],        // spins, hitting everything around him
-  [{id:'shield',name:'SHIELD',cost:20,part:.2,radius:45,time:6,c:'#ffcd75'},                // self and nearby allies absorb part of the paladin's max HP
-   {id:'heal',name:'HOLY LIGHT',cost:20,part:.25,below:.7,c:'#a7f070'},                     // heals the ally with the lowest health
-   {id:'holy',name:'CONSECRATE',cost:25,mult:.5,r:32,life:6,every:.5,c:'#ffcd75'}],         // holy ground around the paladin
-  [{id:'rain',name:'RAIN OF ARROWS',cost:15,mult:.25,r:24,life:3,every:.5,c:'#a7f070'},      // arrows fall on the target's area
-   {id:'focus',name:'FOCUS SHOT',cost:15,mult:4,c:'#73eff7'},                               // one enemy, one big hit
-   {id:'spread',name:'SPREAD SHOT',cost:20,mult:1.5,arrows:7,spread:.18,c:'#a7f070'}],      // cone of arrows, each hits the first enemy in its path
-  [{id:'fire',name:'FIREBALL',cost:25,mult:3,splash:26,c:'#ff9d4d'},                        // big explosion
-   {id:'chain',name:'CHAIN LIGHTNING',cost:25,mult:3,jumps:4,jump:50,fade:.85,c:'#73eff7'}, // jumps from enemy to enemy, a bit weaker each time
-   {id:'ice',name:'BLIZZARD',cost:30,mult:.6,r:34,life:5,every:.5,slow:.5,c:'#c9f0ff'}],    // area that also halves movement and attack speed
-  [{id:'heavy',name:'HEAVY BLOW',cost:15,mult:3,c:'#e5484d'},                                // one enemy, one huge hit
-   {id:'drain',name:'LIFE DRAIN',cost:20,mult:2.5,part:.5,c:'#ff6b81'},                     // hits one enemy and heals her for part of the damage
-   {id:'dark',name:'DARK SLASH',cost:25,mult:3,len:80,wide:7,c:'#b77dff'}],                // everything in a line
-  [{id:'cure',name:'CURE',cost:20,mult:3,below:.75,c:'#a7f070'},                             // heals the most wounded ally in range; mult times the White Mage's damage
-   {id:'regen',name:'REGEN',cost:25,mult:.3,below:.85,radius:50,time:6,c:'#73eff7'},          // everyone nearby heals a little every second
-   {id:'light',name:'HOLY',cost:35,mult:6,c:'#fff3c4'}]];                                     // one enemy, one big hit; only with full mana, so it never takes mana from healing
-const abilities=(i,n=ups[i]||0)=>(SPELLS[i]||[]).filter((_,j)=>n>=ABILITY_AT[j]);
+// Each hero's kit, same order as HEROES: SPELLS[hero][j] unlocks at level UNLOCK[j]. The order is ability, ability, passive, ability, big ability, passive.
+// Heroes cast on their own, in place of a normal attack, taking turns through the abilities they have. mult = damage compared to a normal attack.
+// Abilities can crit too. Areas (life) stay on the ground and deal mult every `every` seconds.
+// cool = seconds before it can be cast again: only the big level 50 abilities have one, and they go first as soon as they are ready.
+// info is the line in the shop's stat popup: at most 36 characters (32 for a passive), and only characters that FONT has.
+const MP_REGEN=2,UNLOCK=[1,20,30,40,50,60],PASSIVE=C.gold,SPELLS=[
+  [{id:'cleave',name:'CLEAVE',cost:15,mult:1.5,reach:22,c:'#f4f4f4',info:'HITS EVERY ENEMY IN FRONT'},
+   {id:'shout',name:'SHOUT',cost:15,radius:45,weak:1.3,time:6,c:'#ff9d4d',info:'NEARBY ENEMIES TAKE 30% MORE DAMAGE'},
+   {id:'bloodthirst',name:'BLOOD THIRST',passive:true,c:PASSIVE,info:'HEALS FOR 10% OF DAMAGE DEALT'},
+   {id:'whirl',name:'WHIRLWIND',cost:20,mult:1,r:26,life:1.2,every:.4,c:'#f4f4f4',info:'SPINS AND HITS EVERYONE AROUND'},
+   {id:'beast',name:'INNER BEAST',cost:30,cool:25,mult:3,r:36,time:6,c:'#ff5a5f',info:'SURE CRITS AND FREE ABILITIES FOR 6S'},
+   {id:'lastrage',name:'LAST RAGE',passive:true,c:PASSIVE,info:'UP TO +50% DAMAGE WHEN HURT'}],
+  [{id:'shield',name:'SHIELD',cost:20,part:.2,radius:45,time:6,c:'#ffcd75',info:'SHIELDS NEARBY ALLIES'},      // absorbs part of the paladin's max HP
+   {id:'heal',name:'HOLY LIGHT',cost:20,part:.25,below:.7,c:'#a7f070',info:'HEALS THE MOST WOUNDED ALLY'},
+   {id:'block',name:'SHIELD BLOCK',passive:true,c:PASSIVE,info:'HALVES 1 IN 3 HITS TAKEN'},
+   {id:'holy',name:'CONSECRATE',cost:25,mult:.5,r:32,life:6,every:.5,c:'#ffcd75',info:'HOLY GROUND THAT BURNS ENEMIES'},
+   {id:'blades',name:'BLADES OF LIGHT',cost:35,cool:22,mult:8,r:38,part:.2,c:'#fff3c4',info:'FALLING SWORDS HURT ALL AND HEAL ALL'}, // part: share of their max HP the allies get
+   {id:'holyguard',name:'HOLY GUARD',passive:true,c:PASSIVE,info:'ONCE A ROUND IMMUNE WHEN DYING'}],
+  [{id:'rain',name:'RAIN OF ARROWS',cost:15,mult:.25,r:24,life:3,every:.5,c:'#a7f070',info:'ARROWS KEEP FALLING ON AN AREA'},
+   {id:'focus',name:'FOCUS SHOT',cost:15,mult:4,c:'#73eff7',info:'ONE BIG HIT ON ONE ENEMY'},
+   {id:'doubleshot',name:'DOUBLE SHOT',passive:true,c:PASSIVE,info:'1 IN 4 SHOTS FIRES TWO ARROWS'},
+   {id:'spread',name:'SPREAD SHOT',cost:20,mult:1.5,arrows:7,spread:.18,c:'#a7f070',info:'A CONE OF SEVEN ARROWS'},      // each hits the first enemy in its path
+   {id:'song',name:'BATTLE SONG',cost:35,cool:25,time:10,c:'#ffcd75',info:'WHOLE TEAM DEALS +25% DAMAGE FOR 10S'},
+   {id:'manasong',name:'MANA SONG',passive:true,c:PASSIVE,info:'TEAM REGAINS MANA 25% FASTER'}],
+  [{id:'fire',name:'FIREBALL',cost:25,mult:3,splash:26,c:'#ff9d4d',info:'EXPLODES ON A GROUP'},
+   {id:'chain',name:'CHAIN LIGHTNING',cost:25,mult:3,jumps:4,jump:50,fade:.85,c:'#73eff7',info:'JUMPS ACROSS FIVE ENEMIES'},     // a bit weaker each time
+   {id:'manaflow',name:'MANA FLOW',passive:true,c:PASSIVE,info:'REGAINS MANA 50% FASTER'},
+   {id:'ice',name:'BLIZZARD',cost:30,mult:.6,r:34,life:5,every:.5,slow:.5,c:'#c9f0ff',info:'HURTS AND SLOWS AN AREA'},          // halves movement and attack speed
+   {id:'meteor',name:'METEOR',cost:45,cool:22,mult:9,r:46,c:'#ff9d4d',info:'A BURNING ROCK CRUSHES A HUGE AREA'},
+   {id:'luck',name:'ARCANE LUCK',passive:true,c:PASSIVE,info:'1 IN 4 SPELLS COSTS NO MANA'}],
+  [{id:'heavy',name:'HEAVY BLOW',cost:15,mult:3,c:'#e5484d',info:'ONE HUGE HIT ON ONE ENEMY'},
+   {id:'drain',name:'LIFE DRAIN',cost:20,mult:2.5,part:.5,c:'#ff6b81',info:'HITS AND HEALS HER FOR HALF OF IT'},
+   {id:'darkside',name:'DARKSIDE',passive:true,c:PASSIVE,info:'+20% DAMAGE AFTER EACH ABILITY'},
+   {id:'dark',name:'DARK SLASH',cost:25,mult:3,len:80,wide:7,c:'#b77dff',info:'CUTS EVERYTHING IN A LINE'},
+   {id:'shadow',name:'SHADOW SELF',cost:35,cool:24,mult:3,r:34,time:12,c:'#b77dff',info:'HER SHADOW RISES AND FIGHTS FOR 12S'}, // mult, r: the burst of darkness it rises from
+   {id:'undying',name:'UNDYING',passive:true,c:PASSIVE,info:'ONCE A ROUND REFUSES TO FALL'}],
+  [{id:'cure',name:'CURE',cost:20,mult:3,below:.75,heals:true,c:'#a7f070',info:'HEALS THE MOST WOUNDED ALLY'},       // mult times the White Mage's damage
+   {id:'regen',name:'REGEN',cost:25,mult:.3,below:.85,radius:50,time:6,heals:true,c:'#73eff7',info:'NEARBY ALLIES HEAL OVER TIME'},
+   {id:'lily',name:'WHITE LILY',passive:true,c:PASSIVE,info:'EVERY THIRD HEAL COSTS NO MANA'},
+   {id:'light',name:'HOLY',cost:35,mult:6,c:'#fff3c4',info:'ONE BIG HIT WHEN MANA IS FULL'},                          // so it never takes mana from healing
+   {id:'bless',name:'BLESSING',cost:45,cool:25,below:.45,part:.5,heals:true,c:'#ffb3c7',info:'FULL HEAL FOR ONE AND HALF FOR ALL'},
+   {id:'raise',name:'RAISE',passive:true,c:PASSIVE,info:'ONCE A ROUND REVIVES A HERO'}],
+  [{id:'jump',name:'JUMP',cost:15,mult:3,time:.8,high:70,c:'#73eff7',info:'LEAPS UP AND LANDS ON ONE ENEMY'},          // time: in the air, where nothing can hit
+   {id:'lance',name:'PIERCING THRUST',cost:15,mult:2,len:60,wide:6,c:'#f4f4f4',info:'STABS THROUGH A LINE OF ENEMIES'},
+   {id:'dragoneye',name:'DRAGON EYE',passive:true,c:PASSIVE,info:'+15% CRIT CHANCE'},
+   {id:'dive',name:'FIRE DIVE',cost:20,mult:2.5,r:28,time:.9,high:90,c:'#ff9d4d',info:'LANDS IN FLAMES AND BURNS A GROUP'},
+   {id:'star',name:'DRAGON STAR',cost:35,cool:22,mult:7,r:46,time:1.8,high:260,c:'#73eff7',info:'FALLS FROM THE SKY LIKE A COMET'},
+   {id:'dragonblood',name:'DRAGON BLOOD',passive:true,c:PASSIVE,info:'ATTACKS 50% FASTER AFTER A LEAP'}],
+  [{id:'burst',name:'BURST SLASH',cost:15,mult:2,r:18,c:'#ffcd75',info:'A SLASH THAT EXPLODES'},
+   {id:'fang',name:'TRIPLE FANG',cost:20,mult:1.3,c:'#73eff7',info:'THREE CUTS AND EACH IS STRONGER'},
+   {id:'loaded',name:'LOADED BLADE',passive:true,c:PASSIVE,info:'EVERY THIRD HIT EXPLODES'},
+   {id:'iron',name:'IRON HEART',cost:20,guard:.6,part:.03,time:6,below:.85,c:'#94b0c2',info:'HEALS AND TAKES 40% LESS DAMAGE'}, // part: of max HP, healed every second
+   {id:'barrel',name:'DOUBLE BLAST',cost:35,cool:22,mult:4.5,r:42,c:'#ffcd75',info:'TWO HUGE EXPLOSIONS ALL AROUND'},
+   {id:'reload',name:'RELOAD',passive:true,c:PASSIVE,info:'CRITS GIVE BACK 3 MANA'}],
+  [{id:'drill',name:'DRILL SHOT',cost:15,mult:5,c:'#73eff7',info:'DRILLS INTO ONE ENEMY'},
+   {id:'scatter',name:'SCATTER BLAST',cost:15,mult:3,reach:48,push:12,c:'#ff9d4d',info:'BLASTS CLOSE ENEMIES BACK'},
+   {id:'overheat',name:'OVERHEAT',passive:true,c:PASSIVE,info:'FIRES FASTER EVERY 12 SHOTS'},
+   {id:'bomb',name:'TIME BOMB',cost:20,mult:4,part:.3,time:4,r:24,c:'#ff5a5f',info:'STORES DAMAGE FOR 4S THEN EXPLODES'}, // part: share of the damage taken meanwhile
+   {id:'robot',name:'AUTOMATON',cost:35,cool:24,mult:9,r:36,time:12,c:'#ffcd75',info:'A ROBOT FIGHTS FOR 12S THEN BLOWS UP'},
+   {id:'tuning',name:'FINE TUNING',passive:true,c:PASSIVE,info:'EVERY THIRD ABILITY CRITS'}],
+  [{id:'ward',name:'WARD',cost:20,mult:1.6,below:.8,time:6,c:'#4fc3a8',info:'HEALS AND SHIELDS ONE ALLY'},
+   {id:'blight',name:'BLIGHT',cost:15,mult:.8,r:22,time:8,c:'#a7f070',info:'POISONS A GROUP FOR 8S'},                 // mult: every second
+   {id:'fairy',name:'FAIRY',passive:true,c:PASSIVE,info:'A FAIRY HEALS THE WOUNDED'},
+   {id:'haven',name:'SAFE HAVEN',cost:25,mult:.3,r:36,life:8,below:.85,c:'#73eff7',info:'ALLIES INSIDE HEAL AND ARE HURT LESS'}, // mult: healed every second
+   {id:'angel',name:'ANGEL',cost:40,cool:26,mult:1.2,time:12,c:'#c8fff0',info:'HEALS AND SHIELDS EVERYONE FOR 12S'},
+   {id:'weakspot',name:'WEAK SPOT',passive:true,c:PASSIVE,info:'POISONED ENEMIES TAKE +15%'}]];
+const unlocked=(i,n)=>SPELLS[i].filter((_,j)=>n+1>=UNLOCK[j]); // n = levels bought
+const abilities=(i,n=ups[i]||0)=>unlocked(i,n).filter(S=>!S.passive),passives=(i,n=ups[i]||0)=>Object.fromEntries(unlocked(i,n).filter(S=>S.passive).map(S=>[S.id,true]));
 const WAVES_PER_ROUND=3,VMAX=100,VY=H-VILL,FAST=10,MAX_ROUND=30; // rounds capped at 30 for testing. FAST: speed-up once one side is wiped out
 // boss every 10th round, mini boss on the middle rounds (5, 15, 25). They join the last wave of their round.
 const BOSSES={
@@ -479,10 +552,10 @@ const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function nearest(from,list){let best=null,bd=1e9;for(const o of list){if(o.dead)continue;const d=dist(from,o);if(d<bd){bd=d;best=o}}return best}
 function moveTo(o,tx,ty,dt,mul=1){const dx=tx-o.x,dy=ty-o.y,d=Math.hypot(dx,dy);if(d<.6){o.x=tx;o.y=ty;o.moving=false;return true}
   const st=Math.min(d,o.spd*mul*dt);o.x+=dx/d*st;o.y+=dy/d*st;o.moving=true;return false}
-const fighter=k=>{const i=grid[k].hero,st=heroStats(i),h=home(k);return{k,hero:i,...st,maxhp:st.hp,maxmp:st.mp,spells:abilities(i),next:0,shield:0,shieldT:0,x:h.x,y:h.y,cdT:0,anim:0,hit:0,moving:false,dead:false,face:null}};
+const fighter=k=>{const i=grid[k].hero,st=heroStats(i),h=home(k);return{k,hero:i,...st,maxhp:st.hp,maxmp:st.mp,spells:abilities(i),passives:passives(i),next:0,casts:0,heals:0,hits:0,ready:{},shield:0,shieldT:0,x:h.x,y:h.y,cdT:0,anim:0,hit:0,moving:false,dead:false,face:null}};
 // Shopping works during a round too: a new hero walks out from its square at once, and an upgrade counts at once.
 function joinFight(k){if(phase!=='battle')return false;units.push(fighter(k));return true}
-function strengthen(i){for(const u of units)if(u.hero===i){const st=heroStats(i);Object.assign(u,st,{maxhp:st.hp,maxmp:st.mp,hp:st.hp*u.hp/u.maxhp,mp:u.maxmp?st.mp*u.mp/u.maxmp:0,spells:abilities(i)})}} // keeps the share of health and mana it had: no free heal, no revival
+function strengthen(i){for(const u of units)if(u.hero===i){const st=heroStats(i);Object.assign(u,st,{maxhp:st.hp,maxmp:st.mp,hp:st.hp*u.hp/u.maxhp,mp:u.maxmp?st.mp*u.mp/u.maxmp:0,spells:abilities(i),passives:passives(i)})}} // keeps the share of health and mana it had: no free heal, no revival
 function startRound(byAuto=false){
   if(phase!=='idle')return;
   units=[];grid.forEach((sq,k)=>{if(sq.hero!=null)units.push(fighter(k))});
@@ -498,7 +571,58 @@ function spawnBoss(B){const st=foeStats(),hp=st.hp*B.hp;foes.push({hp,maxhp:hp,d
 function spawnFoe(kind){const st=foeStats(),{imgs,...K}=FOES[kind];
   Object.assign(st,K,{hp:Math.round(st.hp*K.hp),dmg:Math.round(st.dmg*K.dmg)});
   foes.push({r:4,...st,maxhp:st.hp,x:16+Math.random()*(W-32),y:BAR-6,cdT:Math.random()*.5,hit:0,dead:false,img:imgs[Math.floor(Math.random()*imgs.length)]})}
-function hurt(t,d,crit){if(t.dead||(noDamage&&!t.img))return;if(crit)popup('CRIT',C.gold,t.x,t.y-12,{life:.4,by:t});if(t.weakT>0)d*=t.weak;if(t.shield>0){const a=Math.min(t.shield,d);t.shield-=a;d-=a}t.hp-=d;t.hit=.12;if(t.hp<=0){t.hp=0;t.dead=true;if(t.img)drop(t)}}
+const healUp=(a,v)=>{a.hp=Math.min(a.maxhp,a.hp+v)};
+// what the timed effects and passives do to a hero's damage and speed
+const power=u=>(u.passives.lastrage?1+.5*(1-u.hp/u.maxhp):1)*(u.darkT>0?1.2:1)*(u.songT>0?1.25:1);
+const haste=u=>(u.hasteT>0?1.5:1)*(u.heatT>0?2:1)*(u.rageT>0?1.3:1);
+const TIMERS=['regenT','rageT','darkT','songT','hasteT','heatT','guardT','havenT','holyT','undeadT']; // seconds left of each timed effect on a hero
+function tickHero(u,dt,song){
+  u.mp=Math.min(u.maxmp,u.mp+MP_REGEN*song*(u.passives.manaflow?1.5:1)*dt);
+  if(u.shield>0&&(u.shieldT-=dt)<=0)u.shield=0;
+  if(u.regenT>0)healUp(u,u.regen*dt);
+  for(const k of TIMERS)if(u[k]>0)u[k]-=dt;
+  if(u.hop&&(u.hop.t-=dt)<=0)u.hop=null;
+  if(u.passives.fairy&&(u.fairyT=(u.fairyT||0)-dt)<=0){ // the scholar's fairy looks after whoever needs it most
+    const a=weakest(units.filter(a=>!a.dead),u);if(a.hp<a.maxhp*.95){healUp(a,u.dmg*.8);fx.push({type:'fairy',x:u.x+9,y:u.y-12,to:a,life:.5,max:.5});u.fairyT=2}else u.fairyT=.3}
+}
+const weakest=(list,u)=>list.reduce((m,o)=>o.hp/o.maxhp<m.hp/m.maxhp?o:m,u);
+// Deals d damage to t. by = the hero who did it, for passives that react to it. Returns the damage that got through.
+function hurt(t,d,crit,by){
+  if(t.dead||(noDamage&&!t.img)||t.leap||t.holyT>0)return 0;
+  if(crit)popup('CRIT',C.gold,t.x,t.y-12,{life:.4,by:t});
+  if(t.weakT>0)d*=t.weak;if(t.poisonT>0&&t.exposed)d*=1.15;
+  if(!t.img){if(t.guardT>0)d*=t.guard;if(t.havenT>0)d*=.75;if(t.passives.block&&Math.random()<1/3){d*=.5;fx.push({type:'block',x:t.x,y:t.y,life:.3,max:.3})}}
+  if(t.bomb)t.bomb.sum+=d;
+  if(t.shield>0){const a=Math.min(t.shield,d);t.shield-=a;d-=a}
+  const got=Math.min(d,t.hp);t.hp-=d;t.hit=.12;
+  if(by&&!by.dead){if(by.passives.bloodthirst)healUp(by,got*.1);if(by.undeadT>0)healUp(by,got*.3);if(crit&&by.passives.reload)by.mp=Math.min(by.maxmp,by.mp+3)}
+  if(t.hp<=0){if(!t.img&&saved(t))return got;t.hp=0;t.dead=true;if(t.bomb)explode(t);if(t.img)drop(t)}
+  return got;
+}
+// Passives that stop a hero from falling. Each works once a round; fighters are made new every round.
+function saved(u){
+  const say=(t,c)=>popup(t,c,u.x,u.y-21,{life:1,by:u,name:true});
+  if(u.undeadT>0){u.hp=1;return true}
+  if(!u.spent&&u.passives.holyguard){u.spent=true;u.hp=u.maxhp*.3;u.holyT=6;say('HOLY GUARD',C.gold);return true}
+  if(!u.spent&&u.passives.undying){u.spent=true;u.hp=1;u.undeadT=6;say('UNDYING','#ff5a5f');fx.push({type:'nova',x:u.x,y:u.y,r:20,pal:DARK,life:.4,max:.4,real:true});return true} // hits heal her meanwhile
+  const w=units.find(w=>w!==u&&!w.dead&&w.passives.raise&&!w.spent);
+  if(w){w.spent=true;u.hp=u.maxhp*.5;say('RAISE','#ffb3c7');fx.push({type:'raise',on:u,life:.9,max:.9,real:true});return true}
+  return false;
+}
+// everyone within r of a point; the crit counts for the target only
+function blast(u,at,r,dmg,crit,t){for(const f of foes)if(!f.dead&&reaches(at,f,r))hurt(f,dmg,crit&&f===t,u)}
+const nova=(o,r,pal,life=.6)=>fx.push({type:'nova',x:o.x,y:o.y,r,pal,life,max:life,real:true});
+const soon=(t,run)=>zones.push({run,life:t}); // does something after t seconds of the fight; dropped when the wave ends
+function explode(f){const b=f.bomb;f.bomb=null;nova(f,b.r,FIRE_PAL,.35);blast(b.by,f,b.r,b.dmg+b.sum*b.part,b.crit,f)}
+const SHOT_SPD={arrow:170,bullet:240};
+function attack(u,t){ // a normal attack
+  const crit=u.rageT>0||Math.random()<u.crit,dmg=u.dmg*power(u)*(crit?CRIT_MULT:1);u.hits++;
+  if(u.shot){
+    const shoot=(x=0)=>shots.push({x:u.x+x,y:u.y-4,t,dmg,crit,by:u,kind:u.shot,splash:u.splash||0,spd:SHOT_SPD[u.shot]||110,dx:0,dy:-1});
+    shoot();if(u.passives.doubleshot&&Math.random()<.25)shoot(5);
+    if(u.passives.overheat&&!(u.heatT>0)&&u.hits>=12){u.hits=0;u.heatT=3}
+  }else{hurt(t,dmg,crit,u);if(u.passives.loaded&&u.hits%3===0){blast(u,t,20,u.dmg*power(u)*.8);fx.push({type:'boom',x:t.x,y:t.y,r:16,c:C.gold,life:.25,max:.25})}}
+}
 // ---- pop-up words: ability names, coins and CRIT ----
 // Each one takes the free place nearest to where it belongs, so they never overlap. They all rise at the same speed, which keeps them apart.
 const RISE=7,POP_H=7;
@@ -533,33 +657,49 @@ function drawPops(){
     if(f.v)coin(0,f.x+1,y+1);text(f.t,f.x+(f.v?7:1),y+1,f.c)}
 }
 const reaches=(u,f,range)=>dist(u,f)<=range+(f.r||4)-4;
-// Casts u's next ability at t. An ability that is not worth using right now is skipped; one that u can't afford yet is saved up for.
-// Returns true if something was cast.
+// Casts one of u's abilities at t: the big one first when it is ready, then the others in turn. An ability that is not worth using
+// right now is skipped; one that u can't afford yet is saved up for, except the big one. Returns true if something was cast.
 function cast(u,t,liveU,liveF){
-  for(let n=0;n<u.spells.length;n++){
-    const i=(u.next+n)%u.spells.length,S=u.spells[i];
-    if(u.mp<S.cost)return false;
-    const crit=!!S.mult&&Math.random()<u.crit;
-    if(!CAST[S.id](u,t,S,u.dmg*(S.mult||0)*(crit?CRIT_MULT:1),crit,liveU.filter(a=>!a.dead),liveF.filter(f=>!f.dead)))continue;
-    u.next=u.careful?0:(i+1)%u.spells.length;u.mp-=S.cost;popup(S.name,S.c,u.x,u.y-21,{life:1,by:u,name:true});return true;
+  const us=liveU.filter(a=>!a.dead),fs=liveF.filter(f=>!f.dead);if(t.dead)return false;
+  const costs=S=>u.rageT>0||(S.heals&&u.passives.lily&&u.heals%3===2)?0:S.cost;
+  const go=S=>{
+    const crit=!!S.mult&&(u.rageT>0||(u.passives.tuning&&u.casts%3===2)||Math.random()<u.crit),cost=costs(S);
+    if(!CAST[S.id](u,t,S,u.dmg*power(u)*(S.mult||0)*(crit?CRIT_MULT:1),crit,us,fs))return false;
+    if(!(u.passives.luck&&Math.random()<.25))u.mp-=cost;
+    u.casts++;if(S.heals)u.heals++;if(S.cool)u.ready[S.id]=T+S.cool;if(u.passives.darkside)u.darkT=8;
+    popup(S.name,S.c,u.x,u.y-21,{life:1,by:u,name:true});return true};
+  const big=u.spells.find(S=>S.cool);
+  if(big&&!(u.ready[big.id]>T)&&u.mp>=costs(big)&&go(big))return true;
+  const list=u.spells.filter(S=>!S.cool);
+  for(let n=0;n<list.length;n++){
+    const i=(u.next+n)%list.length,S=list[i];
+    if(u.mp<costs(S))return false;
+    if(go(S)){u.next=u.careful?0:(i+1)%list.length;return true}
   }
   return false;
 }
-const isFull=u=>u.mp>=u.maxmp,ring=(o,r,c)=>fx.push({type:'boom',x:o.x,y:o.y,r,c,life:.35,max:.35});
+const crowd=(t,fs)=>!!t.boss||fs.length>=3; // enough of a fight for a big ability
+// A leap: up, over and down on t, where land(point) happens; then back to where it started. Nothing can hit a hero in the air.
+function leap(u,t,S,land){
+  const L=u.leap={t:S.time,max:S.time,at:t,high:S.high,id:S.id};
+  L.land=()=>{const p={x:t.x,y:t.y};land(p);u.hop={x:p.x,y:p.y,t:.35,max:.35};if(u.passives.dragonblood)u.hasteT=5};return true;
+}
+const line=(u,t,S,fs)=>{const d=dist(u,t)||1,dx=(t.x-u.x)/d,dy=(t.y-u.y)/d;return{dx,dy,hits:fs.filter(f=>{const x=f.x-u.x,y=f.y-u.y,along=x*dx+y*dy;return f===t||(along>=0&&along<=S.len+(f.r||4)&&Math.abs(x*dy-y*dx)<=S.wide+(f.r||4)-4)})}}; // enemies in a line from u through t
+const isFull=u=>u.rageT>0||u.mp>=u.maxmp,ring=(o,r,c)=>fx.push({type:'boom',x:o.x,y:o.y,r,c,life:.35,max:.35});
 // area on the ground; with `on` it follows that hero
-function addZone(S,at,dmg,crit,on=null){zones.push({id:S.id,x:at.x,y:at.y,r:S.r,life:S.life,every:S.every,tick:0,slow:S.slow||0,dmg,on});if(crit)popup('CRIT',C.gold,at.x,at.y-12,{life:.4,by:at});return true}
+function addZone(S,at,dmg,crit,by,on=null){zones.push({id:S.id,x:at.x,y:at.y,r:S.r,life:S.life,every:S.every,tick:0,slow:S.slow||0,dmg,on,by});if(crit)popup('CRIT',C.gold,at.x,at.y-12,{life:.4,by:at});return true}
 // One function per ability id: does it and returns true, or returns false when it is not worth casting now. us and fs are the living heroes and enemies.
 // Group attacks wait for two or more enemies unless the mana is full.
 const CAST={
   cleave(u,t,S,dmg,crit,us,fs){
     const d=dist(u,t)||1,hits=fs.filter(f=>reaches(u,f,S.reach)&&(f===t||(f.x-u.x)*(t.x-u.x)/d+(f.y-u.y)*(t.y-u.y)/d>=0));
     if(hits.length<2&&!isFull(u))return false;
-    hits.forEach(f=>hurt(f,dmg,crit&&f===t));fx.push({type:'slash',x:u.x,y:u.y,a:Math.atan2(t.y-u.y,t.x-u.x),r:S.reach,life:.25,max:.25});return true},
+    hits.forEach(f=>hurt(f,dmg,crit&&f===t,u));fx.push({type:'slash',x:u.x,y:u.y,a:Math.atan2(t.y-u.y,t.x-u.x),r:S.reach,life:.25,max:.25});return true},
   shout(u,t,S,dmg,crit,us,fs){
     const near=fs.filter(f=>reaches(u,f,S.radius)),fresh=near.filter(f=>!(f.weakT>0));
     if(!fresh.length||(near.length<2&&!t.boss&&!isFull(u)))return false;
     near.forEach(f=>{f.weak=S.weak;f.weakT=S.time});ring(u,S.radius,S.c);return true},
-  whirl(u,t,S,dmg,crit,us,fs){return(isFull(u)||fs.filter(f=>reaches(u,f,S.r)).length>=2)&&addZone(S,u,dmg,crit,u)},
+  whirl(u,t,S,dmg,crit,us,fs){return(isFull(u)||fs.filter(f=>reaches(u,f,S.r)).length>=2)&&addZone(S,u,dmg,crit,u,u)},
   shield(u,t,S,dmg,crit,us,fs){ // only when someone unshielded nearby has an enemy close
     const near=us.filter(a=>dist(a,u)<=S.radius);
     if(!near.some(a=>a.shield<=0&&fs.some(f=>dist(a,f)<30)))return false;
@@ -575,43 +715,137 @@ const CAST={
   regen(u,t,S,dmg,crit,us){ // two or more wounded allies nearby who don't have it yet
     const near=us.filter(a=>dist(a,u)<=S.radius);
     if(near.filter(a=>a.hp<a.maxhp*S.below&&!(a.regenT>0)).length<2)return false;
-    near.forEach(a=>{a.regen=u.dmg*S.mult;a.regenT=S.time});ring(u,S.radius,S.c);return true},
-  light(u,t,S,dmg,crit){if(!isFull(u))return false;hurt(t,dmg,crit);fx.push({type:'beam',x:t.x,y:t.y,life:.45,max:.45});return true},
-  holy(u,t,S,dmg,crit){return addZone(S,u,dmg,crit)},
-  rain(u,t,S,dmg,crit,us,fs){return(isFull(u)||!!t.boss||fs.filter(f=>dist(f,t)<=S.r).length>=2)&&addZone(S,t,dmg,crit)},
-  focus(u,t,S,dmg,crit){shots.push({x:u.x,y:u.y-4,t,dmg,crit,kind:'focus',c:S.c,spd:260,dx:0,dy:-1});return true},
+    near.forEach(a=>{a.regen=dmg;a.regenT=S.time});ring(u,S.radius,S.c);return true},
+  light(u,t,S,dmg,crit){if(!isFull(u))return false;hurt(t,dmg,crit,u);fx.push({type:'beam',x:t.x,y:t.y,life:.45,max:.45});return true},
+  holy(u,t,S,dmg,crit){return addZone(S,u,dmg,crit,u)},
+  rain(u,t,S,dmg,crit,us,fs){return(isFull(u)||!!t.boss||fs.filter(f=>dist(f,t)<=S.r).length>=2)&&addZone(S,t,dmg,crit,u)},
+  focus(u,t,S,dmg,crit){shots.push({x:u.x,y:u.y-4,t,dmg,crit,by:u,kind:'focus',c:S.c,spd:260,dx:0,dy:-1});return true},
   spread(u,t,S,dmg,crit,us,fs){
     if(!isFull(u)&&fs.filter(f=>reaches(u,f,u.range)).length<2)return false;
-    for(let i=0;i<S.arrows;i++){const a=Math.atan2(t.y-u.y,t.x-u.x)+(i-(S.arrows-1)/2)*S.spread;shots.push({x:u.x,y:u.y-4,free:u.range+15,dmg,crit,kind:'arrow',spd:170,dx:Math.cos(a),dy:Math.sin(a)})}return true},
-  fire(u,t,S,dmg,crit){shots.push({x:u.x,y:u.y-4,t,dmg,crit,kind:'fire',c:S.c,splash:S.splash,spd:110,dx:0,dy:-1});return true},
+    for(let i=0;i<S.arrows;i++){const a=Math.atan2(t.y-u.y,t.x-u.x)+(i-(S.arrows-1)/2)*S.spread;shots.push({x:u.x,y:u.y-4,free:u.range+15,dmg,crit,by:u,kind:'arrow',spd:170,dx:Math.cos(a),dy:Math.sin(a)})}return true},
+  fire(u,t,S,dmg,crit){shots.push({x:u.x,y:u.y-4,t,dmg,crit,by:u,kind:'fire',c:S.c,splash:S.splash,spd:110,dx:0,dy:-1});return true},
   chain(u,t,S,dmg,crit,us,fs){
     const pts=[{x:u.x+5,y:u.y-8}],hit=[];
     for(let o=t;o&&hit.length<=S.jumps;){hit.push(o);pts.push({x:o.x,y:o.y});const near=fs.filter(f=>!hit.includes(f)&&reaches(o,f,S.jump));o=nearest(o,near)}
-    hit.forEach((f,i)=>hurt(f,dmg*S.fade**i,crit&&!i));fx.push({type:'bolt',x:u.x,y:u.y,pts,c:S.c,life:.3,max:.3});return true},
-  ice(u,t,S,dmg,crit){return addZone(S,t,dmg,crit)},
-  heavy(u,t,S,dmg,crit){hurt(t,dmg,crit);fx.push({type:'slam',x:t.x,y:t.y,life:.3,max:.3});return true},
+    hit.forEach((f,i)=>hurt(f,dmg*S.fade**i,crit&&!i,u));fx.push({type:'bolt',x:u.x,y:u.y,pts,c:S.c,life:.3,max:.3});return true},
+  ice(u,t,S,dmg,crit){return addZone(S,t,dmg,crit,u)},
+  heavy(u,t,S,dmg,crit){hurt(t,dmg,crit,u);fx.push({type:'slam',x:t.x,y:t.y,life:.3,max:.3});return true},
   drain(u,t,S,dmg,crit){ // saved for when she is hurt, unless the mana is full
     if(u.hp>=u.maxhp*.9&&!isFull(u))return false;
-    const got=Math.min(dmg,t.hp);hurt(t,dmg,crit);u.hp=Math.min(u.maxhp,u.hp+got*S.part);fx.push({type:'drain',x:t.x,y:t.y,to:u,life:.6,max:.6});return true},
+    const got=Math.min(dmg,t.hp);hurt(t,dmg,crit,u);u.hp=Math.min(u.maxhp,u.hp+got*S.part);fx.push({type:'drain',x:t.x,y:t.y,to:u,life:.6,max:.6});return true},
   dark(u,t,S,dmg,crit,us,fs){
     const d=dist(u,t)||1,dx=(t.x-u.x)/d,dy=(t.y-u.y)/d,hits=fs.filter(f=>{const x=f.x-u.x,y=f.y-u.y,along=x*dx+y*dy;return f===t||(along>=0&&along<=S.len+(f.r||4)&&Math.abs(x*dy-y*dx)<=S.wide+(f.r||4)-4)});
     if(hits.length<2&&!t.boss&&!isFull(u))return false;
-    hits.forEach(f=>hurt(f,dmg,crit&&f===t));fx.push({type:'dark',x:u.x,y:u.y,dx,dy,len:S.len,life:.4,max:.4});return true},
+    hits.forEach(f=>hurt(f,dmg,crit&&f===t,u));fx.push({type:'dark',x:u.x,y:u.y,dx,dy,len:S.len,life:.4,max:.4});return true},
+  // ---- the big level 50 abilities ----
+  beast(u,t,S,dmg,crit,us,fs){
+    if(!crowd(t,fs))return false;
+    u.rageT=S.time;blast(u,u,S.r,dmg,crit,t);nova(u,S.r,RAGE);return true},
+  blades(u,t,S,dmg,crit,us,fs){
+    if(!crowd(t,fs))return false;const at={x:t.x,y:t.y};
+    fx.push({type:'swords',...at,r:S.r,life:.8,max:.8,real:true});
+    soon(.6,()=>{blast(u,at,S.r,dmg,crit,t);for(const a of units)if(!a.dead&&isHurt(a)){healUp(a,a.maxhp*S.part);fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8})}});return true},
+  song(u,t,S,dmg,crit,us,fs){
+    if(!crowd(t,fs))return false;
+    us.forEach(a=>{a.songT=S.time});fx.push({type:'song',on:u,life:1,max:1,real:true});return true},
+  meteor(u,t,S,dmg,crit,us,fs){
+    if(!t.boss&&fs.filter(f=>reaches(t,f,S.r)).length<3)return false;const at={x:t.x,y:t.y};
+    fx.push({type:'meteor',...at,r:S.r,life:1.2,max:1.2});soon(1.2,()=>{blast(u,at,S.r,dmg,crit,t);nova(at,S.r,FIRE_PAL,.8)});return true},
+  shadow(u,t,S,dmg,crit,us,fs){
+    if(!crowd(t,fs))return false;
+    blast(u,u,S.r,dmg,crit,t);nova(u,S.r,DARK,.8);summon('shadow',u,S,-12);return true},
+  bless(u,t,S,dmg,crit,us){ // for an emergency: someone is badly hurt
+    const a=weakest(us,u);if(a.hp/a.maxhp>=S.below)return false;
+    us.forEach(o=>{healUp(o,o===a?o.maxhp:o.maxhp*S.part);fx.push({type:'petals',on:o,main:o===a,life:1,max:1,real:true})});return true},
+  star(u,t,S,dmg,crit,us,fs){
+    return crowd(t,fs)&&leap(u,t,S,p=>{blast(u,p,S.r,dmg,crit,t);nova(p,S.r,COMET,.8)})},
+  barrel(u,t,S,dmg,crit,us,fs){
+    if(!t.boss&&fs.filter(f=>reaches(u,f,S.r)).length<3)return false;
+    blast(u,u,S.r,dmg,crit,t);nova(u,S.r*.7,GUN,.5);soon(.7,()=>{if(u.dead)return;blast(u,u,S.r,dmg,crit,t);nova(u,S.r,GUN,.7)});return true},
+  robot(u,t,S,dmg,crit,us,fs){return crowd(t,fs)&&summon('robot',u,S,12,dmg)},
+  angel(u,t,S,dmg,crit,us,fs){return crowd(t,fs)&&us.some(a=>a.hp<a.maxhp*.9)&&summon('angel',u,S,10,dmg)},
+  // ---- dragoon ----
+  jump(u,t,S,dmg,crit){return leap(u,t,S,p=>{hurt(t,dmg,crit,u);fx.push({type:'slam',...p,life:.3,max:.3})})},
+  lance(u,t,S,dmg,crit,us,fs){
+    const{dx,dy,hits}=line(u,t,S,fs);if(hits.length<2&&!t.boss&&!isFull(u))return false;
+    hits.forEach(f=>hurt(f,dmg,crit&&f===t,u));fx.push({type:'thrust',x:u.x,y:u.y,dx,dy,len:S.len,life:.35,max:.35});return true},
+  dive(u,t,S,dmg,crit,us,fs){
+    return(isFull(u)||!!t.boss||fs.filter(f=>reaches(t,f,S.r)).length>=2)&&leap(u,t,S,p=>{blast(u,p,S.r,dmg,crit,t);nova(p,S.r,FIRE_PAL,.35)})},
+  // ---- gunbreaker ----
+  burst(u,t,S,dmg,crit){blast(u,t,S.r,dmg,crit,t);fx.push({type:'claw',on:t,n:0,c:WH,life:.25,max:.25});nova(t,S.r,GUN,.25);return true},
+  fang(u,t,S,dmg,crit){
+    [1,1.4,1.9].forEach((m,n)=>soon(n*.2,()=>{if(u.dead||t.dead)return;hurt(t,dmg*m,crit&&n===2,u);fx.push({type:'claw',on:t,n,c:S.c,life:.3,max:.3})}));return true},
+  iron(u,t,S){if(u.hp>=u.maxhp*S.below)return false;
+    u.guard=S.guard;u.guardT=S.time;u.regen=u.maxhp*S.part;u.regenT=S.time;ring(u,14,S.c);return true},
+  // ---- machinist ----
+  drill(u,t,S,dmg,crit){shots.push({x:u.x,y:u.y-4,t,dmg,crit,by:u,kind:'drill',spd:230,dx:0,dy:-1});return true},
+  scatter(u,t,S,dmg,crit,us,fs){
+    const d=dist(u,t)||1,dx=(t.x-u.x)/d,dy=(t.y-u.y)/d,hits=fs.filter(f=>{const q=dist(u,f)||1;return reaches(u,f,S.reach)&&((f.x-u.x)*dx+(f.y-u.y)*dy)/q>.75});
+    if(!hits.length)return false;
+    hits.forEach(f=>{hurt(f,dmg,crit&&f===t,u);if(!f.boss&&!f.dead){const q=dist(u,f)||1;f.x=Math.max(5,Math.min(W-5,f.x+(f.x-u.x)/q*S.push));f.y=Math.max(BAR-6,Math.min(VY-3,f.y+(f.y-u.y)/q*S.push))}});
+    fx.push({type:'cone',x:u.x,y:u.y-3,a:Math.atan2(dy,dx),r:S.reach,life:.3,max:.3});return true},
+  bomb(u,t,S,dmg,crit){if(t.bomb||(!t.boss&&t.hp<dmg&&!isFull(u)))return false;t.bomb={t:S.time,by:u,dmg,crit,sum:0,part:S.part,r:S.r};return true},
+  // ---- scholar ----
+  ward(u,t,S,dmg,crit,us){
+    const a=weakest(us.filter(a=>dist(u,a)<=u.range),u);if(a.hp/a.maxhp>=S.below||a.shield>dmg*.5)return false;
+    healUp(a,dmg);a.shield=Math.max(a.shield,dmg);a.shieldT=S.time;fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8});return true},
+  blight(u,t,S,dmg,crit,us,fs){
+    if(t.poisonT>1||(!t.boss&&u.mp<u.maxmp*.6))return false; // keeps mana for healing
+    for(const f of fs)if(reaches(t,f,S.r)){f.poisonT=S.time;f.poison=dmg;f.poisonBy=u;f.exposed=!!u.passives.weakspot}
+    ring(t,S.r,S.c);return true},
+  haven(u,t,S,dmg,crit,us){
+    const a=weakest(us,u);if(a.hp/a.maxhp>=S.below||us.filter(o=>dist(o,a)<=S.r).length<2||zones.some(z=>z.id==='haven'))return false;
+    zones.push({id:'haven',x:a.x,y:a.y,r:S.r,life:S.life,heal:dmg});return true},
+};
+// Summoned helpers of the level 50 abilities. They can't be hit, they last S.time seconds and leave if their hero falls. side: which side of the hero they walk on.
+function summon(id,u,S,side,dmg=0){zones.push({id,pet:true,by:u,S,dmg,side,x:u.x+side,y:u.y,life:S.time,cdT:.4,hits:0,anim:0,face:null});return true}
+function petFight(z,dt,{spd,range,cd},hit){ // walks to the nearest enemy and attacks it
+  z.anim=Math.max(0,z.anim-dt);z.cdT-=dt;const t=nearest(z,foes);if(!t)return;
+  if(reaches(z,t,range)){z.moving=false;z.face=t;if(z.cdT<=0){z.cdT=cd;z.anim=.16;z.hits++;hit(t)}}else moveTo(Object.assign(z,{spd}),t.x,t.y,dt);
+}
+const PETS={
+  shadow:{ // the Dark Knight's double: heavy cuts, and a dark slash every third
+    update(z,dt){const u=z.by,d=u.dmg*power(u);petFight(z,dt,{spd:u.spd*1.4,range:13,cd:.9},t=>{
+      if(z.hits%3)hurt(t,d,false,u);
+      else{const{dx,dy,hits}=line(z,t,{len:70,wide:7},foes.filter(f=>!f.dead));hits.forEach(f=>hurt(f,d*2,false,u));fx.push({type:'dark',x:z.x,y:z.y,dx,dy,len:70,life:.4,max:.4})}})},
+    draw(z){const o=z.anim>0&&z.face?Math.sign(z.face.x-z.x)*2:0,x=Math.round(z.x)+o,y=Math.round(z.y)+(z.moving&&Math.floor(T*8)%2?-1:0);
+      for(let i=0;i<6;i++){const p=(T*1.3+i/6)%1;rect(x-7+i*3,Math.round(y+5-p*16),2,2,i%2?'#5b2a8c':'#8a1c2b')}
+      ctx.globalAlpha=Math.min(1,z.life);ctx.drawImage(SHADOW_IMG,x-9,y-11);ctx.globalAlpha=1}},
+  robot:{
+    update(z,dt){const u=z.by;petFight(z,dt,{spd:34,range:13,cd:.8},t=>{hurt(t,u.dmg*power(u)*2.5,false,u);fx.push({type:'boom',x:t.x,y:t.y,r:8,c:C.gold,life:.2,max:.2})})},
+    end(z){blast(z.by,z,z.S.r,z.dmg);nova(z,z.S.r,GUN,.7)},
+    draw(z){const x=Math.round(z.x)+(z.anim>0&&z.face?Math.sign(z.face.x-z.x)*2:0),y=Math.round(z.y)+(z.moving&&Math.floor(T*8)%2?-1:0);rect(x-7,y+8,14,2,map().shade);
+      if(z.life<2&&Math.floor(T*10)%2){rect(x-8,y-11,17,1,'#ff5a5f');rect(x-8,y+9,17,1,'#ff5a5f')} // about to blow up
+      ctx.drawImage(ROBOT_IMG,x-7,y-9)}},
+  angel:{
+    update(z,dt){const u=z.by;z.x+=(u.x+z.side-z.x)*Math.min(1,dt*6);z.y+=(u.y-14-z.y)*Math.min(1,dt*6);
+      if((z.cdT-=dt)<=0){z.cdT=2;for(const a of units)if(!a.dead){healUp(a,z.dmg);a.shield=Math.max(a.shield,z.dmg);a.shieldT=3}ring(z,40,'#c8fff0')}},
+    draw(z){const x=Math.round(z.x),y=Math.round(z.y+Math.sin(T*4)*2);ctx.globalAlpha=Math.min(1,z.life);
+      for(let i=0;i<8;i++){const a=i/8*6.283+T;rect(Math.round(x+Math.cos(a)*13),Math.round(y+Math.sin(a)*11),1,1,'#c8fff0')}
+      ctx.drawImage(ANGEL_IMG[Math.floor(T*5)%2],x-10,y-8);ctx.globalAlpha=1}},
 };
 function updateZones(dt){
-  zones=zones.filter(z=>{
+  const now=zones;zones=[]; // what goes off now can add new ones
+  const keep=now.filter(z=>{
+    if(z.run){if((z.life-=dt)>0)return true;z.run();return false}
+    if(z.pet){if(z.by.dead)return false;PETS[z.id].update(z,dt);if((z.life-=dt)>0)return true;if(PETS[z.id].end)PETS[z.id].end(z);return false}
+    if(z.id==='haven'){for(const u of units)if(!u.dead&&dist(u,z)<=z.r){u.havenT=.25;healUp(u,z.heal*dt)}return(z.life-=dt)>0}
     if(z.on){if(z.on.dead)return false;z.x=z.on.x;z.y=z.on.y}
     const over=foes.filter(f=>!f.dead&&reaches(z,f,z.r));
     if(z.slow)over.forEach(f=>{f.slow=z.slow;f.slowT=.25});
-    for(z.tick-=dt;z.tick<=0&&z.life>1e-6;z.tick+=z.every,z.life-=z.every)over.forEach(f=>hurt(f,z.dmg));
+    for(z.tick-=dt;z.tick<=0&&z.life>1e-6;z.tick+=z.every,z.life-=z.every)over.forEach(f=>hurt(f,z.dmg,false,z.by));
     return z.life>1e-6||z.tick>0});
+  zones=[...keep,...zones];
+  for(const f of foes)if(!f.dead){
+    if(f.poisonT>0){f.poisonT-=dt;hurt(f,f.poison*dt,false,f.poisonBy);f.hit=0}
+    if(f.bomb&&(f.bomb.t-=dt)<=0)explode(f)}
 }
 function drop(f){const v=f.drop?f.drop*dropValue():dropValue();if(f.boss)banner={t:(f.down||f.boss.split(' ').pop())+' DOWN',life:1.2,win:true,low:true};copper+=v;coinPopup(v,f.x,f.y-8)}
 function sep(list){for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const a=list[i],b=list[j],d=dist(a,b);
   const m=(a.r||4)+(b.r||4);if(d<m&&d>0){const push=(m-d)/2,nx=(a.x-b.x)/d,ny=(a.y-b.y)/d;a.x+=nx*push;a.y+=ny*push;b.x-=nx*push;b.y-=ny*push}else if(d===0){a.x+=.5}}}
 function endRound(win){
   foes=[];shots=[];zones=[];phase='return';
-  for(const u of units){if(u.dead){const h=home(u.k);u.dead=false;u.x=h.x;u.y=h.y}u.hp=u.maxhp;u.mp=u.maxmp;u.shield=0;u.anim=0;u.hit=0;u.face=null}
+  for(const u of units){if(u.dead){const h=home(u.k);u.dead=false;u.x=h.x;u.y=h.y}u.hp=u.maxhp;u.mp=u.maxmp;u.shield=0;u.anim=0;u.hit=0;u.face=null;u.leap=null;for(const k of TIMERS)u[k]=0}
   banner=win?{t:'ROUND CLEAR',life:1.8,win}:{t:'REGROUP',life:1.8};
   if(win)best=Math.max(best,round);
   if(win&&round>=MAX_ROUND){banner={t:'VICTORY',life:2.2,win:true};msg.textContent='You beat round '+MAX_ROUND+', the cap for now. You can replay it.'}
@@ -626,21 +860,21 @@ function update(dt){
   fastFwd=phase==='battle'&&!regroup&&!units.some(u=>!u.dead);if(fastFwd)dt*=Math.max(1,FAST/speed);
   if(phase!=='battle'||regroup)dt=real; // only the fighting is sped up: walking home is already FAST, and the pause between rounds leaves time to move heroes
   T+=dt;if(banner&&(banner.life-=real)<=0)banner=null;
-  fx=fx.filter(f=>(f.life-=f.type==='pop'?real:dt)>0); // words stay up equally long at any game speed
-  if(phase==='battle')for(const u of units)if(!u.dead){u.mp=Math.min(u.maxmp,u.mp+MP_REGEN*dt);if(u.shield>0&&(u.shieldT-=dt)<=0)u.shield=0;if(u.regenT>0){u.regenT-=dt;u.hp=Math.min(u.maxhp,u.hp+u.regen*dt)}}
+  fx=fx.filter(f=>(f.life-=f.type==='pop'||f.real?real:dt)>0); // words and the big level 50 effects stay up equally long at any game speed
+  if(phase==='battle'){const song=units.some(u=>!u.dead&&u.passives.manasong)?1.25:1;for(const u of units)if(!u.dead)tickHero(u,dt,song)}
   if(phase==='battle'&&regroup){
-    let all=true;for(const u of units)if(!u.dead){u.anim=0;u.hit=0;u.face=null;const h=home(u.k);if(!moveTo(u,h.x,h.y,dt,FAST))all=false}
+    let all=true;for(const u of units)if(!u.dead){u.anim=0;u.hit=0;u.face=null;u.leap=null;const h=home(u.k);if(!moveTo(u,h.x,h.y,dt,FAST))all=false}
+    for(const z of zones){z.x=z.by.x+z.side;z.y=z.by.y} // only summoned helpers are left: they walk along
     if(all&&(waveT+=dt)>.5)nextWave();
   }else if(phase==='battle'){
     if(spawnQ>0&&(spawnT-=dt)<=0){spawnFoe(queue[--spawnQ]);spawnT=.7}
     const liveU=units.filter(u=>!u.dead),liveF=foes.filter(f=>!f.dead);
     for(const u of liveU){
-      u.cdT-=dt;u.anim=Math.max(0,u.anim-dt);u.hit=Math.max(0,u.hit-dt);
+      if(u.leap){if((u.leap.t-=dt)<=0){const L=u.leap;u.leap=null;L.land()}continue}
+      u.cdT-=dt*haste(u);u.anim=Math.max(0,u.anim-dt);u.hit=Math.max(0,u.hit-dt);
       const t=nearest(u,liveF);if(!t){u.moving=false;continue}
       if(dist(u,t)<=u.range+(t.r||4)-4){u.moving=false;u.face=t;
-        if(u.cdT<=0){u.cdT=u.cd;u.anim=.16;if(cast(u,t,liveU,liveF))continue;const crit=Math.random()<u.crit,dmg=u.dmg*(crit?CRIT_MULT:1);
-          if(u.shot)shots.push({x:u.x,y:u.y-4,t,dmg,crit,kind:u.shot,splash:u.splash||0,spd:u.shot==='arrow'?170:110,dx:0,dy:-1});
-          else hurt(t,dmg,crit)}}
+        if(u.cdT<=0){u.cdT=u.cd;u.anim=.16;if(cast(u,t,liveU,liveF))continue;attack(u,t)}}
       else moveTo(u,t.x,t.y,dt);
       u.x=Math.max(5,Math.min(W-5,u.x));u.y=Math.max(BAR+15,u.y);
     }
@@ -654,12 +888,12 @@ function update(dt){
     }
     sep(liveU);sep(liveF);updateZones(dt);
     shots=shots.filter(sh=>{
-      if(sh.free){const st=sh.spd*dt;sh.x+=sh.dx*st;sh.y+=sh.dy*st;const f=foes.find(f=>!f.dead&&dist(sh,f)<=(f.r||4)+2);if(f){hurt(f,sh.dmg,sh.crit);return false}return(sh.free-=st)>0} // scatter arrows fly straight
+      if(sh.free){const st=sh.spd*dt;sh.x+=sh.dx*st;sh.y+=sh.dy*st;const f=foes.find(f=>!f.dead&&dist(sh,f)<=(f.r||4)+2);if(f){hurt(f,sh.dmg,sh.crit,sh.by);return false}return(sh.free-=st)>0} // scatter arrows fly straight
       const t=sh.t;if(t.dead)return false;const d=dist(sh,t),st=sh.spd*dt;
-      if(d<=st+1.5){if(sh.splash){for(const f of foes)if(!f.dead&&dist(f,t)<=sh.splash+(f.r||4)-4&&f!==t)hurt(f,sh.dmg);hurt(t,sh.dmg,sh.crit);fx.push({type:'boom',x:t.x,y:t.y,r:sh.splash,c:sh.c||'',life:.25,max:.25})}else hurt(t,sh.dmg,sh.crit);return false}
+      if(d<=st+1.5){if(sh.splash){for(const f of foes)if(!f.dead&&dist(f,t)<=sh.splash+(f.r||4)-4&&f!==t)hurt(f,sh.dmg,false,sh.by);hurt(t,sh.dmg,sh.crit,sh.by);fx.push({type:'boom',x:t.x,y:t.y,r:sh.splash,c:sh.c||'',life:.25,max:.25})}else hurt(t,sh.dmg,sh.crit,sh.by);return false}
       sh.dx=(t.x-sh.x)/d;sh.dy=(t.y-sh.y)/d;sh.x+=sh.dx*st;sh.y+=sh.dy*st;return true});
     if(campHp<=0)endRound(false);
-    else if(spawnQ===0&&foes.every(f=>f.dead)){if(wave>=WAVES_PER_ROUND)endRound(true);else{regroup=true;waveT=0;shots=[];zones=[]}}
+    else if(spawnQ===0&&foes.every(f=>f.dead)){if(wave>=WAVES_PER_ROUND)endRound(true);else{regroup=true;waveT=0;shots=[];zones=zones.filter(z=>z.pet&&!z.by.dead)}}
   }else if(phase==='return'){
     let all=true;for(const u of units){const h=home(u.k);if(!moveTo(u,h.x,h.y,dt,FAST))all=false}
     if(all&&!banner){phase='idle';units=[];campHp=VMAX;msg.textContent='Round '+round+' ready. Press START when you are.'}
@@ -675,12 +909,15 @@ function hpBar(o,y,col){
 function drawBars(){ // drawn last, so nobody standing in front and no ability text hides a bar
   for(const f of foes)if(!f.dead&&!f.boss)hpBar(f,Math.round(f.y)-(f.img.height>>1)-5,'#e5484d'); // bosses have their bar at the top of the screen
   for(const u of units)if(!u.dead){const x=Math.round(u.x),y=Math.round(u.y);
-    hpBar(u,y-(u.maxmp?16:14),'#38b764');if(u.maxmp){rect(x-6,y-12,12,2,C.ink);rect(x-5,y-12,Math.floor(10*u.mp/u.maxmp),1,'#41a6f6')}} // mana sits under health
+    if(u.leap)continue;hpBar(u,y-(u.maxmp?16:14),'#38b764');if(u.maxmp){rect(x-6,y-12,12,2,C.ink);rect(x-5,y-12,Math.floor(10*u.mp/u.maxmp),1,'#41a6f6')}} // mana sits under health
 }
 const LV={rain:'#a7f070',holy:'#ffcd75',ice:'#73eff7'};
 // steady pseudo-random 0..1 for effect pixels
 const rnd2=n=>{const v=Math.sin(n*127.1)*43758.5453;return v-Math.floor(v)};
 function drawZone(z,over){ // ground part under the fighters, falling part over them
+  if(z.run)return;
+  if(z.pet){if(over)PETS[z.id].draw(z);return}
+  if(z.id==='haven'){drawHaven(z,over);return}
   const n=Math.round(z.r*.9);
   if(z.id==='whirl'){if(over)for(let b=0;b<2;b++)for(let i=0;i<9;i++){const a=T*16+b*Math.PI-i*.13,q=z.r-(i>>2);rect(Math.round(z.x+Math.cos(a)*q),Math.round(z.y+Math.sin(a)*q),i<5?2:1,2,i<4?WH:STEEL)}return}
   if(!over){if(map().light)for(let a=0;a<40;a++)rect(Math.round(z.x+Math.cos(a/20*Math.PI)*z.r),Math.round(z.y+Math.sin(a/20*Math.PI)*z.r),2,2,'#4a3626'); // pale ground: a dark shadow behind each dot
@@ -692,29 +929,106 @@ function drawZone(z,over){ // ground part under the fighters, falling part over 
     if(y<BAR)continue;
     if(z.id==='rain'){rect(x,y-4,1,4,'#c8793c');rect(x,y,1,1,WH)}else rect(x+Math.round(Math.sin(p*6)*2),y,i%3?1:2,i%3?1:2,'#e6fdff')}
 }
+// ---- pictures and effects of the heroes' abilities ----
+const dots=(p,m)=>sprite({k:C.ink,...p},m);
+const ROBOT_IMG=dots({b:'#c79a6b',d:'#8d5a3b',s:STEEL,g:C.gold,e:'#73eff7',w:WH},['......kgk......','......kkk......','....kkkkkkk....','...kbbbbbbbk...','...kbekbekbk...','...kbbbbbbbk...','.kkkkkkkkkkkkk.','kssskbbbbbkssskk'.slice(0,15),'kssskbgggbkssk.','kwsk.bgegb.kswk','kssk.bgggb.kssk','kssk.kdddk.kssk','kkkk.kdddk.kkkk','....kkkkkkk....','....kssksskk...','....kssk.ssk...','...ksssk.sssk..','...kkkkk.kkkkk.']);
+const ANGEL_IMG=[['..k..............k..','.kwk............kwk.','.kwwk...kkkk...kwwk.','kwwwwk.kyyyyk.kwwwwk','kwwwwwkykffkykwwwwwk','.kwwwwwkfffk.wwwwwk.','..kwwwwkkkkkkwwwwk..','...kkwkgggggkkwkk...','.....kkgwwggkk......','......kgwwggk.......','.....kgggwgggk......','.....kggggggggk.....','......kkgggkkk......','........kkk.........'],
+  ['....................','....................','.kkk....kkkk....kkk.','kwwwkk.kyyyyk.kkwwwk','kwwwwwkykffkykwwwwwk','.kwwwwwkfffk.wwwwwk.','.kwwwwwkkkkkkwwwwwk.','..kwwwkgggggkkwwwk..','..kwkkkgwwggkkkwk...','...k..kgwwggk..k....','.....kgggwgggk......','.....kggggggggk.....','......kkgggkkk......','........kkk.........']].map(m=>dots({w:'#eafff8',y:C.gold,f:SK,g:'#4fc3a8'},m));
+const SHADOW_IMG=(()=>{ // the Dark Knight as a silhouette: ink and violet, with a wine red glow in her long hair and burning eyes
+  const c=document.createElement('canvas');c.width=c.height=18;const g=c.getContext('2d'),P=(x,y,w,h,k)=>{g.fillStyle=k===HAIR||k===SHINE?(k===SHINE?'#7a1f4e':'#3d1238'):k==='#ff5a5f'?k:k===C.ink?'#0b0716':k==='#c2c3c7'?'#8d5fd6':k==='#8a8f9e'?'#5b2a8c':'#2a1747';g.fillRect(x+2,y+2,w,h)};
+  HEROES.find(h=>h.id==='darkknight').draw(P,(x,y,w,h,k)=>{P(x-1,y-1,w+2,h+2,C.ink);P(x,y,w,h,k)});return c})();
+// palettes of an explosion: core, body, edge, sparks
+const FIRE_PAL=['#fff3c4','#ffcd75','#ff7a3d','#b13e53'],COMET=[WH,'#c9f0ff','#41a6f6','#3b5dc9'],DARK=['#f0e2ff','#b77dff','#5b2a8c','#8a1c2b'],GUN=[WH,'#ffcd75','#ff9d4d',STEEL],RAGE=['#ffcd75','#ff5a5f','#b13e53','#7a1f2e'];
+const spot=(x,y,s,c)=>rect(Math.round(x)-(s>>1),Math.round(y)-(s>>1),s,s,c);
+const HERO_FX={
+  nova(f,k){ // an explosion: a flash, a widening double ring and sparks flying out
+    const r=f.r*Math.min(1,k*2.2),n=Math.round(f.r*1.1),P=f.pal;
+    if(k<.3)for(let j=-r*.7;j<=r*.7;j+=2){const w=Math.sqrt(Math.max(0,r*r*.49-j*j));rect(Math.round(f.x-w),Math.round(f.y+j),Math.round(w*2),2,k<.15?P[0]:P[1])}
+    const s=k<.5?3:2;if(k<.85)for(let i=0;i<n;i++){const a=i/n*6.283;spot(f.x+Math.cos(a)*r,f.y+Math.sin(a)*r,s,P[2]);if(k<.6)spot(f.x+Math.cos(a)*r*.8,f.y+Math.sin(a)*r*.8,2,P[1])}
+    for(let i=0;i<14;i++){const a=rnd2(i+7)*6.283,q=f.r*(.3+rnd2(i+31)*.9)*Math.min(1,k*1.6);spot(f.x+Math.cos(a)*q,f.y+Math.sin(a)*q-Math.sin(k*3.1)*8,k<.6?2:1,P[i%4])}},
+  meteor(f,k){ // comes down from the upper right, its shadow growing on the ground
+    const h=1-k*k,x=f.x+h*90,y=f.y-h*230,r=Math.round(f.r*k);for(let i=0;i<24;i++){const a=i/24*6.283;spot(f.x+Math.cos(a)*r,f.y+Math.sin(a)*r,1,'#ff7a3d')}
+    if(y<BAR+4)return;for(let i=14;i>0;i--)spot(x+i*2.2+Math.sin(i+T*30)*2,Math.max(BAR+3,y-i*5),Math.max(2,12-i),FIRE_PAL[i<5?1:i<9?2:3]);
+    spot(x,y,16,C.ink);spot(x,y,14,'#6b3a2e');spot(x-2,y+2,8,'#ff7a3d');spot(x-3,y+3,4,'#fff3c4');spot(x+4,y-3,3,'#8d5a3b')},
+  swords(f,k){ // seven swords of light come down one after the other and stay stuck in the ground
+    for(let i=0;i<7;i++){const a=i/6*6.283,q=i===6?0:f.r*.7,x=Math.round(f.x+Math.cos(a)*q),d=Math.min(1,Math.max(0,(k-i*.05)*3.2)),y=Math.round(f.y+Math.sin(a)*q-(1-d)*120);if(d<=0||y<BAR+14)continue;
+      ctx.globalAlpha=k>.8?(1-k)*5:1;rect(x-1,y-13,3,12,C.gold);rect(x,y-13,1,14,WH);rect(x-3,y-15,7,2,C.gold);rect(x,y-18,1,3,'#fff3c4');if(d===1)rect(x-4,y,9,1,'#fff3c4');ctx.globalAlpha=1}
+    if(k>.45)for(let i=0;i<30;i++){const a=i/30*6.283,r=f.r*Math.min(1,(k-.45)*4);spot(f.x+Math.cos(a)*r,f.y+Math.sin(a)*r,2,C.gold)}},
+  song(f,k){ // notes ride outward on rings of sound
+    const o=f.on;for(let w=0;w<3;w++){const r=(k*1.3-w*.18)*90;if(r<4)continue;for(let i=0;i<32;i++){const a=i/32*6.283;spot(o.x+Math.cos(a)*r,o.y+Math.sin(a)*r*.7,1,w%2?'#a7f070':C.gold)}
+      for(let i=0;i<5;i++){const a=i/5*6.283+w+k;note(Math.round(o.x+Math.cos(a)*r),Math.round(o.y+Math.sin(a)*r*.7),['#ffcd75','#a7f070','#73eff7'][w])}}},
+  petals(f,k){ // light pours down on an ally, with petals
+    const o=f.on;if(o.dead)return;const x=Math.round(o.x),y=Math.round(o.y)+5,w=Math.round((f.main?9:4)*(1-k)),top=Math.max(BAR,y-70);if(w>0){ctx.globalAlpha=.55;rect(x-w,top,w*2,y-top,'#ffe3ea');ctx.globalAlpha=1;rect(x-1,top,2,y-top,WH)}
+    for(let i=0;i<(f.main?12:6);i++){const p=Math.min(1,k*1.4+rnd2(i)*.3);spot(x+Math.sin(p*7+i)*9,y-34+p*34,2,i%3?'#ffb3c7':WH)}},
+  raise(f,k){ // wings open behind the hero who gets up again
+    const o=f.on;if(o.dead)return;const x=Math.round(o.x),y=Math.round(o.y),s=Math.min(1,k*3);ctx.globalAlpha=k>.7?(1-k)/.3:1;
+    for(const d of[-1,1])for(let i=0;i<6;i++)rect(x+d*Math.round((7+i*2)*s)-1,y-4-i*2,3,Math.max(2,9-i),i%2?'#ffe3ea':WH);
+    for(let i=0;i<10;i++)spot(x-8+i*1.8,y+4-((k*1.5+rnd2(i))%1)*26,1,C.gold);ctx.globalAlpha=1},
+  claw(f,k){ // one long cut, in another direction each time
+    const o=f.on,[a,b]=[[1,1],[-1,1],[1,-.2]][f.n],m=Math.min(1,k*3);for(let i=-9;i<=-9+18*m;i++){const w=Math.max(1,Math.round((1-Math.abs(i)/9)*3*(1-k)+.5));spot(o.x+i*a,o.y+i*b,w,Math.abs(i)<5?WH:f.c)}},
+  thrust(f,k){const n=f.len*Math.min(1,k*4);for(let i=8;i<n;i+=2){const w=i>n-10?Math.round((n-i)/3):1;for(let q=-w;q<=w;q++)spot(f.x+f.dx*i-f.dy*q,f.y+f.dy*i+f.dx*q,2,k>.6?STEEL:Math.abs(q)<2?WH:'#73eff7')}},
+  cone(f,k){for(let i=0;i<26;i++){const a=f.a+(rnd2(i+3)-.5)*1.4,q=f.r*Math.min(1,k*2)*(.35+rnd2(i+60)*.65);spot(f.x+Math.cos(a)*q,f.y+Math.sin(a)*q,k<.5?3:2,GUN[i%3])}},
+  block(f,k){const x=Math.round(f.x)-10,y=Math.round(f.y)-6-Math.round(k*3);rect(x,y,6,7,C.ink);rect(x+1,y+1,4,4,'#3b5dc9');rect(x+2,y+5,2,1,'#3b5dc9');rect(x+2,y+1,2,4,C.gold)},
+  fairy(f,k){const x=f.x+(f.to.x-f.x)*k,y=f.y+(f.to.y-8-f.y)*k-Math.sin(k*3.1)*8;for(let i=0;i<4;i++)spot(x-(f.to.x-f.x)*i*.05,y+i,i?1:2,i%2?'#a7f070':'#c8fff0')},
+};
+function note(x,y,c){rect(x-1,y-6,5,8,C.ink);rect(x,y,2,2,c);rect(x+1,y-5,1,5,c);rect(x+2,y-5,2,2,c)}
+function drawLeap(u){ // in the air (leap), or skipping back afterwards (hop)
+  const L=u.leap||u.hop,k=1-L.t/L.max;let x,y,h;
+  if(u.leap){const s=Math.min(1,Math.max(0,(k-.3)/.45)),e=s*s*(3-2*s);x=u.x+(L.at.x-u.x)*e;y=u.y+(L.at.y-u.y)*e;h=L.high*Math.min(1,Math.sin(Math.min(1,k/.5)*1.571),(1-k)/.3)}
+  else{x=L.x+(u.x-L.x)*k;y=L.y+(u.y-L.y)*k;h=Math.sin(k*3.1416)*16}
+  x=Math.round(x);y=Math.round(y);h=Math.round(h);const w=Math.max(2,5-(h>>5));rect(x-w,y+5,w*2,2,map().shade);
+  const down=u.leap&&k>.7,pal=L.id==='star'?COMET:L.id==='dive'?FIRE_PAL:null;
+  if(pal&&down)for(let i=16;i>0;i--)if(y-h-i*4>BAR)spot(x+Math.sin(i*2+T*40)*2,y-h-i*4,Math.max(2,(L.id==='star'?15:10)-i),pal[Math.min(3,i>>2)]);
+  if(!pal&&u.leap)for(let i=1;i<7;i++)if(y-h+(down?-i*3:i*3)>BAR)rect(x-3+i%3*3,y-h+(down?-i*3-6:i*3+4),1,3,'#73eff7');
+  if(y-h-9<BAR)return; // higher than the field
+  if(pal&&down){spot(x,y-h,18,pal[2]);spot(x,y-h,15,pal[1])}
+  drawHero(u.hero,x-7,y-9-h);
+}
+function drawAura(u,x,y,front){ // signs of a hero's timed effects, behind (front=false) and in front of the hero
+  const rise=(n,c,h,sp=1.4)=>{for(let i=0;i<n;i++){const p=(T*sp+i/n+rnd2(i))%1;rect(x-7+Math.round(i*14/n),Math.round(y+5-p*h),p<.5?2:1,3,c[i%c.length])}};
+  if(!front){if(u.rageT>0)rise(8,['#ff5a5f','#ff9d4d','#b13e53'],20,2);if(u.undeadT>0)rise(8,['#5b2a8c','#8a1c2b','#b77dff'],20,2);else if(u.darkT>0)rise(4,['#5b2a8c','#7a3fb8'],15);if(u.hasteT>0)rise(4,['#41a6f6','#73eff7'],16,2);return}
+  if(u.songT>0)note(x+8,y-5+(Math.floor(T*4)%2),C.gold);
+  if(u.heatT>0)rise(3,['#ff9d4d','#c2c3c7'],14,2);
+  if(u.guardT>0)for(const d of[-9,7]){rect(x+d,y-5,3,8,C.ink);rect(x+d+(d<0?0:1),y-4,2,6,STEEL)}
+  if(u.holyT>0)for(let a=0;a<20;a++){const q=a/20*6.283+T*2;rect(Math.round(x+Math.cos(q)*11),Math.round(y-2+Math.sin(q)*11),a%2?1:2,a%2?1:2,a%2?C.gold:WH)}
+  if(u.passives.fairy&&!zones.some(z=>z.id==='angel'&&z.by===u)){const a=T*2,fx=Math.round(x+Math.cos(a)*10),fy=Math.round(y-9+Math.sin(a*1.7)*3),f=Math.floor(T*10)%2;rect(fx-2,fy-1-f,2,2,'#c8fff0');rect(fx+2,fy-1-f,2,2,'#c8fff0');rect(fx,fy-1,2,4,'#4fc3a8');rect(fx,fy-1,2,1,C.gold)}
+}
+function drawHaven(z,over){ // a dome of light: allies inside are safer
+  const r=z.r,x=Math.round(z.x),y=Math.round(z.y);
+  if(!over){for(let a=0;a<48;a++)spot(x+Math.cos(a/48*6.283)*r,y+Math.sin(a/48*6.283)*r,a%4?1:2,a%4?'#41a6f6':'#c8fff0');for(let a=0;a<16;a++)spot(x+Math.cos(a/16*6.283+T*.4)*r*.6,y+Math.sin(a/16*6.283+T*.4)*r*.6,1,'#73eff7');return}
+  for(let i=0;i<8;i++){const p=(T*.6+i/8)%1,a=rnd2(i+3)*6.283,q=rnd2(i+20)*r*.9;spot(x+Math.cos(a)*q,y+Math.sin(a)*q-p*14,1,'#c8fff0')}
+}
 function drawBattle(){
   for(const z of zones)drawZone(z,false);
   for(const f of foes)if(!f.dead){const x=Math.round(f.x),y=Math.round(f.y),w=f.img.width,h=f.img.height,hw=w>>1,hh=h>>1;rect(x-hw+2,y+hh-1,w-4,2,map().shade);ctx.drawImage(f.img,x-hw,y-hh);
     if(f.weakT>0){rect(x+hw,y-hh,3,1,'#ff9d4d');rect(x+hw+1,y-hh-2,1,4,'#ff9d4d')} // defenses lowered: small arrow pointing down
+    if(f.poisonT>0)for(let i=0;i<3;i++){const p=(T*.7+i/3)%1;rect(x-5+i*4,Math.round(y+hh-4-p*10),2,2,i%2?'#a7f070':'#5fae3f')} // poisoned: bubbles
+    if(f.bomb){rect(x-2,y-2,5,5,C.ink);rect(x-1,y-1,3,3,Math.floor(T*(f.bomb.t<1?12:4))%2?'#ff5a5f':'#8a1c2b');rect(x+2,y-4,1,2,C.gold)}
     if(f.slowT>0){rect(x-hw+1,y+hh-2,3,2,'#c9f0ff');rect(x+hw-3,y+hh-2,3,2,'#c9f0ff')}} // slowed: ice at the feet
   for(const u of units)if(!u.dead){
+    if(u.leap||u.hop){drawLeap(u);continue}
     let ox=0,oy=0;
     if(u.moving)oy=Math.floor(T*8)%2?-1:0;                                       // walk bob
     if(u.anim>0&&u.face){const d=dist(u,u.face)||1;ox=Math.round((u.face.x-u.x)/d*2);oy+=Math.round((u.face.y-u.y)/d*2)} // attack lunge
     const x=Math.round(u.x),y=Math.round(u.y);rect(x-5,y+5,10,2,map().shade);
-    if(!(u.hit>0&&Math.floor(T*40)%2))drawHero(u.hero,x-7+ox,y-9+oy);          // blink when hit
+    drawAura(u,x,y,false);if(!(u.hit>0&&Math.floor(T*40)%2))drawHero(u.hero,x-7+ox,y-9+oy);          // blink when hit
     if(u.shield>0)for(let a=0;a<16;a++)rect(Math.round(u.x+Math.cos(a/8*Math.PI)*10),Math.round(u.y-2+Math.sin(a/8*Math.PI)*10),1,1,C.gold); // shield bubble
+    drawAura(u,x,y,true);
   }
   for(const u of units)if(!u.dead&&u.regenT>0)for(let i=0;i<3;i++){const p=(T*.8+i/3)%1;rect(Math.round(u.x)-6+i*6,Math.round(u.y+4-p*14),1,2,'#73eff7')} // regen: small sparks rising
   for(const z of zones)drawZone(z,true);
   for(const sh of shots){const x=Math.round(sh.x),y=Math.round(sh.y);
-    if(sh.kind==='arrow'){for(let i=0;i<4;i++)rect(Math.round(sh.x-sh.dx*i),Math.round(sh.y-sh.dy*i),1,1,i?'#c8793c':WH)}
+    if(sh.kind==='bullet'){for(let i=0;i<4;i++)rect(Math.round(sh.x-sh.dx*i),Math.round(sh.y-sh.dy*i),i?1:2,i?1:2,i?'#ff9d4d':WH)}
+    else if(sh.kind==='drill'){for(let i=0;i<8;i++){const q=Math.round(Math.sin(i*1.6+T*60)*2);rect(Math.round(sh.x-sh.dx*i-sh.dy*q),Math.round(sh.y-sh.dy*i+sh.dx*q),2,2,i<2?WH:i%2?STEEL:'#73eff7')}}
+    else if(sh.kind==='rune'){rect(x-2,y-2,4,4,'#2c7a5b');rect(x-1,y-1,2,2,'#c8fff0');rect(Math.round(x-sh.dx*4),Math.round(y-sh.dy*4),2,2,'#4fc3a8')}
+    else if(sh.kind==='arrow'){for(let i=0;i<4;i++)rect(Math.round(sh.x-sh.dx*i),Math.round(sh.y-sh.dy*i),1,1,i?'#c8793c':WH)}
     else if(sh.kind==='fire'){rect(x-3,y-3,6,6,'#b13e53');rect(x-2,y-2,4,4,'#ff9d4d');rect(x-1,y-1,2,2,C.gold)}
     else if(sh.kind==='light'){rect(x-1,y-2,2,4,C.gold);rect(x-2,y-1,4,2,C.gold);rect(x-1,y-1,2,2,WH)}
     else if(sh.kind==='focus'){for(let i=0;i<9;i++)rect(Math.round(sh.x-sh.dx*i),Math.round(sh.y-sh.dy*i),2,2,i<2?WH:sh.c)}
     else{rect(x-2,y-2,4,4,C.ink);rect(x-1,y-1,2,2,'#73eff7')}}
   for(const f of fx){const k=1-f.life/f.max;
     if(f.type==='pop')continue; // drawn last, over the other effects
+    if(HERO_FX[f.type]){HERO_FX[f.type](f,k);continue}
     if(f.type==='boom'){const r=Math.round(4+k*f.r);for(let a=0;a<12;a++)rect(Math.round(f.x+Math.cos(a/12*6.283)*r),Math.round(f.y+Math.sin(a/12*6.283)*r),f.c?2:1,f.c?2:1,f.c||'#73eff7')}
     else if(f.type==='heal'){for(const[a,b]of[[-7,0],[0,-6],[6,1]]){const x=Math.round(f.x)+a,y=Math.round(f.y-4-k*10)+b;rect(x-2,y,5,1,'#a7f070');rect(x,y-2,1,5,'#a7f070')}}
     else if(f.type==='beam'){const w=Math.max(1,Math.round(5*(1-k))),x=Math.round(f.x),y=Math.round(f.y)+4;rect(x-w-1,Math.max(BAR,y-60),w*2+2,Math.min(60,y-BAR),C.gold);rect(x-w,Math.max(BAR,y-60),w*2,Math.min(60,y-BAR),WH);rect(x-w-4,y-1,w*2+8,2,C.gold)}
@@ -851,12 +1165,12 @@ function frame(now=performance.now()){
 frame();
 const pos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}};
 const hitAt=p=>spots.findIndex(s=>inR(p,{x:s.x-GAP/2,y:s.y-GAP/2,w:SIZE+GAP,h:SIZE+GAP})); // no dead gaps between squares
-function info(){msg.textContent=sel<0?'Recruit heroes in the shop, arrange them on the squares, then press START.':(grid[sel].hero!=null?HEROES[grid[sel].hero].name+(ups[grid[sel].hero]?' +'+ups[grid[sel].hero]:''):'Empty square')+'. '+(grid[sel].hero!=null?'Drag to move, or to the camp to retire.':'The next one you buy goes here.')}
+function info(){msg.textContent=sel<0?'Recruit heroes in the shop, arrange them on the squares, then press START.':(grid[sel].hero!=null?HEROES[grid[sel].hero].name+' level '+level(grid[sel].hero):'Empty square')+'. '+(grid[sel].hero!=null?'Drag to move, or to the camp to retire.':'The next one you buy goes here.')}
 cv.addEventListener('pointerdown',e=>{
   if(elsewhere){resume();return}
   if(gift){gift=null;return}
   const p=pos(e),card=cardAt(p),peek=e.pointerType==='touch'&&card>=0&&card!==tip;tip=card;
-  if(peek){msg.textContent=HEROES[card].name+(owned[card]?(ups[card]<MAX_UPS?': tap again to upgrade for '+upPrice(card)+' copper.':' is fully upgraded.'):': tap again to recruit.');return} // no hover on touch: first tap shows stats
+  if(peek){msg.textContent=HEROES[card].name+(owned[card]?(ups[card]<MAX_UPS?': tap again for the next level, '+upPrice(card)+' copper.':' is at the top level.'):': tap again to recruit.');return} // no hover on touch: first tap shows stats
   if(uiClick(p))return;const k=hitAt(p);
   if(phase!=='idle'){if(isEmpty(k)){pick=k;say('The next one you buy goes here.')}else if(k>=0)msg.textContent='You can move heroes between rounds.';return}
   if(k<0){sel=-1;info();return}
@@ -894,8 +1208,9 @@ $('killW').onclick=()=>{if(fighting()){spawnQ=0;foes.forEach(f=>hurt(f,f.hp))}};
 $('spn').onclick=()=>{if(!fighting())return;const B=BOSSES[$('foe').value];regroup=false;waveT=0;if(B)spawnBoss(B);else spawnFoe($('foe').value)};
 $('team').onclick=()=>{if(!resting())return;HEROES.forEach((_,i)=>{if(!owned[i]){grid[dest()]={hero:i};owned[i]=true}});boughtAny=true;say('Every hero is on your team.')};
 $('delH').onclick=()=>{if(!resting())return;const q=grid[sel];if(!q||q.hero==null){say('Tap a hero first, then - Hero.');return}const n=HEROES[q.hero].name;clearSquare(q);say(n+' removed.')};
-$('up5').onclick=()=>{if(!resting())return;if(!owned.some(Boolean)){say('Recruit a hero first.');return}owned.forEach((o,i)=>{if(o)ups[i]=Math.min(MAX_UPS,ups[i]+5)});say('Every hero on your team got 5 free upgrades.')}; // free, for testing
-$('setL').onclick=()=>{if(!resting())return;if(!owned.some(Boolean)){say('Recruit a hero first.');return}const n=+$('lvl').value;owned.forEach((o,i)=>{if(o)ups[i]=n});say('Every hero on your team is now +'+n+'.')}; // free, for testing
+$('up5').onclick=()=>{if(!resting())return;if(!owned.some(Boolean)){say('Recruit a hero first.');return}owned.forEach((o,i)=>{if(o)ups[i]=Math.min(MAX_UPS,ups[i]+5)});say('Every hero on your team went up 5 levels.')}; // free, for testing
+for(const n of UNLOCK)$('lvl').add(new Option('Level '+n,n));
+$('setL').onclick=()=>{if(!resting())return;if(!owned.some(Boolean)){say('Recruit a hero first.');return}const n=+$('lvl').value;owned.forEach((o,i)=>{if(o)ups[i]=n-1});say('Every hero on your team is now level '+n+'.')}; // free, for testing
 $('adm').onclick=()=>{menuOpen(menu.hidden);fit()};
 load(readLocal());
 const cannotSave=()=>{if(blocked&&!online)say('This browser blocks saving here.')};
