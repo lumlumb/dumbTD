@@ -431,12 +431,45 @@ function nextWave(){regroup=false;wave++;waveT=0;
   queue=Object.entries(waveFoes(wave)).flatMap(([kind,n])=>Array(n).fill(kind));spawnQ=queue.length; // spawnQ: how many are still to come
   for(let i=queue.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[queue[i],queue[j]]=[queue[j],queue[i]]} // random order
   spawnT=.6;banner={t:'WAVE '+wave,life:1.1};
-  const B=BOSSES[round];if(B&&wave===WAVES_PER_ROUND){spawnBoss(B);spawnT=2.5;banner={t:B.tag,life:1.6,boss:true}}}
+  const B=BOSSES[round];if(B&&wave===WAVES_PER_ROUND){spawnBoss(B);spawnT=2.5;banner={t:B.tag,life:1.6,boss:true,low:true}}}
 function spawnBoss(B){const st=foeStats(),hp=st.hp*B.hp;foes.push({hp,maxhp:hp,dmg:st.dmg*B.dmg,cd:B.cd||1.3,range:B.range,spd:B.spd,r:B.r,x:W/2,y:BAR-12,cdT:1,hit:0,dead:false,img:B.img,boss:B.name,down:B.down,drop:B.drop})}
 function spawnFoe(kind){const st=foeStats(),{imgs,...K}=FOES[kind];
   Object.assign(st,K,{hp:Math.round(st.hp*K.hp),dmg:Math.round(st.dmg*K.dmg)});
   foes.push({r:4,...st,maxhp:st.hp,x:16+Math.random()*(W-32),y:BAR-6,cdT:Math.random()*.5,hit:0,dead:false,img:imgs[Math.floor(Math.random()*imgs.length)]})}
-function hurt(t,d,crit){if(t.dead||(noDamage&&!t.img))return;if(crit)fx.push({type:'crit',x:t.x,y:t.y,life:.5,max:.5});if(t.weakT>0)d*=t.weak;if(t.shield>0){const a=Math.min(t.shield,d);t.shield-=a;d-=a}t.hp-=d;t.hit=.12;if(t.hp<=0){t.hp=0;t.dead=true;if(t.img)drop(t)}}
+function hurt(t,d,crit){if(t.dead||(noDamage&&!t.img))return;if(crit)popup('CRIT',C.gold,t.x,t.y-12,{life:.4,by:t});if(t.weakT>0)d*=t.weak;if(t.shield>0){const a=Math.min(t.shield,d);t.shield-=a;d-=a}t.hp-=d;t.hit=.12;if(t.hp<=0){t.hp=0;t.dead=true;if(t.img)drop(t)}}
+// ---- pop-up words: ability names, coins and CRIT ----
+// Each one takes the free place nearest to where it belongs, so they never overlap. They all rise at the same speed, which keeps them apart.
+const RISE=7,POP_H=7;
+const popW=f=>tw(f.t)+(f.v?6:0)+2,apart=(a,b)=>a.x+popW(a)<b.x||b.x+popW(b)<a.x||a.y+POP_H<b.y||b.y+POP_H<a.y;
+const popY=f=>f.y0-RISE*(f.max-f.life);
+// name: an ability name, which matters more than CRIT and takes its place. by: whoever it belongs to; a new one replaces their old one, but a name stays up for at least .7 seconds
+function popup(t,c,x,y,{life,by=null,name=false,v=0}){
+  const p={type:'pop',t,c,v,life,max:life,by,name,x:0,y:0,y0:0},w=popW(p),top=BAR+2+Math.ceil(RISE*life);
+  const fresh=f=>f.type==='pop'&&f.by===by&&f.name&&f.max-f.life<.7;
+  if(name&&fx.some(f=>fresh(f)&&f.t===t))return; // cast again so soon: the name is still up
+  if(by)fx=fx.filter(f=>f.type!=='pop'||f.by!==by||f.name!==name||fresh(f));
+  const busy=fx.filter(f=>f.type==='pop'&&!(name&&!f.name&&!f.v)).map(f=>({...f,y:popY(f)})),alive=[...units,...foes].filter(o=>!o.dead);
+  let best=null,least=Infinity;const far=name?90:30;
+  for(let dy=-far;dy<=far;dy+=2)for(let dx=-far;dx<=far;dx+=6){
+    let cost=Math.abs(dx)+Math.abs(dy)*(dy>0?1.3:1);if(cost>=least)continue;
+    const q={...p,x:Math.round(Math.max(2,Math.min(W-2-w,x-w/2+dx))),y:Math.round(Math.max(top,y+dy))};
+    if(!busy.every(b=>apart(q,b)))continue;
+    for(const o of alive)if(q.x<o.x+7&&q.x+w>o.x-7&&q.y<o.y+5&&q.y+POP_H>o.y-16)cost+=o.img?8:30; // rather not in front of anyone
+    if(cost<least){least=cost;best=q}
+  }
+  if(!best)return; // too crowded
+  best.y0=best.y;if(name)fx=fx.filter(f=>f.type!=='pop'||f.name||f.v||apart(best,{...f,y:popY(f)}));
+  fx.push(best);
+}
+function coinPopup(v,x,y){ // coins dropped close together at about the same time are added up in one pop-up
+  const f=fx.find(f=>f.type==='pop'&&f.v&&f.max-f.life<.35&&Math.hypot(f.x+popW(f)/2-x,popY(f)-y)<28);
+  if(f){fx=fx.filter(o=>o!==f);v+=f.v;x=f.x+popW(f)/2;y=popY(f)}
+  popup('+'+v,TIERS[0].h,x,y,{life:1,v});
+}
+function drawPops(){
+  for(const f of fx)if(f.type==='pop'){const y=Math.round(popY(f));ctx.globalAlpha=.7;rect(f.x,y,popW(f),POP_H,C.ink);ctx.globalAlpha=1; // dark backing: readable on any ground
+    if(f.v)coin(0,f.x+1,y+1);text(f.t,f.x+(f.v?7:1),y+1,f.c)}
+}
 const reaches=(u,f,range)=>dist(u,f)<=range+(f.r||4)-4;
 // Casts u's next ability at t. An ability that is not worth using right now is skipped; one that u can't afford yet is saved up for.
 // Returns true if something was cast.
@@ -446,7 +479,7 @@ function cast(u,t,liveU,liveF){
     if(u.mp<S.cost)return false;
     const crit=!!S.mult&&Math.random()<u.crit;
     if(!CAST[S.id](u,t,S,u.dmg*(S.mult||0)*(crit?CRIT_MULT:1),crit,liveU.filter(a=>!a.dead),liveF.filter(f=>!f.dead)))continue;
-    u.next=(i+1)%u.spells.length;u.mp-=S.cost;fx.push({type:'spell',x:u.x,y:u.y,t:S.name,c:S.c,life:.8,max:.8});return true;
+    u.next=(i+1)%u.spells.length;u.mp-=S.cost;popup(S.name,S.c,u.x,u.y-21,{life:1,by:u,name:true});return true;
   }
   return false;
 }
@@ -466,7 +499,7 @@ function tend(u,liveU,dt){
 }
 const isFull=u=>u.mp>=u.maxmp,ring=(o,r,c)=>fx.push({type:'boom',x:o.x,y:o.y,r,c,life:.35,max:.35});
 // area on the ground; with `on` it follows that hero
-function addZone(S,at,dmg,crit,on=null){zones.push({id:S.id,x:at.x,y:at.y,r:S.r,life:S.life,every:S.every,tick:0,slow:S.slow||0,dmg,on});if(crit)fx.push({type:'crit',x:at.x,y:at.y,life:.5,max:.5});return true}
+function addZone(S,at,dmg,crit,on=null){zones.push({id:S.id,x:at.x,y:at.y,r:S.r,life:S.life,every:S.every,tick:0,slow:S.slow||0,dmg,on});if(crit)popup('CRIT',C.gold,at.x,at.y-12,{life:.4,by:at});return true}
 // One function per ability id: does it and returns true, or returns false when it is not worth casting now. us and fs are the living heroes and enemies.
 // Group attacks wait for two or more enemies unless the mana is full.
 const CAST={
@@ -516,7 +549,7 @@ function updateZones(dt){
     for(z.tick-=dt;z.tick<=0&&z.life>1e-6;z.tick+=z.every,z.life-=z.every)over.forEach(f=>hurt(f,z.dmg));
     return z.life>1e-6||z.tick>0});
 }
-function drop(f){const v=f.drop?f.drop*dropValue():dropValue();if(f.boss)banner={t:(f.down||f.boss.split(' ').pop())+' DOWN',life:1.2,win:true};copper+=v;fx.push({type:'coin',x:f.x,y:f.y,v,life:.9,max:.9})}
+function drop(f){const v=f.drop?f.drop*dropValue():dropValue();if(f.boss)banner={t:(f.down||f.boss.split(' ').pop())+' DOWN',life:1.2,win:true,low:true};copper+=v;coinPopup(v,f.x,f.y-8)}
 function sep(list){for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const a=list[i],b=list[j],d=dist(a,b);
   const m=(a.r||4)+(b.r||4);if(d<m&&d>0){const push=(m-d)/2,nx=(a.x-b.x)/d,ny=(a.y-b.y)/d;a.x+=nx*push;a.y+=ny*push;b.x-=nx*push;b.y-=ny*push}else if(d===0){a.x+=.5}}}
 function endRound(win){
@@ -536,7 +569,7 @@ function update(dt){
   fastFwd=phase==='battle'&&!regroup&&!units.some(u=>!u.dead);if(fastFwd)dt*=Math.max(1,FAST/speed);
   if(phase!=='battle'||regroup)dt=real; // only the fighting is sped up: walking home is already FAST, and the pause between rounds leaves time to move squares
   T+=dt;if(banner&&(banner.life-=real)<=0)banner=null;
-  fx=fx.filter(f=>(f.life-=dt)>0);
+  fx=fx.filter(f=>(f.life-=f.type==='pop'?real:dt)>0); // words stay up equally long at any game speed
   if(phase==='battle')for(const u of units)if(!u.dead){u.mp=Math.min(u.maxmp,u.mp+MP_REGEN*dt);if(u.shield>0&&(u.shieldT-=dt)<=0)u.shield=0}
   if(phase==='battle'&&regroup){
     let all=true;for(const u of units)if(!u.dead){u.anim=0;u.hit=0;u.face=null;const h=home(u.k);if(!moveTo(u,h.x,h.y,dt,FAST))all=false}
@@ -624,10 +657,8 @@ function drawBattle(){
     else if(sh.kind==='light'){rect(x-1,y-2,2,4,C.gold);rect(x-2,y-1,4,2,C.gold);rect(x-1,y-1,2,2,WH)}
     else{rect(x-2,y-2,4,4,C.ink);rect(x-1,y-1,2,2,'#73eff7')}}
   for(const f of fx){const k=1-f.life/f.max;
-    if(f.type==='coin'){const y=Math.round(f.y-8-k*12);coin(0,Math.round(f.x)-6,y);text('+'+f.v,Math.round(f.x),y,TIERS[0].h)}
-    else if(f.type==='crit')text('CRIT',Math.round(f.x)-7,Math.round(f.y-12-k*6),C.gold);
-    else if(f.type==='boom'){const r=Math.round(4+k*f.r);for(let a=0;a<12;a++)rect(Math.round(f.x+Math.cos(a/12*6.283)*r),Math.round(f.y+Math.sin(a/12*6.283)*r),f.c?2:1,f.c?2:1,f.c||'#73eff7')}
-    else if(f.type==='spell')text(f.t,Math.round(Math.max(2,Math.min(W-2-tw(f.t),f.x-tw(f.t)/2))),Math.round(f.y-21-k*6),f.c);
+    if(f.type==='pop')continue; // drawn last, over the other effects
+    if(f.type==='boom'){const r=Math.round(4+k*f.r);for(let a=0;a<12;a++)rect(Math.round(f.x+Math.cos(a/12*6.283)*r),Math.round(f.y+Math.sin(a/12*6.283)*r),f.c?2:1,f.c?2:1,f.c||'#73eff7')}
     else if(f.type==='heal'){for(const[a,b]of[[-7,0],[0,-6],[6,1]]){const x=Math.round(f.x)+a,y=Math.round(f.y-4-k*10)+b;rect(x-2,y,5,1,'#a7f070');rect(x,y-2,1,5,'#a7f070')}}
     else if(f.type==='bolt'){for(let i=1;i<f.pts.length;i++){const a=f.pts[i-1],b=f.pts[i],m=Math.max(2,Math.ceil(dist(a,b)/5)),flick=Math.floor(k*5);let px=a.x,py=a.y;
       for(let j=1;j<=m;j++){const w=j<m?(rnd2(i*31+j+flick*7)-.5)*9:0,qx=a.x+(b.x-a.x)*j/m+w,qy=a.y+(b.y-a.y)*j/m+w,l=Math.ceil(Math.hypot(qx-px,qy-py));for(let e=0;e<=l;e++)rect(Math.round(px+(qx-px)*e/(l||1)),Math.round(py+(qy-py)*e/(l||1)),e%2?1:2,1,e%3?f.c:WH);px=qx;py=qy}}}
@@ -636,7 +667,7 @@ function drawBattle(){
     else if(f.type==='slash'){for(let i=0;i<=14*Math.min(1,k*2);i++){const a=f.a-1.4+i*.2;for(const q of[f.r-2,f.r])rect(Math.round(f.x+Math.cos(a)*q),Math.round(f.y+Math.sin(a)*q),2,2,WH)}}
     else if(f.type==='slam'){const r=Math.round(3+k*9);for(const[a,b]of[[1,1],[1,-1],[-1,1],[-1,-1]])for(let i=0;i<3;i++)rect(Math.round(f.x)+a*(r-i),Math.round(f.y)+b*(r-i),2,2,'#e5484d')}
     else rect(Math.round(f.x)-2,f.y,4,2,'#e5484d')}
-  drawBars();
+  drawPops();drawBars();
 }
 function drawHud(){
   rect(0,0,W,BAR,'#000');
@@ -646,6 +677,10 @@ function drawHud(){
   if(boss){const bw=96,bx=(W-bw)>>1;text(boss.boss,(W-tw(boss.boss))>>1,12,'#e5484d');rect(bx,19,bw,5,C.slate);rect(bx+1,20,Math.max(1,Math.round((bw-2)*boss.hp/boss.maxhp)),3,'#e5484d')}
   // the space under the round text is kept empty on purpose (the village health bar was there); village health still counts, it is just not shown
   if(phase==='battle'){const t='WAVE '+wave+'/'+WAVES_PER_ROUND;text(t,(W-tw(t))>>1,4,C.mist);if(fastFwd&&Math.floor(T*3)%2)text('X'+Math.max(FAST,speed),((W+tw(t))>>1)+4,4,C.gold)}
+}
+// The buttons above the squares and the banner are drawn before the fighters, so nobody is ever hidden behind them
+function drawLabels(){
+  drawSlotPrice();
   if(paused||speed!==SPEED){const t=paused?'PAUSED':'SPEED X'+speed;text(t,W-tw(t)-6,ZT-24,C.gold)}
   const b=STB,on=phase==='idle';
   rr(b.x,b.y,b.w,b.h,C.ink);rr(b.x+1,b.y+1,b.w-2,b.h-2,on?'#38b764':C.slate);rr(b.x+2,b.y+2,b.w-4,b.h-4,C.night);
@@ -653,7 +688,10 @@ function drawHud(){
   const a=AUB,t=auto?'AUTO ON':'AUTO OFF';
   rr(a.x,a.y,a.w,a.h,C.ink);rr(a.x+1,a.y+1,a.w-2,a.h-2,auto?C.gold:C.stone);rr(a.x+2,a.y+2,a.w-4,a.h-4,C.night);
   text(t,a.x+((a.w-tw(t))>>1),a.y+3,auto?C.gold:C.mist);
-  if(banner){const z=2,t=banner.t,w=tw(t)*z,x=(W-w)>>1,y=140;rr(x-6,y-6,w+12,10*z+2,C.ink);rr(x-5,y-5,w+10,10*z,C.night);
+}
+function drawBanner(){
+  if(banner){const z=2,t=banner.t,w=tw(t)*z,x=(W-w)>>1,y=banner.low?270:146; // the emptiest places: 146 is between the two sides as a wave starts, low is behind the team once it has reached a boss
+    rr(x-6,y-6,w+12,10*z+2,C.ink);rr(x-5,y-5,w+10,10*z,C.night);
     text(t,x,y,banner.win===false||banner.boss?'#e5484d':banner.win?'#a7f070':C.gold,z)}
 }
 // ---- saving ----
@@ -745,7 +783,7 @@ let last=performance.now();
 function frame(now=performance.now()){
   const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;clockIn();if(!paused&&!elsewhere)for(let i=0;i<speed;i++)update(dt);
   ctx.drawImage(bg,0,0);
-  spots.forEach((_,k)=>drawSpot(k));drawMark();drawBattle();drawShop();drawHud();drawSlotPrice();drawMoney();drawShopButton();drawTip();drawTown();drawGift();drawElsewhere();
+  spots.forEach((_,k)=>drawSpot(k));drawMark();drawLabels();drawBanner();drawBattle();drawShop();drawHud();drawMoney();drawShopButton();drawTip();drawTown();drawGift();drawElsewhere();
   if(drag&&drag.moved){const sl=grid[drag.from],to=spots[hover];drawSquare(to?to.x:Math.round(drag.x-SIZE/2),to?to.y-1:Math.round(drag.y-SIZE/2),C.gold,true,sl&&sl.hero)}
   requestAnimationFrame(frame);
 }
