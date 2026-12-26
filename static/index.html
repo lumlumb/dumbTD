@@ -109,7 +109,7 @@ const HEROES=[
     O(2,11,2,2,'#2a2f45');O(6,11,2,2,'#2a2f45')}}
 ];
 function drawHero(i,x,y){const P=(dx,dy,w,h,c)=>rect(x+dx,y+dy,w,h,c),O=(dx,dy,w,h,c)=>{P(dx-1,dy-1,w+2,h+2,C.ink);P(dx,dy,w,h,c)};HEROES[i].draw(P,O)}
-function drawLock(cx,cy){const k='#3e4668';rect(cx-3,cy,6,4,k);rect(cx-2,cy-3,4,1,k);rect(cx-2,cy-2,1,2,k);rect(cx+1,cy-2,1,2,k)}
+function drawLock(cx,cy,k='#3e4668'){rect(cx-3,cy,6,4,k);rect(cx-2,cy-3,4,1,k);rect(cx-2,cy-2,1,2,k);rect(cx+1,cy-2,1,2,k)}
 // 13x13 pixel goblin. k=outline g=skin y=eyes (ringed in black) b=tunic
 const GOB=['.............','....kkkkk....','...kgggggk...','.k.kkkgkkk.k.','kgkkykgkykkgk','.kgkkkgkkkgk.','..kkggkggkk..','...kgggggk...','...kkkkkkk...','..kkbbbbbkk..','..kgbbbbbgk..','...kbbbbbk...','...kk...kk...'];
 const OGRE_MAP=['......k.kkk.k......', '.....kgkgggkgk.....', '......kgygygk......', '......kkgggkk......', '.....kkkkkkkkk.....', '....kooooooooook...', '....kokkooookkok...', '....kooooooooook...', '....kowkwwwkwook...', '..kkkookkkkkkookkk.', '.kooookooooooooook.', 'koookkooooooooookok', 'kook.koooooooook.kk', 'kok..kbbbbbbbbbk.kw', 'kok..kbbbbbbbbbk.kw', 'kook.kkbbbbbbbkk.kw', '.kk..koook.kooook.k', '.....koook.koook...', '.....kkkkk.kkkkk...'];
@@ -126,7 +126,7 @@ function drawSquare(x,y,edge,on,hero,out){
 }
 function drawSpot(k){
   const{x,y}=spots[k],s=SIZE,sl=grid[k],dragging=drag&&drag.moved,lifted=dragging&&drag.from===k,target=dragging&&k===hover&&k!==drag.from;
-  if(!sl||lifted){if(target){rr(x,y,s,s,C.mist);rr(x+1,y+1,s-2,s-2,C.night)}else{rr(x-1,y-1,s+2,s+2,'#191c30');rr(x,y,s,s,'#252a44');rr(x+1,y+1,s-2,s-2,'#22273f')}if(!sl&&!dragging&&k===nextFree())drawLock(x+s/2,y+s/2);return}
+  if(!sl||lifted){if(target){rr(x,y,s,s,C.mist);rr(x+1,y+1,s-2,s-2,C.night)}else{rr(x-1,y-1,s+2,s+2,'#191c30');rr(x,y,s,s,'#252a44');rr(x+1,y+1,s-2,s-2,'#22273f')}if(!sl&&!dragging&&k===nextFree()){const n=String(slotPrice()),ok=copper>=slotPrice()&&phase==='idle';drawLock(x+s/2,y+6,ok?C.gold:C.stone);text(n,x+((s-tw(n)+1)>>1),y+11,ok?C.gold:C.stone)}return}
   const o=isOut(k);drawSquare(x,y,o?'#2c3352':k===sel?C.gold:(target||(!drag&&k===hover))?C.mist:'#3f4870',k===sel&&!o,sl.hero,o);
 }
 const FONT={A:'010101111101101',B:'110101110101110',C:'011100100100011',D:'110101101101110',E:'111100110100111',F:'111100110100100',G:'011100101101011',H:'101101111101101',I:'111010010010111',J:'001001001101010',K:'101101110101101',L:'100100100100111',M:'101111111101101',N:'110101101101101',O:'010101101101010',P:'110101110100100',Q:'010101101111011',R:'110101110101101',S:'011100010001110',T:'111010010010010',U:'101101101101111',V:'101101101101010',W:'101101101111101',X:'101101010101101',Y:'101101010010010',Z:'111001010100111','0':'111101101101111','1':'010110010010111','2':'110001010100111','3':'110001010001110','4':'101101111001001','5':'111100110001110','6':'011100111101111','7':'111001010100100','8':'111101111101111','9':'111101111001110','?':'111001010000010','/':'001001010100100','+':'000010111010000'};
@@ -144,6 +144,11 @@ function drawMoney(){
   rows.forEach((t,j)=>{const s=String(parts[t]),y=7+j*7;coin(t,bx+2,y);text(s,W-6-tw(s),y,TIERS[t].h)});
 }
 const HERO_STEP=25,price=i=>HERO_STEP*owned.filter(Boolean).length; // 1st hero free, then 25, 50, 75... in any order
+const SLOT_STEP=25,slotPrice=()=>SLOT_STEP*(count()-START+1); // extra squares: 25, 50, 75...
+function buySlot(k){
+  const c=slotPrice();if(copper<c){say('A new square costs '+c+' copper.');return}
+  copper-=c;grid[k]={hero:null};sel=-1;ui();say('New square unlocked for '+c+' copper.'+(count()<MAX?' The next one costs '+slotPrice()+'.':''));
+}
 const ZT=Math.min(...spots.map(c=>c.y))-8;
 const SB={x:8,y:ZT-15,w:27,h:11};
 const CW=32,CH=33,CG=3,PAD=5,HEAD=11;
@@ -168,7 +173,7 @@ function buyHero(i){
   if(owned[i]){msg.textContent=h.name+' is already on your team.';return}
   if(copper<c){msg.textContent='Not enough copper for the '+h.name+'.';return}
   const k=ranked.find(k=>grid[k]&&grid[k].hero==null);
-  if(k===undefined){msg.textContent='No empty square. Unlock one or free one up.';return}
+  if(k===undefined){msg.textContent='No empty square. Tap the lock to buy one.';return}
   copper-=c;owned[i]=true;boughtAny=true;grid[k].hero=i;sel=k;info();ui();
   if(first)msg.textContent=h.name+' recruited. From now on heroes cost copper.';
 }
@@ -332,13 +337,14 @@ function info(){msg.textContent=sel<0?'Recruit heroes in the shop, arrange their
 cv.addEventListener('pointerdown',e=>{
   const p=pos(e);if(uiClick(p))return;const k=hitAt(p);
   if(phase!=='idle'){if(k>=0&&grid[k])msg.textContent='Squares are locked during a round.';return}
+  if(k>=0&&k===nextFree()){buySlot(k);return}
   if(k<0||!grid[k]){sel=-1;info();return}
   sel=k;info();drag={from:k,x:p.x,y:p.y,sx:p.x,sy:p.y,moved:false};cv.setPointerCapture(e.pointerId);
 });
 cv.addEventListener('pointermove',e=>{
   const p=pos(e);hover=hitAt(p);
   if(drag){drag.x=p.x;drag.y=p.y;if(!drag.moved&&Math.hypot(p.x-drag.sx,p.y-drag.sy)>3)drag.moved=true}
-  cv.style.cursor=uiAt(p)?'pointer':drag&&drag.moved?'grabbing':grid[hover]?'grab':'default';
+  cv.style.cursor=uiAt(p)||(!drag&&phase==='idle'&&hover>=0&&hover===nextFree())?'pointer':drag&&drag.moved?'grabbing':grid[hover]?'grab':'default';
 });
 cv.addEventListener('pointerup',e=>{
   if(!drag)return;const d=drag;drag=null;
