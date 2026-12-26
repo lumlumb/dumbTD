@@ -443,8 +443,9 @@ const CAMP={x:0,y:H-VILL+7,w:W,h:VILL-7}; // starts a little below its edge, so 
 // outwards, leaving every other place open for as long as there is room. A resting hero keeps its place (q.seat) until the player moves it.
 const SEATS=[0,2,4,1,3].flatMap(i=>[[26,10],[16.5,27]].flatMap(([x,up])=>[1,-1].map(d=>({x:Math.round(FIRE.x+d*(x+i*19)),y:H-up}))));
 const seatFree=s=>!bench.some(q=>q.seat===s);
-const seatOf=q=>q.seat??=Math.max(0,SEATS.findIndex((_,s)=>seatFree(s)));
-const benchSpot=n=>SEATS[seatOf(bench[n])];
+const nextSeat=()=>Math.max(0,SEATS.findIndex((_,s)=>seatFree(s)));
+const seatOf=q=>q.seat??=nextSeat();
+const benchSpot=n=>SEATS[bench[n]?seatOf(bench[n]):nextSeat()]; // past the last one: where the next hero to rest will stand
 const nearSeat=(p,q)=>{let b=-1,d=1e9;SEATS.forEach((o,s)=>{const x=dist(o,p);if(x<d&&(seatFree(s)||q.seat===s)){d=x;b=s}});return b}; // the free place nearest to p for q; its own counts as free
 const benchAt=p=>{ // place of the resting hero under p, or -1
   let k=-1,d=13;bench.forEach((_,n)=>{const q=dist(benchSpot(n),p);if(q<d){d=q;k=MAX+n}});return k};
