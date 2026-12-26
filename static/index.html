@@ -574,7 +574,7 @@ const MP_REGEN=2,UNLOCK=[1,20,30,40,50,60],PASSIVE=C.gold,SPELLS=[
    {id:'haven',name:'SAFE HAVEN',cost:25,mult:.3,r:36,life:8,below:.85,c:'#73eff7',info:'ALLIES INSIDE HEAL AND ARE HURT LESS'}, // mult: healed every second
    {id:'angel',name:'ANGEL',cost:40,cool:26,mult:1.2,time:12,c:'#c8fff0',info:'HEALS AND SHIELDS EVERYONE FOR 12S'},
    {id:'weakspot',name:'WEAK SPOT',passive:true,c:PASSIVE,info:'POISONED ENEMIES TAKE +15%'}],
-  [{id:'dash',name:'DASHING STRIKE',cost:10,wait:6,mult:3,from:85,c:'#73eff7',info:'RUSHES TO AN ENEMY AND HITS IT'},     // from: how far away it can start
+  [{id:'palm',name:'PALM STRIKE',cost:10,wait:6,mult:3,c:'#73eff7',info:'ONE STRONG HIT AT CLOSE RANGE'},
    {id:'flurry',name:'FLURRY OF BLOWS',cost:12,wait:8,mult:.9,hits:5,c:'#ffcd75',info:'FIVE QUICK PUNCHES ON ONE ENEMY'},   // mult: each punch
    {id:'fifth',name:'PERFECT FORM',passive:true,c:PASSIVE,info:'EVERY FIFTH HIT ALWAYS CRITS'},
    {id:'mantra',name:'MANTRA',cost:15,wait:10,mult:2.4,r:30,c:'#fff3c4',info:'A SHOCKWAVE HITS EVERYONE AROUND'},
@@ -792,8 +792,6 @@ function cast(u,t,liveU,liveF){
   }
   return false;
 }
-// An ability with `from` also starts out of reach: the hero rushes in instead of walking there.
-function dashIn(u,t,liveU,liveF){const S=u.spells.find(S=>S.from);if(!S||u.cdT>0||u.ready[S.id]>T||u.mp<S.cost||dist(u,t)>S.from)return false;const all=u.spells;u.spells=[S];const did=cast(u,t,liveU,liveF);u.spells=all;if(did)u.cdT=u.cd;return did}
 const crowd=(t,fs)=>!!t.boss||fs.length>=3; // enough of a fight for a big ability
 // A leap: up, over and down on t, where land(point) happens; then back to where it started. Nothing can hit a hero in the air.
 function leap(u,t,S,land){
@@ -888,9 +886,8 @@ const CAST={
   dive(u,t,S,dmg,crit,us,fs){
     return(isFull(u)||!!t.boss||fs.filter(f=>reaches(t,f,S.r)).length>=2)&&leap(u,t,S,p=>{blast(u,p,S.r,dmg,crit,t);nova(p,S.r,FIRE_PAL,.35)})},
   // ---- monk ----
-  dash(u,t,S,dmg,crit){
-    const d=dist(u,t)||1,q=Math.max(0,d-9)/d,a={x:u.x,y:u.y};u.x+=(t.x-u.x)*q;u.y+=(t.y-u.y)*q;
-    fx.push({type:'dash',hero:u.hero,...a,to:{x:u.x,y:u.y},life:.5,max:.5},{type:'punch',x:t.x,y:t.y,big:true,life:.3,max:.3});hurt(t,dmg,crit,u);return true},
+  palm(u,t,S,dmg,crit){
+    const d=dist(u,t)||1;hurt(t,dmg,crit,u);fx.push({type:'palm',x:t.x,y:t.y,dx:(t.x-u.x)/d,dy:(t.y-u.y)/d,life:.55,max:.55});return true},
   flurry(u,t,S,dmg,crit){ // every punch counts as a hit and can crit on its own
     if(crit)dmg/=CRIT_MULT;
     for(let n=0;n<S.hits;n++)soon(n*.12,()=>{if(u.dead||t.dead)return;const c=countHit(u)||Math.random()<critOf(u);u.anim=.1;u.face=t;hurt(t,dmg*(c?CRIT_MULT:1),c,u);fx.push({type:'punch',x:t.x+(rnd2(n+T)-.5)*12,y:t.y+(rnd2(n*3+T)-.5)*12,big:c,life:.25,max:.25})});return true},
@@ -1040,7 +1037,7 @@ function update(dt){
       const t=u.passives.shadowstep?stalk(u,liveF):nearest(u,liveF);if(!t){u.moving=false;continue}
       if(dist(u,t)<=u.range+(t.r||4)-4){u.moving=false;u.face=t;
         if(u.cdT<=0){u.cdT=u.cd;u.anim=.16;if(cast(u,t,liveU,liveF))continue;attack(u,t)}}
-      else if(!dashIn(u,t,liveU,liveF))moveTo(u,t.x,t.y,dt);
+      else moveTo(u,t.x,t.y,dt);
       u.x=Math.max(5,Math.min(W-5,u.x));u.y=Math.max(BAR+15,u.y);
     }
     for(const f of liveF){
@@ -1099,6 +1096,7 @@ const dots=(p,m)=>sprite({k:C.ink,...p},m);
 const ROBOT_IMG=dots({b:'#c79a6b',d:'#8d5a3b',s:STEEL,g:C.gold,e:'#73eff7',w:WH},['......kgk......','......kkk......','....kkkkkkk....','...kbbbbbbbk...','...kbekbekbk...','...kbbbbbbbk...','.kkkkkkkkkkkkk.','kssskbbbbbksssk','kssskbgggbkssk.','kwsk.bgegb.kswk','kssk.bgggb.kssk','kssk.kdddk.kssk','kkkk.kdddk.kkkk','....kkkkkkk....','...kssk.kssk...','...kssk.kssk...','..ksssk.ksssk..','..kkkkk.kkkkk..']);
 const ANGEL_IMG=[['..k..............k..','.kwk............kwk.','.kwwk...kkkk...kwwk.','kwwwwk.kyyyyk.kwwwwk','kwwwwwkykffkykwwwwwk','.kwwwwwkfffk.wwwwwk.','..kwwwwkkkkkkwwwwk..','...kkwkgggggkkwkk...','.....kkgwwggkk......','......kgwwggk.......','.....kgggwgggk......','.....kggggggggk.....','......kkgggkkk......','........kkk.........'],
   ['....................','....................','.kkk....kkkk....kkk.','kwwwkk.kyyyyk.kkwwwk','kwwwwwkykffkykwwwwwk','.kwwwwwkfffk.wwwwwk.','.kwwwwwkkkkkkwwwwwk.','..kwwwkgggggkkwwwk..','..kwkkkgwwggkkkwk...','...k..kgwwggk..k....','.....kgggwgggk......','.....kggggggggk.....','......kkgggkkk......','........kkk.........']].map(m=>dots({w:'#eafff8',y:C.gold,f:SK,g:'#4fc3a8'},m));
+const PALM_IMG=dots({w:WH,b:'#73eff7'},['....kkkk....','..kkwkwkkk..','..kwkwkwkwk.','..kwkwkwkwk.','..kwkwkwkwk.','kkkwwwwwwwk.','kwkwwwwwwwk.','kwwwwwbbwwk.','.kwwwbbbbwk.','..kwwwbbwwk.','...kwwwwwk..','....kbbbk...','....kkkkk...']);
 const LONG_IMG=dots({g:C.gold,o:'#ff9d4d',r:'#b13e53',w:WH,e:'#ff5a5f'},['.kk..........kk.','kwwk........kwwk','.kwwk.kkkk.kwwk.','..kwkkggggkkwk..','.kkkggggggggkkk.','kookggggggggkook','kokgkkggggkkgkok','.kkgkekggkekgkk.','..kggggggggggk..','..kogggoogggok..','...kogggggggk...','...kokggggkok...','....kwkwwkwk....','....krrrrrrk....','.....kkkkkk.....']);
 const SHADOW_IMG=(()=>{ // the Dark Knight as a silhouette: ink and violet, with a wine red glow in her long hair and burning eyes
   const c=document.createElement('canvas');c.width=c.height=18;const g=c.getContext('2d'),P=(x,y,w,h,k)=>{g.fillStyle=k===HAIR||k===SHINE?(k===SHINE?'#7a1f4e':'#3d1238'):k==='#ff5a5f'?k:k===C.ink?'#0b0716':k==='#c2c3c7'?'#8d5fd6':k==='#8a8f9e'?'#5b2a8c':'#2a1747';g.fillRect(x+2,y+2,w,h)};
@@ -1135,9 +1133,10 @@ const HERO_FX={
   thrust(f,k){const n=f.len*Math.min(1,k*4);for(let i=8;i<n;i+=2){const w=i>n-10?Math.round((n-i)/3):1;for(let q=-w;q<=w;q++)spot(f.x+f.dx*i-f.dy*q,f.y+f.dy*i+f.dx*q,2,k>.6?STEEL:Math.abs(q)<2?WH:'#73eff7')}},
   cone(f,k){for(let i=0;i<26;i++){const a=f.a+(rnd2(i+3)-.5)*1.4,q=f.r*Math.min(1,k*2)*(.35+rnd2(i+60)*.65);spot(f.x+Math.cos(a)*q,f.y+Math.sin(a)*q,k<.5?3:2,GUN[i%3])}},
   punch(f,k){const r=(f.big?10:6)*Math.min(1,k*2+.3);for(let i=0;i<8;i++){const a=i/8*6.283;for(let q=r*.4;q<=(i%2?r*.7:r);q+=2)spot(f.x+Math.cos(a)*q,f.y+Math.sin(a)*q,2,q<r*.5?WH:f.big?'#ff9d4d':C.gold)}},
-  dash(f,k){ // copies of the hero left along the way
-    for(let i=0;i<5;i++){const q=i/5,a=(1-k)*(.25+q*.5);if(q<k-.4)continue;ctx.globalAlpha=a;drawHero(f.hero,Math.round(f.x+(f.to.x-f.x)*q)-7,Math.round(f.y+(f.to.y-f.y)*q)-9)}ctx.globalAlpha=1;
-    const d=dist(f,f.to);for(let i=0;i<d;i+=3)if(i/d>k)spot(f.x+(f.to.x-f.x)*i/d,f.y+(f.to.y-f.y)*i/d+4,2,i%2?'#73eff7':WH)},
+  palm(f,k){ // a hand of light goes through the enemy, and rings of force that leave through its back
+    for(let n=0;n<3;n++){const q=k*1.5-n*.22;if(q<=0||q>1)continue;const far=4+q*22,r=4+q*9;ctx.globalAlpha=1-q;
+      for(let i=-8;i<=8;i++){const a=i/8*1.3,x=Math.cos(a)*r*.5+far,y=Math.sin(a)*r;spot(f.x+f.dx*x-f.dy*y,f.y+f.dy*x+f.dx*y,2,n%2?WH:'#73eff7')}}
+    ctx.globalAlpha=k>.6?(1-k)/.4:1;ctx.drawImage(PALM_IMG,Math.round(f.x-6+f.dx*(8+Math.min(1,k*2)*26)),Math.round(f.y-7+f.dy*(8+Math.min(1,k*2)*26)));ctx.globalAlpha=1},
   mantra(f,k){ // rings of light and turning signs around the monk
     const o=f.on,r=f.r*Math.min(1,k*2.5);for(const m of[1,.6])for(let i=0;i<30;i++){const a=i/30*6.283;spot(o.x+Math.cos(a)*r*m,o.y+Math.sin(a)*r*m,k<.6?2:1,m===1?C.gold:'#ff9d4d')}
     for(let i=0;i<6;i++){const a=i/6*6.283+k*3,x=Math.round(o.x+Math.cos(a)*r*.8),y=Math.round(o.y+Math.sin(a)*r*.8);rect(x-2,y-2,5,5,C.ink);rect(x-1,y-2,3,1,'#fff3c4');rect(x,y-2,1,5,'#fff3c4');rect(x-2,y+(i%2),5,1,'#fff3c4')}},
