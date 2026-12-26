@@ -29,7 +29,7 @@ button:disabled{opacity:.4;cursor:default}
 <div id="menu">
 <div class="bar"><button id="addS">+ Slot</button><button id="rst">Reset</button><select id="rnd" aria-label="Round (testing)"></select><button id="goR">Go</button></div>
 <div class="bar" aria-label="Add money (testing)"><input id="amt" type="number" min="1" value="100" aria-label="Amount"><select id="cur"><option value="0">Copper</option><option value="1">Silver</option><option value="2">Gold</option><option value="3">Platinum</option><option value="4">Diamond</option></select><button id="addM">+ Money</button></div>
-<div class="bar" aria-label="Game speed (testing)"><button id="pau" aria-pressed="false">Pause</button><select id="spd" aria-label="Game speed"><option value="1">1x</option><option value="2">2x</option><option value="5">5x</option><option value="10">10x</option></select><button id="aut" aria-pressed="false">Auto</button><button id="god" aria-pressed="false">No damage</button></div>
+<div class="bar" aria-label="Game speed (testing)"><button id="pau" aria-pressed="false">Pause</button><select id="spd" aria-label="Game speed" autocomplete="off"><option value="1">1x</option><option value="2">2x</option><option value="5">5x</option><option value="10">10x</option></select><button id="aut" aria-pressed="false">Auto</button><button id="god" aria-pressed="false">No damage</button></div>
 <div class="bar" aria-label="Round shortcuts (testing)"><button id="winR">Win</button><button id="losR">Lose</button><button id="killW">Kill wave</button><button id="team">All heroes</button><button id="delH">- Hero</button></div>
 <div class="bar" aria-label="Spawn an enemy, upgrade heroes (testing)"><select id="foe" aria-label="Enemy"><option value="0">Goblin</option><option value="5">Ogre</option><option value="10">Goblin King</option><option value="troll">Troll</option><option value="15">Troll Goblin</option><option value="20">Troll King</option></select><button id="spn">Spawn</button><button id="up5">+5 upgrades</button><select id="lvl" aria-label="Upgrade level"><option>+0</option><option>+10</option><option>+20</option><option selected>+30</option><option>+40</option><option>+50</option></select><button id="setL">Set level</button></div>
 </div>
@@ -352,7 +352,8 @@ const BOSSES={
   15:{name:'TROLL GOBLIN',down:'TROLL GOBLIN',tag:'MINI BOSS',img:sprite({k:C.ink,g:'#38b764',b:'#b13e53',t:'#9a86b8',n:'#beadd6',y:C.gold,w:'#f4f4f4',l:'#73464c'},TROLL_GOBLIN_MAP),hp:40,dmg:6,spd:9,range:13,r:9,drop:40},
   20:{name:'TROLL KING',down:'TROLL KING',tag:'BOSS',img:sprite({k:C.ink,g:'#7d9cc4',n:'#a9c1de',h:'#d9dde8',y:C.gold,e:'#e5484d',w:'#f4f4f4',p:'#8a46b8',r:'#b13e53'},TROLL_KING_MAP),hp:55,dmg:7,spd:9,range:14,r:11,drop:120}}; // FAST: speed-up once one side is wiped out
 let fastFwd=false;
-let paused=false,speed=1,noDamage=false; // admin menu switches, all off in normal play
+const SPEED=5; // normal game speed; the admin menu can change it until the page is reloaded
+let paused=false,speed=SPEED,noDamage=false; // admin menu switches, all off in normal play
 let best=0; // highest round ever cleared
 let auto=false,autoT=0; // auto-battle: the next round starts by itself, unless a square is being dragged
 const TROLL_ROUND=11; // only goblins before this round, trolls and goblins mixed from it on
@@ -483,8 +484,11 @@ function endRound(win){
 }
 function update(dt){
   // all heroes down: run the rest of the round at FAST speed so it ends quickly
-  fastFwd=phase==='battle'&&!regroup&&!units.some(u=>!u.dead);if(fastFwd)dt*=FAST;
-  T+=dt;if(banner&&(banner.life-=dt)<=0)banner=null;
+  // FAST is the total speed, not a factor on top of the game speed
+  const real=dt/speed; // time as the player feels it
+  fastFwd=phase==='battle'&&!regroup&&!units.some(u=>!u.dead);if(fastFwd)dt*=Math.max(1,FAST/speed);
+  if(phase!=='battle'||regroup)dt=real; // only the fighting is sped up: walking home is already FAST, and the pause between rounds leaves time to move squares
+  T+=dt;if(banner&&(banner.life-=real)<=0)banner=null;
   fx=fx.filter(f=>(f.life-=dt)>0);
   if(phase==='battle')for(const u of units)if(!u.dead){u.mp=Math.min(u.maxmp,u.mp+MP_REGEN*dt);if(u.shield>0&&(u.shieldT-=dt)<=0)u.shield=0}
   if(phase==='battle'&&regroup){
@@ -583,8 +587,8 @@ function drawHud(){
   const boss=foes.find(f=>f.boss&&!f.dead);
   if(boss){const bw=96,bx=(W-bw)>>1;text(boss.boss,(W-tw(boss.boss))>>1,12,'#e5484d');rect(bx,19,bw,5,C.slate);rect(bx+1,20,Math.max(1,Math.round((bw-2)*boss.hp/boss.maxhp)),3,'#e5484d')}
   // the space under the round text is kept empty on purpose (the village health bar was there); village health still counts, it is just not shown
-  if(phase==='battle'){const t='WAVE '+wave+'/'+WAVES_PER_ROUND;text(t,(W-tw(t))>>1,4,C.mist);if(fastFwd&&Math.floor(T*3)%2)text('X'+FAST,((W+tw(t))>>1)+4,4,C.gold)}
-  if(paused||speed>1){const t=paused?'PAUSED':'SPEED X'+speed;text(t,W-tw(t)-6,ZT-24,C.gold)}
+  if(phase==='battle'){const t='WAVE '+wave+'/'+WAVES_PER_ROUND;text(t,(W-tw(t))>>1,4,C.mist);if(fastFwd&&Math.floor(T*3)%2)text('X'+Math.max(FAST,speed),((W+tw(t))>>1)+4,4,C.gold)}
+  if(paused||speed!==SPEED){const t=paused?'PAUSED':'SPEED X'+speed;text(t,W-tw(t)-6,ZT-24,C.gold)}
   const b=STB,on=phase==='idle';
   rr(b.x,b.y,b.w,b.h,C.ink);rr(b.x+1,b.y+1,b.w-2,b.h-2,on?'#38b764':C.slate);rr(b.x+2,b.y+2,b.w-4,b.h-4,C.night);
   text(on?'START':'FIGHT',b.x+8,b.y+3,on?'#a7f070':C.stone);
@@ -721,6 +725,7 @@ toggle('pau',()=>paused=!paused);
 function setAuto(on){auto=on;autoT=0;$('aut').setAttribute('aria-pressed',on);say(on?'Auto is on: rounds start by themselves.':'Auto is off.')} // the switch in the game and the admin button are the same thing
 $('aut').onclick=()=>setAuto(!auto);
 toggle('god',()=>{noDamage=!noDamage;say(noDamage?'Heroes and the village take no damage.':'Damage is back to normal.');return noDamage});
+$('spd').value=speed;
 $('spd').onchange=()=>{speed=+$('spd').value};
 $('winR').onclick=()=>{if(fighting())endRound(true)};
 $('losR').onclick=()=>{if(fighting())endRound(false)};
