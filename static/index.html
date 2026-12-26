@@ -564,7 +564,7 @@ const MP_REGEN=2,REST=6,HEAL_REST=5,UNLOCK=[1,20,30,40,50,60],PASSIVE=C.gold,SPE
    {id:'whirl',name:'WHIRLWIND',wait:30,mult:2.3,r:26,life:1.2,every:.4,c:'#f4f4f4',info:'SPINS AND HITS EVERYONE AROUND'},
    {id:'beast',name:'INNER BEAST',big:true,wait:50,mult:6,r:36,time:6,c:'#ff5a5f',info:'SURE CRITS FOR 6S. RESETS COOLDOWNS'},
    {id:'lastrage',name:'LAST RAGE',passive:true,c:PASSIVE,info:'UP TO +50% DAMAGE WHEN HURT'}],
-  [{id:'shield',name:'HOLY SHIELD',wait:16,part:.2,radius:45,time:8,c:'#ffcd75',info:'SHIELDS NEARBY ALLIES'},      // absorbs part of the paladin's max HP
+  [{id:'shield',name:'HOLY SHIELD',wait:16,part:.2,radius:45,c:'#ffcd75',info:'SHIELDS NEARBY ALLIES'},      // absorbs part of the paladin's max HP
    {id:'heal',name:'HOLY LIGHT',wait:22,part:.45,below:.7,c:'#a7f070',info:'HEALS THE MOST WOUNDED ALLY'},
    {id:'block',name:'SHIELD BLOCK',passive:true,c:PASSIVE,info:'HALVES 1 IN 3 HITS TAKEN'},
    {id:'holy',name:'CONSECRATE',wait:30,mult:1.2,r:32,life:6,every:.5,c:'#ffcd75',info:'HOLY GROUND THAT BURNS ENEMIES'},
@@ -612,7 +612,7 @@ const MP_REGEN=2,REST=6,HEAL_REST=5,UNLOCK=[1,20,30,40,50,60],PASSIVE=C.gold,SPE
    {id:'bomb',name:'TIME BOMB',wait:30,mult:11,part:.3,time:4,r:24,c:'#ff5a5f',info:'STORES DAMAGE FOR 4S THEN EXPLODES'}, // part: share of the damage taken meanwhile
    {id:'robot',name:'AUTOMATON',big:true,wait:50,mult:18,r:36,time:18,c:'#ffcd75',info:'A ROBOT FIGHTS FOR 18S THEN BLOWS UP'},
    {id:'tuning',name:'FINE TUNING',passive:true,c:PASSIVE,info:'EVERY THIRD ABILITY CRITS'}],
-  [{id:'ward',name:'WARD',cost:20,wait:9,mult:3.8,below:.8,time:6,heals:true,c:'#4fc3a8',info:'HEALS AND SHIELDS WHO NEEDS IT'},
+  [{id:'ward',name:'WARD',cost:20,wait:9,mult:3.8,below:.8,heals:true,c:'#4fc3a8',info:'HEALS AND SHIELDS WHO NEEDS IT'},
    {id:'blight',name:'BLIGHT',cost:20,wait:16,mult:2,r:22,time:8,c:'#a7f070',info:'POISON WHEN ALL ARE HEALTHY'},                 // mult: every second
    {id:'fairy',name:'FAIRY',passive:true,c:PASSIVE,info:'A FAIRY HEALS THE WOUNDED'},
    {id:'haven',name:'SAFE HAVEN',cost:25,wait:28,mult:.6,r:36,life:8,below:.85,heals:true,c:'#73eff7',info:'WHEN HURT ALLIES STAND TOGETHER'}, // mult: healed every second
@@ -663,7 +663,7 @@ SPELLS.push(
   [{id:'carbuncle',name:'SUMMON CARBUNCLE',cost:15,wait:18,mult:1.8,time:15,c:'#73eff7',info:'A GEM BEAST FIGHTS FOR 15S'},      // the summoner's kit is james's design, and the most mana-efficient of the casters. mult: each bite
    {id:'garuda',name:'SUMMON GARUDA',cost:22,wait:24,mult:1.45,r:32,life:4,every:.5,c:'#7ff0b8',info:'A STORM HITS GROUPS AND BOSSES'},
    {id:'bookworm',name:'BOOK WORM',passive:true,cut:1,c:PASSIVE,info:'SPELLS CUT OTHER COOLDOWNS BY 1S'},
-   {id:'titan',name:'SUMMON TITAN',cost:25,wait:30,mult:3,time:10,c:'#e0b080',info:'SHIELDS ALL WHEN DANGER IS CLOSE'},
+   {id:'titan',name:'SUMMON TITAN',cost:25,wait:30,mult:3,c:'#e0b080',info:'SHIELDS ALL WHEN DANGER IS CLOSE'},
    {id:'ifrit',name:'SUMMON IFRIT',cost:35,big:true,wait:50,mult:26,share:.5,burn:2,time:8,wide:9,c:'#ff7a3d',info:'A FIRE BEAM THAT BURNS A LINE'}, // share: for those on the way to the target. burn: every second
    {id:'grace',name:'SUMMONER\'S GRACE',passive:true,cut:.3,c:PASSIVE,info:'NEXT SPELL COSTS 30% LESS MANA'}],
   [{id:'verfire',name:'VERFIRE',cost:22,wait:12,mult:6.5,burn:1,time:6,c:'#ff9d4d',info:'BURNS ONE STRONG ENEMY FOR 6S'},        // the red mage's kit is james's design. burn: times damage, every second
@@ -678,7 +678,7 @@ SPELLS.push(
    {id:'nocturnal',name:'NOCTURNAL STANCE',cost:28,wait:26,mult:7,r:32,radius:75,part:.12,heals:true,c:'#5f86ea',info:'HURTS A GROUP AND HEALS ALLIES'}, // part: of all the damage, for each ally in radius
    {id:'cosmo',name:'COSMO CALLING',cost:42,big:true,wait:50,mult:1,cards:10,every:.4,c:'#ffcd75',info:'DRAWS TEN CARDS IN A ROW'},
    {id:'deck',name:'DECK BUILDER',passive:true,c:PASSIVE,info:'3 NEW CARDS THAT HARM ENEMIES'}],
-  [{id:'kardion',name:'KARDION',cost:20,wait:8,mult:6,time:9,heals:true,c:'#7fe3f5',info:'SHIELDS THE ALLY IN MOST DANGER'},                  // the sage's kit is james's design
+  [{id:'kardion',name:'KARDION',cost:20,wait:8,mult:6,heals:true,c:'#7fe3f5',info:'SHIELDS THE ALLY IN MOST DANGER'},                  // the sage's kit is james's design
    {id:'kera',name:'KERA',cost:20,wait:24,time:10,less:.9,c:'#c8fff0',info:'ALLIES TAKE 10% LESS DAMAGE'},
    {id:'party',name:'PARTY LIKE KARDI',passive:true,wait:15,c:PASSIVE,info:'KARDION HITS ALL EVERY 15S'},
    {id:'prognosis',name:'PROGNOSIS',cost:28,wait:20,mult:8,heal:.7,len:150,wide:11,heals:true,c:'#73eff7',info:'A BEAM THAT HURTS AND HEALS'}, // heal: share of the damage of one hit
@@ -745,7 +745,7 @@ function chase(u,t,dt){
   moveTo(u,t.x,y,dt,HERO_PACE)}
 function moveTo(o,tx,ty,dt,mul=1){const dx=tx-o.x,dy=ty-o.y,d=Math.hypot(dx,dy);if(d<.6){o.x=tx;o.y=ty;o.moving=false;return true}
   const st=Math.min(d,o.spd*mul*dt);o.x+=dx/d*st;o.y+=dy/d*st;o.moving=true;return false}
-const fighter=k=>{const i=grid[k].hero,st=heroStats(i),h=home(k);return{k,hero:i,...st,maxhp:st.hp,maxmp:st.mp,spells:abilities(i),passives:passives(i),next:Math.floor(Math.random()*3),casts:0,heals:0,hits:0,ready:{},restT:Math.random()*4,castAt:T,shield:0,shieldT:0,x:h.x,y:h.y,cdT:0,anim:0,hit:0,moving:false,dead:false,face:null}};
+const fighter=k=>{const i=grid[k].hero,st=heroStats(i),h=home(k);return{k,hero:i,...st,maxhp:st.hp,maxmp:st.mp,spells:abilities(i),passives:passives(i),next:Math.floor(Math.random()*3),casts:0,heals:0,hits:0,ready:{},restT:Math.random()*4,castAt:T,shield:0,x:h.x,y:h.y,cdT:0,anim:0,hit:0,moving:false,dead:false,face:null}};
 // Shopping works during a round too: a new hero walks out from its square at once, and an upgrade counts at once.
 function joinFight(k){if(phase!=='battle'||units.length>=MAX)return false;units.push(fighter(k));return true}
 function strengthen(i){for(const u of units)if(u.hero===i){const st=heroStats(i);Object.assign(u,st,{maxhp:st.hp,maxmp:st.mp,hp:st.hp*u.hp/u.maxhp,mp:u.maxmp?st.mp*u.mp/u.maxmp:0,spells:abilities(i),passives:passives(i)})}} // keeps the share of health and mana it had: no free heal, no revival
@@ -764,6 +764,9 @@ function spawnBoss(B){const st=foeStats(),hp=st.hp*B.hp;foes.push({hp,maxhp:hp,d
 function spawnFoe(kind){const st=foeStats(),{imgs,...K}=FOES[kind];
   Object.assign(st,K,{hp:Math.round(st.hp*K.hp),dmg:Math.round(st.dmg*K.dmg)});
   foes.push({r:4,...st,maxhp:st.hp,x:16+Math.random()*(W-32),y:BAR-6,cdT:Math.random()*.5,hit:0,dead:false,img:imgs[Math.floor(Math.random()*imgs.length)]})}
+// A shield takes damage before health does. It has no timer: it stays until it is broken or the round ends. A new one tops up the old one
+// instead of adding to it, so the bigger of the two counts. worthShield: enough of it is gone for a new shield of size v.
+const giveShield=(a,v)=>{a.shield=Math.max(a.shield,v)},worthShield=(a,v)=>a.shield<v*.5;
 const healUp=(a,v)=>{a.hp=Math.min(a.maxhp,a.hp+v)};
 // what the timed effects and passives do to a hero's damage and speed
 const power=u=>(u.passives.lastrage?1+.5*(1-u.hp/u.maxhp):1)*(u.darkT>0?1.2:1)*(u.songT>0?1.25:1)*boons(u);
@@ -780,12 +783,13 @@ const kitOf=(u,id)=>SPELLS[u.hero].find(S=>S.id===id);
 const CARDS=[
   {id:'sword',c:'#e5484d',use(a){a.cardT=10}},                                                        // +25% damage
   {id:'heart',c:'#7ed957',use(a,base){healUp(a,base*3.5)}},
-  {id:'shield',c:C.gold,use(a,base){a.shield=Math.max(a.shield,base*3.5);a.shieldT=8}},
+  {id:'shield',c:C.gold,use(a,base){giveShield(a,base*3.5)}},
   {id:'curse',c:'#b77dff',foe:true,use(f){f.weak=f.weakT>0?Math.max(f.weak,1.25):1.25;f.weakT=8}},     // takes 25% more damage
   {id:'comet',c:'#ff9d4d',foe:true,use(f,base,u){blast(u,f,26,base*7);nova(f,26,COMET,.5)}},
   {id:'stars',c:'#73eff7',foe:true,use(f){stun(f,3)}}];
 function drawCard(u,base,deck,n=0){ // n: how many came before it in the same burst, so they don't cover each other
-  const C=CARDS[Math.floor(Math.random()*(deck?6:3))],l=C.foe?foes.filter(f=>!f.dead&&f.y>BAR+4):units.filter(a=>!a.dead);if(!l.length)return;
+  let C=CARDS[Math.floor(Math.random()*(deck?6:3))];const bare=units.filter(a=>!a.dead&&worthShield(a,base*3.5));if(C.id==='shield'&&!bare.length)C=CARDS[0]; // everyone still has a shield: the sword instead
+  const l=C.id==='shield'?bare:C.foe?foes.filter(f=>!f.dead&&f.y>BAR+4):units.filter(a=>!a.dead);if(!l.length)return;
   const to=l[Math.floor(Math.random()*l.length)];C.use(to,base,u);fx.push({type:'tarot',from:{x:u.x,y:u.y},to,card:C,n,life:1.1,max:1.1,real:true})}
 function tickTarot(u,dt){if(regroup||!foes.some(f=>!f.dead))return;if((u.tarotT=(u.tarotT??1)-dt)<=0){u.tarotT=kitOf(u,'tarot').wait;drawCard(u,u.dmg*power(u),u.passives.deck)}}
 // ---- pictomancer ----
@@ -868,7 +872,6 @@ function tickHero(u,dt,song){
   if(u.passives.party)u.partyT=(u.partyT??kitOf(u,'party').wait)-dt; // PARTY LIKE KARDI is ready at 0
   u.restT-=dt;
   u.mp=Math.min(u.maxmp,u.mp+MP_REGEN*song*(u.passives.manaflow?1.5:1)*dt);
-  if(u.shield>0&&(u.shieldT-=dt)<=0)u.shield=0;
   if(u.regenT>0)healUp(u,u.regen*dt);
   for(const k of TIMERS)if(u[k]>0)u[k]-=dt;
   if(u.hop&&(u.hop.t-=dt)<=0)u.hop=null;
@@ -1008,7 +1011,7 @@ const PLAN={
     return{at,list}},
   summoner(u,t,us,fs){ // Titan just before it hurts, Ifrit for bosses and crowds, Garuda for groups, and Carbuncle whenever it is not out
     const seen=inReach(u,fs),boss=seen.find(f=>f.boss),at=boss||seen.reduce((m,f)=>around(f,fs,32)>around(m,fs,32)?f:m,t),list=[];
-    const danger=us.filter(a=>a.shield<=0&&fs.some(f=>dist(a,f)<(f.boss?45:26))).length;
+    const danger=us.filter(a=>worthShield(a,u.dmg*power(u)*SUMMONER('titan').mult)&&fs.some(f=>dist(a,f)<(f.boss?45:26))).length;
     if(danger>1||(danger&&boss))list.push('titan');
     if(boss||seen.length>2)list.push('ifrit');
     if(!zones.some(z=>z.id==='carbuncle'&&z.by===u))list.push('carbuncle');
@@ -1085,10 +1088,10 @@ const CAST={
     if(!fresh.length||(near.length<2&&!t.boss&&!isFull(u)))return false;
     near.forEach(f=>{f.weak=S.weak;f.weakT=S.time});ring(u,S.radius,S.c);return true},
   whirl(u,t,S,dmg,crit,us,fs){return(isFull(u)||!!t.boss||fs.filter(f=>reaches(u,f,S.r)).length>=2)&&addZone(S,u,dmg,crit,u,u.copying?null:u)}, // a copied one stays where it began
-  shield(u,t,S,dmg,crit,us,fs){ // only when someone unshielded nearby has an enemy close
+  shield(u,t,S,dmg,crit,us,fs){ // only when someone nearby who lacks a good shield has an enemy close
     const near=us.filter(a=>dist(a,u)<=S.radius);
-    if(!near.some(a=>a.shield<=0&&fs.some(f=>dist(a,f)<30)))return false;
-    near.forEach(a=>{a.shield=Math.max(a.shield,u.maxhp*S.part);a.shieldT=S.time});ring(u,S.radius,S.c);return true},
+    if(!near.some(a=>worthShield(a,u.maxhp*S.part)&&fs.some(f=>dist(a,f)<30)))return false;
+    near.forEach(a=>giveShield(a,u.maxhp*S.part));ring(u,S.radius,S.c);return true},
   heal(u,t,S,dmg,crit,us){
     const a=us.reduce((m,o)=>o.hp/o.maxhp<m.hp/m.maxhp?o:m,u);
     if(a.hp/a.maxhp>=S.below)return false;
@@ -1186,8 +1189,8 @@ const CAST={
   bomb(u,t,S,dmg,crit){if(t.bomb||(!t.boss&&t.hp<dmg&&!isFull(u)))return false;t.bomb={t:S.time,by:u,dmg,crit,sum:0,part:S.part,r:S.r};return true},
   // ---- scholar ----
   ward(u,t,S,dmg,crit,us){
-    const a=weakest(us.filter(a=>dist(u,a)<=u.range),u);if(a.hp/a.maxhp>=hurtBelow(S)||a.shield>dmg*.5)return false;
-    healUp(a,dmg);a.shield=Math.max(a.shield,dmg);a.shieldT=S.time;fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8});return true},
+    const need=us.filter(a=>dist(u,a)<=u.range&&low(a)<hurtBelow(S)&&(worthShield(a,dmg)||low(a)<.35||a.maxhp-a.hp>=dmg*.5));if(!need.length)return false; // with a good shield only for real wounds
+    const a=weakest(need,need[0]);healUp(a,dmg);giveShield(a,dmg);fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8});return true},
   blight(u,t,S,dmg,crit,us,fs){
     if(t.poisonT>1)return false;
     for(const f of fs)if(reaches(t,f,S.r)){f.poisonT=S.time;f.poison=dmg;f.poisonBy=u;f.exposed=!!u.passives.weakspot}
@@ -1215,7 +1218,7 @@ Object.assign(CAST,{
   carbuncle(u,t,S){fx.push({type:'glyph',x:u.x+13,y:u.y+3,r:9,c:S.c,life:.6,max:.6,real:true});return summon('carbuncle',u,S,13)},
   garuda(u,t,S,dmg,crit){fx.push({type:'glyph',x:t.x,y:t.y,r:S.r*.6,c:S.c,life:.6,max:.6,real:true});return addZone(S,t,dmg,crit,u)},
   titan(u,t,S,dmg,crit,us){
-    us.forEach(a=>{a.shield=Math.max(a.shield,dmg);a.shieldT=S.time;fx.push({type:'rocks',on:a,life:.7,max:.7,real:true})});
+    us.forEach(a=>{giveShield(a,dmg);fx.push({type:'rocks',on:a,life:.7,max:.7,real:true})});
     fx.push({type:'titan',x:u.x-15,y:u.y+2,life:1.1,max:1.1,real:true});return true},
   ifrit(u,t,S,dmg,crit,us,fs){
     t=inReach(u,fs).find(f=>f.boss)||toughest(u,t,fs);u.face=t;const len=dist(u,t),{dx,dy,hits}=line(u,t,{len,wide:S.wide},fs);
@@ -1284,9 +1287,9 @@ Object.assign(CAST,{
     for(let n=0;n<S.cards;n++)soon(n*S.every,()=>{if(!u.dead)drawCard(u,dmg,deck,n)});fx.push({type:'cosmos',on:u,life:1.6,max:1.6,real:true});return true},
   // ---- sage ----
   kardion(u,t,S,dmg,crit,us,fs){ // for whoever is in danger and has no shield; for everyone when PARTY LIKE KARDI is ready
-    const v=dmg*holos(u),need=us.filter(a=>dist(u,a)<=u.range&&a.shield<v*.4&&fs.some(f=>dist(a,f)<(f.boss?45:30)));if(!need.length)return false;
+    const v=dmg*holos(u),need=us.filter(a=>dist(u,a)<=u.range&&worthShield(a,v)&&fs.some(f=>dist(a,f)<(f.boss?45:30)));if(!need.length)return false;
     const a=weakest(need,need[0]),all=!!u.passives.party&&u.partyT<=0;if(all)u.partyT=kitOf(u,'party').wait;u.kardions=(u.kardions||0)+1;
-    for(const o of all?us:[a]){o.shield=Math.max(o.shield,v);o.shieldT=S.time;fx.push({type:'kardion',on:o,life:.7,max:.7,real:true})}
+    for(const o of all?us:[a]){giveShield(o,v);fx.push({type:'kardion',on:o,life:.7,max:.7,real:true})}
     if(all)popup('PARTY',C.gold,u.x,u.y-30,{life:1,by:u});return true},
   kera(u,t,S,dmg,crit,us,fs){
     if(us.every(a=>a.keraT>0)||!fs.some(f=>us.some(a=>dist(a,f)<40)))return false;
@@ -1351,7 +1354,7 @@ const PETS={
       ctx.drawImage(ROBOT_IMG,x-7,y-9)}},
   angel:{
     update(z,dt){const u=z.by;z.x+=(u.x+z.side-z.x)*Math.min(1,dt*6);z.y+=(u.y-14-z.y)*Math.min(1,dt*6);
-      if((z.cdT-=dt)<=0){z.cdT=2;for(const a of units)if(!a.dead){healUp(a,z.dmg);a.shield=Math.max(a.shield,z.dmg);a.shieldT=3}ring(z,40,'#c8fff0')}},
+      if((z.cdT-=dt)<=0){z.cdT=2;for(const a of units)if(!a.dead){healUp(a,z.dmg);giveShield(a,z.dmg)}ring(z,40,'#c8fff0')}},
     draw(z){const x=Math.round(z.x),y=Math.round(z.y+Math.sin(T*4)*2);ctx.globalAlpha=Math.min(1,z.life);
       for(let i=0;i<8;i++){const a=i/8*6.283+T;rect(Math.round(x+Math.cos(a)*13),Math.round(y+Math.sin(a)*11),1,1,'#c8fff0')}
       ctx.drawImage(ANGEL_IMG[Math.floor(T*5)%2],x-10,y-8);ctx.globalAlpha=1}},
@@ -1464,12 +1467,12 @@ function update(dt){
     if(all&&!banner){phase='idle';units=[];campHp=VMAX;msg.textContent='Round '+round+' ready. Press START when you are.'}
   }else if(auto&&!drag&&grid.some(q=>q.hero!=null)){if((autoT+=dt)>1){autoT=0;startRound(true)}}
 }
-// Health bar over anyone below full health, never at full. The lost part is dark red, and at least one pixel of it always shows.
+// Health bar over anyone who is hurt or shielded. Yellow is the shield, on top of the health; what is lost is dark red. Each part that is there shows at least one pixel.
 const isHurt=o=>o.hp<o.maxhp-.01;
 function hpBar(o,y,col){
-  if(!isHurt(o))return;
-  const x=Math.round(o.x)-6;y=Math.max(BAR+1,y); // stay below the top bar
-  rect(x,y,12,4,C.ink);rect(x+1,y+1,10,2,'#6b2737');rect(x+1,y+1,Math.max(1,Math.min(9,Math.round(10*o.hp/o.maxhp))),2,col);
+  const sh=o.shield>0?o.shield:0,hurt=isHurt(o);if(!hurt&&!sh)return;
+  const x=Math.round(o.x)-6,all=o.maxhp+sh,s=sh?Math.max(1,Math.min(hurt?8:9,Math.round(10*sh/all))):0,g=hurt?Math.max(1,Math.min(9-s,Math.round(10*o.hp/all))):10-s;y=Math.max(BAR+1,y); // stay below the top bar
+  rect(x,y,12,4,C.ink);rect(x+1,y+1,10,2,'#6b2737');rect(x+1,y+1,g,2,col);if(s)rect(x+1+g,y+1,s,2,'#ffe14d');
 }
 function drawBars(){ // drawn last, so nobody standing in front and no ability text hides a bar
   for(const f of foes)if(!f.dead&&!f.boss)hpBar(f,Math.round(f.y)-(f.img.height>>1)-5,'#e5484d'); // bosses have their bar at the top of the screen
