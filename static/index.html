@@ -55,21 +55,92 @@ function reset(){pick=armed=-1;grid=Array(MAX).fill(null);owned=[false,false,fal
 reset();
 const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
 const rr=(x,y,w,h,c)=>{rect(x+1,y,w-2,h,c);rect(x,y+1,w,h-2,c)}; // rounded corners: cut the 4 corner pixels
-const bg=document.createElement('canvas');bg.width=W;bg.height=H;
-(function(){
-  const g=bg.getContext('2d'),vy=H-VILL,zoneTop=Math.min(...spots.map(c=>c.y))-8;
-  let s=7;const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647};
+// ---- maps: one per stage of 10 rounds ----
+// Each map has its own ground and square colors. `light` maps get a dark outline on loose text and effects, so they show on pale ground.
+// sq: ring = dark border of a square, lock/lockRim/lockOn = locked square (On: while dragging or when it needs attention), key = padlock,
+// face/rim/hi/crack = unlocked stone tile, plus = the + on an empty one
+const MAPS=[
+  {id:'village',from:1,ground:C.night,shade:'#171a2a',soil:'#4e4038',soil2:'#43362f',road:'#6b5a4a',road2:'#7d6a58',tree:'#257179',
+    sq:{ring:'#191c30',lock:'#22273f',lockRim:'#252a44',lockOn:'#3f4870',key:'#343b5a',face:'#2c3352',rim:'#3f4870',hi:'#363e60',crack:'#252b47',plus:'#4a5578'}},
+  {id:'forest',from:11,ground:'#1c3329',shade:'#0f1d18',soil:'#3f3b2c',soil2:'#353224',road:'#5b5340',road2:'#6d644c',tree:'#1f6046',
+    sq:{ring:'#101f19',lock:'#1b2f27',lockRim:'#24402f',lockOn:'#47704f',key:'#3b5c47',face:'#2b4038',rim:'#4a6b52',hi:'#38534a',crack:'#22342d',plus:'#5d8268'}},
+  {id:'barrens',from:21,light:true,ground:'#b08a56',shade:'#7d5d38',soil:'#8f6d45',soil2:'#80603b',road:'#a58253',road2:'#b89463',tree:'#7f8038',
+    sq:{ring:'#3b2a20',lock:'#8f6e45',lockRim:'#a58154',lockOn:'#e0bd84',key:'#5e452e',face:'#54402f',rim:'#cfa873',hi:'#665040',crack:'#443325',plus:'#9c7c58'}},
+];
+const mapAt=r=>MAPS.reduce((a,m,i)=>r>=m.from?i:a,0);
+const fieldTop=BAR,zoneTop=Math.min(...spots.map(c=>c.y))-8; // zoneTop: where the squares' patch of ground begins
+MAPS.forEach(M=>{
+  const bg=M.img=document.createElement('canvas');bg.width=W;bg.height=H;
+  const g=bg.getContext('2d'),vy=H-VILL;
+  let s=7;const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647},int=n=>Math.floor(rnd()*n);
   const R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)},ob=(x,y,w,h,c)=>{R(x-1,y-1,w+2,h+2,C.ink);R(x,y,w,h,c)};
-  R(0,0,W,H,C.night);
-  for(let i=0;i<940;i++)R(Math.floor(rnd()*W),Math.floor(rnd()*vy),2,2,C.dot);
-  // the squares sit in a patch of worn, trampled ground just above the village wall (no separate bar)
-  for(let i=0;i<260;i++){const y=zoneTop+Math.floor(Math.pow(rnd(),.7)*(vy-zoneTop));R(Math.floor(rnd()*W),y,1+Math.floor(rnd()*2),1,'#262b45')}
-  for(let i=0;i<70;i++)R(Math.floor(rnd()*W),zoneTop-6+Math.floor(rnd()*10),1,1,'#262b45');
+  const oval=(x,y,rx,ry,c)=>{for(let j=-ry;j<=ry;j++){const w=Math.round(rx*Math.sqrt(1-j*j/((ry+.5)*(ry+.5))));R(x-w,y+j,w*2+1,1,c)}};
+  const scatter=(n,f,top=fieldTop,end=vy)=>{for(let i=0;i<n;i++)f(int(W),top+int(end-top))};
+  // worn, trampled ground with a ragged edge, so the squares sit in the land and not on a panel
+  const worn=c=>{for(let x=0;x<W;x+=2){const y=zoneTop-3+Math.round(Math.sin(x*.09)*2+rnd()*3);R(x,y,2,vy-y,c)}};
+  const GROUND={
+    village(){
+      for(let i=0;i<940;i++)R(Math.floor(rnd()*W),Math.floor(rnd()*vy),2,2,C.dot);
+      // the squares sit in a patch of worn, trampled ground just above the village wall (no separate bar)
+      for(let i=0;i<260;i++){const y=zoneTop+Math.floor(Math.pow(rnd(),.7)*(vy-zoneTop));R(Math.floor(rnd()*W),y,1+Math.floor(rnd()*2),1,'#262b45')}
+      for(let i=0;i<70;i++)R(Math.floor(rnd()*W),zoneTop-6+Math.floor(rnd()*10),1,1,'#262b45');
+    },
+    forest(){ // deep troll woods: moss, ferns, glowing mushrooms, totems; the big things stay at the sides, where nobody fights
+      for(let i=0;i<16;i++)oval(int(W),fieldTop+int(vy-fieldTop),12+int(20),5+int(8),i%2?'#1f392d':'#192e25');
+      worn('#1a2c23');
+      scatter(520,(x,y)=>R(x,y,2,1,'#244233'));
+      scatter(120,(x,y)=>{R(x,y,1,2,'#2f5740');R(x+2,y,1,2,'#2f5740');R(x+1,y+1,1,2,'#2f5740')}); // grass
+      scatter(46,(x,y)=>R(x,y,2,1,['#5a4a2c','#4a3f2a','#3d5a35'][int(3)])); // fallen leaves
+      const fern=(x,y)=>{for(const d of[-1,1])for(let i=1;i<5;i++)R(x+d*i,y-(i<3?i:4-(i>>1)),1,2,i%2?'#2f6b4a':'#275a40');R(x,y-4,1,5,'#2f6b4a')};
+      const stone=(x,y,w)=>{R(x-1,y+3,w+3,2,M.shade);ob(x,y,w,4,'#43564f');R(x,y,w-1,1,'#5c7266');R(x+1,y,2,2,'#3f7a52')};
+      const shroom=(x,y)=>{R(x+1,y+2,2,3,'#a9c9b8');R(x-1,y-1,6,4,M.shade);R(x,y-1,4,1,'#4fc3a8');R(x-1,y,6,2,'#2f9c8c');R(x+1,y,1,1,'#c8fff0');R(x+3,y+1,1,1,'#c8fff0')};
+      const tree=(x,y,r)=>{oval(x+2,y+r+4,r,3,M.shade);
+        ob(x-3,y+r-3,6,8,'#4a3529');R(x-3,y+r-3,2,8,'#5d4433');R(x-5,y+r+4,2,2,'#4a3529');R(x+3,y+r+4,2,2,'#4a3529');
+        oval(x,y,r+1,r,'#0f1d18');oval(x,y,r,r-1,'#174132');oval(x-1,y-2,r-3,r-4,'#1d5340');oval(x-3,y-4,r-7,r-8,'#266649');
+        for(let i=0;i<r*3;i++){const a=rnd()*6.283,q=Math.sqrt(rnd())*(r-3);R(Math.round(x+Math.cos(a)*q),Math.round(y+Math.sin(a)*q),2,1,i%3?'#2b7051':'#123428')}
+        for(let i=0;i<3;i++)R(x-r+4+int(r*2-8),y+r-3,1,3+int(5),'#266649')}; // hanging moss
+      const totem=(x,y)=>{R(x-6,y+31,14,2,M.shade);ob(x-4,y,9,31,'#6b4a35');R(x-4,y,2,31,'#80593f');
+        ob(x-9,y+3,4,3,'#80593f');ob(x+6,y+3,4,3,'#80593f');
+        for(const[j,c]of[[2,'#3f8f86'],[12,'#a8483f'],[22,'#8a6fa8']]){R(x-4,y+j,9,8,c);R(x-3,y+j+2,2,2,C.gold);R(x+2,y+j+2,2,2,C.gold);R(x-2,y+j+5,5,2,C.ink);R(x-2,y+j+5,1,3,'#f4f4f4');R(x+2,y+j+5,1,3,'#f4f4f4');R(x-4,y+j+9,9,1,C.ink)}};
+      const log=(x,y)=>{R(x,y+6,26,2,M.shade);ob(x,y,24,6,'#4a3529');R(x,y,24,2,'#5d4433');ob(x+20,y,4,6,'#8a6a4a');R(x+21,y+2,2,2,'#5d4433');R(x+4,y-1,8,2,'#2f6b4a');R(x+7,y+1,3,1,'#2f6b4a')};
+      for(const[x,y]of[[34,96],[222,64],[60,214],[206,262],[36,272],[246,206],[110,50],[158,150]])fern(x,y);
+      for(const[x,y,w]of[[30,146,7],[228,120,8],[214,226,6],[84,276,5],[146,92,5]])stone(x,y,w);
+      tree(4,60,17);tree(262,48,19);tree(24,42,11);tree(256,104,14);tree(3,128,15);tree(261,176,16);tree(2,204,17);tree(262,252,17);tree(5,264,13);
+      totem(24,166);log(224,146);
+      for(const[x,y]of[[20,110],[25,113],[240,136],[236,222],[241,226],[17,240],[12,300],[250,304],[4,350],[254,372]])shroom(x,y);
+      for(const[x,y]of[[8,330],[256,340],[7,372]])fern(x,y);
+    },
+    barrens(){ // dry orc plains: cracked tan earth, red rock, bleached bones, thorn trees and a few war banners
+      for(let i=0;i<16;i++)oval(int(W),fieldTop+int(vy-fieldTop),14+int(24),4+int(7),i%2?'#b8925d':'#a78150');
+      worn('#a27c4c');
+      scatter(420,(x,y)=>R(x,y,2,1,'#a07b4b'));scatter(160,(x,y)=>R(x,y,2,1,'#c09b66'));
+      const crack=(x,y)=>{const d=rnd()<.5?1:-1;for(let i=0;i<5+int(6);i++){R(x,y,2,1,'#8c6a40');x+=d*(1+int(2));y+=int(3)-(i%3?0:1)}};
+      scatter(26,crack,fieldTop+4,zoneTop-10);
+      scatter(60,(x,y)=>{R(x,y,1,3,'#cdb063');R(x+2,y,1,3,'#cdb063');R(x+1,y+1,1,2,'#8f7a3a')}); // dry grass
+      scatter(34,(x,y)=>{R(x,y,2,2,'#8a6847');R(x,y,2,1,'#c9a878')}); // pebbles
+      const rock=(x,y,w,h)=>{oval(x+(w>>1)+2,y+h,(w>>1)+3,2,M.shade);
+        for(let j=0;j<h;j++){const i=Math.max(0,Math.round((1-j/h)*(1-j/h)*w*.32));R(x+i-1,y+j-(j?0:1),w-2*i+2,j?1:2,'#3b2a20');R(x+i,y+j,w-2*i,1,j<h*.35?'#b5764c':j<h*.7?'#99603f':'#7d4c35');if(j<h*.7)R(x+i,y+j,Math.max(2,w>>3),1,'#cf9263')}
+        R(x-1,y+h,w+2,1,'#3b2a20');for(let i=0;i<w/5;i++)R(x+3+int(w-6),y+(h>>1)+int(h>>1)-1,3,1,'#6b402d')};
+      const thorn=(x,y)=>{oval(x+3,y+25,11,2,M.shade); // flat-topped tree
+        ob(x-1,y+8,3,17,'#6b4a33');ob(x-6,y+8,2,4,'#6b4a33');R(x-5,y+11,5,2,'#6b4a33');ob(x+6,y+7,2,4,'#6b4a33');R(x+2,y+10,5,2,'#6b4a33');
+        for(const[a,b,rx]of[[-8,5,9],[8,4,9],[0,0,14]]){oval(x+a,y+b,rx+1,4,'#3b2a20');oval(x+a,y+b,rx,3,'#6f7332');oval(x+a-1,y+b-1,rx-2,1,'#949543')}};
+      const bones=(x,y)=>{R(x,y+9,25,2,M.shade);R(x,y+4,24,2,'#e9dcc0');for(let i=0;i<5;i++){R(x+4+i*4,y-2+(i>>1),1,6,'#e9dcc0');R(x+5+i*4,y-3+(i>>1),1,2,'#e9dcc0');R(x+4+i*4,y+6,1,4,'#cbb893')}
+        ob(x-8,y+1,8,6,'#e9dcc0');R(x-6,y+3,2,2,C.ink);R(x-10,y-1,2,3,'#cbb893');R(x-1,y-1,2,2,'#cbb893')};
+      const banner=(x,y)=>{R(x-3,y+29,9,2,M.shade);ob(x,y,2,29,'#6b4a33');ob(x-5,y+3,12,2,'#80593f');R(x-5,y+5,12,13,'#3b2a20');R(x-4,y+5,10,11,'#9c3434');R(x-4,y+16,3,2,'#9c3434');R(x+2,y+16,3,2,'#9c3434');for(let i=0;i<7;i++)for(const q of[-2,1,4])R(x+q-(i>>1),y+7+i,1,1,'#e9dcc0');ob(x,y-3,2,2,'#e9dcc0')};
+      const spikes=(x,y,n)=>{R(x-1,y+13,n*5+2,2,M.shade);for(let i=0;i<n;i++){ob(x+i*5,y+(i%2),3,13,'#80593f');R(x+i*5,y+(i%2),1,13,'#9c7250');R(x+i*5+1,y-3+(i%2),1,3,'#3b2a20')}R(x-1,y+7,n*5+1,2,'#59402e')};
+      rock(-8,40,30,20);rock(238,34,34,26);rock(18,54,11,7);rock(232,58,9,6);
+      thorn(14,92);rock(246,118,24,17);banner(244,82);rock(-6,146,20,14);bones(232,166);spikes(-2,184,4);rock(24,176,8,5);
+      thorn(251,204);rock(-9,238,26,19);rock(15,252,9,6);rock(240,256,30,18);banner(15,206);
+      rock(150,60,7,4);rock(76,118,6,4);rock(188,206,7,4);rock(104,262,6,4);
+      rock(3,318,8,5);rock(252,330,9,6);rock(2,362,9,6);rock(253,368,8,5);
+    },
+  };
+  R(0,0,W,H,M.ground);GROUND[M.id]();
   // the village we are protecting
-  const yb=H-6,WALL='#d9b98a',WOOD='#73464c',ROOF='#b13e53',TEAL='#257179';
-  R(0,vy,W,VILL,'#4e4038');
-  for(let i=0;i<110;i++)R(Math.floor(rnd()*W),vy+8+Math.floor(rnd()*(VILL-8)),2,1,'#43362f');
-  R(0,H-5,W,5,'#6b5a4a');for(let i=0;i<40;i++)R(Math.floor(rnd()*W),H-5+Math.floor(rnd()*4),2,1,'#7d6a58');
+  const yb=H-6,WALL='#d9b98a',WOOD='#73464c',ROOF='#b13e53',TEAL=M.tree;
+  R(0,vy,W,VILL,M.soil);
+  for(let i=0;i<110;i++)R(Math.floor(rnd()*W),vy+8+Math.floor(rnd()*(VILL-8)),2,1,M.soil2);
+  R(0,H-5,W,5,M.road);for(let i=0;i<40;i++)R(Math.floor(rnd()*W),H-5+Math.floor(rnd()*4),2,1,M.road2);
   R(0,vy,W,6,C.stone);for(let x=0;x<W;x+=8)R(x+3,vy,3,2,C.slate);R(0,vy+6,W,1,C.ink); // village wall
   const house=(x,w,h,roof)=>{const y=yb-h,rh=Math.floor((w+2)/2);
     ob(x,y,w,h,WALL);R(x+Math.floor(w/2)-1,y+h-4,3,4,WOOD);R(x+2,y+2,2,2,C.gold);if(w>=16)R(x+w-4,y+2,2,2,C.gold);
@@ -78,7 +149,16 @@ const bg=document.createElement('canvas');bg.width=W;bg.height=H;
   const tree=x=>{R(x,yb-4,2,4,WOOD);ob(x-5,yb-9,12,4,TEAL);ob(x-3,yb-13,8,4,TEAL);ob(x-1,yb-17,4,4,TEAL)};
   const well=x=>{ob(x,yb-6,10,6,C.stone);R(x+2,yb-5,6,2,'#1c2f4a');R(x+1,yb-12,1,6,WOOD);R(x+8,yb-12,1,6,WOOD);ob(x-1,yb-14,12,2,ROOF)};
   tree(14);well(30);house(50,14,9,ROOF);house(80,18,11,WOOD);house(120,24,14,ROOF);house(166,18,11,WOOD);house(198,14,9,ROOF);well(224);tree(250);
-})();
+});
+// The map follows the round number, also when the town is overrun and the round drops back. It fades over; the squares change halfway.
+const MAP_FADE=.7;let mapNow=0,mapOld=0,mapT=1; // mapT: 0..1 through the fade from mapOld to mapNow
+const map=()=>MAPS[mapT<.5?mapOld:mapNow];
+function drawMap(dt){
+  const to=mapAt(round);if(to!==mapNow){mapOld=mapNow;mapNow=to;mapT=0}
+  mapT=Math.min(1,mapT+dt/MAP_FADE);
+  ctx.drawImage(MAPS[mapT<1?mapOld:mapNow].img,0,0);
+  if(mapT<1){ctx.globalAlpha=mapT;ctx.drawImage(MAPS[mapNow].img,0,0);ctx.globalAlpha=1}
+}
 // ---- heroes: 14x14 pixel characters drawn with rectangles (P = plain rect, O = rect with ink outline) ----
 const SK='#f0c9a0',WOOD='#73464c',STEEL='#94b0c2',DSTEEL='#566c86',WH='#f4f4f4',HAIR='#7a1f2e',SHINE='#a8324a';
 // id is what saves use to find a hero or unit: never change or reuse one. Names, tags and the order can change freely.
@@ -145,7 +225,7 @@ const UNITS=[
 ];
 const KINDS=[...HEROES,...UNITS],isUnit=i=>i>=HEROES.length; // one id for everyone on a square: heroes first, then basic units
 function drawHero(i,x,y){const P=(dx,dy,w,h,c)=>rect(x+dx,y+dy,w,h,c),O=(dx,dy,w,h,c)=>{P(dx-1,dy-1,w+2,h+2,C.ink);P(dx,dy,w,h,c)};KINDS[i].draw(P,O)}
-function drawLock(cx,cy,k='#3e4668'){rect(cx-3,cy,6,4,k);rect(cx-2,cy-3,4,1,k);rect(cx-2,cy-2,1,2,k);rect(cx+1,cy-2,1,2,k)}
+function drawLock(cx,cy,k){rect(cx-3,cy,6,4,k);rect(cx-2,cy-3,4,1,k);rect(cx-2,cy-2,1,2,k);rect(cx+1,cy-2,1,2,k)}
 // 13x13 pixel goblin. k=outline g=skin y=eyes (ringed in black) b=tunic
 const GOB=['.............','....kkkkk....','...kgggggk...','.k.kkkgkkk.k.','kgkkykgkykkgk','.kgkkkgkkkgk.','..kkggkggkk..','...kgggggk...','...kkkkkkk...','..kkbbbbbkk..','..kgbbbbbgk..','...kbbbbbk...','...kk...kk...'];
 const OGRE_MAP=['......k.kkk.k......', '.....kgkgggkgk.....', '......kgygygk......', '......kkgggkk......', '.....kkkkkkkkk.....', '....kooooooooook...', '....kokkooookkok...', '....kooooooooook...', '....kowkwwwkwook...', '..kkkookkkkkkookkk.', '.kooookooooooooook.', 'koookkooooooooookok', 'kook.koooooooook.kk', 'kok..kbbbbbbbbbk.kw', 'kok..kbbbbbbbbbk.kw', 'kook.kkbbbbbbbkk.kw', '.kk..koook.kooook.k', '.....koook.koook...', '.....kkkkk.kkkkk...'];
@@ -167,26 +247,26 @@ const ORC_COLORS={k:C.ink,y:C.gold,w:'#f4f4f4',a:'#c2c3c7',i:'#ffffff',d:'#8d5a3
 const ORCIMG=[{g:'#6f8f3a',h:'#b13e53'},{g:'#a86b3c',h:'#94b0c2'},{g:'#8a8f5a',h:'#e08a3c'}].map(p=>sprite({...ORC_COLORS,...p},ORC_MAP));
 let hover=-1,sel=-1,drag=null;
 function drawSquare(x,y,edge,on,hero,out){
-  const s=SIZE,cx=x+s/2,cy=y+s/2;
-  rr(x-1,y-1,s+2,s+3,C.ink);rr(x,y,s,s,edge);rr(x+1,y+1,s-2,s-2,'#2c3352');   // stone tile: shadow, rim, face
-  rect(x+2,y+1,s-4,1,'#363e60');rect(x+s-5,y+s-6,2,1,'#252b47');rect(x+s-4,y+s-5,1,2,'#252b47');rect(x+4,y+5,1,1,'#252b47'); // highlight + little cracks
-  if(out)return;if(hero!=null)drawHero(hero,x+2,y+2);else{const k=on?C.gold:'#4a5578';rect(cx-2,cy-1,4,2,k);rect(cx-1,cy-2,2,4,k)}
+  const s=SIZE,cx=x+s/2,cy=y+s/2,Q=map().sq;
+  rr(x-1,y-1,s+2,s+3,C.ink);rr(x,y,s,s,edge);rr(x+1,y+1,s-2,s-2,Q.face);   // stone tile: shadow, rim, face
+  rect(x+2,y+1,s-4,1,Q.hi);rect(x+s-5,y+s-6,2,1,Q.crack);rect(x+s-4,y+s-5,1,2,Q.crack);rect(x+4,y+5,1,1,Q.crack); // highlight + little cracks
+  if(out)return;if(hero!=null)drawHero(hero,x+2,y+2);else{const k=on?C.gold:Q.plus;rect(cx-2,cy-1,4,2,k);rect(cx-1,cy-2,2,4,k)}
 }
 function ghost(i,x,y,a=.4){ctx.globalAlpha=a;drawHero(i,x+2,y+2);ctx.globalAlpha=1} // a faint hero or unit: it belongs here, or would land here
 const shopping=()=>shopOpen&&tip>=0&&!(drag&&drag.moved)?tip:-1; // the shop card being looked at, or -1
 const noRoom=()=>shopping()>=0&&!owned[tip]&&dest()===undefined; // it needs a square and none is empty
 function drawSpot(k){
-  const{x,y}=spots[k],s=SIZE,sl=grid[k],dragging=drag&&drag.moved;
+  const{x,y}=spots[k],s=SIZE,Q=map().sq,sl=grid[k],dragging=drag&&drag.moved;
   if(dragging&&k===drag.from){ // the spot being left: shows who comes here if the drop is a swap
-    const o=hover!==k&&grid[hover];rr(x-1,y-1,s+2,s+2,'#191c30');rr(x,y,s,s,C.stone);rr(x+1,y+1,s-2,s-2,C.night);if(o&&o.hero!=null)ghost(o.hero,x,y,.6);return}
+    const o=hover!==k&&grid[hover];rr(x-1,y-1,s+2,s+2,Q.ring);rr(x,y,s,s,C.stone);rr(x+1,y+1,s-2,s-2,Q.lock);if(o&&o.hero!=null)ghost(o.hero,x,y,.6);return}
   if(!sl){ // locked: a dim padlock; pointing at it shows the price
     const on=!dragging&&(k===hover||k===armed),ok=copper>=slotPrice(),lit=on||noRoom(),c=ok?C.gold:C.stone;
-    rr(x-1,y-1,s+2,s+2,'#191c30');rr(x,y,s,s,on?c:dragging||lit?'#3f4870':'#252a44');rr(x+1,y+1,s-2,s-2,'#22273f');
+    rr(x-1,y-1,s+2,s+2,Q.ring);rr(x,y,s,s,on?c:dragging||lit?Q.lockOn:Q.lockRim);rr(x+1,y+1,s-2,s-2,on?C.night:Q.lock);
     if(on){const n=String(slotPrice());drawLock(x+s/2,y+6,c);text(n,x+((s-tw(n)+1)>>1),y+11,c)}
-    else if(!dragging)drawLock(x+s/2,y+s/2,lit?c:'#343b5a');
+    else if(!dragging)drawLock(x+s/2,y+s/2,lit?c:Q.key);
     return}
   const out=isOut(k),next=sl.hero==null&&k===dest()&&!dragging;
-  drawSquare(x,y,out?'#2c3352':(shopOpen?next:k===sel)?C.gold:(dragging||k===hover)?C.mist:'#3f4870',next,sl.hero,out||next&&shopping()>=0&&!owned[tip]);
+  drawSquare(x,y,out?Q.face:(shopOpen?next:k===sel)?C.gold:(dragging||k===hover)?C.mist:Q.rim,next,sl.hero,out||next&&shopping()>=0&&!owned[tip]);
   if(out)ghost(sl.hero,x,y,.25); // away fighting: this square is taken
 }
 function drawMark(){ // shop open: an arrow over the square the next purchase goes to, or over the hero an upgrade is for
@@ -198,10 +278,12 @@ function drawMark(){ // shop open: an arrow over the square the next purchase go
 }
 function drawSlotPrice(){ // fixed place for the price of the next square, whichever one is chosen
   if(count()>=MAX)return;const c=copper>=slotPrice()?C.gold:C.stone,y=STB.y+3,x=spots[0].x;
-  drawLock(x+3,y+2,c);const e=text('UNLOCK',x+10,y,c);coin(0,e+2,y);text(String(slotPrice()),e+8,y,c);
+  if(halo){rect(x-1,y+1,8,6,C.ink);rect(x,y-2,6,4,C.ink)}
+  drawLock(x+3,y+2,c);const e=text('UNLOCK',x+10,y,c);text(String(slotPrice()),e+8,y,c);coin(0,e+2,y);
 }
 const FONT={A:'010101111101101',B:'110101110101110',C:'011100100100011',D:'110101101101110',E:'111100110100111',F:'111100110100100',G:'011100101101011',H:'101101111101101',I:'111010010010111',J:'001001001101010',K:'101101110101101',L:'100100100100111',M:'101111111101101',N:'110101101101101',O:'010101101101010',P:'110101110100100',Q:'010101101111011',R:'110101110101101',S:'011100010001110',T:'111010010010010',U:'101101101101111',V:'101101101101010',W:'101101101111101',X:'101101010101101',Y:'101101010010010',Z:'111001010100111','0':'111101101101111','1':'010110010010111','2':'110001010100111','3':'110001010001110','4':'101101111001001','5':'111100110001110','6':'011100111101111','7':'111001010100100','8':'111101111101111','9':'111101111001110','?':'111001010000010','/':'001001010100100','+':'000010111010000','-':'000000111000000','.':'000000000000010','%':'101001010100101'};
-function text(s,x,y,c,z=1){for(const ch of s){const g=FONT[ch];if(g)for(let i=0;i<15;i++)if(g[i]==='1')rect(x+(i%3)*z,y+(i/3|0)*z,z,z,c);x+=4*z}return x}
+let halo=false; // on: loose text gets a dark outline, for pale ground
+function text(s,x,y,c,z=1){if(halo){halo=false;for(const[a,b]of[[-1,0],[1,0],[0,-1],[0,1]])text(s,x+a,y+b,C.ink,z);halo=true}for(const ch of s){const g=FONT[ch];if(g)for(let i=0;i<15;i++)if(g[i]==='1')rect(x+(i%3)*z,y+(i/3|0)*z,z,z,c);x+=4*z}return x}
 // ---- shop: toggled by the button at the right end of the top bar, opens downward; rows are categories ----
 let copper=30,shopOpen=false; // all money is stored as copper; 1000 of a tier = 1 of the next
 const TIERS=[{n:'Copper',c:'#c8793c',h:'#e8a46a'},{n:'Silver',c:'#a9b3c1',h:'#f4f4f4'},{n:'Gold',c:'#ffcd75',h:'#fff2c2'},{n:'Platinum',c:'#73eff7',h:'#e6fdff'},{n:'Diamond',c:'#b77dff',h:'#f0e2ff'}];
@@ -594,7 +676,8 @@ const rnd2=n=>{const v=Math.sin(n*127.1)*43758.5453;return v-Math.floor(v)};
 function drawZone(z,over){ // ground part under the fighters, falling part over them
   const n=Math.round(z.r*.9);
   if(z.id==='whirl'){if(over)for(let b=0;b<2;b++)for(let i=0;i<9;i++){const a=T*16+b*Math.PI-i*.13,q=z.r-(i>>2);rect(Math.round(z.x+Math.cos(a)*q),Math.round(z.y+Math.sin(a)*q),i<5?2:1,2,i<4?WH:STEEL)}return}
-  if(!over){for(let a=0;a<40;a++)rect(Math.round(z.x+Math.cos(a/20*Math.PI)*z.r),Math.round(z.y+Math.sin(a/20*Math.PI)*z.r),1,1,LV[z.id]);
+  if(!over){if(map().light)for(let a=0;a<40;a++)rect(Math.round(z.x+Math.cos(a/20*Math.PI)*z.r),Math.round(z.y+Math.sin(a/20*Math.PI)*z.r),2,2,'#4a3626'); // pale ground: a dark shadow behind each dot
+    for(let a=0;a<40;a++)rect(Math.round(z.x+Math.cos(a/20*Math.PI)*z.r),Math.round(z.y+Math.sin(a/20*Math.PI)*z.r),1,1,LV[z.id]);
     for(let i=0;i<n;i++){const a=rnd2(i)*6.283,q=Math.sqrt(rnd2(i+50))*z.r,on=Math.sin(T*5+i)>0;rect(Math.round(z.x+Math.cos(a)*q),Math.round(z.y+Math.sin(a)*q),2,1,z.id==='holy'?(on?'#ffcd75':'#8f6f3a'):z.id==='ice'?(on?'#94b0c2':'#41617f'):'#3f6b46')}
     if(z.id==='holy'){const x=Math.round(z.x),y=Math.round(z.y);rect(x-1,y-12,2,24,'#8f6f3a');rect(x-8,y-5,16,2,'#8f6f3a')}return}
   if(z.id==='holy')return;
@@ -604,14 +687,14 @@ function drawZone(z,over){ // ground part under the fighters, falling part over 
 }
 function drawBattle(){
   for(const z of zones)drawZone(z,false);
-  for(const f of foes)if(!f.dead){const x=Math.round(f.x),y=Math.round(f.y),w=f.img.width,h=f.img.height,hw=w>>1,hh=h>>1;rect(x-hw+2,y+hh-1,w-4,2,'#171a2a');ctx.drawImage(f.img,x-hw,y-hh);
+  for(const f of foes)if(!f.dead){const x=Math.round(f.x),y=Math.round(f.y),w=f.img.width,h=f.img.height,hw=w>>1,hh=h>>1;rect(x-hw+2,y+hh-1,w-4,2,map().shade);ctx.drawImage(f.img,x-hw,y-hh);
     if(f.weakT>0){rect(x+hw,y-hh,3,1,'#ff9d4d');rect(x+hw+1,y-hh-2,1,4,'#ff9d4d')} // defenses lowered: small arrow pointing down
     if(f.slowT>0){rect(x-hw+1,y+hh-2,3,2,'#c9f0ff');rect(x+hw-3,y+hh-2,3,2,'#c9f0ff')}} // slowed: ice at the feet
   for(const u of units)if(!u.dead){
     let ox=0,oy=0;
     if(u.moving&&!isUnit(u.hero))oy=Math.floor(T*8)%2?-1:0;                                       // walk bob (heroes only)
     if(u.anim>0&&u.face){const d=dist(u,u.face)||1;ox=Math.round((u.face.x-u.x)/d*2);oy+=Math.round((u.face.y-u.y)/d*2)} // attack lunge
-    const x=Math.round(u.x),y=Math.round(u.y);rect(x-5,y+5,10,2,'#171a2a');
+    const x=Math.round(u.x),y=Math.round(u.y);rect(x-5,y+5,10,2,map().shade);
     if(!(u.hit>0&&Math.floor(T*40)%2))drawHero(u.hero,x-7+ox,y-9+oy);          // blink when hit
     if(u.shield>0)for(let a=0;a<16;a++)rect(Math.round(u.x+Math.cos(a/8*Math.PI)*10),Math.round(u.y-2+Math.sin(a/8*Math.PI)*10),1,1,C.gold); // shield bubble
   }
@@ -623,8 +706,9 @@ function drawBattle(){
     else if(sh.kind==='rock'){rect(x-3,y-3,6,6,C.ink);rect(x-2,y-2,4,4,DSTEEL);rect(x-2,y-2,2,2,STEEL)}
     else if(sh.kind==='light'){rect(x-1,y-2,2,4,C.gold);rect(x-2,y-1,4,2,C.gold);rect(x-1,y-1,2,2,WH)}
     else{rect(x-2,y-2,4,4,C.ink);rect(x-1,y-1,2,2,'#73eff7')}}
+  halo=map().light;
   for(const f of fx){const k=1-f.life/f.max;
-    if(f.type==='coin'){const y=Math.round(f.y-8-k*12);coin(0,Math.round(f.x)-6,y);text('+'+f.v,Math.round(f.x),y,TIERS[0].h)}
+    if(f.type==='coin'){const y=Math.round(f.y-8-k*12);text('+'+f.v,Math.round(f.x),y,TIERS[0].h);coin(0,Math.round(f.x)-6,y)}
     else if(f.type==='crit')text('CRIT',Math.round(f.x)-7,Math.round(f.y-12-k*6),C.gold);
     else if(f.type==='boom'){const r=Math.round(4+k*f.r);for(let a=0;a<12;a++)rect(Math.round(f.x+Math.cos(a/12*6.283)*r),Math.round(f.y+Math.sin(a/12*6.283)*r),f.c?2:1,f.c?2:1,f.c||'#73eff7')}
     else if(f.type==='spell')text(f.t,Math.round(Math.max(2,Math.min(W-2-tw(f.t),f.x-tw(f.t)/2))),Math.round(f.y-21-k*6),f.c);
@@ -636,7 +720,7 @@ function drawBattle(){
     else if(f.type==='slash'){for(let i=0;i<=14*Math.min(1,k*2);i++){const a=f.a-1.4+i*.2;for(const q of[f.r-2,f.r])rect(Math.round(f.x+Math.cos(a)*q),Math.round(f.y+Math.sin(a)*q),2,2,WH)}}
     else if(f.type==='slam'){const r=Math.round(3+k*9);for(const[a,b]of[[1,1],[1,-1],[-1,1],[-1,-1]])for(let i=0;i<3;i++)rect(Math.round(f.x)+a*(r-i),Math.round(f.y)+b*(r-i),2,2,'#e5484d')}
     else rect(Math.round(f.x)-2,f.y,4,2,'#e5484d')}
-  drawBars();
+  halo=false;drawBars();
 }
 function drawHud(){
   rect(0,0,W,BAR,'#000');
@@ -646,7 +730,7 @@ function drawHud(){
   if(boss){const bw=96,bx=(W-bw)>>1;text(boss.boss,(W-tw(boss.boss))>>1,12,'#e5484d');rect(bx,19,bw,5,C.slate);rect(bx+1,20,Math.max(1,Math.round((bw-2)*boss.hp/boss.maxhp)),3,'#e5484d')}
   // the space under the round text is kept empty on purpose (the village health bar was there); village health still counts, it is just not shown
   if(phase==='battle'){const t='WAVE '+wave+'/'+WAVES_PER_ROUND;text(t,(W-tw(t))>>1,4,C.mist);if(fastFwd&&Math.floor(T*3)%2)text('X'+Math.max(FAST,speed),((W+tw(t))>>1)+4,4,C.gold)}
-  if(paused||speed!==SPEED){const t=paused?'PAUSED':'SPEED X'+speed;text(t,W-tw(t)-6,ZT-24,C.gold)}
+  if(paused||speed!==SPEED){const t=paused?'PAUSED':'SPEED X'+speed;halo=map().light;text(t,W-tw(t)-6,ZT-24,C.gold);halo=false}
   const b=STB,on=phase==='idle';
   rr(b.x,b.y,b.w,b.h,C.ink);rr(b.x+1,b.y+1,b.w-2,b.h-2,on?'#38b764':C.slate);rr(b.x+2,b.y+2,b.w-4,b.h-4,C.night);
   text(on?'START':'FIGHT',b.x+8,b.y+3,on?'#a7f070':C.stone);
@@ -744,8 +828,8 @@ function drawGift(){
 let last=performance.now();
 function frame(now=performance.now()){
   const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;clockIn();if(!paused&&!elsewhere)for(let i=0;i<speed;i++)update(dt);
-  ctx.drawImage(bg,0,0);
-  spots.forEach((_,k)=>drawSpot(k));drawMark();drawBattle();drawShop();drawHud();drawSlotPrice();drawMoney();drawShopButton();drawTip();drawTown();drawGift();drawElsewhere();
+  drawMap(dt);
+  spots.forEach((_,k)=>drawSpot(k));drawMark();drawBattle();drawShop();drawHud();halo=map().light;drawSlotPrice();halo=false;drawMoney();drawShopButton();drawTip();drawTown();drawGift();drawElsewhere();
   if(drag&&drag.moved){const sl=grid[drag.from],to=spots[hover];drawSquare(to?to.x:Math.round(drag.x-SIZE/2),to?to.y-1:Math.round(drag.y-SIZE/2),C.gold,true,sl&&sl.hero)}
   requestAnimationFrame(frame);
 }
