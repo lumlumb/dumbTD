@@ -692,14 +692,21 @@ const SPEED=5; // normal game speed; the admin menu can change it until the page
 let paused=false,speed=SPEED,noDamage=false; // admin menu switches, all off in normal play
 let best=0; // highest round ever cleared
 let auto=false,autoT=0; // auto-battle: the next round starts by itself, unless a hero is being dragged
+// Armies: every wave brings ARMY times as many enemies as waveFoes says, each with a share of the health, damage and copper, so the totals of a round stay
+// what they would be without it. Bosses are not divided.
+const ARMY=3,ARMY_HP=.32,ARMY_DMG=.27; // a little under 1/ARMY: more of them reach the heroes at once
+const easing=()=>Math.min(1,.5+.1*round); // armies hit softer in rounds 1 to 4, where one or two heroes stand alone
+const FRONT=13,RANK_GAP=1.6; // they march in ranks: how many side by side, and how many seconds between two ranks
+const CHARGE=60; // an enemy marches straight down until a hero is this close, then goes for that hero
 // Enemy kinds. hp, dmg and drop multiply what a goblin of the same round has; the rest replaces the goblin's own numbers.
+// gap: the room it keeps to the others in the crowd (r is how big it is when it gets hit).
 // Trolls are slow and tough. Orcs have less health than trolls, but they are faster and hit harder.
 const FOES={
   goblin:{imgs:GOBIMG,hp:1,dmg:1,drop:1},
-  troll:{imgs:TROLLIMG,hp:4,dmg:3,drop:3,cd:1.3,range:12,spd:11,r:6},
-  orc:{imgs:ORCIMG,hp:3,dmg:3.5,drop:3,cd:1.1,range:12,spd:16,r:6}};
+  troll:{imgs:TROLLIMG,hp:4,dmg:3,drop:3,cd:1.3,range:12,spd:11,r:6,gap:7.5},
+  orc:{imgs:ORCIMG,hp:3,dmg:3.5,drop:3,cd:1.1,range:12,spd:16,r:6,gap:7.5}};
 const TROLL_ROUND=11,ORC_ROUND=21; // goblins from round 1, trolls join at 11, orcs at 21
-// How many of each kind come in wave w (1, 2, 3) of the current round
+// How many of each kind come in wave w (1, 2, 3) of the current round, before ARMY
 function waveFoes(w){
   const more=(from,every)=>Math.floor((round-from)/every)+w-1; // one more every few rounds, and one more each wave
   if(round>=ORC_ROUND)return{goblin:7+w-1,troll:2+more(ORC_ROUND,3),orc:4+more(ORC_ROUND,2)};
@@ -709,7 +716,7 @@ function waveFoes(w){
 const foeStats=()=>{const m=1+.08*(round-1);return{hp:Math.round(20*m),dmg:Math.round(4*m),cd:1,range:10,spd:14}};
 const dropValue=()=>2+Math.floor((round-1)/2);
 let regroup=false; // between waves, surviving heroes walk back to their squares
-let phase='idle',round=1,wave=0,campHp=VMAX,units=[],foes=[],shots=[],zones=[],fx=[],spawnQ=0,queue=[],spawnT=0,waveT=0,banner=null,T=0;
+let phase='idle',round=1,wave=0,campHp=VMAX,units=[],foes=[],shots=[],zones=[],fx=[],spawnQ=0,queue=[],change=0,spawnT=0,waveT=0,banner=null,T=0;
 const STB={x:W-8-35,y:ZT-15,w:35,h:11},AUB={x:STB.x-4-39,y:STB.y,w:39,h:STB.h}; // START button, and the auto-battle switch left of it
 const home=k=>k<MAX?{x:spots[k].x+SIZE/2,y:spots[k].y+SIZE/2}:benchSpot(k-MAX);
 const isOut=k=>phase!=='idle'&&units.some(u=>u.k===k);
@@ -735,18 +742,21 @@ function strengthen(i){for(const u of units)if(u.hero===i){const st=heroStats(i)
 function startRound(byAuto=false){
   if(phase!=='idle')return;
   units=[];grid.forEach((sq,k)=>{if(sq.hero!=null)units.push(fighter(k))});
-  foes=[];shots=[];zones=[];fx=[];wave=0;campHp=VMAX;phase='battle';regroup=false;if(!byAuto)shopOpen=false;if(sel<MAX)sel=-1;drag=null;nextWave();
+  foes=[];shots=[];zones=[];fx=[];wave=0;change=0;campHp=VMAX;phase='battle';regroup=false;if(!byAuto)shopOpen=false;if(sel<MAX)sel=-1;drag=null;nextWave();
   msg.textContent=units.length?'Round '+round+': defend the camp!':'No heroes placed. The '+(round>=ORC_ROUND?'orcs, trolls and goblins':round>=TROLL_ROUND?'trolls and goblins':'goblins')+' head straight for the camp!';
 }
 function nextWave(){regroup=false;for(const u of units)u.warm=0;wave++;waveT=0;
-  queue=Object.entries(waveFoes(wave)).flatMap(([kind,n])=>Array(n).fill(kind));spawnQ=queue.length; // spawnQ: how many are still to come
-  for(let i=queue.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[queue[i],queue[j]]=[queue[j],queue[i]]} // random order
+  foes=foes.filter(f=>!f.dead);
+  // the army lines up in ranks of one kind, in random order; the last rank of a kind can be a short one, and stands in the middle
+  const ranks=shuffled(Object.entries(waveFoes(wave)).flatMap(([kind,n])=>{n*=ARMY;const rows=Math.ceil(n/FRONT);return Array.from({length:rows},(_,i)=>({kind,n:Math.floor((n+i)/rows)}))}));
+  queue=ranks.flatMap(({kind,n},rank)=>Array.from({length:n},(_,i)=>({kind,rank,x:W/2+(i-(n-1)/2)*Math.min(30,(W-30)/n)})));spawnQ=queue.length; // spawnQ: how many are still to come
   spawnT=.6;banner={t:'WAVE '+wave,life:1.1};
-  const B=BOSSES[round];if(B&&wave===WAVES_PER_ROUND){spawnBoss(B);spawnT=2.5;banner={t:B.tag,life:1.6,boss:true,low:true}}}
+  const B=BOSSES[round];if(B&&wave===WAVES_PER_ROUND){spawnBoss(B);banner={t:B.tag,life:1.6,boss:true,low:true}}}
 function spawnBoss(B){const st=foeStats(),hp=st.hp*B.hp;foes.push({hp,maxhp:hp,dmg:st.dmg*B.dmg,cd:B.cd||1.3,range:B.range,spd:B.spd,r:B.r,x:W/2,y:BAR-12,cdT:1,hit:0,dead:false,img:B.img,boss:B.name,down:B.down,drop:B.drop})}
-function spawnFoe(kind){const st=foeStats(),{imgs,...K}=FOES[kind];
-  Object.assign(st,K,{hp:Math.round(st.hp*K.hp),dmg:Math.round(st.dmg*K.dmg)});
-  foes.push({r:4,...st,maxhp:st.hp,x:16+Math.random()*(W-32),y:BAR-6,cdT:Math.random()*.5,hit:0,dead:false,img:imgs[Math.floor(Math.random()*imgs.length)]})}
+function spawnRank(){const{rank}=queue[spawnQ-1];while(spawnQ>0&&queue[spawnQ-1].rank===rank){const q=queue[--spawnQ];spawnFoe(q.kind,q.x)}}
+function spawnFoe(kind,x=16+Math.random()*(W-32)){const st=foeStats(),{imgs,...K}=FOES[kind];
+  Object.assign(st,K,{hp:st.hp*K.hp*ARMY_HP,dmg:st.dmg*K.dmg*ARMY_DMG*easing()});
+  foes.push({r:4,gap:5.5,...st,maxhp:st.hp,x:x+Math.random()*4-2,y:BAR-6-Math.random()*5,cdT:Math.random()*.5,hit:0,dead:false,img:imgs[Math.floor(Math.random()*imgs.length)]})}
 const healUp=(a,v)=>{a.hp=Math.min(a.maxhp,a.hp+v)};
 // what the timed effects and passives do to a hero's damage and speed
 const power=u=>(u.passives.lastrage?1+.5*(1-u.hp/u.maxhp):1)*(u.darkT>0?1.2:1)*(u.songT>0?1.25:1)*boons(u);
@@ -860,7 +870,7 @@ const weakest=(list,u)=>list.reduce((m,o)=>o.hp/o.maxhp<m.hp/m.maxhp?o:m,u);
 function hurt(t,d,crit,by){
   if(t.dead||(noDamage&&!t.img)||t.leap||t.holyT>0)return 0;
   if(t.tangoT>0&&Math.random()<.5){popup('DODGE','#ff8fb3',t.x,t.y-12,{life:.4,by:t});return 0} // TANGO
-  if(crit)popup('CRIT',C.gold,t.x,t.y-12,{life:.4,by:t});
+  if(crit&&(t.boss||!t.img||fx.filter(f=>f.t==='CRIT').length<MOST_CRITS))popup('CRIT',C.gold,t.x,t.y-12,{life:.4,by:t});
   if(t.weakT>0)d*=t.weak;if(t.poisonT>0&&t.exposed)d*=1.15;if(t.preyT>0)d*=t.prey;
   if(!t.img){if(t.guardT>0)d*=t.guard;if(t.havenT>0)d*=.75;if(t.partnerT>0)d*=.85;if(t.keraT>0)d*=t.kera;if(t.passives.block&&Math.random()<1/3){d*=.5;fx.push({type:'block',x:t.x,y:t.y,life:.3,max:.3})}}
   if(crit&&by&&by.passives.culling&&by.cullT<=0)by.cullT=CULL();
@@ -908,7 +918,7 @@ function attack(u,t){ // a normal attack
 }
 // ---- pop-up words: ability names, coins and CRIT ----
 // Each one takes the free place nearest to where it belongs, so they never overlap. They all rise at the same speed, which keeps them apart.
-const RISE=7,POP_H=7;
+const RISE=7,POP_H=7,MOST_CRITS=3,COIN_REACH=60; // against an army: at most so many CRITs at once, and coins this close together share one pop-up
 const popW=f=>tw(f.t)+(f.v?6:0)+2,apart=(a,b)=>a.x+popW(a)<b.x||b.x+popW(b)<a.x||a.y+POP_H<b.y||b.y+POP_H<a.y;
 const popY=f=>f.y0-RISE*(f.max-f.life);
 // name: an ability name, which matters more than CRIT and takes its place. by: whoever it belongs to; a new one replaces their old one, but a name stays up for at least .7 seconds
@@ -931,7 +941,7 @@ function popup(t,c,x,y,{life,by=null,name=false,v=0}){
   fx.push(best);
 }
 function coinPopup(v,x,y){ // coins dropped close together at about the same time are added up in one pop-up
-  const f=fx.find(f=>f.type==='pop'&&f.v&&f.max-f.life<.35&&Math.hypot(f.x+popW(f)/2-x,popY(f)-y)<28);
+  const f=fx.find(f=>f.type==='pop'&&f.v&&f.max-f.life<.5&&Math.hypot(f.x+popW(f)/2-x,popY(f)-y)<COIN_REACH);
   if(f){fx=fx.filter(o=>o!==f);v+=f.v;x=f.x+popW(f)/2;y=popY(f)}
   popup('+'+v,TIERS[0].h,x,y,{life:1,v});
 }
@@ -1345,9 +1355,11 @@ function updateZones(dt){
     if(f.poisonT>0){f.poisonT-=dt;hurt(f,f.poison*dt,false,f.poisonBy);f.hit=0}
     if(f.bomb&&(f.bomb.t-=dt)<=0)explode(f)}
 }
-function drop(f){const v=f.drop?f.drop*dropValue():dropValue();if(f.boss)banner={t:(f.down||f.boss.split(' ').pop())+' DOWN',life:1.2,win:true,low:true};copper+=v;coinPopup(v,f.x,f.y-8)}
+function drop(f){
+  let v=f.drop*dropValue();if(!f.boss){change+=v;v=Math.floor(change/ARMY);change%=ARMY} // change: copper is whole, so what is left over goes into the next drop
+  if(f.boss)banner={t:(f.down||f.boss.split(' ').pop())+' DOWN',life:1.2,win:true,low:true};if(v){copper+=v;coinPopup(v,f.x,f.y-8)}}
 function sep(list){for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const a=list[i],b=list[j],d=dist(a,b);
-  const m=(a.r||4)+(b.r||4);if(d<m&&d>0){const push=(m-d)/2,nx=(a.x-b.x)/d,ny=(a.y-b.y)/d;a.x+=nx*push;a.y+=ny*push;b.x-=nx*push;b.y-=ny*push}else if(d===0){a.x+=.5}}}
+  const m=(a.gap||a.r||4)+(b.gap||b.r||4);if(d<m&&d>0){const push=(m-d)/2,nx=(a.x-b.x)/d,ny=(a.y-b.y)/d;a.x+=nx*push;a.y+=ny*push;b.x-=nx*push;b.y-=ny*push}else if(d===0){a.x+=.5}}}
 function endRound(win){
   foes=[];shots=[];zones=[];phase='return';
   for(const u of units){if(u.dead){const h=home(u.k);u.dead=false;u.x=h.x;u.y=h.y}u.hp=u.maxhp;u.mp=u.maxmp;u.shield=0;u.anim=0;u.hit=0;u.face=null;u.leap=null;u.focus=null;u.bird=null;u.partner=null;u.foretold=false;for(const k of TIMERS)u[k]=0}
@@ -1373,7 +1385,7 @@ function update(dt){
     for(const z of zones){z.x=z.by.x+z.side;z.y=z.by.y} // only summoned helpers are left: they walk along
     if(all&&(waveT+=dt)>.5)nextWave();
   }else if(phase==='battle'){
-    if(spawnQ>0&&(spawnT-=dt)<=0){spawnFoe(queue[--spawnQ]);spawnT=.7}
+    if(spawnQ>0&&(spawnT-=dt)<=0){spawnRank();spawnT=RANK_GAP}
     const liveU=units.filter(u=>!u.dead),liveF=foes.filter(f=>!f.dead);
     for(const u of liveU){
       if(u.leap){if((u.leap.t-=dt)<=0){const L=u.leap;u.leap=null;L.land()}continue}
@@ -1390,7 +1402,7 @@ function update(dt){
       f.cdT-=fdt;f.hit=Math.max(0,f.hit-dt);
       if(f.stunT>0){f.stunT-=dt;f.cdT+=fdt;continue}
       const t=lured(f)||nearest(f,liveU);
-      if(t){if(dist(f,t)<=f.range+(f.r||4)-4){if(f.cdT<=0){f.cdT=f.cd;f.fought=true;hurt(t,f.dmg)}}else moveTo(f,t.x,t.y,fdt,FOE_PACE)}
+      if(t){if(dist(f,t)<=f.range+(f.r||4)-4){if(f.cdT<=0){f.cdT=f.cd;f.fought=true;hurt(t,f.dmg)}}else moveTo(f,dist(f,t)<CHARGE||f.y>t.y-20?t.x:f.x,t.y,fdt,FOE_PACE)}
       else if(f.y<VY-3)moveTo(f,f.x,VY-3,fdt,FOE_PACE);
       else if(f.cdT<=0){f.cdT=f.cd;if(!noDamage)campHp=Math.max(0,campHp-f.dmg);fx.push({type:'hit',x:f.x,y:VY+2,life:.2,max:.2})}
     }
@@ -1411,6 +1423,7 @@ function update(dt){
 const isHurt=o=>o.hp<o.maxhp-.01;
 function hpBar(o,y,col){
   if(!isHurt(o))return;
+  if(o.img){const x=Math.round(o.x)-4;y=Math.max(BAR+1,y+1);rect(x,y,8,3,C.ink);rect(x+1,y+1,6,1,'#6b2737');rect(x+1,y+1,Math.max(1,Math.min(5,Math.round(6*o.hp/o.maxhp))),1,col);return} // small for the many enemies
   const x=Math.round(o.x)-6;y=Math.max(BAR+1,y); // stay below the top bar
   rect(x,y,12,4,C.ink);rect(x+1,y+1,10,2,'#6b2737');rect(x+1,y+1,Math.max(1,Math.min(9,Math.round(10*o.hp/o.maxhp))),2,col);
 }
@@ -1653,7 +1666,7 @@ function drawHaven(z,over){ // a dome of light: allies inside are safer
 }
 function drawBattle(){
   for(const z of zones)drawZone(z,false);
-  for(const f of foes)if(!f.dead){const x=Math.round(f.x),y=Math.round(f.y),w=f.img.width,h=f.img.height,hw=w>>1,hh=h>>1;rect(x-hw+2,y+hh-1,w-4,2,map().shade);ctx.drawImage(f.img,x-hw,y-hh);
+  for(const f of foes.filter(f=>!f.dead).sort((a,b)=>a.y-b.y)){const x=Math.round(f.x),y=Math.round(f.y),w=f.img.width,h=f.img.height,hw=w>>1,hh=h>>1;rect(x-hw+2,y+hh-1,w-4,2,map().shade);ctx.drawImage(f.img,x-hw,y-hh);
     if(f.preyT>0){const a=y-hh-3;rect(x-3,a,7,1,'#c9f0ff');rect(x-1,a-1,3,3,'#c9f0ff');rect(x,a,1,1,C.ink)} // marked by the falcon: an eye
     if(f.stunT>0)for(let i=0;i<3;i++){const q=T*5+i*2.094;spot(x+Math.cos(q)*(hw-1),y-hh+Math.sin(q)*2,i?2:3,i?C.gold:WH)} // stunned: stars go round its head
     if(f.weakT>0){rect(x+hw,y-hh,3,1,'#ff9d4d');rect(x+hw+1,y-hh-2,1,4,'#ff9d4d')} // defenses lowered: small arrow pointing down
