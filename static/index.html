@@ -278,7 +278,8 @@ const HEROES=[
     O(4,7,6,3,'#d9a066');P(4,7,2,2,'#ef7d57');P(6,8,2,1,'#ef7d57');P(4,9,6,1,C.gold);                          // open vest over one shoulder, sash
     O(3,11,3,2,'#ef7d57');O(8,11,3,2,'#ef7d57')}}
 ];
-// The second set of jobs.
+// The second set of jobs. `falcon`: has a pet falcon, which sits on the arm (out=false) until it flies.
+function bird(P,x,y){P(x-1,y-1,5,8,C.ink);P(x,y,3,2,'#f4ead2');P(x+3,y+1,1,1,C.gold);P(x+2,y,1,1,C.ink);P(x,y+2,3,3,'#a87b50');P(x,y+2,1,4,'#6b4d35');P(x+2,y+2,1,2,'#f4ead2')}
 HEROES.push(
   {name:'Reaper',tag:'REAPER',id:'reaper',job:'melee',draw:(P,O)=>{
     O(11,2,1,11,'#4a3a4f');                                                     // scythe: a long pole, and a blade that curves over the hood
@@ -292,11 +293,23 @@ HEROES.push(
     P(0,5,2,5,C.ink);P(0,6,1,3,WH);P(1,9,2,1,C.ink);P(1,8,2,1,WOOD);P(3,8,1,1,SK);                                   // short blade, held low on each side
     P(11,10,3,1,C.ink);P(10,9,1,1,SK);P(11,9,1,1,WOOD);P(12,10,2,3,C.ink);P(12,10,1,2,WH);
     O(3,11,2,2,'#33406b');O(9,11,2,2,'#33406b');
-    P(9,4,4,3,C.ink);P(11,3,4,3,C.ink);P(9,5,3,1,'#ef5d4a');P(9,6,2,1,'#b13e53');P(11,4,3,1,'#ef5d4a');P(12,5,1,1,'#b13e53')}});         // red scarf, blown back
+    P(9,4,4,3,C.ink);P(11,3,4,3,C.ink);P(9,5,3,1,'#ef5d4a');P(9,6,2,1,'#b13e53');P(11,4,3,1,'#ef5d4a');P(12,5,1,1,'#b13e53')}},          // red scarf, blown back
+  {name:'Dancer',tag:'DANCER',id:'dancer',job:'ranged',draw:(P,O)=>{
+    const ring=(x,y)=>{P(x+1,y-1,2,6,C.ink);P(x-1,y+1,6,2,C.ink);P(x,y,4,4,C.ink);P(x+1,y,2,1,C.gold);P(x+1,y+3,2,1,C.gold);P(x,y+1,1,2,C.gold);P(x+3,y+1,1,2,C.gold)};
+    P(9,0,4,3,C.ink);P(10,1,2,4,C.ink);P(9,1,2,1,'#5a2f5e');P(10,2,1,3,'#5a2f5e');                                    // ponytail
+    O(4,1,6,5,'#c98d62');P(4,1,6,2,'#5a2f5e');P(4,3,1,1,'#5a2f5e');P(7,1,1,1,'#ff8fb3');P(5,4,1,1,C.ink);P(8,4,1,1,C.ink);
+    O(3,9,8,2,'#ff6f91');O(4,7,6,3,'#c98d62');P(4,7,6,1,'#ff6f91');P(6,7,2,1,'#ffb3c6');P(3,9,8,1,C.gold);P(3,10,8,1,'#ff6f91');P(5,10,1,1,'#ffb3c6');P(8,10,1,1,'#ffb3c6');  // top, bare waist, skirt
+    ring(0,5);ring(10,6);O(4,12,2,1,'#c98d62');O(8,12,2,1,'#c98d62')}},
+  {name:'Falconer',tag:'FALCONER',id:'falconer',job:'ranged',falcon:true,draw:(P,O,out)=>{
+    O(4,2,6,4,SK);P(3,0,8,2,C.ink);P(4,1,6,2,'#5f7a3a');P(3,2,8,1,'#7d9a4a');P(9,0,1,2,'#e5484d');P(5,4,1,1,C.ink);P(8,4,1,1,C.ink); // cap with a feather
+    O(4,7,6,3,'#8a5a3c');P(5,7,1,3,'#5f7a3a');P(4,9,6,1,WOOD);
+    P(0,3,3,9,C.ink);P(1,4,1,7,'#c8793c');P(0,6,1,3,C.ink);P(2,7,3,2,C.ink);P(0,7,5,1,STEEL);P(3,8,2,1,WOOD);   // crossbow strapped to the arm
+    O(4,11,2,2,WOOD);O(8,11,2,2,WOOD);
+    if(!out)bird(P,11,1);P(10,7,3,2,C.ink);P(10,7,2,1,'#8a5a3c')}});                // the falcon sits on the other arm until it flies
 // The shop has one row per job, in this order. `job` on a hero says which row it is in; a job nobody has yet shows a SOON card.
 const JOBS=[{id:'tank',label:['TANKS']},{id:'melee',label:['MELEE']},{id:'ranged',label:['PHYSICAL','RANGED','DPS']},{id:'caster',label:['CASTERS']},{id:'healer',label:['HEALERS']}];
 reset();
-function drawHero(i,x,y){const P=(dx,dy,w,h,c)=>rect(x+dx,y+dy,w,h,c),O=(dx,dy,w,h,c)=>{P(dx-1,dy-1,w+2,h+2,C.ink);P(dx,dy,w,h,c)};HEROES[i].draw(P,O)}
+function drawHero(i,x,y,out=false){const P=(dx,dy,w,h,c)=>rect(x+dx,y+dy,w,h,c),O=(dx,dy,w,h,c)=>{P(dx-1,dy-1,w+2,h+2,C.ink);P(dx,dy,w,h,c)};HEROES[i].draw(P,O,out)}
 // 13x13 pixel goblin. k=outline g=skin y=eyes (ringed in black) b=tunic
 const GOB=['.............','....kkkkk....','...kgggggk...','.k.kkkgkkk.k.','kgkkykgkykkgk','.kgkkkgkkkgk.','..kkggkggkk..','...kgggggk...','...kkkkkkk...','..kkbbbbbkk..','..kgbbbbbgk..','...kbbbbbk...','...kk...kk...'];
 const OGRE_MAP=['......k.kkk.k......', '.....kgkgggkgk.....', '......kgygygk......', '......kkgggkk......', '.....kkkkkkkkk.....', '....kooooooooook...', '....kokkooookkok...', '....kooooooooook...', '....kowkwwwkwook...', '..kkkookkkkkkookkk.', '.kooookooooooooook.', 'koookkooooooooookok', 'kook.koooooooook.kk', 'kok..kbbbbbbbbbk.kw', 'kok..kbbbbbbbbbk.kw', 'kook.kkbbbbbbbkk.kw', '.kk..koook.kooook.k', '.....koook.koook...', '.....kkkkk.kkkkk...'];
@@ -584,7 +597,9 @@ const MP_REGEN=2,REST=6,HEAL_REST=5,UNLOCK=[1,20,30,40,50,60],PASSIVE=C.gold,SPE
 // ---- stats and kits of the second set of jobs, in the order of HEROES ----
 STATS.push(
   {role:'melee', hp:56, dmg:11.5,cd:1.1,range:15,agi:28,crit:.1},                             // reaper: slow, wide swings
-  {role:'melee', hp:58, dmg:9, cd:.55,range:11,agi:40,crit:.2});                             // ninja: the fastest, but fragile
+  {role:'melee', hp:58, dmg:9, cd:.55,range:11,agi:40,crit:.2},                              // ninja: the fastest, but fragile
+  {role:'ranged',hp:38, dmg:5.2,cd:.7,range:80,agi:32,shot:'ring',crit:.2},                   // dancer: stuns, and lifts a partner
+  {role:'ranged',hp:38, dmg:9, cd:1,  range:95,agi:26,shot:'quarrel',crit:.15});              // falconer: crossbow and falcon
 SPELLS.push(
   [{id:'slice',name:'REAPING SLICE',wait:16,mult:5,reach:25,c:'#c9d6dd',info:'A WIDE SWING HITS ALL IN FRONT'},      // the reaper's kit is james's design
    {id:'souldrain',name:'SOUL DRAIN',wait:22,mult:8.5,part:.4,c:'#3fd6a0',info:'HITS ONE AND HEALS FOR 40% OF IT'},
@@ -597,7 +612,19 @@ SPELLS.push(
    {id:'decoy',name:'SUBSTITUTION',passive:true,time:5,part:.8,c:PASSIVE,info:'A LOG TAKES ONE FATAL HIT'},              // once a round: 1 health left, and enemies attack the log. part: its health, of the ninja's
    {id:'signs',name:'HAND SIGNS',wait:28,c:'#ffcd75',info:'CASTS ANOTHER ABILITY AT RANDOM'},                         // any other one the ninja knows, cooldown or not
    {id:'fatal',name:'FATAL STRIKE',big:true,wait:50,mult:32,far:60,c:'#e5484d',info:'ONE DEADLY HIT ON ONE ENEMY'},
-   {id:'shadowstep',name:'SHADOW STEP',passive:true,c:PASSIVE,info:'HUNTS THE WEAKEST ENEMY'}]);
+   {id:'shadowstep',name:'SHADOW STEP',passive:true,c:PASSIVE,info:'HUNTS THE WEAKEST ENEMY'}],
+  [{id:'chakram',name:'CHAKRAM WHIRL',wait:16,mult:1.3,r:24,hits:5,every:.3,c:'#ffcd75',info:'A CHAKRAM SPINS THROUGH A GROUP'},     // the dancer's kit is james's design. mult: each of its hits
+   {id:'flashy',name:'FLASHY DANCE',wait:22,len:80,wide:.65,time:4,c:'#ff8fb3',info:'STUNS ALL ENEMIES IN A CONE'},                // wide: half the angle of the cone. Bosses: see stun()
+   {id:'partner',name:'DANCE PARTNER',passive:true,wait:10,c:PASSIVE,info:'BOOSTS A RANDOM ALLY FOR 10S'},                       // more damage, faster attacks, less damage taken
+   {id:'tango',name:'TANGO',wait:30,time:12,c:'#ff6f91',info:'DANCER AND PARTNER DODGE 1 IN 2'},
+   {id:'finale',name:'FINALE',big:true,wait:50,mult:24,r:42,time:.8,high:7,far:150,c:'#ff8fb3',info:'DASHES INTO THE BIGGEST GROUP'},
+   {id:'warmed',name:'WARMED UP',passive:true,gain:.02,most:.5,c:PASSIVE,info:'SPEEDS UP UNTIL THE WAVE ENDS'}],                 // gain per second, for attacks and cooldowns
+  [{id:'twin',name:'TWIN STRIKE',wait:16,mult:6,c:'#f4ead2',info:'BOLT AND FALCON HIT ONE ENEMY'},                              // the falconer's kit is james's design. mult: each of the two
+   {id:'scout',name:'SCOUT',wait:22,time:12,more:1.2,c:'#c9f0ff',info:'MARKS ALL. THEY TAKE +20% DAMAGE'},
+   {id:'whistle',name:'WHISTLE',passive:true,wait:15,time:10,c:PASSIVE,info:'A TREAT GIVES A RANDOM BUFF'},
+   {id:'screech',name:'FALCON SCREECH',wait:30,r:36,time:4,c:'#f4ead2',info:'STUNS ENEMIES AROUND THE FALCON'},
+   {id:'armbow',name:'ARM BOW BLAST',big:true,wait:50,mult:19,len:220,wide:9,charge:2.5,c:'#ff9d4d',info:'A CHARGED SHOT THROUGH A LINE'},
+   {id:'hawkeye',name:'HAWKEYE',passive:true,wait:10,cut:.5,c:PASSIVE,info:'SURE CRIT EVERY 10S. SHOTS -0.5S'}]);
 const unlocked=(i,n)=>SPELLS[i].filter((_,j)=>n+1>=UNLOCK[j]); // n = levels bought
 const abilities=(i,n=ups[i]||0)=>unlocked(i,n).filter(S=>!S.passive),passives=(i,n=ups[i]||0)=>Object.fromEntries(unlocked(i,n).filter(S=>S.passive).map(S=>[S.id,true]));
 const WAVES_PER_ROUND=3,VMAX=100,VY=H-VILL,FAST=10,MAX_ROUND=30; // rounds capped at 30 for testing. FAST: speed-up once one side is wiped out
@@ -663,7 +690,7 @@ function startRound(byAuto=false){
   foes=[];shots=[];zones=[];fx=[];wave=0;campHp=VMAX;phase='battle';regroup=false;if(!byAuto)shopOpen=false;if(sel<MAX)sel=-1;drag=null;nextWave();
   msg.textContent=units.length?'Round '+round+': defend the camp!':'No heroes placed. The '+(round>=ORC_ROUND?'orcs, trolls and goblins':round>=TROLL_ROUND?'trolls and goblins':'goblins')+' head straight for the camp!';
 }
-function nextWave(){regroup=false;wave++;waveT=0;
+function nextWave(){regroup=false;for(const u of units)u.warm=0;wave++;waveT=0;
   queue=Object.entries(waveFoes(wave)).flatMap(([kind,n])=>Array(n).fill(kind));spawnQ=queue.length; // spawnQ: how many are still to come
   for(let i=queue.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[queue[i],queue[j]]=[queue[j],queue[i]]} // random order
   spawnT=.6;banner={t:'WAVE '+wave,life:1.1};
@@ -675,12 +702,45 @@ function spawnFoe(kind){const st=foeStats(),{imgs,...K}=FOES[kind];
 const healUp=(a,v)=>{a.hp=Math.min(a.maxhp,a.hp+v)};
 // what the timed effects and passives do to a hero's damage and speed
 const power=u=>(u.passives.lastrage?1+.5*(1-u.hp/u.maxhp):1)*(u.darkT>0?1.2:1)*(u.songT>0?1.25:1)*boons(u);
-const haste=u=>(u.hasteT>0?1.5:1)*(u.heatT>0?2:1)*(u.rageT>0?1.3:1);
+const haste=u=>(u.hasteT>0?1.5:1)*(u.heatT>0?2:1)*(u.rageT>0?1.3:1)*tempo(u);
 const TIMERS=['regenT','rageT','darkT','songT','hasteT','heatT','guardT','havenT','holyT','undeadT']; // seconds left of each timed effect on a hero
 // ---- effects of the second set of jobs ----
-TIMERS.push('circleT');
-const boons=u=>u.circleT>0?1.15:1;
-const critOf=u=>u.passives.culling&&u.cullT<=0?1:u.crit;
+TIMERS.push('circleT','partnerT','tangoT','treatT');
+const boons=u=>(u.circleT>0?1.15:1)*(u.partnerT>0?1.2:1)*(treat(u,'DAMAGE UP')?1.25:1);
+const tempo=u=>(u.partnerT>0?1.2:1)*(treat(u,'SPEED UP')?1.25:1)*(1+(u.warm||0));
+const critOf=u=>(u.passives.culling&&u.cullT<=0)||(u.passives.hawkeye&&u.hawkT<=0)?1:u.crit+(treat(u,'CRIT UP')?.25:0);
+const kitOf=(u,id)=>SPELLS[u.hero].find(S=>S.id===id);
+// Stunned enemies neither move nor attack. Bosses shake it off in a third of the time.
+function stun(f,time){f.stunT=Math.max(f.stunT||0,f.boss?time/3:time)}
+// ---- dancer ----
+function tickDancer(u,dt){
+  if(u.passives.warmed){const S=kitOf(u,'warmed');u.warm=Math.min(S.most,(u.warm||0)+S.gain*dt);for(const k in u.ready)u.ready[k]-=u.warm*dt} // back to 0 when a wave starts
+  if(u.passives.partner&&((u.nextP=(u.nextP||0)-dt)<=0||!u.partner||u.partner.dead)){ // DANCE PARTNER: a new one every 10 seconds, or as soon as one falls
+    const S=kitOf(u,'partner'),l=units.filter(a=>a!==u&&!a.dead),others=l.filter(a=>a!==u.partner),from=others.length?others:l;
+    if(u.partner)u.partner.partnerT=u.partner.tangoT=0;
+    u.nextP=S.wait;u.partner=from[Math.floor(Math.random()*from.length)]||null;if(u.partner){u.partner.partnerT=S.wait;u.partner.tangoT=u.tangoT||0}} // a tango goes on with the new partner
+}
+// ---- falconer: the bird ----
+// It stays over the enemy nearest to its falconer and comes back to the arm when there is none. u.bird.job is what it was sent to do:
+// t = the enemy it dives at, or x and y = a place to go; done() runs on arrival.
+const TREATS=['DAMAGE UP','SPEED UP','CRIT UP'],treat=(u,k)=>u.treatT>0&&u.treat===k;
+const armOf=u=>({x:u.x+5,y:u.y-6});
+function tickFalcon(u,dt){
+  const b=u.bird||(u.bird={...armOf(u),job:null,arm:true,left:false,rest:0}),arm=armOf(u);
+  if(u.passives.hawkeye)u.hawkT=(u.hawkT??kitOf(u,'hawkeye').wait)-dt;
+  if(b.job&&b.job.t&&b.job.t.dead){const n=nearest(b.job.t,foes);if(n)b.job.t=n;else b.job=null}   // its prey fell: takes the next one
+  const over=regroup?null:nearest(u,foes),seen=over&&reaches(u,over,u.range+20)?over:null;
+  if(u.passives.whistle&&seen&&!b.job&&(u.whistleT=(u.whistleT??kitOf(u,'whistle').wait/3)-dt)<=0){ // WHISTLE: back to the arm for a treat
+    const S=kitOf(u,'whistle');u.whistleT=S.wait;
+    b.job={home:true,done(){b.rest=.8;u.treat=TREATS[Math.floor(Math.random()*TREATS.length)];u.treatT=S.time;popup(u.treat,C.gold,u.x,u.y-21,{life:1,by:u,name:true})}}}
+  if(b.rest>0){b.rest-=dt;b.x=arm.x;b.y=arm.y;return}
+  const J=b.job,home=J?J.home:!seen;
+  const to=home?arm:J?J.t||J:{x:seen.x+Math.cos(T*2)*11,y:seen.y-12+Math.sin(T*4)*3},dx=to.x-b.x,dy=to.y-b.y,d=Math.hypot(dx,dy),st=(J&&!home?190:120)*dt;
+  if(b.arm&&home&&!J){b.x=arm.x;b.y=arm.y;return}
+  b.arm=false;if(Math.abs(dx)>1)b.left=dx<0;
+  if(d>st+2){b.x+=dx/d*st;b.y+=dy/d*st;return}
+  b.x=to.x;b.y=to.y;if(home)b.arm=true;if(J){b.job=null;J.done(J.t)}
+}
 // ENSHROUD: after every third ability a shadow of the reaper steps out and does the same one again, for free
 function echo(u,S,t){
   const x=u.x-12,y=u.y;fx.push({type:'shade',x,y,life:.8,max:.8,real:true});
@@ -696,6 +756,8 @@ function stalk(u,fs){ // SHADOW STEP: stays on one enemy until it falls, then ap
 const lured=f=>nearest(f,zones.filter(z=>z.log&&!z.dead&&dist(z,f)<75)); // the log this enemy goes for, if any
 function tickHero(u,dt,song){
   if(u.passives.culling)u.cullT=(u.cullT??CULL())-dt;
+  if(u.passives.warmed||u.passives.partner)tickDancer(u,dt);
+  if(HEROES[u.hero].falcon)tickFalcon(u,dt);
   u.restT-=dt;
   u.mp=Math.min(u.maxmp,u.mp+MP_REGEN*song*(u.passives.manaflow?1.5:1)*dt);
   if(u.shield>0&&(u.shieldT-=dt)<=0)u.shield=0;
@@ -709,9 +771,10 @@ const weakest=(list,u)=>list.reduce((m,o)=>o.hp/o.maxhp<m.hp/m.maxhp?o:m,u);
 // Deals d damage to t. by = the hero who did it, for passives that react to it. Returns the damage that got through.
 function hurt(t,d,crit,by){
   if(t.dead||(noDamage&&!t.img)||t.leap||t.holyT>0)return 0;
+  if(t.tangoT>0&&Math.random()<.5){popup('DODGE','#ff8fb3',t.x,t.y-12,{life:.4,by:t});return 0} // TANGO
   if(crit)popup('CRIT',C.gold,t.x,t.y-12,{life:.4,by:t});
-  if(t.weakT>0)d*=t.weak;if(t.poisonT>0&&t.exposed)d*=1.15;
-  if(!t.img){if(t.guardT>0)d*=t.guard;if(t.havenT>0)d*=.75;if(t.passives.block&&Math.random()<1/3){d*=.5;fx.push({type:'block',x:t.x,y:t.y,life:.3,max:.3})}}
+  if(t.weakT>0)d*=t.weak;if(t.poisonT>0&&t.exposed)d*=1.15;if(t.preyT>0)d*=t.prey;
+  if(!t.img){if(t.guardT>0)d*=t.guard;if(t.havenT>0)d*=.75;if(t.partnerT>0)d*=.85;if(t.passives.block&&Math.random()<1/3){d*=.5;fx.push({type:'block',x:t.x,y:t.y,life:.3,max:.3})}}
   if(crit&&by&&by.passives.culling&&by.cullT<=0)by.cullT=CULL();
   if(t.bomb)t.bomb.sum+=d;
   if(t.shield>0){const a=Math.min(t.shield,d);t.shield-=a;d-=a}
@@ -738,7 +801,8 @@ function blast(u,at,r,dmg,crit,t){for(const f of foes)if(!f.dead&&reaches(at,f,r
 const nova=(o,r,pal,life=.6)=>fx.push({type:'nova',x:o.x,y:o.y,r,pal,life,max:life,real:true});
 const soon=(t,run)=>zones.push({run,life:t}); // does something after t seconds of the fight; dropped when the wave ends
 function explode(f){const b=f.bomb;f.bomb=null;nova(f,b.r,FIRE_PAL,.35);blast(b.by,f,b.r,b.dmg+b.sum*b.part,b.crit,f)}
-const SHOT_SPD={arrow:170,bullet:240};
+const SHOT_SPD={arrow:170,bullet:240,ring:150,quarrel:220};
+function calm(u){if(u.passives.hawkeye&&u.hawkT<=0)u.hawkT=kitOf(u,'hawkeye').wait} // HAWKEYE's sure crit is spent
 function countHit(u){ // for the passives that count hits. Returns true when this one is a sure crit
   u.hits++;
   if(u.passives.chakra&&u.hits%3===0){ // shortens one of the cooldowns that are running, picked at random
@@ -747,6 +811,7 @@ function countHit(u){ // for the passives that count hits. Returns true when thi
 }
 function attack(u,t){ // a normal attack
   const sure=countHit(u),crit=u.rageT>0||sure||Math.random()<critOf(u),dmg=u.dmg*power(u)*(crit?CRIT_MULT:1);if(sure)fx.push({type:'punch',x:t.x,y:t.y,big:true,life:.3,max:.3});
+  if(u.passives.hawkeye){if(u.hawkT<=0)calm(u);else u.hawkT-=kitOf(u,'hawkeye').cut}
   if(u.shot){
     const shoot=(x=0)=>shots.push({x:u.x+x,y:u.y-4,t,dmg,crit,by:u,kind:u.shot,splash:u.splash||0,spd:SHOT_SPD[u.shot]||110,dx:0,dy:-1});
     shoot();if(u.passives.doubleshot&&Math.random()<.25)shoot(5);
@@ -795,6 +860,7 @@ function cast(u,t,liveU,liveF){
   const go=S=>{
     const crit=!!S.mult&&(u.rageT>0||(u.passives.tuning&&u.casts%3===2)||Math.random()<critOf(u)),cost=costs(S);
     if(!CAST[S.id](u,t,S,u.dmg*power(u)*(S.mult||0)*(crit?CRIT_MULT:1),crit,us,fs))return false;
+    if(crit)calm(u);
     if(!(u.passives.luck&&Math.random()<.25))u.mp-=cost;
     u.casts++;if(S.heals)u.heals++;u.ready[S.id]=T+S.wait;u.castAt=T;u.restT=u.rageT>0||regroup?1.5:S.heals?HEAL_REST:REST;
     if(u.passives.darkside)u.darkT=8;if(u.passives.enshroud&&u.casts%3===0)echo(u,S,t);
@@ -1005,6 +1071,41 @@ Object.assign(CAST,{
   fatal(u,t,S,dmg,crit,us,fs){ // goes to the enemy nearby with the most health, so it is not spent on someone nearly dead
     t=fs.filter(f=>f===t||reaches(u,f,S.far)).reduce((m,f)=>f.hp>m.hp?f:m,t);if(!reaches(u,t,u.range+6))vanish(u,t.x,t.y+(t.r||4)+6);u.face=t;
     hurt(t,dmg,crit,u);fx.push({type:'fatal',x:t.x,y:t.y,life:.8,max:.8,real:true});return true},
+  // ---- dancer ----
+  chakram(u,t,S,dmg,crit,us,fs){ // flies out, spins in the middle of a group, and comes back to her hand
+    t=inReach(u,fs).reduce((m,f)=>around(f,fs,S.r)>around(m,fs,S.r)?f:m,t);if(around(t,fs,S.r)<2&&!t.boss&&!isFull(u))return false;
+    zones.push({id:'chakram',pet:true,stays:true,by:u,S,dmg,x:u.x,y:u.y-4,to:{x:t.x,y:t.y},n:S.hits,tick:0,life:12});if(crit)popup('CRIT',C.gold,t.x,t.y-12,{life:.4,by:t});return true},
+  flashy(u,t,S,dmg,crit,us,fs){
+    const cone=o=>{const a=Math.atan2(o.y-u.y,o.x-u.x);return fs.filter(f=>{const d=Math.atan2(f.y-u.y,f.x-u.x)-a;return reaches(u,f,S.len)&&Math.cos(d)>=Math.cos(S.wide)})},fresh=l=>l.filter(f=>!(f.stunT>0)).length;
+    t=fs.filter(f=>reaches(u,f,S.len)).reduce((m,f)=>fresh(cone(f))>fresh(cone(m))?f:m,t);const hits=cone(t);
+    if(!hits.length||(fresh(hits)<2&&!hits.some(f=>f.boss&&!(f.stunT>0))))return false;
+    hits.forEach(f=>stun(f,S.time));u.face=t;fx.push({type:'flashy',x:u.x,y:u.y-3,a:Math.atan2(t.y-u.y,t.x-u.x),wide:S.wide,r:S.len,on:u,life:.9,max:.9,real:true});return true},
+  tango(u,t,S,dmg,crit,us,fs){
+    const p=u.partner&&!u.partner.dead?u.partner:null;if(!p||!fs.some(f=>dist(f,p)<35||dist(f,u)<35))return false; // only when one of the two is in danger
+    u.tangoT=p.tangoT=S.time;fx.push({type:'tango',on:u,to:p,life:.9,max:.9,real:true});return true},
+  finale(u,t,S,dmg,crit,us,fs){
+    const seen=fs.filter(f=>f===t||reaches(u,f,S.far));t=seen.reduce((m,f)=>around(f,fs,S.r)>around(m,fs,S.r)?f:m,t);if(around(t,fs,S.r)<3&&!seen.some(f=>f.boss))return false;
+    if(around(t,fs,S.r)<3)t=seen.find(f=>f.boss);
+    return leap(u,t,S,p=>{blast(u,p,S.r,dmg,crit,t);nova(p,S.r,ROSE,.8);fx.push({type:'ribbons',on:p,r:S.r,life:.9,max:.9,real:true})})},
+  // ---- falconer ----
+  twin(u,t,S,dmg,crit,us,fs){
+    if(!u.bird||u.bird.job||u.bird.rest>0)return false;t=toughest(u,t,fs);
+    shots.push({x:u.x,y:u.y-4,t,dmg,crit,by:u,kind:'quarrel',big:true,spd:SHOT_SPD.quarrel,dx:0,dy:-1});
+    u.bird.job={t,done(f){hurt(f,dmg,crit,u);fx.push({type:'claw',on:{x:f.x,y:f.y},n:0,c:'#f4ead2',life:.35,max:.35})}};return true},
+  scout(u,t,S,dmg,crit,us,fs){
+    if(!u.bird||u.bird.job||u.bird.rest>0||!(t.boss||fs.filter(f=>!(f.preyT>0)).length>2||isFull(u)))return false;
+    const back=fs.reduce((m,f)=>f.y<m.y?f:m);
+    u.bird.job={x:back.x,y:Math.max(BAR+12,back.y-12),done(){for(const f of foes)if(!f.dead){f.preyT=S.time;f.prey=S.more;ring(f,8,S.c)}ring(u.bird,30,S.c)}};return true},
+  screech(u,t,S,dmg,crit,us,fs){
+    const b=u.bird;if(!b||b.job||b.arm||b.rest>0)return false;const near=fs.filter(f=>reaches(b,f,S.r));
+    if(near.filter(f=>!(f.stunT>0)).length<2&&!near.some(f=>f.boss&&!(f.stunT>0)))return false;
+    near.forEach(f=>stun(f,S.time));fx.push({type:'screech',x:b.x,y:b.y,r:S.r,life:.8,max:.8,real:true});return true},
+  armbow(u,t,S,dmg,crit,us,fs){ // charges, then shoots through the line with the most enemies in it
+    if(!crowd(t,fs))return false;
+    u.cdT=S.charge+.3;fx.push({type:'charge',on:u,life:S.charge,max:S.charge});
+    soon(S.charge,()=>{const l=foes.filter(f=>!f.dead);if(u.dead||!l.length)return;
+      let at=nearest(u,l),n=0;for(const f of l){const h=line(u,f,S,l).hits,v=h.length+(h.some(o=>o.boss)?3:0);if(reaches(u,f,S.len)&&v>n){n=v;at=f}}
+      const{dx,dy,hits}=line(u,at,S,l);u.face=at;u.anim=.16;hits.forEach(f=>hurt(f,dmg,crit&&f===at,u));fx.push({type:'armbow',x:u.x,y:u.y-3,dx,dy,len:S.len,wide:S.wide,life:.8,max:.8,real:true})});return true},
 });
 // Summoned helpers of the level 50 abilities. They can't be hit, they last S.time seconds and leave if their hero falls. side: which side of the hero they walk on.
 function summon(id,u,S,side,dmg=0){zones.push({id,pet:true,by:u,S,dmg,side,x:u.x+side,y:u.y,life:S.time,cdT:.4,hits:0,anim:0,face:null});return true}
@@ -1034,6 +1135,12 @@ const PETS={
       ctx.drawImage(ANGEL_IMG[Math.floor(T*5)%2],x-10,y-8);ctx.globalAlpha=1}},
 };
 Object.assign(PETS,{
+  chakram:{ // the dancer's: flies to the group, spins there, and returns
+    update(z,dt){
+      if(z.n>0&&!z.there){if(moveTo(Object.assign(z,{spd:170}),z.to.x,z.to.y,dt))z.there=true;return}
+      if(z.n>0){if((z.tick-=dt)<=0){z.tick=z.S.every;z.n--;blast(z.by,z,z.S.r,z.dmg)}return}
+      if(moveTo(z,z.by.x,z.by.y-4,dt))z.life=0},
+    draw(z){const r=z.there&&z.n>0?z.S.r-3:5;for(let b=0;b<3;b++)for(let i=0;i<(r>5?12:4);i++){const a=T*14+b*2.094-i*.13;spot(z.x+Math.cos(a)*r,z.y+Math.sin(a)*r,i<3?3:2,i<3?WH:i<7?C.gold:'#c8793c')}ringAt(z.x,z.y,5,C.ink);ringAt(z.x,z.y,4,C.gold);ringAt(z.x,z.y,3,'#ff8fb3')}},
   log:{ // the ninja's decoy: enemies nearby go for it until it breaks
     update(z){if(z.dead)z.life=0},
     end(z){nova(z,9,SMOKE,.4)},
@@ -1052,6 +1159,7 @@ function updateZones(dt){
     return z.life>1e-6||z.tick>0});
   zones=[...keep,...zones];
   for(const f of foes)if(!f.dead){
+    if(f.preyT>0)f.preyT-=dt;
     if(f.poisonT>0){f.poisonT-=dt;hurt(f,f.poison*dt,false,f.poisonBy);f.hit=0}
     if(f.bomb&&(f.bomb.t-=dt)<=0)explode(f)}
 }
@@ -1060,7 +1168,7 @@ function sep(list){for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++
   const m=(a.r||4)+(b.r||4);if(d<m&&d>0){const push=(m-d)/2,nx=(a.x-b.x)/d,ny=(a.y-b.y)/d;a.x+=nx*push;a.y+=ny*push;b.x-=nx*push;b.y-=ny*push}else if(d===0){a.x+=.5}}}
 function endRound(win){
   foes=[];shots=[];zones=[];phase='return';
-  for(const u of units){if(u.dead){const h=home(u.k);u.dead=false;u.x=h.x;u.y=h.y}u.hp=u.maxhp;u.mp=u.maxmp;u.shield=0;u.anim=0;u.hit=0;u.face=null;u.leap=null;u.focus=null;for(const k of TIMERS)u[k]=0}
+  for(const u of units){if(u.dead){const h=home(u.k);u.dead=false;u.x=h.x;u.y=h.y}u.hp=u.maxhp;u.mp=u.maxmp;u.shield=0;u.anim=0;u.hit=0;u.face=null;u.leap=null;u.focus=null;u.bird=null;u.partner=null;for(const k of TIMERS)u[k]=0}
   banner=win?{t:'ROUND CLEAR',life:1.8,win}:{t:'REGROUP',life:1.8};
   if(win)best=Math.max(best,round);
   if(win&&round>=MAX_ROUND){banner={t:'VICTORY',life:2.2,win:true};msg.textContent='You beat round '+MAX_ROUND+', the cap for now. You can replay it.'}
@@ -1098,6 +1206,7 @@ function update(dt){
     for(const f of liveF){
       f.weakT=Math.max(0,(f.weakT||0)-dt);f.slowT=Math.max(0,(f.slowT||0)-dt);const fdt=f.slowT>0?dt*f.slow:dt; // slowed enemies move and attack slower
       f.cdT-=fdt;f.hit=Math.max(0,f.hit-dt);
+      if(f.stunT>0){f.stunT-=dt;f.cdT+=fdt;continue}
       const t=lured(f)||nearest(f,liveU);
       if(t){if(dist(f,t)<=f.range+(f.r||4)-4){if(f.cdT<=0){f.cdT=f.cd;f.fought=true;hurt(t,f.dmg)}}else moveTo(f,t.x,t.y,fdt,FOE_PACE)}
       else if(f.y<VY-3)moveTo(f,f.x,VY-3,fdt,FOE_PACE);
@@ -1110,7 +1219,7 @@ function update(dt){
       if(d<=st+1.5){if(sh.splash){for(const f of foes)if(!f.dead&&dist(f,t)<=sh.splash+(f.r||4)-4&&f!==t)hurt(f,sh.dmg,false,sh.by);hurt(t,sh.dmg,sh.crit,sh.by);fx.push({type:'boom',x:t.x,y:t.y,r:sh.splash,c:sh.c||'',life:.25,max:.25})}else hurt(t,sh.dmg,sh.crit,sh.by);return false}
       sh.dx=(t.x-sh.x)/d;sh.dy=(t.y-sh.y)/d;sh.x+=sh.dx*st;sh.y+=sh.dy*st;return true});
     if(campHp<=0)endRound(false);
-    else if(spawnQ===0&&foes.every(f=>f.dead)){if(wave>=WAVES_PER_ROUND)endRound(true);else{regroup=true;waveT=0;shots=[];zones=zones.filter(z=>z.pet&&!z.log&&!z.by.dead)}} // the ninja's log stays behind
+    else if(spawnQ===0&&foes.every(f=>f.dead)){if(wave>=WAVES_PER_ROUND)endRound(true);else{regroup=true;waveT=0;shots=[];zones=zones.filter(z=>z.pet&&!z.log&&!z.stays&&!z.by.dead)}} // the ninja's log and the dancer's chakram stay behind
   }else if(phase==='return'){
     let all=true;for(const u of units){const h=home(u.k);if(!moveTo(u,h.x,h.y,dt,FAST))all=false}
     if(all&&!banner){phase='idle';units=[];campHp=VMAX;msg.textContent='Round '+round+' ready. Press START when you are.'}
@@ -1203,7 +1312,7 @@ const HERO_FX={
   fairy(f,k){const x=f.x+(f.to.x-f.x)*k,y=f.y+(f.to.y-8-f.y)*k-Math.sin(k*3.1)*8;for(let i=0;i<4;i++)spot(x-(f.to.x-f.x)*i*.05,y+i,i?1:2,i%2?'#a7f070':'#c8fff0')},
 };
 // pictures and effects of the second set of jobs
-const SOUL=['#e8fff6','#a9f0d6','#3fd6a0','#1f7a5e'],SMOKE=[WH,'#c2c3c7','#8fa3ff','#465792'];
+const SOUL=['#e8fff6','#a9f0d6','#3fd6a0','#1f7a5e'],SMOKE=[WH,'#c2c3c7','#8fa3ff','#465792'],ROSE=[WH,'#ffb3c6','#ff6f91',C.gold];
 const tinted=(id,ink,light,dark,isLight)=>{ // a hero in a few shades of one color
   const c=document.createElement('canvas');c.width=c.height=18;const g=c.getContext('2d'),P=(x,y,w,h,k)=>{g.fillStyle=k===C.ink?ink:isLight.includes(k)?light:dark;g.fillRect(x+2,y+2,w,h)};
   HEROES.find(h=>h.id===id).draw(P,(x,y,w,h,k)=>{P(x-1,y-1,w+2,h+2,C.ink);P(x,y,w,h,k)});return c};
@@ -1219,8 +1328,28 @@ Object.assign(HERO_FX,{
     const o=f.on;if(o.dead)return;for(let i=0;i<3;i++){if(k<i*.2)continue;const x=Math.round(o.x)-13+i*10,y=Math.round(o.y)-20-(i===1?3:0),c=['#ff9d4d','#73eff7','#a7f070'][i];ctx.globalAlpha=k>.75?(1-k)*4:1;rect(x-1,y-1,8,8,C.ink);rect(x,y,6,6,c);rect(x+1+i,y+1,1,4,C.ink);rect(x+1,y+2+(i>>1),4,1,C.ink);ctx.globalAlpha=1}},
   fatal(f,k){ // two long red cuts cross
     const m=Math.min(1,k*5),w=k>.4?(1-k)/.6:1;for(const d of[1,-1])for(let i=-26;i<=-26+52*m;i++){const q=Math.max(1,Math.round((1-Math.abs(i)/27)*7*w));spot(f.x+i*d,f.y-4+i*.8,q,Math.abs(i)<14?WH:'#e5484d');if(q>3)spot(f.x+i*d,f.y-1+i*.8,2,'#8a1c2b')}},
+  ribbons(f,k){const o=f.on;for(let b=0;b<3;b++)for(let i=0;i<22;i++){const a=k*9+b*2.094-i*.12,r=6+k*f.r-i*.5;if(r>0)spot(o.x+Math.cos(a)*r,o.y+Math.sin(a)*r*.8,i<8?3:2,['#ff6f91',C.gold,'#ffb3c6'][b])}},
+  flashy(f,k){ // petals and sparks sweep out over the cone while two ribbons turn around her
+    ctx.globalAlpha=k>.7?(1-k)/.3:1;for(let i=0;i<54;i++){const a=f.a+(rnd2(i+4)*2-1)*f.wide,q=f.r*((rnd2(i+60)*.5+k*1.1)%1);if(q>8)spot(f.x+Math.cos(a)*q,f.y+Math.sin(a)*q+Math.sin(k*12+i)*2,i%3?2:3,ROSE[i%4])}
+    for(const d of[-1,1])for(let q=8;q<f.r*Math.min(1,k*3);q+=3)spot(f.x+Math.cos(f.a+d*f.wide)*q,f.y+Math.sin(f.a+d*f.wide)*q,1,'#ffb3c6');
+    for(let b=0;b<2;b++)for(let i=0;i<14;i++){const a=k*20+b*3.1416-i*.16;spot(f.on.x+Math.cos(a)*11,f.on.y-3+Math.sin(a)*6,i<5?2:1,b?C.gold:'#ff6f91')}ctx.globalAlpha=1},
+  tango(f,k){ // a red ribbon between the two
+    const a=f.on,b=f.to;ctx.globalAlpha=k>.6?(1-k)/.4:1;const n=Math.max(8,dist(a,b)/2);for(let i=0;i<=n*Math.min(1,k*3);i++){const q=i/n,w=Math.sin(q*9+k*12)*5*Math.sin(q*3.1416);spot(a.x+(b.x-a.x)*q,a.y-3+(b.y-a.y)*q+w,2,i%5?'#ff6f91':'#ffb3c6')}ctx.globalAlpha=1},
+  screech(f,k){ // rings of sound
+    for(let b=0;b<4;b++){const q=k*1.6-b*.18;if(q<=0||q>1)continue;const r=f.r*q;for(let i=0;i<r*2.2;i++){const a=i/(r*2.2)*6.283;if(i%4)spot(f.x+Math.cos(a)*r,f.y+Math.sin(a)*r,q<.7?2:1,b%2?WH:'#f4d58a')}}},
+  charge(f,k){ // light gathers on the crossbow
+    const o=f.on;if(o.dead)return;for(let i=0;i<14;i++){const p=(k*3+rnd2(i))%1,a=rnd2(i+9)*6.283,r=(1-p)*18;spot(o.x-5+Math.cos(a)*r,o.y-2+Math.sin(a)*r,p>.6?2:1,i%2?'#ff9d4d':C.gold)}spot(o.x-5,o.y-2,2+Math.round(k*5),'#ff9d4d');spot(o.x-5,o.y-2,1+Math.round(k*3),WH)},
+  armbow(f,k){const n=f.len*Math.min(1,k*5),w=k>.35?(1-k)/.65:1;for(const[m,c]of[[1.7,'#c8512f'],[1.25,'#ff9d4d'],[.7,'#fff3c4']])for(let i=10+m*2;i<n;i+=2){const x=f.x+f.dx*i,y=f.y+f.dy*i;if(y<BAR+f.wide)break;spot(x,y,Math.max(1,Math.round(f.wide*m*w*(.85+rnd2(i)*.3)*Math.min(1,i/28))),c)}
+    for(let i=0;i<20;i++){const q=rnd2(i+3)*n,e=(rnd2(i+40)-.5)*30*k;spot(f.x+f.dx*q-f.dy*e,f.y+f.dy*q+f.dx*e,2,i%2?C.gold:'#ff9d4d')}},
 });
+const ringAt=(x,y,r,c)=>{for(let i=0;i<r*5;i++){const a=i/(r*5)*6.283+T*9;spot(x+Math.cos(a)*r,y+Math.sin(a)*r,1,i%4?c:WH)}};
+function drawFalcon(b){ // seen from the side; the wings beat faster on a mission
+  const x=Math.round(b.x),y=Math.round(b.y),m=b.left?-1:1,up=Math.floor(T*(b.job?16:7))%2,R=(a,c,w,h,k)=>rect(m>0?x+a:x-a-w+1,y+c,w,h,k);if(y<BAR+7)return;
+  R(-5,-2,12,5,C.ink);R(-2,up?-6:-2,6,up?6:8,C.ink);R(-4,-1,8,3,'#a87b50');R(-4,0,2,2,'#6b4d35');R(0,1,4,1,'#f4ead2');R(3,-1,2,2,'#f4ead2');R(4,-1,1,1,C.ink);R(5,0,1,1,C.gold);
+  if(up)R(-1,-5,4,4,'#8a6a4a');else R(-1,1,4,4,'#8a6a4a');R(-1,up?-5:4,4,1,'#6b4d35')}
 const SHOT_ART={ // how their shots look
+  ring(s,x,y){ringAt(x,y,3,C.ink);ringAt(x,y,2,C.gold)},
+  quarrel(s,x,y){const n=s.big?9:6;for(let i=0;i<n;i++)rect(Math.round(s.x-s.dx*i),Math.round(s.y-s.dy*i),i&&!s.big?1:2,i&&!s.big?1:2,i<2?STEEL:i>n-3?'#e5484d':'#c8793c')},
   shuriken(s,x,y){const a=Math.floor(T*20)%2;spot(x,y,a?7:5,C.ink);if(a){rect(x-3,y,7,1,WH);rect(x,y-3,1,7,WH)}else for(const d of[-2,-1,1,2]){rect(x+d,y+d,1,1,WH);rect(x+d,y-d,1,1,WH)}rect(x,y,1,1,DSTEEL)},
 };
 function note(x,y,c){rect(x-1,y-6,5,8,C.ink);rect(x,y,2,2,c);rect(x+1,y-5,1,5,c);rect(x+2,y-5,2,2,c)}
@@ -1229,9 +1358,10 @@ function drawLeap(u){ // in the air (leap), or skipping back afterwards (hop)
   if(u.leap){const s=Math.min(1,Math.max(0,(k-.3)/.45)),e=s*s*(3-2*s);x=u.x+(L.at.x-u.x)*e;y=u.y+(L.at.y-u.y)*e;h=L.high*Math.min(1,Math.sin(Math.min(1,k/.5)*1.571),(1-k)/.3)}
   else{x=L.x+(u.x-L.x)*k;y=L.y+(u.y-L.y)*k;h=Math.sin(k*3.1416)*16}
   x=Math.round(x);y=Math.round(y);h=Math.round(h);const w=Math.max(2,5-(h>>5));rect(x-w,y+5,w*2,2,map().shade);
-  const down=u.leap&&k>.7,pal=L.id==='star'?COMET:L.id==='dive'?FIRE_PAL:null;
+  const down=u.leap&&k>.7,pal=L.id==='star'?COMET:L.id==='dive'?FIRE_PAL:null,dash=L.id==='finale';
   if(pal&&down)for(let i=16;i>0;i--)if(y-h-i*4>BAR)spot(x+Math.sin(i*2+T*40)*2,y-h-i*4,Math.max(2,(L.id==='star'?15:10)-i),pal[Math.min(3,i>>2)]);
-  if(!pal&&u.leap)for(let i=1;i<7;i++)if(y-h+(down?-i*3:i*3)>BAR)rect(x-3+i%3*3,y-h+(down?-i*3-6:i*3+4),1,3,'#73eff7');
+  if(dash)for(let i=1;i<9;i++){const e=i*.05,q=Math.min(1,Math.max(0,(k-e-.3)/.45));spot(u.x+(L.at.x-u.x)*q+Math.sin(i+T*30)*3,u.y+(L.at.y-u.y)*q-h,i<4?4:2,ROSE[i%4])} // a trail of ribbons
+  if(!pal&&!dash&&u.leap)for(let i=1;i<7;i++)if(y-h+(down?-i*3:i*3)>BAR)rect(x-3+i%3*3,y-h+(down?-i*3-6:i*3+4),1,3,'#73eff7');
   if(y-h-9<BAR)return; // higher than the field
   if(pal&&down){spot(x,y-h,18,pal[2]);spot(x,y-h,15,pal[1])}
   drawHero(u.hero,x-7,y-9-h);
@@ -1239,6 +1369,10 @@ function drawLeap(u){ // in the air (leap), or skipping back afterwards (hop)
 function drawAura(u,x,y,front){ // signs of a hero's timed effects, behind (front=false) and in front of the hero
   const rise=(n,c,h,sp=1.4)=>{for(let i=0;i<n;i++){const p=(T*sp+i/n+rnd2(i))%1;rect(x-7+Math.round(i*14/n),Math.round(y+5-p*h),p<.5?2:1,3,c[i%c.length])}};
   if(!front){if(u.rageT>0)rise(8,['#ff5a5f','#ff9d4d','#b13e53'],20,2);if(u.undeadT>0)rise(8,['#5b2a8c','#8a1c2b','#b77dff'],20,2);else if(u.darkT>0)rise(4,['#5b2a8c','#7a3fb8'],15);if(u.hasteT>0)rise(4,['#41a6f6','#73eff7'],16,2);return}
+  if(u.partnerT>0){const b=Math.floor(T*3)%2;rect(x+7,y-11-b,5,4,C.ink);rect(x+8,y-12-b,1,1,C.ink);rect(x+8,y-10-b,3,1,'#ff6f91');rect(x+8,y-11-b,1,1,'#ff8fb3');rect(x+10,y-11-b,1,1,'#ff8fb3');rect(x+9,y-9-b,1,1,'#ff6f91')} // a small heart: the dance partner
+  if(u.tangoT>0)for(let i=0;i<10;i++){const q=i/10*6.283+T*5;spot(x+Math.cos(q)*10,y+3+Math.sin(q)*4,i%3?1:2,i%2?'#ff6f91':'#ffb3c6')}
+  if(u.treatT>0)rise(3,u.treat==='DAMAGE UP'?['#ff5a5f']:u.treat==='SPEED UP'?['#73eff7']:[C.gold],14,2);
+  if(u.warm>.25)rise(u.warm>.45?4:2,['#ff8fb3',C.gold],15,2);
   if(u.circleT>0)for(let i=0;i<8;i++){const q=i/8*6.283-T;spot(x+Math.cos(q)*8,y+6+Math.sin(q)*3,i%2?2:1,i%2?'#3fd6a0':'#c9ffe9')}
   if(u.passives.culling&&u.cullT<=0)rise(4,['#3fd6a0','#c9ffe9'],18,2);
   if(u.songT>0)note(x+8,y-5+(Math.floor(T*4)%2),C.gold);
@@ -1256,6 +1390,8 @@ function drawHaven(z,over){ // a dome of light: allies inside are safer
 function drawBattle(){
   for(const z of zones)drawZone(z,false);
   for(const f of foes)if(!f.dead){const x=Math.round(f.x),y=Math.round(f.y),w=f.img.width,h=f.img.height,hw=w>>1,hh=h>>1;rect(x-hw+2,y+hh-1,w-4,2,map().shade);ctx.drawImage(f.img,x-hw,y-hh);
+    if(f.preyT>0){const a=y-hh-3;rect(x-3,a,7,1,'#c9f0ff');rect(x-1,a-1,3,3,'#c9f0ff');rect(x,a,1,1,C.ink)} // marked by the falcon: an eye
+    if(f.stunT>0)for(let i=0;i<3;i++){const q=T*5+i*2.094;spot(x+Math.cos(q)*(hw-1),y-hh+Math.sin(q)*2,i?2:3,i?C.gold:WH)} // stunned: stars go round its head
     if(f.weakT>0){rect(x+hw,y-hh,3,1,'#ff9d4d');rect(x+hw+1,y-hh-2,1,4,'#ff9d4d')} // defenses lowered: small arrow pointing down
     if(f.poisonT>0)for(let i=0;i<3;i++){const p=(T*.7+i/3)%1;rect(x-5+i*4,Math.round(y+hh-4-p*10),2,2,i%2?'#a7f070':'#5fae3f')} // poisoned: bubbles
     if(f.bomb){rect(x-2,y-2,5,5,C.ink);rect(x-1,y-1,3,3,Math.floor(T*(f.bomb.t<1?12:4))%2?'#ff5a5f':'#8a1c2b');rect(x+2,y-4,1,2,C.gold)}
@@ -1266,12 +1402,13 @@ function drawBattle(){
     if(u.moving)oy=Math.floor(T*8)%2?-1:0;                                       // walk bob
     if(u.anim>0&&u.face){const d=dist(u,u.face)||1;ox=Math.round((u.face.x-u.x)/d*2);oy+=Math.round((u.face.y-u.y)/d*2)} // attack lunge
     const x=Math.round(u.x),y=Math.round(u.y);rect(x-5,y+5,10,2,map().shade);
-    drawAura(u,x,y,false);if(!(u.hit>0&&Math.floor(T*40)%2))drawHero(u.hero,x-7+ox,y-9+oy);          // blink when hit
+    drawAura(u,x,y,false);if(!(u.hit>0&&Math.floor(T*40)%2))drawHero(u.hero,x-7+ox,y-9+oy,!!u.bird&&!u.bird.arm);          // blink when hit
     if(u.shield>0)for(let a=0;a<16;a++)rect(Math.round(u.x+Math.cos(a/8*Math.PI)*10),Math.round(u.y-2+Math.sin(a/8*Math.PI)*10),1,1,C.gold); // shield bubble
     drawAura(u,x,y,true);
   }
   for(const u of units)if(!u.dead&&u.regenT>0)for(let i=0;i<3;i++){const p=(T*.8+i/3)%1;rect(Math.round(u.x)-6+i*6,Math.round(u.y+4-p*14),1,2,'#73eff7')} // regen: small sparks rising
   for(const z of zones)drawZone(z,true);
+  for(const u of units)if(!u.dead&&u.bird&&!u.bird.arm)drawFalcon(u.bird);
   for(const sh of shots){const x=Math.round(sh.x),y=Math.round(sh.y);
     if(SHOT_ART[sh.kind])SHOT_ART[sh.kind](sh,x,y);
     else if(sh.kind==='bullet'){for(let i=0;i<4;i++)rect(Math.round(sh.x-sh.dx*i),Math.round(sh.y-sh.dy*i),i?1:2,i?1:2,i?'#ff9d4d':WH)}
