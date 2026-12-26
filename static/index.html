@@ -49,7 +49,7 @@ const noOne=()=>Array.from({length:MAX},()=>({hero:null}));
 let grid=noOne(); // grid[square] = {hero,paid}; hero is an index into HEROES, or null when empty; paid = copper spent on that hero
 const isEmpty=k=>!!grid[k]&&grid[k].hero==null;
 let pick=-1; // the empty square the player tapped for the next purchase
-let bench=[]; // heroes resting at the camp, in the same {hero,paid} form. They keep their upgrades and can still be upgraded
+let bench=[]; // heroes resting at the camp, in the same {hero,paid} form, plus seat: their place at the fire. They keep their upgrades and can still be upgraded
 // A place is one number for both: 0 to MAX-1 is a square, MAX and up is bench[place-MAX]
 const at=k=>k<MAX?grid[k]:bench[k-MAX],placeOf=i=>{const k=grid.findIndex(q=>q.hero===i);return k>=0?k:MAX+bench.findIndex(q=>q.hero===i)};
 const dest=()=>isEmpty(pick)?pick:ranked.find(isEmpty)??MAX+bench.length; // where the next hero goes: the camp once all squares are taken
@@ -429,23 +429,27 @@ function upgradeHero(i){
   copper-=c;ups[i]++;strengthen(i);const q=at(placeOf(i));q.paid=(q.paid||0)+c;const S=SPELLS[i][UNLOCK.indexOf(level(i))];say(n+(S?' level '+level(i)+' learned '+S.name.toLowerCase()+'!':' is now level '+level(i)+'. '+(ups[i]<MAX_UPS?'Next: '+upPrice(i)+' copper.':'That is the most.'))); // short: a second line would shift the page
 }
 // ---- the camp: heroes beyond the 8 on the squares rest around the campfire, and swap in and out ----
-// Drag a hero between the squares and the camp, or tap one at the camp and then a square. This works at any time: during a round
+// Drag a hero between the squares and the camp or around the campfire, or tap one at the camp and then a square. This works at any time: during a round
 // whoever is fighting finishes it, and the new line-up starts with the next one. So auto-battle never locks anyone out.
 const CAMP={x:0,y:H-VILL+7,w:W,h:VILL-7}; // starts a little below its edge, so a drop just under the bottom row still misses it
-// Two rows, taking turns right and left of the fire: one beside it, one further back in the gaps. They move closer together when there are
-// many, but never past REACH from the fire, where the chocobos stand. Room for 20.
-const REACH=101;
-function benchSpot(n){
-  const i=n>>1,front=Math.ceil(bench.length/4),step=Math.min(26,(REACH-26)/Math.max(1,front-1)),back=i%2;
-  return{x:Math.round(FIRE.x+(n%2?-1:1)*(26+(i>>1)*step-(back?step/2:0))),y:H-(back?27:10)};
-}
+// The 20 places to rest, two rows on both sides of the fire, clear of the chocobos. In the order they fill up on their own: from the fire
+// outwards, leaving every other place open for as long as there is room. A resting hero keeps its place (q.seat) until the player moves it.
+const SEATS=[0,2,4,1,3].flatMap(i=>[[26,10],[16.5,27]].flatMap(([x,up])=>[1,-1].map(d=>({x:Math.round(FIRE.x+d*(x+i*19)),y:H-up}))));
+const seatFree=s=>!bench.some(q=>q.seat===s);
+const seatOf=q=>q.seat??=Math.max(0,SEATS.findIndex((_,s)=>seatFree(s)));
+const benchSpot=n=>SEATS[seatOf(bench[n])];
+const nearSeat=(p,q)=>{let b=-1,d=1e9;SEATS.forEach((o,s)=>{const x=dist(o,p);if(x<d&&(seatFree(s)||q.seat===s)){d=x;b=s}});return b}; // the free place nearest to p for q; its own counts as free
 const benchAt=p=>{ // place of the resting hero under p, or -1
   let k=-1,d=13;bench.forEach((_,n)=>{const q=dist(benchSpot(n),p);if(q<d){d=q;k=MAX+n}});return k};
-function movePlace(from,to){ // to: a square, a hero at the camp to swap with, or CAMP to just rest
+function movePlace(from,to,p=FIRE){ // to: a square, a hero at the camp to swap with, or CAMP to rest at the free place nearest to p
   const q=at(from),i=q.hero;
-  if(to===CAMP){grid[from]={hero:null};bench.push(q)}
-  else if(from>=MAX&&isEmpty(to)){bench.splice(from-MAX,1);grid[to]=q}
-  else{const o=at(to);for(const[k,v]of[[from,o],[to,q]])if(k<MAX)grid[k]=v;else bench[k-MAX]=v}
+  if(from>=MAX&&(to===CAMP||to>=MAX)){ // only around the campfire: nobody comes or goes
+    if(to===CAMP)q.seat=nearSeat(p,q);else{const o=at(to);[q.seat,o.seat]=[seatOf(o),seatOf(q)]}
+    sel=-1;info();return}
+  if(to===CAMP){grid[from]={hero:null};q.seat=nearSeat(p,q);bench.push(q)}
+  else if(from>=MAX&&isEmpty(to)){bench.splice(from-MAX,1);grid[to]=q;delete q.seat}
+  else{const o=at(to),[out,inn]=from>=MAX?[o,q]:to>=MAX?[q,o]:[];if(out){out.seat=seatOf(inn);delete inn.seat} // whoever comes to rest takes the other's place
+    for(const[k,v]of[[from,o],[to,q]])if(k<MAX)grid[k]=v;else bench[k-MAX]=v}
   for(const u of units)u.k=placeOf(u.hero); // fighters walk home to their new place
   if(!isEmpty(pick))pick=-1;
   const camp=placeOf(i)>=MAX,n=HEROES[i].name,later=phase==='battle'?' after this round.':'.';
@@ -465,8 +469,11 @@ function drawBench(){
     else ghost(q.hero,x-SIZE/2,y-SIZE/2-2,isOut(k)?.35:1); // faint: still finishing the round
   });
 }
-function drawCamp(){ // while a hero from a square is dragged: outline the camp, and say what a drop there does
-  if(!drag||!drag.moved||drag.from>=MAX)return;
+function drawCamp(){ // while a hero is dragged: show the free places, and for one from a square outline the camp and say what a drop there does
+  if(!drag||!drag.moved)return;
+  if(inR(drag,CAMP)&&(hover<0||hover===drag.from)){const to=nearSeat(drag,at(drag.from));
+    SEATS.forEach((o,s)=>{if(s===to){rect(o.x-8,o.y+6,16,2,C.ink);rect(o.x-7,o.y+6,14,1,C.gold)}else if(seatFree(s))rect(o.x-2,o.y+6,4,1,C.mist)})}
+  if(drag.from>=MAX)return;
   const over=inR(drag,CAMP),c=over?C.gold:C.mist,b=CAMP;
   for(let x=0;x<W;x+=over?1:6){const w=over?1:3;rect(x,b.y,w,1,c);rect(x,H-1,w,1,c)}
   for(let y=b.y;y<H;y+=over?1:6){const h=over?1:3;rect(0,y,1,h,c);rect(W-1,y,1,h,c)}
@@ -1737,7 +1744,7 @@ const SAVE_KEY='pixel-defense-save',SAVE_V=1,SID=Math.random().toString(36).slic
 let seen=Date.now(); // last moment the game was running here; hidden pages stand still
 let mark=0,playedFor=0,elsewhere=false; // mark: how recent the save we continued from is. playedFor: time played here since then. elsewhere: another open page took over the game
 const state=()=>({v:SAVE_V,sid:SID,at:seen,cols:COLS,cap:MAX_ROUND,copper,round,best,auto,ups:Object.fromEntries(HEROES.map((h,i)=>[h.id,ups[i]])),
-  squares:[...grid,...bench].map((q,k)=>({k,who:q.hero==null?null:HEROES[q.hero].id,paid:q.paid||0}))}); // k from MAX up: resting at the camp
+  squares:[...grid,...bench].map((q,k)=>({k,who:q.hero==null?null:HEROES[q.hero].id,paid:q.paid||0,...(k>=MAX&&{seat:seatOf(q)})}))}); // k from MAX up: resting at the camp, at SEATS[seat]
 const whole=(v,min,max=Infinity)=>Number.isFinite(v)?Math.min(max,Math.max(min,Math.floor(v))):min;
 let paidBack=0; // copper the last load() gave back for squares and units that are no longer in the game
 const PAID_BACK=()=>'The game changed: '+paidBack+' copper refunded.';
@@ -1755,7 +1762,7 @@ function load(d){ // puts a save into the game; anything missing or unknown fall
   paidBack=0;if(cols>=11)for(let n=1;n<=all.length-3;n++)paidBack+=25*n;
   for(const q of all){
     const i=HEROES.findIndex(o=>o.id===q.who),paid=whole(q.paid,0);
-    if(i>=0&&!owned[i]){settle({hero:i,paid},place(q));owned[i]=true}
+    if(i>=0&&!owned[i]){const o={hero:i,paid},to=place(q);if(to>=MAX&&SEATS[q.seat]&&seatFree(q.seat))o.seat=q.seat;settle(o,to);owned[i]=true}
     else if(q.who!=null)paidBack+=paid; // no longer in the game, like the basic units older saves can hold: everything paid for it comes back
   }
   copper+=paidBack;
@@ -1831,7 +1838,7 @@ const placeAt=p=>{const k=hitAt(p);return k>=0?k:benchAt(p)}; // the square or r
 function info(){
   const q=at(sel),i=q?q.hero:null;
   say(!q?'Recruit heroes in the shop, arrange them on the squares, then press START.':i==null?'Empty square. The next one you buy goes here.':
-    HEROES[i].name+' level '+level(i)+(sel>=MAX?'. Tap or drag to a square to send in.':'. Drag to move, or to the camp to rest.'))}
+    HEROES[i].name+' level '+level(i)+(sel>=MAX?'. Tap a square to send in, or drag anywhere.':'. Drag to move, or to the camp to rest.'))}
 cv.addEventListener('pointerdown',e=>{
   if(elsewhere){resume();return}
   if(gift){gift=null;return}
@@ -1851,8 +1858,8 @@ cv.addEventListener('pointermove',e=>{
 cv.addEventListener('pointerup',e=>{
   if(!drag)return;const d=drag;drag=null;
   if(d.moved){const p=pos(e),j=placeAt(p);hover=e.pointerType==='touch'?-1:j;
-    if(d.from<MAX){if(j>=0?j!==d.from:inR(p,CAMP)){movePlace(d.from,j>=0?j:CAMP);return}}
-    else{if(j>=0&&j<MAX)movePlace(d.from,j);else{sel=-1;info()}return}}
+    if(d.from<MAX){if(j>=0?j!==d.from:inR(p,CAMP)){movePlace(d.from,j>=0?j:CAMP,p);return}}
+    else{if(j>=0&&j!==d.from)movePlace(d.from,j);else if(inR(p,CAMP))movePlace(d.from,CAMP,p);else{sel=-1;info()}return}}
   else if(d.again)sel=-1; // tapping a chosen hero at the camp again lets go of it
   info();
 });
