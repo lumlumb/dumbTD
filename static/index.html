@@ -326,7 +326,13 @@ HEROES.push(
     const n=(x,y)=>{P(x-1,y-1,3,5,C.ink);P(x,y,1,3,WH);P(x,y+1,1,1,'#4fe0ff')};n(1,1);n(12,1);n(0,7);n(13,7);     // four floating rods
     O(4,1,6,5,SK);P(4,1,6,2,'#6d7fa8');P(4,3,1,1,'#6d7fa8');P(5,4,1,1,'#4fe0ff');P(8,4,1,1,'#4fe0ff');P(4,4,6,1,C.ink);P(5,4,1,1,'#4fe0ff');P(8,4,1,1,'#4fe0ff'); // glasses
     O(3,7,8,4,'#e9f1f5');P(6,7,2,4,'#1f8fa8');P(3,7,1,3,'#b9cad6');P(10,7,1,3,'#b9cad6');P(3,10,3,1,'#1f8fa8');P(8,10,3,1,'#1f8fa8');  // long white coat
-    O(4,11,2,2,'#2a4a5a');O(8,11,2,2,'#2a4a5a')}});
+    O(4,11,2,2,'#2a4a5a');O(8,11,2,2,'#2a4a5a')}},
+  {name:'Pictomancer',tag:'PICTO- MANCER',id:'pictomancer',job:'caster',draw:(P,O)=>{
+    O(12,4,1,9,'#d9a066');O(11,0,3,3,'#ff6f91');P(11,1,3,1,C.gold);P(11,2,3,1,'#41c7e8');                        // giant brush, tip in three colors
+    O(3,3,6,3,SK);P(3,3,1,3,'#e8a46a');P(8,3,1,3,'#e8a46a');P(4,4,1,1,C.ink);P(7,4,1,1,C.ink);
+    P(2,0,8,3,C.ink);P(3,0,6,1,'#7f6df2');P(2,1,8,2,'#7f6df2');P(1,1,1,2,C.ink);P(10,1,1,2,C.ink);P(3,1,3,1,'#a89bff');P(3,3,6,1,'#e8a46a'); // beret
+    O(2,7,8,5,'#fff3dc');P(3,8,1,1,'#ff6f91');P(5,10,2,1,'#41c7e8');P(8,9,1,1,'#7ed957');P(3,11,1,1,C.gold);P(5,7,2,1,'#7f6df2');P(10,8,2,1,SK); // smock with paint on it
+    P(3,12,2,1,WOOD);P(7,12,2,1,WOOD)}});
 // The shop has one row per job, in this order. `job` on a hero says which row it is in; a job nobody has yet shows a SOON card.
 const JOBS=[{id:'tank',label:['TANKS']},{id:'melee',label:['MELEE']},{id:'ranged',label:['PHYSICAL','RANGED','DPS']},{id:'caster',label:['CASTERS']},{id:'healer',label:['HEALERS']}];
 reset();
@@ -627,7 +633,8 @@ STATS.push(
   {role:'ranged',hp:31,mp:55,dmg:5.5,cd:1.3,range:80,agi:26,shot:'gem',splash:10,crit:.1},     // summoner: calls beasts and elementals
   {role:'ranged',hp:36,mp:50, dmg:6, cd:1.3,range:75,agi:28,shot:'duo',crit:.1},               // red mage: spells, a sword, and borrowed tricks
   {role:'healer',hp:33,mp:50, dmg:5, cd:1.3,range:75,agi:26,shot:'star',crit:.05},    // astrologian: heals by the stars, and draws cards
-  {role:'healer',hp:34,mp:50, dmg:5, cd:1,  range:80,agi:26,shot:'laser',crit:.05});  // sage: shields, so that less has to be healed
+  {role:'healer',hp:34,mp:50, dmg:5, cd:1,  range:80,agi:26,shot:'laser',crit:.05},   // sage: shields, so that less has to be healed
+  {role:'ranged',hp:33,mp:50, dmg:6, cd:1.35,range:80,agi:26,shot:'paint',splash:10,crit:.1}); // pictomancer: what is drawn comes to life
 SPELLS.push(
   [{id:'slice',name:'REAPING SLICE',wait:16,mult:5,reach:25,c:'#c9d6dd',info:'A WIDE SWING HITS ALL IN FRONT'},      // the reaper's kit is james's design
    {id:'souldrain',name:'SOUL DRAIN',wait:22,mult:8.5,part:.4,c:'#3fd6a0',info:'HITS ONE AND HEALS FOR 40% OF IT'},
@@ -676,7 +683,13 @@ SPELLS.push(
    {id:'party',name:'PARTY LIKE KARDI',passive:true,wait:15,c:PASSIVE,info:'KARDION HITS ALL EVERY 15S'},
    {id:'prognosis',name:'PROGNOSIS',cost:28,wait:20,mult:8,heal:.7,len:150,wide:11,heals:true,c:'#73eff7',info:'A BEAM THAT HURTS AND HEALS'}, // heal: share of the damage of one hit
    {id:'holos',name:'HOLOS',cost:25,big:true,wait:50,time:15,amp:1.5,c:'#fff3c4',info:'OWN HEALS AND SHIELDS +50%'},     // the sage's own only (james)
-   {id:'rock',name:'KARDI ROCK',passive:true,c:PASSIVE,info:'EVERY OTHER KARDION IS FREE'}]);
+   {id:'rock',name:'KARDI ROCK',passive:true,c:PASSIVE,info:'EVERY OTHER KARDION IS FREE'}],
+  [{id:'doodle',name:'DOODLE',cost:20,wait:11,mult:9,area:.6,r:26,c:'#ff6f91',info:'A SKETCH FALLS ON ONE OR SEVERAL'},          // the pictomancer's kit is james's design. area: how much of mult a sketch for several deals; see DOODLES
+   {id:'draft',name:'DRAFT',cost:30,wait:22,mult:5,steps:[1,1.6,2.6],c:'#a89bff',info:'3 DRAWINGS AND EACH IS STRONGER'},         // steps: times mult, for each version
+   {id:'paper',name:'PEN AND PAPER',passive:true,cut:.5,c:PASSIVE,info:'EACH DRAWING CUTS WAITS BY 0.5S'},
+   {id:'colors',name:'WATER COLORS',cost:32,wait:26,mult:6,burn:.9,time:6,heal:1,len:120,wide:11,c:'#41c7e8',info:'3 PAINTS. BURN - HEAL - LINE'}, // red burns one, blue heals an ally, yellow hits a line
+   {id:'golem',name:'CLAY SCULPTOR',cost:42,big:true,wait:50,mult:1,time:25,hp:5,taunt:95,c:'#d9a066',info:'A CLAY GOLEM TAUNTS ENEMIES'}, // hp: times the pictomancer's own. mult: its hits, times 2.5
+   {id:'painter',name:'THE PAINTER',passive:true,gain:.1,most:5,c:PASSIVE,info:'SAME TARGET - +10% A HIT TO +50%'}]);
 const unlocked=(i,n)=>SPELLS[i].filter((_,j)=>n+1>=UNLOCK[j]); // n = levels bought
 const abilities=(i,n=ups[i]||0)=>unlocked(i,n).filter(S=>!S.passive),passives=(i,n=ups[i]||0)=>Object.fromEntries(unlocked(i,n).filter(S=>S.passive).map(S=>[S.id,true]));
 const WAVES_PER_ROUND=3,VMAX=100,VY=H-VILL,FAST=10,MAX_ROUND=30; // rounds capped at 30 for testing. FAST: speed-up once one side is wiped out
@@ -775,6 +788,9 @@ function drawCard(u,base,deck,n=0){ // n: how many came before it in the same bu
   const C=CARDS[Math.floor(Math.random()*(deck?6:3))],l=C.foe?foes.filter(f=>!f.dead&&f.y>BAR+4):units.filter(a=>!a.dead);if(!l.length)return;
   const to=l[Math.floor(Math.random()*l.length)];C.use(to,base,u);fx.push({type:'tarot',from:{x:u.x,y:u.y},to,card:C,n,life:1.1,max:1.1,real:true})}
 function tickTarot(u,dt){if(regroup||!foes.some(f=>!f.dead))return;if((u.tarotT=(u.tarotT??1)-dt)<=0){u.tarotT=kitOf(u,'tarot').wait;drawCard(u,u.dmg*power(u),u.passives.deck)}}
+// ---- pictomancer ----
+function drawn(u){const S=u.passives.paper&&kitOf(u,'paper');if(S)for(const k in u.ready)u.ready[k]-=S.cut} // PEN AND PAPER: a drawing is complete
+function coat(u,t){if(!u.passives.painter)return;const S=kitOf(u,'painter');if(u.canvas===t)u.coats=Math.min(S.most,u.coats+1);else{u.canvas=t;u.coats=0}} // THE PAINTER: every hit on the same enemy makes the next one stronger
 // ---- red mage ----
 // Casts S for free: no mana, no cooldown, and nothing that reacts to casting. from = the ally it is copied from, whose damage it uses.
 const FROM_AFAR=['jump','dive','star','finale','heal','iron','circle'],NO_COPY=['signs']; // signs picks among the ninja's own abilities
@@ -842,7 +858,7 @@ function stalk(u,fs){ // SHADOW STEP: stays on one enemy until it falls, then ap
   if(u.focus&&!u.focus.dead&&fs.includes(u.focus))return u.focus;
   const seen=fs.filter(f=>f.y>meetY()-30||f.fought);if(!seen.length)return nearest(u,fs);
   const f=u.focus=seen.reduce((m,o)=>o.hp<m.hp?o:m);if(!reaches(u,f,u.range+6))vanish(u,f.x,f.y+(f.r||4)+6);return f}
-const lured=f=>nearest(f,zones.filter(z=>z.log&&!z.dead&&dist(z,f)<75)); // the log this enemy goes for, if any
+const lured=f=>nearest(f,zones.filter(z=>!z.dead&&dist(z,f)<(z.log?75:z.taunt||0))); // the ninja's log or the clay golem this enemy goes for, if any
 function tickHero(u,dt,song){
   if(u.passives.culling)u.cullT=(u.cullT??CULL())-dt;
   if(u.passives.warmed||u.passives.partner)tickDancer(u,dt);
@@ -865,7 +881,7 @@ function hurt(t,d,crit,by){
   if(t.dead||(noDamage&&!t.img)||t.leap||t.holyT>0)return 0;
   if(t.tangoT>0&&Math.random()<.5){popup('DODGE','#ff8fb3',t.x,t.y-12,{life:.4,by:t});return 0} // TANGO
   if(crit)popup('CRIT',C.gold,t.x,t.y-12,{life:.4,by:t});
-  if(t.weakT>0)d*=t.weak;if(t.poisonT>0&&t.exposed)d*=1.15;if(t.preyT>0)d*=t.prey;
+  if(t.weakT>0)d*=t.weak;if(t.poisonT>0&&t.exposed)d*=1.15;if(t.preyT>0)d*=t.prey;if(by&&by.canvas===t&&by.passives.painter)d*=1+by.coats*kitOf(by,'painter').gain;
   if(!t.img){if(t.guardT>0)d*=t.guard;if(t.havenT>0)d*=.75;if(t.partnerT>0)d*=.85;if(t.keraT>0)d*=t.kera;if(t.passives.block&&Math.random()<1/3){d*=.5;fx.push({type:'block',x:t.x,y:t.y,life:.3,max:.3})}}
   if(crit&&by&&by.passives.culling&&by.cullT<=0)by.cullT=CULL();
   if(t.bomb)t.bomb.sum+=d;
@@ -877,7 +893,7 @@ function hurt(t,d,crit,by){
 }
 // Passives that stop a hero from falling. Each works once a round; fighters are made new every round.
 function saved(u){
-  if(u.log)return false;
+  if(u.pet)return false;
   const say=(t,c)=>popup(t,c,u.x,u.y-21,{life:1,by:u,name:true});
   if(u.undeadT>0){u.hp=1;return true}
   if(!u.spent&&u.passives.holyguard){u.spent=true;u.hp=u.maxhp*.3;u.holyT=6;say('HOLY GUARD',C.gold);return true}
@@ -893,7 +909,7 @@ function blast(u,at,r,dmg,crit,t){for(const f of foes)if(!f.dead&&reaches(at,f,r
 const nova=(o,r,pal,life=.6)=>fx.push({type:'nova',x:o.x,y:o.y,r,pal,life,max:life,real:true});
 const soon=(t,run)=>zones.push({run,life:t}); // does something after t seconds of the fight; dropped when the wave ends
 function explode(f){const b=f.bomb;f.bomb=null;nova(f,b.r,FIRE_PAL,.35);blast(b.by,f,b.r,b.dmg+b.sum*b.part,b.crit,f)}
-const SHOT_SPD={arrow:170,bullet:240,ring:150,quarrel:220,duo:140,star:130,laser:260};
+const SHOT_SPD={arrow:170,bullet:240,ring:150,quarrel:220,duo:140,star:130,laser:260,paint:120};
 function calm(u){if(u.passives.hawkeye&&u.hawkT<=0)u.hawkT=kitOf(u,'hawkeye').wait} // HAWKEYE's sure crit is spent
 function countHit(u){ // for the passives that count hits. Returns true when this one is a sure crit
   u.hits++;
@@ -903,6 +919,7 @@ function countHit(u){ // for the passives that count hits. Returns true when thi
 }
 function attack(u,t){ // a normal attack
   const sure=countHit(u),crit=u.rageT>0||sure||Math.random()<critOf(u),dmg=u.dmg*power(u)*(crit?CRIT_MULT:1);if(sure)fx.push({type:'punch',x:t.x,y:t.y,big:true,life:.3,max:.3});
+  if(u.passives.painter)coat(u,t);
   if(u.passives.hawkeye){if(u.hawkT<=0)calm(u);else u.hawkT-=kitOf(u,'hawkeye').cut}
   if(u.shot){
     const shoot=(x=0)=>shots.push({x:u.x+x,y:u.y-4,t,dmg,crit,by:u,kind:u.shot,splash:u.splash||0,spd:SHOT_SPD[u.shot]||110,dx:0,dy:-1});
@@ -1022,6 +1039,13 @@ PLAN.sage=(u,t,us,fs)=>{ // shields before it hurts; the beam when it hits sever
   list.push('kardion');
   if(rich)list.push('prognosis','kera');else if(us.some(a=>low(a)<.6))list.push('prognosis');
   return{list}};
+PLAN.pictomancer=(u,t,us,fs)=>{ // the golem for crowds and bosses, Draft for strong enemies, Water Colors when there is a group or someone to heal
+  const seen=inReach(u,fs),boss=seen.find(f=>f.boss),at=boss||(u.canvas&&seen.includes(u.canvas)?u.canvas:toughest(u,t,fs)),rich=u.mp>=u.maxmp*.7,list=[];
+  if((boss||fs.length>3)&&!zones.some(z=>z.id==='golem'&&z.by===u))list.push('golem');
+  if(boss||at.hp>u.dmg*10||rich)list.push('draft');
+  if(boss||seen.length>2||us.filter(a=>low(a)<.7).length>1)list.push('colors');
+  if(boss||seen.length>1||rich)list.push('doodle');
+  return{at,list}};
 PLAN.redmage=(u,t,us,fs)=>{ // the area spells for groups, fire for strong enemies, and little on a lone weak one: every spell brings a second one for free
   const seen=inReach(u,fs),boss=seen.find(f=>f.boss),most=r=>Math.max(...seen.map(f=>around(f,fs,r))),n=most(34),rich=u.mp>=u.maxmp*.8,list=[];
   if(boss||n>2)list.push('engarde');
@@ -1269,6 +1293,22 @@ Object.assign(CAST,{
     u.face=b.f;b.hits.forEach(f=>hurt(f,dmg,crit&&f===b.f,u));b.al.filter(isHurt).forEach(a=>{healUp(a,dmg*S.heal*holos(u));fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8})});
     fx.push({type:'prognosis',x:u.x,y:u.y-4,dx:b.dx,dy:b.dy,len:S.len,r:S.wide,life:.7,max:.7,real:true});return true},
   holos(u,t,S,dmg,crit,us,fs){if(u.holosT>0||!(crowd(t,fs)||us.some(a=>low(a)<.6)))return false;u.holosT=S.time;u.holos=S.amp;fx.push({type:'holos',on:u,life:1.1,max:1.1,real:true});return true},
+  // ---- pictomancer: each drawing takes a moment, then does its work ----
+  doodle(u,t,S,dmg,crit){
+    const A=DOODLES[Math.floor(Math.random()*DOODLES.length)];fx.push({type:'drawing',to:t,x:t.x,y:t.y,img:A.img,n:0,r:A.area?S.r:0,c:A.c,life:1.1,max:1.1,real:true});
+    soon(1.5,()=>{if(u.dead)return;drawn(u);const at=t.dead?nearest(t,foes):t;if(!at)return;coat(u,at);if(A.area)blast(u,at,S.r,dmg*S.area,crit,at);else hurt(at,dmg,crit,u)});return true},
+  draft(u,t,S,dmg,crit){
+    S.steps.forEach((m,n)=>{const to={now:t};soon(n*1.4,()=>{if(u.dead)return;if(to.now.dead)to.now=nearest(to.now,foes);if(!to.now)return;const f=to.now;fx.push({type:'drawing',to:f,x:f.x,y:f.y,img:DRAFTS[n],n,draft:true,r:0,c:'#a89bff',life:1.1,max:1.1,real:true});
+      soon(1.4,()=>{if(u.dead)return;drawn(u);const at=f.dead?nearest(f,foes):f;if(!at)return;coat(u,at);hurt(at,dmg*m,crit&&n===2,u)})})});return true},
+  colors(u,t,S,dmg,crit){
+    for(let n=0;n<3;n++){const c=Math.floor(Math.random()*3);soon(n*1.2+.2,()=>{
+      if(u.dead)return;const at=t.dead?nearest(t,foes):t,fs=foes.filter(f=>!f.dead),l=units.filter(a=>!a.dead);if(!at)return;drawn(u);
+      if(c===0){coat(u,at);hurt(at,dmg*.7,crit,u);at.burnT=S.time;at.burn=dmg/S.mult*S.burn;at.burnBy=u;fx.push({type:'wash',from:{x:u.x,y:u.y},to:at,c:['#e5484d','#ff9d4d'],life:.9,max:.9,real:true})}
+      else if(c===1){const a=l[Math.floor(Math.random()*l.length)];healUp(a,dmg*S.heal);fx.push({type:'wash',from:{x:u.x,y:u.y},to:a,c:['#2f7fe0','#8fe3ff'],life:.9,max:.9,real:true},{type:'heal',x:a.x,y:a.y,life:.8,max:.8})}
+      else{let to=at;for(const f of inReach(u,fs))if(line(u,f,S,fs).hits.length>line(u,to,S,fs).hits.length)to=f;const{dx,dy,hits}=line(u,to,S,fs);hits.forEach(f=>hurt(f,dmg,crit&&f===to,u));fx.push({type:'stroke',x:u.x,y:u.y-3,dx,dy,len:S.len,r:S.wide,life:.9,max:.9,real:true})}})}return true},
+  golem(u,t,S,dmg,crit,us,fs){
+    if(!crowd(t,fs)||zones.some(z=>z.id==='golem'&&z.by===u))return false;const d=dist(u,t)||1,hp=u.maxhp*S.hp;
+    summon('golem',u,S,14,dmg);Object.assign(zones[zones.length-1],{x:u.x+(t.x-u.x)/d*Math.min(40,d*.6),y:u.y+(t.y-u.y)/d*Math.min(40,d*.6),hp,maxhp:hp,taunt:S.taunt,passives:{},shield:0,hit:0,born:.8});drawn(u);return true},
   // ---- red mage ----
   verfire(u,t,S,dmg,crit,us,fs){
     const cold=inReach(u,fs).filter(f=>!(f.burnT>1));if(cold.length)t=cold.reduce((m,f)=>f.hp>m.hp?f:m);
@@ -1326,6 +1366,15 @@ Object.assign(PETS,{
     end(z){fx.push({type:'gems',x:z.x,y:z.y,life:.4,max:.4})},
     draw(z){const j=z.anim>0?3:0,x=Math.round(z.x),y=Math.round(z.y)-j+(z.moving&&Math.floor(T*10)%2?-1:0);rect(x-5,Math.round(z.y)+5,10,2,map().shade);
       ctx.globalAlpha=Math.min(1,z.life*2);ctx.drawImage(CARBUNCLE_IMG[z.face&&z.face.x<z.x?1:0],x-6,y-6);ctx.globalAlpha=1;if(Math.floor(T*3)%3===0)rect(x+(z.face&&z.face.x<z.x?-4:4),y-3,1,1,WH)}},
+  golem:{ // the pictomancer's: big, slow, and everyone nearby wants to hit it
+    update(z,dt){
+      if(z.dead){z.life=0;return}z.hit=Math.max(0,z.hit-dt);if(z.born>0){z.born-=dt;return}
+      const u=z.by,list=foes.filter(f=>!f.dead&&(f.fought||f.y>meetY()-30));if(!list.length){z.moving=false;return}
+      petFight(z,dt,{spd:30,range:16,cd:1.2},t=>{blast(u,t,14,z.dmg*2.5);fx.push({type:'slam',x:t.x,y:t.y,life:.3,max:.3})},list)},
+    end(z){nova(z,16,CLAY,.6)},
+    draw(z){const w=GOLEM_IMG.width,h=GOLEM_IMG.height,x=Math.round(z.x)+(z.anim>0&&z.face?Math.sign(z.face.x-z.x)*3:0),y=Math.round(z.y)+(z.moving&&Math.floor(T*6)%2?-1:0),up=z.born>0?Math.max(1,Math.round(h*(1-z.born/.8))):h;
+      rect(x-11,y+9,22,3,map().shade);if(!(z.hit>0&&Math.floor(T*40)%2)){if(z.life<3)ctx.globalAlpha=.6+.4*Math.sin(T*12);ctx.drawImage(GOLEM_IMG,0,h-up,w,up,x-(w>>1),y+11-up,w,up);ctx.globalAlpha=1}
+      rect(x-11,y-17,22,3,C.ink);rect(x-10,y-16,Math.max(0,Math.floor(20*z.hp/z.maxhp)),1,'#d9a066')}},
   log:{ // the ninja's decoy: enemies nearby go for it until it breaks
     update(z){if(z.dead)z.life=0},
     end(z){nova(z,9,SMOKE,.4)},
@@ -1354,7 +1403,7 @@ function sep(list){for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++
   const m=(a.r||4)+(b.r||4);if(d<m&&d>0){const push=(m-d)/2,nx=(a.x-b.x)/d,ny=(a.y-b.y)/d;a.x+=nx*push;a.y+=ny*push;b.x-=nx*push;b.y-=ny*push}else if(d===0){a.x+=.5}}}
 function endRound(win){
   foes=[];shots=[];zones=[];phase='return';
-  for(const u of units){if(u.dead){const h=home(u.k);u.dead=false;u.x=h.x;u.y=h.y}u.hp=u.maxhp;u.mp=u.maxmp;u.shield=0;u.anim=0;u.hit=0;u.face=null;u.leap=null;u.focus=null;u.bird=null;u.partner=null;u.foretold=false;for(const k of TIMERS)u[k]=0}
+  for(const u of units){if(u.dead){const h=home(u.k);u.dead=false;u.x=h.x;u.y=h.y}u.hp=u.maxhp;u.mp=u.maxmp;u.shield=0;u.anim=0;u.hit=0;u.face=null;u.leap=null;u.focus=null;u.bird=null;u.partner=null;u.foretold=false;u.canvas=null;for(const k of TIMERS)u[k]=0}
   banner=win?{t:'ROUND CLEAR',life:1.8,win}:{t:'REGROUP',life:1.8};
   if(win)best=Math.max(best,round);
   if(win&&round>=MAX_ROUND){banner={t:'VICTORY',life:2.2,win:true};msg.textContent='You beat round '+MAX_ROUND+', the cap for now. You can replay it.'}
@@ -1585,7 +1634,30 @@ function drawStorm(z,over){ // Garuda hovers over a whirl of wind
   for(let b=0;b<3;b++)for(let i=0;i<16;i++){const q=T*9+b*2.09-i*.14,h=i/16,m=r*(.25+h*.75);ctx.globalAlpha=a*(1-h*.6);rect(Math.round(x+Math.cos(q)*m),Math.round(y+6+Math.sin(q)*m*.5-h*12),i<5?3:2,i<5?2:1,i<4?WH:i%2?'#7ff0b8':'#2c8f74')}
   ctx.globalAlpha=a;ctx.drawImage(GARUDA_IMG,x-10,Math.max(BAR+1,y-24+Math.round(Math.sin(T*6)*2)));ctx.globalAlpha=1;
 }
+const PAINT=['#ff6f91',C.gold,'#41c7e8','#7ed957'],CLAY=['#f0cfa0','#d9a066','#a8703f','#6e4526'];
+const DOODLES=[ // what DOODLE can draw. area: hurts everyone near, otherwise one enemy
+  {c:'#94b0c2',img:dots({s:'#94b0c2',l:'#dbe7ee'},['kkkkkkkkkkkkk','kllllllllssk.','.kksssssskk..','...kssssk....','....kssk.....','...kssssk....','..kllsssssk..','..kkkkkkkkk..'])},                      // anvil
+  {c:'#ff9d4d',img:dots({o:'#ff9d4d',d:'#d96b2b',g:'#7ed957'},['.gg.g.gg.','..ggggg..','..kkgkk..','.kooooodk','.koddoodk','..kooodk.','..koodok.','...kook..','...kodk..','....kk...'])},                    // carrot
+  {c:'#ff5a5f',area:true,img:dots({b:'#3a4466',l:'#8fa3c8',y:C.gold,r:'#ff5a5f'},['.......ryr','......k.r.','.....k....','...kkkk...','..kbbbbk..','.kblbbbbk.','kblbbbbbbk','kbbbbbbbbk','.kbbbbbbk.','..kbbbbk..','...kkkk...'])}, // bomb
+  {c:'#41c7e8',area:true,img:dots({b:'#3f86d8',l:'#bfe3ff',w:WH},['...l.l...........','....l............','..kkkkkkk....k.k.','.kbbbbbbbkk.kbkbk','kbkbbbbbbbbkkbbbk','kbbbbbbbbbbbbbkk.','klllllbbbbbbbk...','.kllllllllbbk....','..kkkkkkkkkk.....'])}]; // whale
+const DRAFTS=[ // the same dragon three times: a scribble, a colored sketch, the finished picture
+  dots({},mirrored(['k.....','.k..kk','.kkk..','.k.k..','.k....','..k..k','...kkk'])),
+  dots({g:'#c2c3c7',r:'#e5686d',y:C.gold,w:WH},mirrored(['kk......','kgk..kkk','.kgkkrrr','.kkrrrrr','.krrkyrr','.krrrrrr','..krrrrr','..krrkrr','...krrrr','...kwkwk','....kkkk'])),
+  dots({h:'#e8d3a8',r:'#d8343f',l:'#ff8f7a',d:'#8a1c2b',y:C.gold,o:'#ff7a3d',w:WH},mirrored(['.kk........','khhk.......','khhk...kkkk','.khhk.krrrr','..khhkrrrlr','..kkkrrrrlr','.kdkrrrrrlr','.kddrkkkrrr','..kdrkyykrr','...krrkkrrr','...kdrrrrrr','....kdrrrrl','....kdrkrrr','.....krkrrr','.....kwkkkk','.....kwokwo','......kyyoo','.......kkyy','.........kk']))];
+const GOLEM_IMG=dots({c:'#d9a066',l:'#f0cfa0',d:'#a8703f',e:'#41c7e8',m:'#6e4526',p:'#ff6f91'},mirrored(['.......kkkkk','......kllccc','......klcccc','......kckecc','......kckecc','......kccccc','...kkkkkcmmm','..klllccckkk','.kllcccccccc','.klcccccllcc','klcckccclccc','kccckccccccp','kccdkdccccpp','kccdkdcccccp','klcckkdccccc','kllcckddcccc','kcccckkddddd','kdccdkccckkk','.kddkkcccdk.','..kk.klccdk.','.....kccddk.','....kllcddk.','....kkkkkkk.']));
 Object.assign(HERO_FX,{
+  drawing(f,k){ // a sheet of paper over the target, a pencil that draws, and then the drawing falls off the sheet
+    const t=f.to,I=f.img,w=I.width,h=I.height,x=Math.round(t.x)+(f.draft?(f.n-1)*20:0),y=Math.max(BAR+(h>>1)+4,Math.round(t.y)-24-(h>>1)),p=Math.min(1,k/.4);
+    if(k<.55){ctx.globalAlpha=k>.42?(.55-k)/.13:1;rect(x-(w>>1)-3,y-(h>>1)-3,w+6,h+6,C.ink);rect(x-(w>>1)-2,y-(h>>1)-2,w+4,h+4,'#fff3dc');ctx.globalAlpha=1}
+    const n=Math.max(1,Math.round(w*p)),e=k<.42?0:Math.min(1,(k-.42)/.16),q=e*e,px=x+(t.x-x)*q,py=y+(t.y-3-y)*q;
+    if(k<.75){ctx.globalAlpha=k>.65?(.75-k)*10:1;ctx.drawImage(I,0,0,n,h,Math.round(px)-(w>>1),Math.round(py)-(h>>1),n,h);ctx.globalAlpha=1}
+    if(p<1){const a=x-(w>>1)+n,b=y+Math.round(Math.sin(k*70)*h*.4);for(let i=0;i<6;i++)rect(a+i,b-i,2,2,i<1?C.ink:i<2?'#e8c79a':PAINT[(f.n+1)%4])}
+    if(k>.56){const g=(k-.56)/.44,r=(f.r||12+f.n*5)*Math.min(1,g*2);ctx.globalAlpha=1-g;for(let i=0;i<(f.r?26:14);i++){const a=i*2.4,m=r*(.5+rnd2(i+f.n)*.5);spot(t.x+Math.cos(a)*m,t.y-2+Math.sin(a)*m,i%3?3:2,i%2?f.c:PAINT[i%4])}ctx.globalAlpha=1}},
+  wash(f,k){ // a brush stroke flies over and becomes a wet blot
+    const t=f.to,p=Math.min(1,k*3);if(k<.45)for(let i=0;i<12;i++){const q=p-i*.05;if(q>0)spot(f.from.x+(t.x-f.from.x)*q,f.from.y-4+(t.y-f.from.y)*q-Math.sin(q*3.1416)*14,5-(i>>2),f.c[i%2])}
+    if(k>.3){const g=Math.min(1,(k-.3)*5);ctx.globalAlpha=k>.6?(1-k)/.4*.85:.85;for(let i=0;i<16;i++){const a=rnd2(i+5)*6.283,m=Math.sqrt(rnd2(i+25))*13*g;spot(t.x+Math.cos(a)*m,t.y+Math.sin(a)*m*.8,3+(i%4),f.c[i%2])}for(let i=0;i<4;i++)rect(Math.round(t.x)-9+i*6,Math.round(t.y+6+(k-.3)*10*rnd2(i)),2,5,f.c[0]);ctx.globalAlpha=1}},
+  stroke(f,k){ // one wide yellow stroke of the brush
+    const n=f.len*Math.min(1,k*4);ctx.globalAlpha=k>.5?(1-k)*2:1;for(let i=8;i<n;i+=2){const x=f.x+f.dx*i,y=f.y+f.dy*i+Math.sin(i*.12)*3;if(y<BAR+f.r)break;for(let b=-3;b<=3;b++){if(rnd2(b*7+(i>>4))<.12+k*.3)continue;const o=b*f.r/3.2;spot(x-f.dy*o,y+f.dx*o,4,b%2?'#ffe38a':b?C.gold:'#fff3c4')}}ctx.globalAlpha=1},
   glyph(f,k){ // a summoning circle opens on the ground
     const r=f.r*Math.min(1,k*3);ctx.globalAlpha=k>.6?(1-k)/.4:1;for(let i=0;i<32;i++){const a=i/32*6.283+k*2;spot(f.x+Math.cos(a)*r,f.y+Math.sin(a)*r*.6,i%8?1:3,i%8?f.c:WH);if(i%2)spot(f.x+Math.cos(-a)*r*.6,f.y+Math.sin(-a)*r*.36,1,f.c)}ctx.globalAlpha=1},
   gems(f,k){for(let i=0;i<7;i++){const a=i/7*6.283,q=3+k*9;spot(f.x+Math.cos(a)*q,f.y+Math.sin(a)*q,k<.5?2:1,i%2?'#73eff7':'#ff4d6d')}},
@@ -1607,6 +1679,7 @@ function drawFalcon(b){ // seen from the side; the wings beat faster on a missio
   R(-5,-2,12,5,C.ink);R(-2,up?-6:-2,6,up?6:8,C.ink);R(-4,-1,8,3,'#a87b50');R(-4,0,2,2,'#6b4d35');R(0,1,4,1,'#f4ead2');R(3,-1,2,2,'#f4ead2');R(4,-1,1,1,C.ink);R(5,0,1,1,C.gold);
   if(up)R(-1,-5,4,4,'#8a6a4a');else R(-1,1,4,4,'#8a6a4a');R(-1,up?-5:4,4,1,'#6b4d35')}
 const SHOT_ART={ // how their shots look
+  paint(s,x,y){const c=PAINT[s.by.hits%4];spot(x,y,6,C.ink);spot(x,y,4,c);spot(x-1,y-1,2,WH);for(let i=1;i<4;i++)spot(x-s.dx*i*4,y-s.dy*i*4,2,PAINT[i])},
   laser(s,x,y){for(let i=0;i<7;i++)spot(s.x-s.dx*i,s.y-s.dy*i,i<4?2:1,i<2?WH:'#73eff7')},
   star(s,x,y){rect(x-3,y,7,1,'#bfe3ff');rect(x,y-3,1,7,'#bfe3ff');spot(x+1,y+1,3,C.gold)},
   duo(s,x,y){spot(x,y,4,C.ink);rect(x-1,y-1,1,2,'#e5484d');rect(x,y-1,1,2,WH)},
@@ -1661,6 +1734,7 @@ function drawBattle(){
     if(f.preyT>0){const a=y-hh-3;rect(x-3,a,7,1,'#c9f0ff');rect(x-1,a-1,3,3,'#c9f0ff');rect(x,a,1,1,C.ink)} // marked by the falcon: an eye
     if(f.stunT>0)for(let i=0;i<3;i++){const q=T*5+i*2.094;spot(x+Math.cos(q)*(hw-1),y-hh+Math.sin(q)*2,i?2:3,i?C.gold:WH)} // stunned: stars go round its head
     if(f.weakT>0){rect(x+hw,y-hh,3,1,'#ff9d4d');rect(x+hw+1,y-hh-2,1,4,'#ff9d4d')} // defenses lowered: small arrow pointing down
+    for(const u of units)if(u.canvas===f&&u.coats>0&&!u.dead)for(let i=0;i<u.coats;i++)spot(x-6+i*3,y+hh+3,2,PAINT[i%4]) // THE PAINTER: one dab of paint for each coat
     if(f.burnT>0)for(let i=0;i<4;i++){const p=(T*1.6+i/4)%1;rect(x-5+i*3,Math.round(y+hh-3-p*9),2,p<.5?3:2,p<.4?C.gold:p<.7?'#ff7a3d':'#b13e53')} // on fire
     if(f.poisonT>0)for(let i=0;i<3;i++){const p=(T*.7+i/3)%1;rect(x-5+i*4,Math.round(y+hh-4-p*10),2,2,i%2?'#a7f070':'#5fae3f')} // poisoned: bubbles
     if(f.bomb){rect(x-2,y-2,5,5,C.ink);rect(x-1,y-1,3,3,Math.floor(T*(f.bomb.t<1?12:4))%2?'#ff5a5f':'#8a1c2b');rect(x+2,y-4,1,2,C.gold)}
