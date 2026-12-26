@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Pixel Defense</title>
-<meta name="claude:search" content="A minimal pixel-art idle tower defense game in portrait view. Recruit pixel heroes from a shop sorted by job (tanks, melee, physical ranged, casters, healers), raise their level by buying them again to unlock new abilities and passives, send up to eight of them out from squares above a caravan camp while the others rest at the campfire, swap them at any time, then press Start: heroes march up the field to fight waves of goblins, joined later by trolls and orcs, that drop copper coins. There is no way to lose: when the camp is overrun the heroes fall back one round, and nothing is taken away. An auto switch starts the rounds by itself, progress is saved, and the team earns copper while the game is closed.">
+<meta name="claude:search" content="A minimal pixel-art idle tower defense game in portrait view. Recruit pixel heroes from a shop sorted by job (tanks, melee, physical ranged, casters, healers), raise their level by buying them again to unlock new abilities and passives, send up to eight of them out from squares above a camp with a campfire, a crystal and big yellow riding birds while the others rest at the campfire, swap them at any time, then press Start: heroes march up the field to fight waves of goblins, joined later by trolls and orcs, that drop copper coins. There is no way to lose: when the camp is overrun the heroes fall back one round, and nothing is taken away. An auto switch starts the rounds by itself, progress is saved, and the team earns copper while the game is closed.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#e8eaf0;--fg:#1a1c2c;--mut:#566c86;--btn:#fff;--bd:#566c86;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -72,6 +72,7 @@ const MAPS=[
 ];
 const mapAt=r=>MAPS.reduce((a,m,i)=>r>=m.from?i:a,0);
 const FIRE={x:132,y:H-9}; // where the campfire's flames stand
+const CRYSTAL_X=178;
 const fieldTop=BAR,zoneTop=Math.min(...spots.map(c=>c.y))-8; // zoneTop: where the squares' patch of ground begins
 MAPS.forEach(M=>{
   const bg=M.img=document.createElement('canvas');bg.width=W;bg.height=H;
@@ -140,43 +141,33 @@ MAPS.forEach(M=>{
     },
   };
   R(0,0,W,H,M.ground);GROUND[M.id]();
-  // the camp we are protecting: the same caravan on every map, with ground and plants that match. The campfire's flames are drawn live by drawFire
+  // the camp we are protecting: the same on every map, with ground and plants that match. The fire, chocobos and crystal are drawn live, by drawFire and drawFlock
   const yb=H-6,WOOD='#73464c',PLANK='#8f5d46',DARKW='#4f3138',CLOTH='#e6d6b4',FOLD='#c2ab86';
   R(0,vy+4,W,VILL-4,M.soil);for(let x=0;x<W;x+=2)R(x,vy+1+Math.round(Math.sin(x*.13)+rnd()*2),2,5,M.soil); // ragged edge, no wall: a camp in the open
   for(let i=0;i<110;i++)R(int(W),vy+8+int(VILL-8),2,1,M.soil2);
   R(0,H-5,W,5,M.road);for(let i=0;i<40;i++)R(int(W),H-5+int(4),2,1,M.road2);
   oval(FIRE.x,yb-1,26,6,M.soil2);oval(FIRE.x,yb-1,18,4,M.road);oval(FIRE.x,yb-1,11,3,M.road2); // firelight on the ground
   const shadow=(x,w)=>R(x,yb,w,2,M.shade);
-  const wheel=(x,r)=>{const y=yb-r;oval(x,y,r,r,C.ink);oval(x,y,r-1,r-1,PLANK);oval(x,y,r-2,r-2,DARKW);R(x-r+2,y,r*2-3,1,PLANK);R(x,y-r+2,1,r*2-3,PLANK);R(x,y,1,1,C.gold)};
-  const covered=x=>{ // wagon with a canvas cover, 42 wide
-    shadow(x-1,44);const top=yb-29,h=17,cut=j=>[5,3,2,1,1][j]||0;
-    for(let j=-1;j<h;j++){const i=cut(Math.max(0,j));R(x+i-1,top+j,42-2*i+2,1,C.ink)}
-    for(let j=0;j<h;j++){const i=cut(j);R(x+i,top+j,42-2*i,1,j<2?'#f6ecd2':j>12?FOLD:CLOTH)}
-    for(const i of[10,20,30])R(x+i,top+1,1,h-1,FOLD); // hoops under the canvas
-    R(x+35,top+4,5,h-4,C.ink);R(x+36,top+3,3,1,C.ink);R(x+36,top+11,3,2,C.gold); // the open end, facing the fire, with a lantern
-    ob(x+1,yb-12,40,5,WOOD);R(x+1,yb-12,40,1,PLANK);for(const i of[11,21,31])R(x+i,yb-11,1,4,DARKW);
-    wheel(x+9,6);wheel(x+33,5)};
-  const house=x=>{ // painted wooden caravan with a curved roof, 34 wide
-    shadow(x-3,40);ob(x,yb-24,34,17,'#b13e53');for(let i=5;i<34;i+=6)R(x+i,yb-24,1,17,'#8f3048');
-    R(x,yb-9,34,2,C.gold);
-    [[6,22],[3,28],[-1,36],[-2,38]].forEach(([i,w],j)=>{R(x+i-1,yb-30+j,w+2,2,C.ink)});[[6,22],[3,28],[-1,36]].forEach(([i,w],j)=>R(x+i,yb-29+j,w,1,j?'#2f8f8a':'#48b3a6'));R(x-2,yb-26,38,1,'#257179');
-    R(x+26,yb-34,3,5,C.ink);R(x+27,yb-33,1,4,C.stone); // stove pipe
-    ob(x+3,yb-20,7,13,WOOD);R(x+4,yb-18,5,4,C.gold);R(x+6,yb-18,1,4,WOOD);R(x+8,yb-12,1,1,C.gold); // door, facing the fire
-    ob(x+17,yb-19,9,6,C.gold);R(x+21,yb-19,1,6,WOOD);R(x+15,yb-20,2,8,'#48b3a6');R(x+26,yb-20,2,8,'#48b3a6'); // window and shutters
-    wheel(x+8,5);wheel(x+26,5)};
-  const horse=x=>{const c='#9a6a48',d='#6e4836',m='#3a2530';shadow(x-1,23); // head down, grazing to the left
-    ob(x+6,yb-13,14,7,c);for(const i of[6,9,15,18])ob(x+i,yb-6,2,6,i%2?d:c);R(x+6,yb-13,14,7,c);R(x+7,yb-7,12,1,d);
-    ob(x+3,yb-13,4,7,c);ob(x-1,yb-8,6,4,c);R(x+3,yb-12,4,6,c);R(x+4,yb-14,4,2,m);R(x+6,yb-12,1,4,m);R(x-1,yb-6,2,2,d);R(x+2,yb-7,1,1,C.ink);R(x+4,yb-10,1,2,C.ink);R(x+4,yb-10,1,2,c);
-    R(x+20,yb-13,2,8,m);R(x+10,yb-13,7,4,'#b13e53');R(x+10,yb-10,7,1,C.gold)}; // tail and blanket
-  const seat=x=>{shadow(x-1,12);ob(x,yb-4,10,4,WOOD);R(x,yb-4,10,1,PLANK);ob(x+8,yb-4,2,4,'#c79a6b')};
-  const crate=(x,y)=>{ob(x,y-8,8,8,PLANK);R(x,y-8,8,1,'#b57b58');R(x,y-5,8,1,DARKW);R(x+3,y-8,1,8,WOOD)};
-  const barrel=x=>{ob(x,yb-9,7,9,WOOD);R(x+1,yb-9,2,9,PLANK);R(x,yb-7,7,1,C.stone);R(x,yb-3,7,1,C.stone)};
+  const stable=x=>{ // open stall with a thatched roof, 38 wide; a chocobo nests in it
+    shadow(x-1,41);ob(x+1,yb-23,36,23,DARKW);for(let i=6;i<36;i+=6)R(x+1+i,yb-23,1,23,'#3f2830');
+    for(const i of[1,34])ob(x+i,yb-23,3,23,PLANK);
+    R(x+5,yb-3,28,3,'#c99a3f');R(x+7,yb-4,24,1,'#e8c05a');for(let i=6;i<32;i+=4)R(x+i,yb-3+i%3,3,1,'#f0d27a'); // straw
+    for(let j=-1;j<9;j++){const k=8-Math.max(0,j);R(x-3+k-1,yb-32+j,44-2*k+2,1,C.ink)}R(x-4,yb-23,46,1,C.ink);
+    for(let j=0;j<8;j++){const k=8-j;R(x-3+k,yb-32+j,44-2*k,1,j<2?'#e8c05a':j%3?'#c99a3f':'#a87a32')}
+    for(let i=0;i<14;i++)R(x+2+int(32),yb-29+int(5),1,2,'#a87a32')};
+  const tent=x=>{ // striped travel tent with a pennant, 30 wide
+    shadow(x-2,34);const top=yb-24,w=j=>Math.round(2+j*.56);
+    for(let j=-1;j<24;j++){const k=w(Math.max(0,j));R(x+15-k-1,top+j,2*k+2,1,C.ink)}
+    for(let j=0;j<24;j++){const k=w(j);for(let i=-k;i<k;i++){const q=(i+.5)/k;R(x+15+i,top+j,1,1,Math.abs(q)<.2?(j>9?C.ink:CLOTH):Math.abs(q)<.6?'#3b6fc9':q<0?CLOTH:FOLD)}}
+    for(let j=18;j<20;j++){const k=w(j);R(x+15-k,top+j,k-3,1,C.gold);R(x+18,top+j,k-3,1,C.gold)}
+    R(x+15,top-6,1,6,C.ink);R(x+16,top-7,6,4,C.ink);R(x+16,top-6,5,2,'#b13e53')};
+  const plinth=x=>{shadow(x-2,17);ob(x+1,yb-3,11,3,C.stone);ob(x+3,yb-8,7,5,C.stone);R(x+3,yb-8,7,1,C.mist);R(x+1,yb-3,11,1,C.mist)};
   const PLANT={
     night:x=>{R(x,yb-4,2,4,WOOD);ob(x-5,yb-9,12,4,M.tree);ob(x-3,yb-13,8,4,M.tree);ob(x-1,yb-17,4,4,M.tree)},
     forest:x=>{shadow(x-5,13);ob(x-1,yb-7,4,7,'#4a3529');oval(x,yb-14,9,8,'#0f1d18');oval(x,yb-14,8,7,'#174132');oval(x-1,yb-15,6,5,M.tree);oval(x-3,yb-17,3,2,'#2b7051')},
     barrens:x=>{shadow(x-5,13);ob(x-1,yb-18,4,18,M.tree);ob(x-6,yb-13,2,6,M.tree);ob(x+6,yb-15,2,6,M.tree);R(x-6,yb-8,6,2,M.tree);R(x+2,yb-10,6,2,M.tree);R(x-1,yb-18,1,18,'#a3a451')}, // cactus
   }[M.id];
-  PLANT(11);horse(27);covered(58);seat(107);seat(147);house(170);barrel(214);crate(225,yb);crate(227,yb-9);PLANT(251);
+  PLANT(5);stable(15);tent(79);plinth(CRYSTAL_X-6);PLANT(257);
   for(const x of[-8,-5,5,8])ob(FIRE.x+x-1,yb-2,2,2,C.stone); // ring of stones
   R(FIRE.x-7,yb-3,15,3,C.ink);R(FIRE.x-6,yb-2,13,1,PLANK);R(FIRE.x-4,yb-3,9,1,WOOD); // firewood
 });
@@ -188,7 +179,7 @@ function drawMap(dt){
   mapT=Math.min(1,mapT+dt/MAP_FADE);
   ctx.drawImage(MAPS[mapT<1?mapOld:mapNow].img,0,0);
   if(mapT<1){ctx.globalAlpha=mapT;ctx.drawImage(MAPS[mapNow].img,0,0);ctx.globalAlpha=1}
-  drawFire();
+  drawFlock();drawFire();
 }
 // The campfire: three flame shapes taking turns in real time, at any game speed. Each row is [left, width] from the bottom up.
 const FLAMES=[
@@ -200,6 +191,30 @@ const stillFire=matchMedia('(prefers-reduced-motion: reduce)');
 function drawFire(){
   const f=FLAMES[stillFire.matches?0:Math.floor(performance.now()/170)%3],row=(rows,c)=>rows.forEach(([x,w],j)=>rect(FIRE.x+x,FIRE.y-j,w,1,c));
   row(f.out,'#ef7d57');row(f.mid,C.gold);rect(FIRE.x-2,FIRE.y-2,4,3,'#fff3c4');rect(FIRE.x+f.spark[0],FIRE.y+f.spark[1],1,1,C.gold);
+}
+// The chocobos and the crystal at the camp. Sprites are rows of letters, one per pixel, facing right; the dark outline is added around them.
+const INKED={Y:'#ffd34d',L:'#fff09a',D:'#dd9a2e',O:'#f08a3c',o:'#b8592a',E:C.ink,W:'#ffffff',S:'#b13e53',G:'#48b3a6',a:'#dff8ff',b:'#7fd4f5',c:'#41a6f6',d:'#3b5dc9'};
+function inked(rows,flip=false){
+  const w=Math.max(...rows.map(r=>r.length)),o=document.createElement('canvas'),g=o.getContext('2d');o.width=w+2;o.height=rows.length+2;
+  const each=f=>rows.forEach((r,y)=>[...r].forEach((k,x)=>{if(k!=='.')f(flip?w-x:x+1,y+1,INKED[k])}));
+  g.fillStyle=C.ink;each((x,y)=>{g.fillRect(x-1,y,3,1);g.fillRect(x,y-1,1,3)});each((x,y,c)=>{g.fillStyle=c;g.fillRect(x,y,1,1)});return o;
+}
+const BIRD_HEAD=['.......YY..YY........','......YYYYYYYY.......','.....YY.YYYYYYY......','.......YYYYYYYYY.....','........LYYYWEYOO....','.......YYYYYEEYOOOO..','........YYYYYYYOOOOO.','.........YYYYYYooo.O.','..........YYYYD......'],
+  BIRD_NECK=['..........YYYD.......','..........YYYD.......','Y.........YYYD.......','YY.Y......YYYYD......'],
+  BIRD_BODY=['.YYY.YYYYYYYYYYY.....','YYYYYYYLLLYYYYYYY....','.YYYYYLLLLLYYYYYY....','YYYYYYLLLLLYYYYYY....','.YY.YYDLLLDYYYYYD....','.....YYDDDYYYYYD.....','......DYYYYYYDD......','.......DDYYDD........'],
+  BIRD_LEGS=['.......OO..OO........','.......OO..OO........','........O...O........','........O...O........','.......oO..oO........','.......OOO.OOO.......'],
+  SADDLE=['.YYY.GGGGGYYYYYY.....','YYYYYSSSSSSYYYYYY....','.YYYYSSSSSSGGGGYY....'];
+// look: up, dipped (the neck one pixel shorter) and with the eyes closed
+const flock=[{x:23,y:H-8,sits:true},{x:56,y:H-6,saddle:true},{x:191,y:H-6,flip:true},{x:226,y:H-6,flip:true,saddle:true}].map((b,i)=>{
+  const body=[...(b.saddle?SADDLE:BIRD_BODY.slice(0,3)),...BIRD_BODY.slice(3),...(b.sits?[]:BIRD_LEGS)],shut=BIRD_HEAD.map(r=>r.replace('WE','YY').replace('EE','DD'));
+  return{...b,i,up:inked([...BIRD_HEAD,...BIRD_NECK,...body],b.flip),dip:inked([...BIRD_HEAD,...BIRD_NECK.slice(1),...body],b.flip),shut:inked([...shut,...BIRD_NECK,...body],b.flip)}});
+const CHICK=[false,true].map(f=>inked(['....YY..','...YYYY.','...YYEYO','Y..YYYYO','YYYYYYY.','.YLLYYY.','..YYYY..','..O..O..'],f));
+const CRYSTAL=inked(['....a....','...abb...','...abc...','..aabcc..','..aabcc..','.aabbccd.','.aabbccd.','.aabbccd.','.aabbccd.','.aabbccd.','..abbcd..','..abbcd..','...bcd...','...bcd...','....d....']);
+function drawFlock(){ // in real time, like the fire
+  const t=stillFire.matches?0:performance.now()/1000,put=(o,x,y)=>ctx.drawImage(o,x,y-o.height+1); // y: the row the feet stand on
+  put(CRYSTAL,CRYSTAL_X-5,H-18+Math.round(Math.sin(t*1.6)));const g=Math.floor(t*1.5)%5;if(g<3){const[x,y]=[[-7,-9],[7,-15],[6,-4]][g];rect(CRYSTAL_X+x,H-18+y,1,1,'#dff8ff')}
+  for(const b of flock){const k=(t+b.i*1.9)%5.3;put(k>5.1?b.shut:k>2&&k<2.35||k>2.7&&k<3.05?b.dip:b.up,b.x,b.y)}
+  const c=t%9;put(CHICK[c<4.5?1:0],214+(c%4.5>4?1:0),H-6-(c%4.5>4.2?1:0));
 }
 // ---- heroes: 14x14 pixel characters drawn with rectangles (P = plain rect, O = rect with ink outline) ----
 const SK='#f0c9a0',WOOD='#73464c',STEEL='#94b0c2',DSTEEL='#566c86',WH='#f4f4f4',HAIR='#7a1f2e',SHINE='#a8324a';
