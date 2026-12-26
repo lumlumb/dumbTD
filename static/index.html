@@ -570,9 +570,7 @@ function drawHud(){
   if(phase==='idle'&&BOSSES[round]){const t=BOSSES[round].tag+' ROUND';text(t,(W-tw(t))>>1,4,'#e5484d')}
   const boss=foes.find(f=>f.boss&&!f.dead);
   if(boss){const bw=96,bx=(W-bw)>>1;text(boss.boss,(W-tw(boss.boss))>>1,12,'#e5484d');rect(bx,19,bw,5,C.slate);rect(bx+1,20,Math.max(1,Math.round((bw-2)*boss.hp/boss.maxhp)),3,'#e5484d')}
-  const hx=6,hy=16,HEART=['01010','11111','11111','01110','00100'];
-  HEART.forEach((r,j)=>[...r].forEach((c,i)=>{if(c==='1')rect(hx+i,hy+j,1,1,'#e5484d')}));
-  rect(hx+7,hy,42,5,C.slate);const fr=villageHp/VMAX;rect(hx+8,hy+1,Math.round(40*fr),3,fr>.5?'#38b764':fr>.25?C.gold:'#e5484d');
+  // the space under the round text is kept empty on purpose (the village health bar was there); village health still counts, it is just not shown
   if(phase==='battle'){const t='WAVE '+wave+'/'+WAVES_PER_ROUND;text(t,(W-tw(t))>>1,4,C.mist);if(fastFwd&&Math.floor(T*3)%2)text('X'+FAST,((W+tw(t))>>1)+4,4,C.gold)}
   if(paused||speed>1){const t=paused?'PAUSED':'SPEED X'+speed;text(t,W-tw(t)-6,ZT-24,C.gold)}
   const b=STB,on=phase==='idle';
