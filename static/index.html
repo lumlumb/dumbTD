@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Pixel Defense</title>
-<meta name="claude:search" content="A minimal pixel-art idle tower defense game in portrait view. Recruit pixel heroes from a shop, upgrade them by buying them again, add basic units such as archers and trebuchets, place them on a grid of squares above a village, then press Start: heroes march up the field to fight waves of goblins, joined later by trolls, that drop copper coins. There is no way to lose: when the village is overrun the heroes fall back one round, and nothing is taken away. An auto switch starts the rounds by itself, progress is saved, and the team earns copper while the game is closed.">
+<meta name="claude:search" content="A minimal pixel-art idle tower defense game in portrait view. Recruit pixel heroes from a shop, upgrade them by buying them again, add basic units such as archers and trebuchets, place them on a grid of squares above a village, then press Start: heroes march up the field to fight waves of goblins, joined later by trolls and orcs, that drop copper coins. There is no way to lose: when the village is overrun the heroes fall back one round, and nothing is taken away. An auto switch starts the rounds by itself, progress is saved, and the team earns copper while the game is closed.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#e8eaf0;--fg:#1a1c2c;--mut:#566c86;--btn:#fff;--bd:#566c86;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -31,7 +31,7 @@ button:disabled{opacity:.4;cursor:default}
 <div class="bar" aria-label="Add money (testing)"><input id="amt" type="number" min="1" value="100" aria-label="Amount"><select id="cur"><option value="0">Copper</option><option value="1">Silver</option><option value="2">Gold</option><option value="3">Platinum</option><option value="4">Diamond</option></select><button id="addM">+ Money</button></div>
 <div class="bar" aria-label="Game speed (testing)"><button id="pau" aria-pressed="false">Pause</button><select id="spd" aria-label="Game speed" autocomplete="off"><option value="1">1x</option><option value="2">2x</option><option value="5">5x</option><option value="10">10x</option></select><button id="aut" aria-pressed="false">Auto</button><button id="god" aria-pressed="false">No damage</button></div>
 <div class="bar" aria-label="Round shortcuts (testing)"><button id="winR">Win</button><button id="losR">Lose</button><button id="killW">Kill wave</button><button id="team">All heroes</button><button id="delH">- Hero</button></div>
-<div class="bar" aria-label="Spawn an enemy, upgrade heroes (testing)"><select id="foe" aria-label="Enemy"><option value="0">Goblin</option><option value="5">Ogre</option><option value="10">Goblin King</option><option value="troll">Troll</option><option value="15">Troll Goblin</option><option value="20">Troll King</option></select><button id="spn">Spawn</button><button id="up5">+5 upgrades</button><select id="lvl" aria-label="Upgrade level"><option>+0</option><option>+10</option><option>+20</option><option selected>+30</option><option>+40</option><option>+50</option></select><button id="setL">Set level</button></div>
+<div class="bar" aria-label="Spawn an enemy, upgrade heroes (testing)"><select id="foe" aria-label="Enemy"><option value="goblin">Goblin</option><option value="5">Ogre</option><option value="10">Goblin King</option><option value="troll">Troll</option><option value="15">Troll Goblin</option><option value="20">Troll King</option><option value="orc">Orc</option><option value="25">Orc Rider</option><option value="30">Orc Chieftain</option></select><button id="spn">Spawn</button><button id="up5">+5 upgrades</button><select id="lvl" aria-label="Upgrade level"><option>+0</option><option>+10</option><option>+20</option><option selected>+30</option><option>+40</option><option>+50</option></select><button id="setL">Set level</button></div>
 </div>
 <script>
 const W=264,H=424,cv=document.getElementById('c'),ctx=cv.getContext('2d'),msg=document.getElementById('msg');
@@ -154,10 +154,17 @@ const KING_MAP=['.....k.k.k.k.....', '.....kykykyk.....', '.....kyyyyyk.....', '
 const TROLL_MAP=['......k.k.k......', '.....khkhkhk.....', '....khhhhhhhk....', '..k.kgggggggk.k..', '.kgkkykgggkykkgk.', '..kkgkknnnkkgkk..', '....kggnnnggk....', '....kgwkkkwgk....', '..kkkgwgggwgkkk..', '.kggkkkkkkkkkggk.', 'kggggkgggggkggggk', 'kggkkgggggggkkggk', 'kggkkgggggggkkggk', 'kggkkbbbbbbbkkggk', 'kggkkbbbbbbbkkggk', '.kk..kbbbbbk..kk.', '....kggk.kggk....', '....kkkk.kkkk....'];
 const TROLL_GOBLIN_MAP=['........kkkkk........', '.......kgggggk.......', '.....k.kkkgkkk.k.....', '....kgkkykgkykkgk....', '.....kgkkkgkkkgk.....', '......kkggkggkk......', '.......kgggggk.......', '.......kkkkkkk.......', '......kkbbbbbkk......', '......kgbbbbbgk......', '....kkgkkkkkkkgkk....', '..k.kgktttttttkgk.k..', '.ktkkgkyktttkykgkktk.', '..kttkkkknnnkkkkttk..', '...kkkttnnnnnttkkk...', '.....ktwkkkkkwtk.....', '..kkkktwtttttwtkkkk..', '.kttttkkkkkkkkkttttk.', 'kttttttktttttkttttttk', 'kttktttttttttttttkttk', 'kttkktttttttttttkkttk', 'kttk.klllllllllk.kttk', 'ktttkklllllllllkktttk', '.kkk.kklllllllkk.kkk.', '.....ktttk.ktttk.....', '.....kkkkk.kkkkk.....'];
 const TROLL_KING_MAP=['........k...k...k........', '.......kykkkykkkyk.......', '.......kyyyyryyyyk.......', '.......kyyyyyyyyyk.......', '......kkkkkkkkkkkkk......', '......kgggggggggggk......', '...kk.kgkkkgggkkkgk.kk...', '..kggkkgkekgggkekgkkggk..', '...kkgkggkknnnkkggkgkk...', '.....kkggggnnnggggkk.....', '......kgwkkkkkkkwgk......', '......khwhhhhhhhwhk......', '...kkkkkhhhhhhhhhkkkkk...', '..kppppkkhhhhhhhkkppppk..', '.kppppppkkhhhhhkkppppppk.', 'kggkpppkggkhhhkggkpppkggk', 'kggkkppkgggkhkgggkppkkggk', 'kggk.kpkggggkggggkpk.kggk', 'kggk.kkyyyyyyyyyyykk.kggk', 'kgggk.krrrrrrrrrrrk.kgggk', '.kkk..krrrrrrrrrrrk..kkk.', '......kkrrrrkrrrrkk......', '......kggggk.kggggk......', '......kkkkkk.kkkkkk......'];
+// orcs: h=hair g=skin w=tusks s=steel b=leather a=axe blade (i=its shine) d=wood. The rider sits on a wolf (f=fur n=muzzle and paws).
+// The chieftain also has r=war paint, f=fur collar and e=eyes; h is his beard and w also his helmet's horns.
+const ORC_MAP=['......kkk..........', '.....khhhk.........', '....kkkhkkk...kk...', '...kgggggggk.kaak..', '...kgggggggkkaaadk.', '..kgkkkgkkkgkaaadk.', '..kgkykgkykgkaaadk.', '...kgggggggk.kaadk.', '...kwgggggwk..kkdk.', '...kwkkkkkwk...kdk.', '.kkkkgggggkkkk.kdk.', 'kssskkkkkkkgggkkdk.', 'ksssgggggggkgggkdk.', 'kggkgggggggkkgggggk', 'kggkbbbbbbbkkgggggk', 'kggkbbbbbbbk.kkkdk.', '.kkkbbbkbbbk....k..', '...kggk.kggk.......', '....kk...kk........'];
+const ORC_RIDER_MAP=['..............kkk..............', '.............khhhk.............', '.............kkhkk.............', '............kgggggk............', '..kk.......kgggggggk.......kk..', '.kaakk....kgkkkgkkkgk....kkaak.', 'kaaaadk...kgkykgkykgk...kdaaaak', 'kaaaadk....kgggggggk....kdaaaak', 'kaaaadk....kwgggggwk....kdaaaak', '.kaakdk....kwkkkkkwk....kdkaak.', '..kkkdk...kkkgggggkkk...kdkkk..', '....kdk..kssskkkkksssk..kdk....', '....kggkkssssgggggsssskkggk....', '....kgggkggkgggggggkggkgggk....', '....kdkgkggkgbbbbbgkggkgkdk....', '....kdkkfggkgbbbbbgkggfkkdk....', '.....k.kfnkkkkkkkkkkknfk.k.....', '.......kfffkkkkkkkkkfffk.......', '.......kfffffnnnnnfffffk.......', '.......kffffffnnnffffffk.......', '......kfffkkkfnnnfkkkfffk......', '.....kffffkekfnnnfkekffffk.....', '.....kfffffffnnnnnfffffffk.....', '.....kfffkffnnnnnnnffkfffk.....', '.....kfffkffnnkkknnffkfffk.....', '.....kfffkffwnkkknwffkfffk.....', '.....kfffkffwkkkkkwffkfffk.....', '.....knnnknnknnnnnknnknnnk.....', '......kkk.kk.kkkkk.kk.kkk......'];
+const ORC_CHIEFTAIN_MAP=['....k...............k................', '...kwk.............kwk........k......', '...kwwk...........kwwk....kk.kdk.kk..', '...kwwwkkkkkkkkkkkwwwk...kaakkdkkaak.', '....kwwwssssssssswwwk...kaaakkdkkaaak', '.....kwwssssssssswwk....kaaaakdkaaaak', '......ksssssssssssk.....kaaaaadaaaaak', '......kssssysyssssk.....kiaaaadaaaaik', '......kkkkkkskkkkkk.....kiaaaadaaaaik', '.....kgkkkkgggkkkkgk....kiaaaadaaaaik', '....kggkekgggggkekggk...kaaaaadaaaaak', '....kggkkkkgggkkkkggk...kaaaakdkaaaak', '.....kgggggggggggggk....kaaakkdkkaaak', '....kkkwgggggggggwkkk....kaakkdkkaak.', '..kkffkwkkkkkkkkkwkffkk...kk.kdk.kk..', '.kfffffwgggggggggwfffffk.....kdk.....', 'kfffffffhhhhhhhhhfffffffk....kdk.....', 'kffffkkffhhhhhhhffkkffffkkkkkkdk.....', 'kggggkggggfffffggggkggggkgggggggk....', 'kggggkgggggfffgggggkggggggggggggk....', 'kgggkkggrgggggggrggkkkkkggkgggggk....', 'kgggkkggrgggrgggrggk....kk.kkkdk.....', 'kgggkkgggrggrggrgggk.........kdk.....', 'kgggkkggggrrrrrggggk.........kdk.....', '.kggkkyyyyyyyyyyyyyk.........kdk.....', '..kk.kbbbbbybybbbbbk.........kdk.....', '.....kbbbbbbbbbbbbbk.........kdk.....', '.....kbbbbbbkbbbbbbk.........kdk.....', '.....kggggkkkkkggggk.........kdk.....', '.....kggggk...kggggk.........kdk.....', '.....kddddk...kddddk.........kdk.....', '......kkkk.....kkkk...........k......'];
 function sprite(pal,map=GOB){const c=document.createElement('canvas');c.width=map[0].length;c.height=map.length;const g=c.getContext('2d');
   map.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='.'){g.fillStyle=pal[ch];g.fillRect(x,y,1,1)}}));return c}
 const GOBIMG=[{g:'#38b764',b:'#73464c'},{g:'#a7f070',b:'#b13e53'},{g:'#257179',b:'#566c86'}].map(p=>sprite({k:C.ink,y:C.gold,...p}));
 const TROLLIMG=[{g:'#7d9cc4',n:'#a9c1de',h:'#b13e53',b:'#73464c'},{g:'#9a86b8',n:'#beadd6',h:'#38b764',b:'#566c86'},{g:'#8d9a78',n:'#b4bf9d',h:'#e08a3c',b:'#73464c'}].map(p=>sprite({k:C.ink,y:C.gold,w:'#f4f4f4',...p},TROLL_MAP));
+const ORC_COLORS={k:C.ink,y:C.gold,w:'#f4f4f4',a:'#c2c3c7',i:'#ffffff',d:'#8d5a3b',s:'#566c86',b:'#73464c'};
+const ORCIMG=[{g:'#6f8f3a',h:'#b13e53'},{g:'#a86b3c',h:'#94b0c2'},{g:'#8a8f5a',h:'#e08a3c'}].map(p=>sprite({...ORC_COLORS,...p},ORC_MAP));
 let hover=-1,sel=-1,drag=null;
 function drawSquare(x,y,edge,on,hero,out){
   const s=SIZE,cx=x+s/2,cy=y+s/2;
@@ -371,28 +378,38 @@ const MP_REGEN=2,ABILITY_AT=[0,30,50],SPELLS=[
    {id:'drain',name:'LIFE DRAIN',cost:20,mult:2.5,part:.5,c:'#ff6b81'},                     // hits one enemy and heals her for part of the damage
    {id:'dark',name:'DARK SLASH',cost:25,mult:3,len:80,wide:7,c:'#b77dff'}]];                // everything in a line
 const abilities=(i,n=ups[i]||0)=>(SPELLS[i]||[]).filter((_,j)=>n>=ABILITY_AT[j]);
-const WAVES_PER_ROUND=3,VMAX=100,VY=H-VILL,FAST=10,MAX_ROUND=20; // rounds capped at 20 for testing
-// boss every 10th round, mini boss on the middle rounds (5, 15). They join the last wave of their round.
+const WAVES_PER_ROUND=3,VMAX=100,VY=H-VILL,FAST=10,MAX_ROUND=30; // rounds capped at 30 for testing. FAST: speed-up once one side is wiped out
+// boss every 10th round, mini boss on the middle rounds (5, 15, 25). They join the last wave of their round.
 const BOSSES={
   5:{name:'OGRE',tag:'MINI BOSS',img:sprite({k:C.ink,g:'#38b764',y:C.gold,o:'#7a8a4a',w:'#f4f4f4',b:'#73464c'},OGRE_MAP),hp:12,dmg:3,spd:9,range:12,r:8,drop:30},
   10:{name:'GOBLIN KING',tag:'BOSS',img:sprite({k:C.ink,g:'#38b764',y:C.gold,w:'#f4f4f4',p:'#8a46b8',r:'#b13e53'},KING_MAP),hp:18,dmg:3,spd:10,range:12,r:8,drop:100},
   15:{name:'TROLL GOBLIN',down:'TROLL GOBLIN',tag:'MINI BOSS',img:sprite({k:C.ink,g:'#38b764',b:'#b13e53',t:'#9a86b8',n:'#beadd6',y:C.gold,w:'#f4f4f4',l:'#73464c'},TROLL_GOBLIN_MAP),hp:40,dmg:6,spd:9,range:13,r:9,drop:40},
-  20:{name:'TROLL KING',down:'TROLL KING',tag:'BOSS',img:sprite({k:C.ink,g:'#7d9cc4',n:'#a9c1de',h:'#d9dde8',y:C.gold,e:'#e5484d',w:'#f4f4f4',p:'#8a46b8',r:'#b13e53'},TROLL_KING_MAP),hp:55,dmg:7,spd:9,range:14,r:11,drop:120}}; // FAST: speed-up once one side is wiped out
+  20:{name:'TROLL KING',down:'TROLL KING',tag:'BOSS',img:sprite({k:C.ink,g:'#7d9cc4',n:'#a9c1de',h:'#d9dde8',y:C.gold,e:'#e5484d',w:'#f4f4f4',p:'#8a46b8',r:'#b13e53'},TROLL_KING_MAP),hp:55,dmg:7,spd:9,range:14,r:11,drop:120},
+  25:{name:'ORC RIDER',down:'ORC RIDER',tag:'MINI BOSS',img:sprite({...ORC_COLORS,g:'#6f8f3a',h:'#b13e53',f:'#566c86',n:'#94b0c2',e:'#ff5a5f'},ORC_RIDER_MAP),hp:105,dmg:6,cd:.7,spd:20,range:14,r:11,drop:60}, // two axes: hits often, and the wolf is fast
+  30:{name:'ORC CHIEFTAIN',down:'CHIEFTAIN',tag:'BOSS',img:sprite({...ORC_COLORS,g:'#6f8f3a',h:'#c8793c',f:'#8a5a3c',r:'#b13e53',e:'#ff5a5f'},ORC_CHIEFTAIN_MAP),hp:180,dmg:14,cd:1.6,spd:10,range:17,r:13,drop:160}}; // one big axe: slow, heavy hits
 let fastFwd=false;
 const SPEED=5; // normal game speed; the admin menu can change it until the page is reloaded
 let paused=false,speed=SPEED,noDamage=false; // admin menu switches, all off in normal play
 let best=0; // highest round ever cleared
 let auto=false,autoT=0; // auto-battle: the next round starts by itself, unless a square is being dragged
-const TROLL_ROUND=11; // only goblins before this round, trolls and goblins mixed from it on
-// Trolls: fewer, slower and bigger than goblins. hp, dmg and drop multiply what a goblin of the same round would have.
-const TROLL={hp:4,dmg:3,drop:3,cd:1.3,range:12,spd:11,r:6};
-const trolls=()=>round>=TROLL_ROUND;
-const trollsIn=w=>trolls()?2+Math.floor((round-TROLL_ROUND)/3)+(w-1):0; // trolls in wave w
-const goblinsIn=w=>trolls()?3+w:3+Math.floor((round-1)/2)+(w-1);
+// Enemy kinds. hp, dmg and drop multiply what a goblin of the same round has; the rest replaces the goblin's own numbers.
+// Trolls are slow and tough. Orcs have less health than trolls, but they are faster and hit harder.
+const FOES={
+  goblin:{imgs:GOBIMG,hp:1,dmg:1,drop:1},
+  troll:{imgs:TROLLIMG,hp:4,dmg:3,drop:3,cd:1.3,range:12,spd:11,r:6},
+  orc:{imgs:ORCIMG,hp:3,dmg:3.5,drop:3,cd:1.1,range:12,spd:16,r:6}};
+const TROLL_ROUND=11,ORC_ROUND=21; // goblins from round 1, trolls join at 11, orcs at 21
+// How many of each kind come in wave w (1, 2, 3) of the current round
+function waveFoes(w){
+  const more=(from,every)=>Math.floor((round-from)/every)+w-1; // one more every few rounds, and one more each wave
+  if(round>=ORC_ROUND)return{goblin:7+w-1,troll:2+more(ORC_ROUND,3),orc:4+more(ORC_ROUND,2)};
+  if(round>=TROLL_ROUND)return{goblin:6+more(TROLL_ROUND,3),troll:3+more(TROLL_ROUND,3)};
+  return{goblin:4+Math.floor((round-1)*.7)+w-1};
+}
 const foeStats=()=>{const m=1+.08*(round-1);return{hp:Math.round(20*m),dmg:Math.round(4*m),cd:1,range:10,spd:14}};
 const dropValue=()=>2+Math.floor((round-1)/2);
 let regroup=false; // between waves, surviving heroes walk back to their squares
-let phase='idle',round=1,wave=0,villageHp=VMAX,units=[],foes=[],shots=[],zones=[],fx=[],spawnQ=0,trollQ=0,spawnT=0,waveT=0,banner=null,T=0;
+let phase='idle',round=1,wave=0,villageHp=VMAX,units=[],foes=[],shots=[],zones=[],fx=[],spawnQ=0,queue=[],spawnT=0,waveT=0,banner=null,T=0;
 const STB={x:W-8-35,y:ZT-15,w:35,h:11},AUB={x:STB.x-4-39,y:STB.y,w:39,h:STB.h}; // START button, and the auto-battle switch left of it
 const home=k=>({x:spots[k].x+SIZE/2,y:spots[k].y+SIZE/2});
 const isOut=k=>phase!=='idle'&&units.some(u=>u.k===k);
@@ -408,13 +425,16 @@ function startRound(byAuto=false){
   if(phase!=='idle')return;
   units=[];grid.forEach((sq,k)=>{if(sq&&sq.hero!=null)units.push(fighter(k))});
   foes=[];shots=[];zones=[];fx=[];wave=0;villageHp=VMAX;phase='battle';regroup=false;if(!byAuto)shopOpen=false;sel=-1;drag=null;nextWave();
-  msg.textContent=units.length?'Round '+round+': defend the village!':'No heroes placed. The '+(trolls()?'trolls and goblins':'goblins')+' head straight for the village!';
+  msg.textContent=units.length?'Round '+round+': defend the village!':'No heroes placed. The '+(round>=ORC_ROUND?'orcs, trolls and goblins':round>=TROLL_ROUND?'trolls and goblins':'goblins')+' head straight for the village!';
 }
-function nextWave(){regroup=false;wave++;waveT=0;trollQ=trollsIn(wave);spawnQ=trollQ+goblinsIn(wave);spawnT=.6;banner={t:'WAVE '+wave,life:1.1};
+function nextWave(){regroup=false;wave++;waveT=0;
+  queue=Object.entries(waveFoes(wave)).flatMap(([kind,n])=>Array(n).fill(kind));spawnQ=queue.length; // spawnQ: how many are still to come
+  for(let i=queue.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[queue[i],queue[j]]=[queue[j],queue[i]]} // random order
+  spawnT=.6;banner={t:'WAVE '+wave,life:1.1};
   const B=BOSSES[round];if(B&&wave===WAVES_PER_ROUND){spawnBoss(B);spawnT=2.5;banner={t:B.tag,life:1.6,boss:true}}}
-function spawnBoss(B){const st=foeStats(),hp=st.hp*B.hp;foes.push({hp,maxhp:hp,dmg:st.dmg*B.dmg,cd:1.3,range:B.range,spd:B.spd,r:B.r,x:W/2,y:BAR-12,cdT:1,hit:0,dead:false,img:B.img,boss:B.name,down:B.down,drop:B.drop})}
-function spawnFoe(troll){const st=foeStats(),imgs=troll?TROLLIMG:GOBIMG;
-  if(troll)Object.assign(st,TROLL,{hp:Math.round(st.hp*TROLL.hp),dmg:Math.round(st.dmg*TROLL.dmg)});
+function spawnBoss(B){const st=foeStats(),hp=st.hp*B.hp;foes.push({hp,maxhp:hp,dmg:st.dmg*B.dmg,cd:B.cd||1.3,range:B.range,spd:B.spd,r:B.r,x:W/2,y:BAR-12,cdT:1,hit:0,dead:false,img:B.img,boss:B.name,down:B.down,drop:B.drop})}
+function spawnFoe(kind){const st=foeStats(),{imgs,...K}=FOES[kind];
+  Object.assign(st,K,{hp:Math.round(st.hp*K.hp),dmg:Math.round(st.dmg*K.dmg)});
   foes.push({r:4,...st,maxhp:st.hp,x:16+Math.random()*(W-32),y:BAR-6,cdT:Math.random()*.5,hit:0,dead:false,img:imgs[Math.floor(Math.random()*imgs.length)]})}
 function hurt(t,d,crit){if(t.dead||(noDamage&&!t.img))return;if(crit)fx.push({type:'crit',x:t.x,y:t.y,life:.5,max:.5});if(t.weakT>0)d*=t.weak;if(t.shield>0){const a=Math.min(t.shield,d);t.shield-=a;d-=a}t.hp-=d;t.hit=.12;if(t.hp<=0){t.hp=0;t.dead=true;if(t.img)drop(t)}}
 const reaches=(u,f,range)=>dist(u,f)<=range+(f.r||4)-4;
@@ -522,7 +542,7 @@ function update(dt){
     let all=true;for(const u of units)if(!u.dead){u.anim=0;u.hit=0;u.face=null;const h=home(u.k);if(!moveTo(u,h.x,h.y,dt,FAST))all=false}
     if(all&&(waveT+=dt)>.5)nextWave();
   }else if(phase==='battle'){
-    if(spawnQ>0&&(spawnT-=dt)<=0){const troll=Math.random()<trollQ/spawnQ;if(troll)trollQ--;spawnFoe(troll);spawnQ--;spawnT=.7}
+    if(spawnQ>0&&(spawnT-=dt)<=0){spawnFoe(queue[--spawnQ]);spawnT=.7}
     const liveU=units.filter(u=>!u.dead),liveF=foes.filter(f=>!f.dead);
     for(const u of liveU){
       u.cdT-=dt;u.anim=Math.max(0,u.anim-dt);u.hit=Math.max(0,u.hit-dt);
@@ -644,7 +664,7 @@ function drawHud(){
 const SAVE_KEY='pixel-defense-save',SAVE_V=1,SID=Math.random().toString(36).slice(2); // SID: this open page
 let seen=Date.now(); // last moment the game was running here; hidden pages stand still
 let mark=0,playedFor=0,elsewhere=false; // mark: how recent the save we continued from is. playedFor: time played here since then. elsewhere: another open page took over the game
-const state=()=>({v:SAVE_V,sid:SID,at:seen,cols:COLS,copper,round,best,auto,ups:Object.fromEntries(HEROES.map((h,i)=>[h.id,ups[i]])),
+const state=()=>({v:SAVE_V,sid:SID,at:seen,cols:COLS,cap:MAX_ROUND,copper,round,best,auto,ups:Object.fromEntries(HEROES.map((h,i)=>[h.id,ups[i]])),
   squares:grid.flatMap((q,k)=>q?[{k,who:q.hero==null?null:KINDS[q.hero].id,paid:q.paid||0}]:[])});
 const whole=(v,min,max=Infinity)=>Number.isFinite(v)?Math.min(max,Math.max(min,Math.floor(v))):min;
 function load(d){ // puts a save into the game; anything missing or unknown falls back to something harmless
@@ -665,7 +685,8 @@ function load(d){ // puts a save into the game; anything missing or unknown fall
   }
   for(let n=count();n<START;n++)grid[nextFree()]={hero:null};
   ups=ups.map((n,i)=>owned[i]?n:0);boughtAny=owned.some(Boolean);
-  best=whole(d.best,0,MAX_ROUND);round=whole(d.round,1,MAX_ROUND);seen=mark=whole(d.at,0);playedFor=0;gift=null;
+  best=whole(d.best,0,MAX_ROUND);round=whole(d.round,1,MAX_ROUND);if(round===(whole(d.cap,0)||20)&&best===round&&round<MAX_ROUND)round++; // it had beaten the last round there was (saves without a cap are from when that was 20): go on to the new ones
+  seen=mark=whole(d.at,0);playedFor=0;gift=null;
   phase='idle';regroup=false;units=[];foes=[];shots=[];zones=[];fx=[];banner=null;villageHp=VMAX;sel=-1;drag=null;setAuto(!!d.auto);ui();
   msg.textContent='Welcome back. Round '+round+' is ready.';return true;
 }
@@ -704,7 +725,7 @@ function clockIn(){if(elsewhere)return;const now=Date.now(),gap=now-seen;seen=no
 // Every AWAY_ROUND of time away pays what the enemies of the highest cleared round drop (bosses not counted), up to AWAY_MAX of time.
 const AWAY_MIN=60e3,AWAY_ROUND=15*60e3,AWAY_MAX=8*3600e3;
 let gift=null; // the welcome-back summary on screen, until it is tapped
-function roundPay(r){const now=round;round=Math.max(1,r);let v=0;for(let w=1;w<=WAVES_PER_ROUND;w++)v+=goblinsIn(w)+trollsIn(w)*TROLL.drop;v*=dropValue();round=now;return v}
+function roundPay(r){const now=round;round=Math.max(1,r);let v=0;for(let w=1;w<=WAVES_PER_ROUND;w++)for(const[kind,n]of Object.entries(waveFoes(w)))v+=n*FOES[kind].drop;v*=dropValue();round=now;return v}
 function welcome(ms){
   if(!grid.some(q=>q&&q.hero!=null))return; // nobody on the squares to earn anything
   const v=Math.floor(roundPay(best)*Math.min(ms,AWAY_MAX)/AWAY_ROUND);if(v<1)return;
@@ -776,7 +797,7 @@ $('spd').onchange=()=>{speed=+$('spd').value};
 $('winR').onclick=()=>{if(fighting())endRound(true)};
 $('losR').onclick=()=>{if(fighting())endRound(false)};
 $('killW').onclick=()=>{if(fighting()){spawnQ=0;foes.forEach(f=>hurt(f,f.hp))}}; // killed enemies still drop their coins
-$('spn').onclick=()=>{if(!fighting())return;const B=BOSSES[$('foe').value];regroup=false;waveT=0;if(B)spawnBoss(B);else spawnFoe($('foe').value==='troll')};
+$('spn').onclick=()=>{if(!fighting())return;const B=BOSSES[$('foe').value];regroup=false;waveT=0;if(B)spawnBoss(B);else spawnFoe($('foe').value)};
 $('team').onclick=()=>{if(!resting())return;let full=false;HEROES.forEach((_,i)=>{if(owned[i])return;let k=dest();if(k===undefined)k=nextFree();if(k===undefined){full=true;return}grid[k]={hero:i};owned[i]=true});boughtAny=owned.some(Boolean);say(full?'Every square is full.':'All five heroes are on your team.');ui()};
 $('delH').onclick=()=>{if(!resting())return;const q=grid[sel];if(!q||q.hero==null){say('Tap a hero or unit first, then - Hero.');return}const n=KINDS[q.hero].name;clearSquare(q);say(n+' removed.')};
 $('up5').onclick=()=>{if(!resting())return;if(!owned.some(Boolean)){say('Recruit a hero first.');return}owned.forEach((o,i)=>{if(o)ups[i]=Math.min(MAX_UPS,ups[i]+5)});say('Every hero on your team got 5 free upgrades.')}; // free, for testing
