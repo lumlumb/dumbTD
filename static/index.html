@@ -1433,7 +1433,8 @@ const cannotSave=()=>{if(blocked&&!online)say('This browser blocks saving here.'
 // the menu starts closed where it would not fit under a full-size game; opened there, the page scrolls
 const menu=$('menu'),menuOpen=o=>{menu.hidden=!o;$('adm').setAttribute('aria-expanded',o);$('adm').textContent='Admin menu '+(o?'-':'+')};
 const room=()=>innerHeight-8-[...document.body.children].reduce((h,el)=>el===cv||!el.offsetHeight?h:h+el.offsetHeight+8,8);
-function fit(){const d=window.devicePixelRatio||1,step=v=>Math.floor(v*d)/d,wide=(innerWidth-16)/W,s=Math.max(1/d,step(Math.min(wide,room()/H)),step(Math.min(wide,1,(innerHeight-120)/H)));cv.style.width=W*s+'px';cv.style.height=H*s+'px'}
+// Sizes come in whole screen pixels, except below full size: there a small phone needs all of its width.
+function fit(){const d=window.devicePixelRatio||1,step=v=>v<1?v:Math.floor(v*d)/d,wide=(innerWidth-8)/W,s=Math.max(1/d,step(Math.min(wide,room()/H)),step(Math.min(wide,1,(innerHeight-120)/H)));cv.style.width=W*s+'px';cv.style.height=H*s+'px'}
 menuOpen(true);if(room()<H)menuOpen(false);
 addEventListener('resize',fit);fit();
 </script></body></html>
