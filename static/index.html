@@ -262,7 +262,7 @@ const HEROES=[
     O(3,7,8,6,'#2c7a5b');P(6,7,2,6,'#e6d6b4');P(3,12,8,1,C.gold);P(3,7,1,5,'#3f9c76');
     O(1,8,5,3,'#8a46b8');P(1,8,5,2,WH);P(3,8,1,3,'#8a46b8')}} // open book
 ];
-// The second set of jobs.
+// The second set of jobs. `falcon`: has a pet falcon, which sits on the arm (out=false) until a round starts.
 HEROES.push(
   {name:'Reaper',tag:'REAPER',id:'reaper',job:'melee',draw:(P,O)=>{
     O(11,2,1,11,'#4a3a4f');                                                     // scythe: a long pole, and a blade that curves over the hood
@@ -276,11 +276,45 @@ HEROES.push(
     P(0,5,2,5,C.ink);P(0,6,1,3,WH);P(1,9,2,1,C.ink);P(1,8,2,1,WOOD);P(3,8,1,1,SK);                                   // short blade, held low on each side
     P(11,10,3,1,C.ink);P(10,9,1,1,SK);P(11,9,1,1,WOOD);P(12,10,2,3,C.ink);P(12,10,1,2,WH);
     O(3,11,2,2,'#33406b');O(9,11,2,2,'#33406b');
-    P(9,4,4,3,C.ink);P(11,3,4,3,C.ink);P(9,5,3,1,'#ef5d4a');P(9,6,2,1,'#b13e53');P(11,4,3,1,'#ef5d4a');P(12,5,1,1,'#b13e53')}});         // red scarf, blown back
+    P(9,4,4,3,C.ink);P(11,3,4,3,C.ink);P(9,5,3,1,'#ef5d4a');P(9,6,2,1,'#b13e53');P(11,4,3,1,'#ef5d4a');P(12,5,1,1,'#b13e53')}},          // red scarf, blown back
+  {name:'Dancer',tag:'DANCER',id:'dancer',job:'ranged',draw:(P,O)=>{
+    const ring=(x,y)=>{P(x+1,y-1,2,6,C.ink);P(x-1,y+1,6,2,C.ink);P(x,y,4,4,C.ink);P(x+1,y,2,1,C.gold);P(x+1,y+3,2,1,C.gold);P(x,y+1,1,2,C.gold);P(x+3,y+1,1,2,C.gold)};
+    P(9,0,4,3,C.ink);P(10,1,2,4,C.ink);P(9,1,2,1,'#5a2f5e');P(10,2,1,3,'#5a2f5e');                                    // ponytail
+    O(4,1,6,5,'#c98d62');P(4,1,6,2,'#5a2f5e');P(4,3,1,1,'#5a2f5e');P(7,1,1,1,'#ff8fb3');P(5,4,1,1,C.ink);P(8,4,1,1,C.ink);
+    O(3,9,8,2,'#ff6f91');O(4,7,6,3,'#c98d62');P(4,7,6,1,'#ff6f91');P(6,7,2,1,'#ffb3c6');P(3,9,8,1,C.gold);P(3,10,8,1,'#ff6f91');P(5,10,1,1,'#ffb3c6');P(8,10,1,1,'#ffb3c6');  // top, bare waist, skirt
+    ring(0,5);ring(10,6);O(4,12,2,1,'#c98d62');O(8,12,2,1,'#c98d62')}},
+  {name:'Falconer',tag:'FALCONER',id:'falconer',job:'ranged',falcon:true,draw:(P,O,out)=>{
+    O(4,2,6,4,SK);P(3,0,8,2,C.ink);P(4,1,6,2,'#5f7a3a');P(3,2,8,1,'#7d9a4a');P(9,0,1,2,'#e5484d');P(5,4,1,1,C.ink);P(8,4,1,1,C.ink); // cap with a feather
+    O(4,7,6,3,'#8a5a3c');P(5,7,1,3,'#5f7a3a');P(4,9,6,1,WOOD);
+    P(0,3,3,9,C.ink);P(1,4,1,7,'#c8793c');P(0,6,1,3,C.ink);P(2,7,3,2,C.ink);P(0,7,5,1,STEEL);P(3,8,2,1,WOOD);   // crossbow strapped to the arm
+    O(4,11,2,2,WOOD);O(8,11,2,2,WOOD);
+    if(!out)bird(P,11,1);P(10,7,3,2,C.ink);P(10,7,2,1,'#8a5a3c')}},                                                                                       // the falcon sits on the other arm until it flies
+  {name:'Pictomancer',tag:'PICTO- MANCER',id:'pictomancer',job:'caster',draw:(P,O)=>{
+    O(12,4,1,9,'#d9a066');O(11,0,3,3,'#ff6f91');P(11,1,3,1,C.gold);P(11,2,3,1,'#41c7e8');                        // giant brush, tip in three colors
+    O(3,3,6,3,SK);P(3,3,1,3,'#e8a46a');P(8,3,1,3,'#e8a46a');P(4,4,1,1,C.ink);P(7,4,1,1,C.ink);
+    P(2,0,8,3,C.ink);P(3,0,6,1,'#7f6df2');P(2,1,8,2,'#7f6df2');P(1,1,1,2,C.ink);P(10,1,1,2,C.ink);P(3,1,3,1,'#a89bff');P(3,3,6,1,'#e8a46a'); // beret
+    O(2,7,8,5,'#fff3dc');P(3,8,1,1,'#ff6f91');P(5,10,2,1,'#41c7e8');P(8,9,1,1,'#7ed957');P(3,11,1,1,C.gold);P(5,7,2,1,'#7f6df2');P(10,8,2,1,SK); // smock with paint on it
+    P(3,12,2,1,WOOD);P(7,12,2,1,WOOD)}},
+  {name:'Red Mage',tag:'RED MAGE',id:'redmage',job:'caster',draw:(P,O)=>{
+    P(11,1,2,9,C.ink);P(12,1,1,7,WH);P(10,7,4,3,C.ink);P(11,8,3,1,C.gold);P(12,9,1,1,'#e5484d');                  // rapier, point up
+    O(4,4,6,2,SK);P(4,4,1,2,WH);P(9,4,1,2,WH);P(5,4,1,1,C.ink);P(8,4,1,1,C.ink);
+    P(1,2,12,2,C.ink);P(3,0,8,2,C.ink);P(4,1,6,1,'#c22f3d');P(2,3,10,1,'#e5484d');P(4,2,6,1,C.ink);P(1,0,3,2,C.ink);P(1,1,3,1,WH);P(0,0,2,1,WH); // wide flat hat with a white plume
+    O(4,7,6,4,'#c22f3d');P(6,7,2,4,'#2b2230');P(6,7,2,1,WH);P(3,7,1,5,'#8a1c2b');P(2,7,1,6,C.ink);P(10,8,1,1,WH);
+    P(3,11,8,2,C.ink);P(3,11,2,2,'#8a1c2b');P(5,11,1,2,'#2b2230');P(8,11,2,2,'#2b2230')}},
+  {name:'Astrologian',tag:'ASTRO- LOGIAN',id:'astrologian',job:'healer',draw:(P,O)=>{
+    P(9,2,6,6,C.ink);P(10,3,4,4,'#2f4fb0');P(9,4,1,2,C.gold);P(10,6,1,1,C.gold);P(13,3,1,1,C.gold);P(14,4,1,2,C.gold);P(11,4,2,2,'#bfe3ff');P(10,3,2,1,'#5f86ea'); // star globe, floating
+    O(3,1,5,5,SK);P(3,1,5,2,'#e8d08a');P(2,2,1,6,'#e8d08a');P(1,2,1,6,C.ink);P(7,3,1,1,'#e8d08a');P(5,2,1,1,'#73eff7');P(4,4,1,1,C.ink);P(6,4,1,1,C.ink);   // pale gold hair, gem on the brow
+    O(3,7,5,6,'#26306b');P(5,7,1,6,C.gold);P(3,12,5,1,C.gold);P(3,9,1,1,WH);P(7,10,1,1,WH);P(8,8,2,2,C.ink);P(8,8,1,1,SK);O(2,8,1,3,'#26306b')}},
+  {name:'Sage',tag:'SAGE',id:'sage',job:'healer',draw:(P,O)=>{
+    const n=(x,y)=>{P(x-1,y-1,3,5,C.ink);P(x,y,1,3,WH);P(x,y+1,1,1,'#4fe0ff')};n(1,1);n(12,1);n(0,7);n(13,7);     // four floating rods
+    O(4,1,6,5,SK);P(4,1,6,2,'#6d7fa8');P(4,3,1,1,'#6d7fa8');P(5,4,1,1,'#4fe0ff');P(8,4,1,1,'#4fe0ff');P(4,4,6,1,C.ink);P(5,4,1,1,'#4fe0ff');P(8,4,1,1,'#4fe0ff'); // glasses
+    O(3,7,8,4,'#e9f1f5');P(6,7,2,4,'#1f8fa8');P(3,7,1,3,'#b9cad6');P(10,7,1,3,'#b9cad6');P(3,10,3,1,'#1f8fa8');P(8,10,3,1,'#1f8fa8');  // long white coat
+    O(4,11,2,2,'#2a4a5a');O(8,11,2,2,'#2a4a5a')}});
+function bird(P,x,y){P(x-1,y-1,5,8,C.ink);P(x,y,3,2,'#f4ead2');P(x+3,y+1,1,1,C.gold);P(x+2,y,1,1,C.ink);P(x,y+2,3,3,'#a87b50');P(x,y+2,1,4,'#6b4d35');P(x+2,y+2,1,2,'#f4ead2')}
 // The shop has one row per job, in this order. `job` on a hero says which row it is in; a job nobody has yet shows a SOON card.
 const JOBS=[{id:'tank',label:['TANKS']},{id:'melee',label:['MELEE']},{id:'ranged',label:['PHYSICAL','RANGED','DPS']},{id:'caster',label:['CASTERS']},{id:'healer',label:['HEALERS']}];
 reset();
-function drawHero(i,x,y){const P=(dx,dy,w,h,c)=>rect(x+dx,y+dy,w,h,c),O=(dx,dy,w,h,c)=>{P(dx-1,dy-1,w+2,h+2,C.ink);P(dx,dy,w,h,c)};HEROES[i].draw(P,O)}
+function drawHero(i,x,y,out=false){const P=(dx,dy,w,h,c)=>rect(x+dx,y+dy,w,h,c),O=(dx,dy,w,h,c)=>{P(dx-1,dy-1,w+2,h+2,C.ink);P(dx,dy,w,h,c)};HEROES[i].draw(P,O,out)}
 // 13x13 pixel goblin. k=outline g=skin y=eyes (ringed in black) b=tunic
 const GOB=['.............','....kkkkk....','...kgggggk...','.k.kkkgkkk.k.','kgkkykgkykkgk','.kgkkkgkkkgk.','..kkggkggkk..','...kgggggk...','...kkkkkkk...','..kkbbbbbkk..','..kgbbbbbgk..','...kbbbbbk...','...kk...kk...'];
 const OGRE_MAP=['......k.kkk.k......', '.....kgkgggkgk.....', '......kgygygk......', '......kkgggkk......', '.....kkkkkkkkk.....', '....kooooooooook...', '....kokkooookkok...', '....kooooooooook...', '....kowkwwwkwook...', '..kkkookkkkkkookkk.', '.kooookooooooooook.', 'koookkooooooooookok', 'kook.koooooooook.kk', 'kok..kbbbbbbbbbk.kw', 'kok..kbbbbbbbbbk.kw', 'kook.kkbbbbbbbkk.kw', '.kk..koook.kooook.k', '.....koook.koook...', '.....kkkkk.kkkkk...'];
@@ -557,7 +591,13 @@ const MP_REGEN=2,UNLOCK=[1,20,30,40,50,60],PASSIVE=C.gold,SPELLS=[
 // ---- stats and kits of the second set of jobs, in the order of HEROES ----
 STATS.push(
   {role:'melee', hp:56,mp:35, dmg:11.5,cd:1.1,range:15,agi:28,crit:.1},                             // reaper: slow, wide swings
-  {role:'melee', hp:58,mp:40, dmg:9, cd:.55,range:11,agi:40,crit:.2});                             // ninja: the fastest, but fragile
+  {role:'melee', hp:58,mp:40, dmg:9, cd:.55,range:11,agi:40,crit:.2},                             // ninja: the fastest, but fragile
+  {role:'ranged',hp:36,mp:40, dmg:5.2,cd:.7,range:80,agi:32,shot:'ring',crit:.2},                 // dancer: helps the team
+  {role:'ranged',hp:38,mp:35, dmg:9, cd:1,  range:95,agi:26,shot:'quarrel',crit:.15},             // falconer: crossbow and falcon
+  {role:'ranged',hp:30,mp:50, dmg:6, cd:1.3,range:80,agi:26,shot:'paint',splash:14,crit:.1},      // pictomancer: paint splashes
+  {role:'ranged',hp:36,mp:45, dmg:9, cd:1.3,range:75,agi:28,shot:'duo',crit:.1},                  // red mage: spells and a sword
+  {role:'healer',hp:33,mp:50, dmg:5, cd:1.3,range:75,agi:26,shot:'star',crit:.05,careful:true},   // astrologian: heals and cards
+  {role:'healer',hp:34,mp:50, dmg:5, cd:1,  range:80,agi:26,shot:'laser',crit:.05,careful:true}); // sage: shields, and attacks that heal
 SPELLS.push(
   [{id:'slice',name:'REAPING SLICE',cost:15,mult:1.8,reach:25,c:'#c9d6dd',info:'A WIDE SWING HITS ALL IN FRONT'},      // the reaper's kit is james's design
    {id:'souldrain',name:'SOUL DRAIN',cost:18,mult:3,part:.4,c:'#3fd6a0',info:'HITS ONE AND HEALS FOR 40% OF IT'},
@@ -570,7 +610,43 @@ SPELLS.push(
    {id:'decoy',name:'SUBSTITUTION',passive:true,time:5,part:.8,c:PASSIVE,info:'A LOG TAKES ONE FATAL HIT'},              // once a round: 1 health left, and enemies attack the log. part: its health, of the ninja's
    {id:'signs',name:'HAND SIGNS',cost:15,c:'#ffcd75',info:'A RANDOM ABILITY. FREE AND AT ONCE'},                         // any other one the ninja knows, cooldown or not
    {id:'fatal',name:'FATAL STRIKE',cost:35,cool:20,mult:15,c:'#e5484d',info:'ONE DEADLY HIT ON ONE ENEMY'},
-   {id:'shadowstep',name:'SHADOW STEP',passive:true,c:PASSIVE,info:'HUNTS THE WEAKEST ENEMY'}]);
+   {id:'shadowstep',name:'SHADOW STEP',passive:true,c:PASSIVE,info:'HUNTS THE WEAKEST ENEMY'}],
+  [{id:'fan',name:'FAN DANCE',cost:15,mult:2.1,jumps:3,jump:55,c:'#ff8fb3',info:'A RING BOUNCES BETWEEN 4 ENEMIES'},
+   {id:'waltz',name:'HEALING WALTZ',cost:20,mult:2,radius:50,below:.75,c:'#a7f070',info:'HEALS NEARBY ALLIES A LITTLE'},
+   {id:'partner',name:'DANCE PARTNER',passive:true,c:PASSIVE,info:'NEAREST ALLY DEALS +15% DAMAGE'},
+   {id:'samba',name:'SHIELD SAMBA',cost:20,time:8,radius:60,c:'#73eff7',info:'NEARBY ALLIES TAKE 20% LESS DAMAGE'},
+   {id:'finale',name:'GRAND FINALE',cost:35,cool:25,mult:6,r:44,time:10,c:'#ff8fb3',info:'HITS A GROUP. TEAM +20% DAMAGE 10S'},
+   {id:'rhythm',name:'PERFECT RHYTHM',passive:true,c:PASSIVE,info:'WHOLE TEAM GETS +10% CRIT CHANCE'}],
+  [{id:'talon',name:'TALON DIVE',cost:15,mult:4.5,c:'#f4ead2',info:'THE FALCON DIVES AT ONE ENEMY'},
+   {id:'pierce',name:'PIERCING BOLT',cost:15,mult:2.2,len:100,wide:6,c:'#94b0c2',info:'ONE BOLT THROUGH A LINE OF ENEMIES'},
+   {id:'hunter',name:'HUNTING FALCON',passive:true,c:PASSIVE,info:'THE FALCON ATTACKS ON ITS OWN'},
+   {id:'cry',name:'FALCON CRY',cost:20,mult:1,r:40,slow:.5,time:5,c:'#ffcd75',info:'SCARES AND SLOWS A GROUP'},
+   {id:'flock',name:'SKY HUNT',cost:35,cool:22,mult:5.5,time:2.5,c:'#f4ead2',info:'A FLOCK ATTACKS EVERY ENEMY'},
+   {id:'prey',name:'MARKED PREY',passive:true,c:PASSIVE,info:'WHO THE FALCON HITS TAKES +20%'}],
+  [{id:'splash',name:'PAINT SPLASH',cost:20,mult:2.7,splash:26,c:'#ff6f91',info:'BURSTS INTO COLORS ON A GROUP'},
+   {id:'coat',name:'PAINT COAT',cost:20,mult:4,below:.8,time:8,c:'#41c7e8',info:'SHIELDS THE MOST WOUNDED ALLY'},
+   {id:'palette',name:'FULL PALETTE',passive:true,c:PASSIVE,info:'EVERY THIRD SHOT IS TWICE AS BIG'},
+   {id:'sketch',name:'LIVING SKETCH',cost:25,mult:3.4,len:100,wide:11,c:'#7ed957',info:'A PAINTED BEAST CHARGES IN A LINE'},
+   {id:'sky',name:'STARRY SKY',cost:40,cool:24,mult:.8,r:44,life:8,every:.8,c:'#a89bff',info:'STARS FALL. TEAM +15% DAMAGE FOR 8S'},
+   {id:'vivid',name:'VIVID COLORS',passive:true,c:PASSIVE,info:'EVERY HIT SLOWS THE ENEMY'}],
+  [{id:'twin',name:'TWIN SPELL',cost:18,mult:2.5,c:'#ff8f8f',info:'BLACK AND WHITE MAGIC ON ONE ENEMY'},                       // mult: for each of the two
+   {id:'redcure',name:'RED CURE',cost:18,mult:1.8,below:.55,c:'#a7f070',info:'HEALS A BADLY HURT ALLY'},
+   {id:'dual',name:'DUALCAST',passive:true,c:PASSIVE,info:'ATTACKS AT ONCE AFTER A SPELL'},
+   {id:'combo',name:'BLADE COMBO',cost:20,mult:2.2,time:.5,high:10,c:'#e5484d',info:'DASHES IN FOR THREE CUTS AND BACK'},
+   {id:'scarlet',name:'SCARLET STORM',cost:40,cool:22,mult:8,r:44,time:1,c:'#ff5a5f',info:'RED MAGIC CRUSHES A GROUP'},
+   {id:'embolden',name:'EMBOLDEN',passive:true,c:PASSIVE,info:'WHOLE TEAM DEALS +8% DAMAGE'}],
+  [{id:'mend',name:'STAR MEND',cost:20,mult:3.2,below:.75,c:'#bfe3ff',info:'HEALS THE MOST WOUNDED ALLY'},
+   {id:'card',name:'DRAW A CARD',cost:15,time:10,c:'#ffcd75',info:'POWER OR SPEED OR A SHIELD FOR ONE'},
+   {id:'dignity',name:'LAST HOPE',passive:true,c:PASSIVE,info:'HEALS MORE ON THE BADLY HURT'},
+   {id:'estar',name:'EARTHLY STAR',cost:25,mult:4,heal:2.5,r:38,time:4,c:'#5f86ea',info:'A STAR THAT GROWS. HURTS AND HEALS'},  // heal: times the astrologian's damage
+   {id:'cosmos',name:'COSMOS',cost:45,cool:25,mult:5.5,r:46,part:.35,time:4,c:'#bfe3ff',info:'HURTS A GROUP. HEALS ALL AFTER 4S'},
+   {id:'fate',name:'TWO FATES',passive:true,c:PASSIVE,info:'CARDS GO TO TWO ALLIES'}],
+  [{id:'barrier',name:'BARRIER',cost:20,mult:3.2,below:.9,time:8,c:'#4fe0ff',info:'A STRONG SHIELD FOR ONE ALLY'},
+   {id:'shelter',name:'SHELTER',cost:25,mult:.3,below:.85,radius:55,time:8,c:'#a7f070',info:'NEARBY ALLIES HEAL AND TAKE 10% LESS'},
+   {id:'heart',name:'HEART LINK',passive:true,c:PASSIVE,info:'ATTACKS HEAL THE MOST WOUNDED'},
+   {id:'toxin',name:'TOXIC DARTS',cost:18,mult:2.8,r:26,c:'#b77dff',info:'FOUR DARTS BURST ON A GROUP'},
+   {id:'breath',name:'BREATH OF LIFE',cost:45,cool:24,mult:6,len:130,wide:12,part:.3,c:'#4fe0ff',info:'A BEAM HURTS A LINE AND HEALS ALL'},
+   {id:'afterglow',name:'AFTERGLOW',passive:true,c:PASSIVE,info:'A BROKEN BARRIER GIVES 10 MANA'}]);
 const unlocked=(i,n)=>SPELLS[i].filter((_,j)=>n+1>=UNLOCK[j]); // n = levels bought
 const abilities=(i,n=ups[i]||0)=>unlocked(i,n).filter(S=>!S.passive),passives=(i,n=ups[i]||0)=>Object.fromEntries(unlocked(i,n).filter(S=>S.passive).map(S=>[S.id,true]));
 const WAVES_PER_ROUND=3,VMAX=100,VY=H-VILL,FAST=10,MAX_ROUND=30; // rounds capped at 30 for testing. FAST: speed-up once one side is wiped out
@@ -637,9 +713,12 @@ const power=u=>(u.passives.lastrage?1+.5*(1-u.hp/u.maxhp):1)*(u.darkT>0?1.2:1)*(
 const haste=u=>(u.hasteT>0?1.5:1)*(u.heatT>0?2:1)*(u.rageT>0?1.3:1);
 const TIMERS=['regenT','rageT','darkT','songT','hasteT','heatT','guardT','havenT','holyT','undeadT']; // seconds left of each timed effect on a hero
 // ---- effects of the second set of jobs ----
-TIMERS.push('circleT');
-const boons=u=>u.circleT>0?1.15:1;
-const critOf=u=>u.passives.culling&&u.cullT<=0?1:u.crit;
+TIMERS.push('circleT','partnerT','finaleT','skyT','cardT','sambaT','shelterT');
+const team=id=>units.some(u=>!u.dead&&u.passives[id]); // someone standing has this passive
+const boons=u=>(u.circleT>0?1.15:1)*(u.partnerT>0?1.15:1)*(u.finaleT>0?1.2:1)*(u.skyT>0?1.15:1)*(u.cardT>0?1.25:1)*(team('embolden')?1.08:1);
+const critOf=u=>u.passives.culling&&u.cullT<=0?1:u.crit+(team('rhythm')?.1:0);
+const slowDown=(f,to,time)=>{f.slow=f.slowT>0?Math.min(f.slow,to):to;f.slowT=Math.max(f.slowT||0,time)};
+const giveShield=(a,v,time,by)=>{a.shield=Math.max(a.shield,v);a.shieldT=time;a.shieldBy=by};
 // ENSHROUD: after every third ability a shadow of the reaper steps out and does the same one again, for free
 function echo(u,S,t){
   const x=u.x-12,y=u.y;fx.push({type:'shade',x,y,life:.8,max:.8,real:true});
@@ -652,8 +731,20 @@ function stalk(u,fs){ // SHADOW STEP: stays on one enemy until it falls, then ap
   const seen=fs.filter(f=>f.y>BAR+20);if(!seen.length)return nearest(u,fs);
   const f=u.focus=seen.reduce((m,o)=>o.hp<m.hp?o:m);if(!reaches(u,f,u.range+6))vanish(u,f.x,f.y+(f.r||4)+6);return f}
 const lured=f=>nearest(f,zones.filter(z=>z.log&&!z.dead&&dist(z,f)<75)); // the log this enemy goes for, if any
+// The falcon circles over its falconer. sendFalcon lets it dive at t; it hits on arrival and flies back.
+function sendFalcon(u,t,dmg,crit){if(u.bird.dive||t.dead)return false;u.bird.dive={t,dmg,crit};return true}
+function tickFalcon(u,dt){
+  const b=u.bird||(u.bird={x:u.x+7,y:u.y-6,dive:null,wait:1,left:false}),D=b.dive;
+  if(D&&D.t.dead)b.dive=null;
+  const a=T*1.6,to=b.dive?{x:D.t.x,y:D.t.y-3}:{x:u.x+Math.cos(a)*14,y:u.y-20+Math.sin(a)*4},d=dist(b,to),st=Math.min(d,(b.dive?170:110)*dt);
+  if(d>0){b.left=to.x<b.x;b.x+=(to.x-b.x)/d*st;b.y+=(to.y-b.y)/d*st}
+  if(b.dive&&d<=st+2){hurt(D.t,D.dmg,D.crit,u);if(u.passives.prey)D.t.preyT=5;fx.push({type:'claw',on:{x:D.t.x,y:D.t.y},n:0,c:'#f4ead2',life:.3,max:.3});b.dive=null}
+  if(u.passives.hunter&&!b.dive&&(b.wait-=dt)<=0){const t=nearest(u,foes);if(t&&reaches(u,t,u.range+15)){sendFalcon(u,t,u.dmg*power(u)*1.2,false);b.wait=1.8}else b.wait=.3}
+}
 function tickHero(u,dt,song){
+  if(HEROES[u.hero].falcon)tickFalcon(u,dt);
   if(u.passives.culling)u.cullT=(u.cullT??CULL())-dt;
+  if(u.passives.partner){const a=nearest(u,units.filter(a=>a!==u));if(a)a.partnerT=.3}
   u.mp=Math.min(u.maxmp,u.mp+MP_REGEN*song*(u.passives.manaflow?1.5:1)*dt);
   if(u.shield>0&&(u.shieldT-=dt)<=0)u.shield=0;
   if(u.regenT>0)healUp(u,u.regen*dt);
@@ -667,11 +758,12 @@ const weakest=(list,u)=>list.reduce((m,o)=>o.hp/o.maxhp<m.hp/m.maxhp?o:m,u);
 function hurt(t,d,crit,by){
   if(t.dead||(noDamage&&!t.img)||t.leap||t.holyT>0)return 0;
   if(crit)popup('CRIT',C.gold,t.x,t.y-12,{life:.4,by:t});
+  if(t.img){if(t.preyT>0)d*=1.2;if(by&&by.passives.vivid)slowDown(t,.75,2)}else d*=(t.sambaT>0?.8:1)*(t.shelterT>0?.9:1);
   if(t.weakT>0)d*=t.weak;if(t.poisonT>0&&t.exposed)d*=1.15;
   if(!t.img){if(t.guardT>0)d*=t.guard;if(t.havenT>0)d*=.75;if(t.passives.block&&Math.random()<1/3){d*=.5;fx.push({type:'block',x:t.x,y:t.y,life:.3,max:.3})}}
   if(crit&&by&&by.passives.culling&&by.cullT<=0)by.cullT=CULL();
   if(t.bomb)t.bomb.sum+=d;
-  if(t.shield>0){const a=Math.min(t.shield,d);t.shield-=a;d-=a}
+  if(t.shield>0){const a=Math.min(t.shield,d);t.shield-=a;d-=a;const s=t.shieldBy;if(t.shield<=0&&s&&!s.dead){t.shieldBy=null;if(s.passives.afterglow)s.mp=Math.min(s.maxmp,s.mp+10)}}
   const got=Math.min(d,t.hp);t.hp-=d;t.hit=.12;
   if(by&&!by.dead){if(by.passives.bloodthirst)healUp(by,got*.1);if(by.undeadT>0)healUp(by,got*.3);if(crit&&by.passives.reload)by.mp=Math.min(by.maxmp,by.mp+3)}
   if(t.hp<=0){if(!t.img&&saved(t))return got;t.hp=0;t.dead=true;if(t.bomb)explode(t);if(t.img){drop(t);for(const u of units)if(u.cullT>0)u.cullT--}}
@@ -695,14 +787,16 @@ function blast(u,at,r,dmg,crit,t){for(const f of foes)if(!f.dead&&reaches(at,f,r
 const nova=(o,r,pal,life=.6)=>fx.push({type:'nova',x:o.x,y:o.y,r,pal,life,max:life,real:true});
 const soon=(t,run)=>zones.push({run,life:t}); // does something after t seconds of the fight; dropped when the wave ends
 function explode(f){const b=f.bomb;f.bomb=null;nova(f,b.r,FIRE_PAL,.35);blast(b.by,f,b.r,b.dmg+b.sum*b.part,b.crit,f)}
-const SHOT_SPD={arrow:170,bullet:240};
+const SHOT_SPD={arrow:170,bullet:240,ring:150,quarrel:220,star:130,laser:260,duo:140};
 function attack(u,t){ // a normal attack
   const crit=u.rageT>0||Math.random()<critOf(u),dmg=u.dmg*power(u)*(crit?CRIT_MULT:1);u.hits++;
   if(u.shot){
-    const shoot=(x=0)=>shots.push({x:u.x+x,y:u.y-4,t,dmg,crit,by:u,kind:u.shot,splash:u.splash||0,spd:SHOT_SPD[u.shot]||110,dx:0,dy:-1});
+    const big=u.passives.palette&&u.hits%3===0?2:1; // the pictomancer's big splash
+    const shoot=(x=0)=>shots.push({x:u.x+x,y:u.y-4,t,dmg:dmg*big,crit,by:u,kind:u.shot,big,splash:(u.splash||0)*(big>1?1.7:1),spd:SHOT_SPD[u.shot]||110,dx:0,dy:-1});
     shoot();if(u.passives.doubleshot&&Math.random()<.25)shoot(5);
     if(u.passives.overheat&&!(u.heatT>0)&&u.hits>=12){u.hits=0;u.heatT=3}
   }else{hurt(t,dmg,crit,u);if(u.passives.loaded&&u.hits%3===0){blast(u,t,20,u.dmg*power(u)*.8);fx.push({type:'boom',x:t.x,y:t.y,r:16,c:C.gold,life:.25,max:.25})}}
+  if(u.passives.heart){const a=weakest(units.filter(a=>!a.dead),u);if(isHurt(a)){healUp(a,u.dmg*.6);fx.push({type:'link',x:u.x,y:u.y-6,to:a,life:.35,max:.35})}}
 }
 // ---- pop-up words: ability names, coins and CRIT ----
 // Each one takes the free place nearest to where it belongs, so they never overlap. They all rise at the same speed, which keeps them apart.
@@ -747,7 +841,7 @@ function cast(u,t,liveU,liveF){
     const crit=!!S.mult&&(u.rageT>0||(u.passives.tuning&&u.casts%3===2)||Math.random()<critOf(u)),cost=costs(S);
     if(!CAST[S.id](u,t,S,u.dmg*power(u)*(S.mult||0)*(crit?CRIT_MULT:1),crit,us,fs))return false;
     if(!(u.passives.luck&&Math.random()<.25))u.mp-=cost;
-    u.casts++;if(S.heals)u.heals++;if(S.cool)u.ready[S.id]=T+S.cool;if(u.passives.darkside)u.darkT=8;if(u.passives.enshroud&&u.casts%3===0)echo(u,S,t);
+    u.casts++;if(S.heals)u.heals++;if(S.cool)u.ready[S.id]=T+S.cool;if(u.passives.darkside)u.darkT=8;if(u.passives.dual)u.cdT=.1;if(u.passives.enshroud&&u.casts%3===0)echo(u,S,t);
     popup(S.name,S.c,u.x,u.y-21,{life:1,by:u,name:true});return true};
   const big=u.spells.find(S=>S.cool);
   if(big&&!(u.ready[big.id]>T)&&u.mp>=costs(big)&&go(big))return true;
@@ -878,6 +972,9 @@ const CAST={
     const a=weakest(us,u);if(a.hp/a.maxhp>=S.below||us.filter(o=>dist(o,a)<=S.r).length<2||zones.some(z=>z.id==='haven'))return false;
     zones.push({id:'haven',x:a.x,y:a.y,r:S.r,life:S.life,heal:dmg});return true},
 };
+// The dancer's ring goes on to the nearest enemy it has not hit yet
+function nextHop(sh){sh.seen.push(sh.t);const n=sh.jumps-->0&&nearest(sh.t,foes.filter(f=>!f.dead&&!sh.seen.includes(f)&&reaches(sh.t,f,sh.jump)));if(!n)return false;sh.t=n;return true}
+const spare=u=>u.mp>=u.maxmp*.6; // healers keep mana for healing before they attack
 Object.assign(CAST,{
   // ---- reaper ----
   slice(u,t,S,dmg,crit,us,fs){
@@ -905,7 +1002,71 @@ Object.assign(CAST,{
   fatal(u,t,S,dmg,crit){
     if(!u.weaving&&!t.boss&&t.hp<dmg*.3)return false; // too good for someone nearly dead
     hurt(t,dmg,crit,u);fx.push({type:'fatal',x:t.x,y:t.y,life:.8,max:.8,real:true});return true},
+  // ---- dancer ----
+  fan(u,t,S,dmg,crit){shots.push({x:u.x,y:u.y-4,t,dmg,crit,by:u,kind:'ring',big:2,jumps:S.jumps,jump:S.jump,seen:[],spd:170,dx:0,dy:-1});return true},
+  waltz(u,t,S,dmg,crit,us){
+    const near=us.filter(a=>dist(a,u)<=S.radius);if(!near.some(a=>a.hp<a.maxhp*S.below))return false;
+    near.forEach(a=>{if(isHurt(a)){healUp(a,dmg);fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8})}});ring(u,S.radius,'#ff8fb3');return true},
+  samba(u,t,S,dmg,crit,us,fs){
+    const near=us.filter(a=>dist(a,u)<=S.radius);if(near.every(a=>a.sambaT>0)||!fs.some(f=>us.some(a=>dist(a,f)<30)))return false;
+    near.forEach(a=>{a.sambaT=S.time});ring(u,S.radius,S.c);return true},
+  finale(u,t,S,dmg,crit,us,fs){
+    if(!crowd(t,fs))return false;blast(u,t,S.r,dmg,crit,t);us.forEach(a=>{a.finaleT=S.time});
+    nova(t,S.r,ROSE,.8);fx.push({type:'ribbons',on:u,life:1,max:1,real:true});return true},
+  // ---- falconer ----
+  talon(u,t,S,dmg,crit){return sendFalcon(u,t,dmg,crit)},
+  pierce(u,t,S,dmg,crit,us,fs){
+    const{dx,dy,hits}=line(u,t,S,fs);if(hits.length<2&&!t.boss&&!isFull(u))return false;
+    hits.forEach(f=>hurt(f,dmg,crit&&f===t,u));fx.push({type:'streak',x:u.x,y:u.y-3,dx,dy,len:S.len,life:.35,max:.35});return true},
+  cry(u,t,S,dmg,crit,us,fs){
+    const near=fs.filter(f=>reaches(t,f,S.r));if((near.length<2&&!t.boss&&!isFull(u))||t.slowT>1)return false;
+    near.forEach(f=>{hurt(f,dmg,crit&&f===t,u);slowDown(f,S.slow,S.time)});ring(t,S.r,S.c);ring(t,S.r*.6,S.c);return true},
+  flock(u,t,S,dmg,crit,us,fs){ // passes over the whole field from the camp up, so everyone is hit as the birds arrive
+    if(!crowd(t,fs))return false;
+    for(const f of fs)soon(S.time*Math.min(.95,Math.max(0,(VY-f.y)/(VY-BAR))),()=>{if(!f.dead){hurt(f,dmg,crit&&f===t,u);if(u.passives.prey)f.preyT=5;fx.push({type:'claw',on:f,n:0,c:'#f4ead2',life:.4,max:.4})}});
+    fx.push({type:'flock',x:0,y:0,life:S.time,max:S.time});return true},
+  // ---- pictomancer ----
+  splash(u,t,S,dmg,crit){shots.push({x:u.x,y:u.y-4,t,dmg,crit,by:u,kind:'paint',big:2,c:S.c,splash:S.splash,spd:120,dx:0,dy:-1});return true},
+  coat(u,t,S,dmg,crit,us){const a=weakest(us,u);if(a.hp>=a.maxhp*S.below||a.shield>0)return false;giveShield(a,dmg,S.time,u);nova(a,12,PAINT,.4);return true},
+  sketch(u,t,S,dmg,crit,us,fs){
+    const{dx,dy,hits}=line(u,t,S,fs);if(hits.length<2&&!t.boss&&!isFull(u))return false;
+    for(const f of hits)soon(dist(u,f)/90,()=>{if(!f.dead){hurt(f,dmg,crit&&f===t,u);nova(f,9,PAINT,.25)}});
+    fx.push({type:'sketch',x:u.x,y:u.y,dx,dy,len:S.len,life:S.len/90,max:S.len/90});return true},
+  sky(u,t,S,dmg,crit,us,fs){if(!crowd(t,fs))return false;us.forEach(a=>{a.skyT=S.life});return addZone(S,t,dmg,crit,u)},
+  // ---- red mage ----
+  twin(u,t,S,dmg,crit){for(const n of[0,1])soon(n*.15,()=>{if(!t.dead&&!u.dead)shots.push({x:u.x+n*8-4,y:u.y-6,t,dmg,crit:crit&&!n,by:u,kind:n?'white':'black',spd:150,dx:0,dy:-1})});return true},
+  redcure(u,t,S,dmg,crit,us){return mendOne(u,S,dmg,us)},
+  combo(u,t,S,dmg,crit){return leap(u,t,S,()=>[0,1,2].forEach(n=>soon(n*.12,()=>{if(t.dead||u.dead)return;hurt(t,dmg,crit&&n===2,u);fx.push({type:'claw',on:t,n,c:S.c,life:.35,max:.35})})))},
+  scarlet(u,t,S,dmg,crit,us,fs){
+    if(!t.boss&&fs.filter(f=>reaches(t,f,S.r)).length<3)return false;const at={x:t.x,y:t.y};
+    fx.push({type:'scarlet',...at,r:S.r,life:S.time,max:S.time});soon(S.time,()=>{blast(u,at,S.r,dmg,crit,t);nova(at,S.r,SCARLET,.8)});return true},
+  // ---- astrologian ----
+  mend(u,t,S,dmg,crit,us){return mendOne(u,S,dmg,us)},
+  card(u,t,S,dmg,crit,us){
+    if(!spare(u)||u.cardAt>T)return false;const best=us.filter(a=>a!==u&&!(a.cardT>0)&&!(a.hasteT>0)).sort((a,b)=>b.dmg/b.cd-a.dmg/a.cd).slice(0,u.passives.fate?2:1); // whoever hits hardest
+    if(!best.length)return false;u.cardAt=T+S.time*.8;
+    for(const a of best){const n=Math.floor(Math.random()*3);if(n===0)a.cardT=S.time;else if(n===1)a.hasteT=S.time;else giveShield(a,u.dmg*4,S.time,u);fx.push({type:'card',on:a,n,life:1,max:1,real:true})}return true},
+  estar(u,t,S,dmg,crit,us,fs){return spare(u)&&(!!t.boss||fs.filter(f=>reaches(t,f,S.r)).length>=2)&&!zones.some(z=>z.id==='estar'&&z.by===u)&&place('estar',u,S,t,dmg)},
+  cosmos(u,t,S,dmg,crit,us,fs){if(!crowd(t,fs))return false;blast(u,t,S.r,dmg,crit,t);nova(t,S.r,COMET,.8);return summon('cosmos',u,S,0)},
+  // ---- sage ----
+  barrier(u,t,S,dmg,crit,us,fs){
+    const a=weakest(us.filter(a=>!(a.shield>0)&&dist(u,a)<=u.range&&fs.some(f=>dist(a,f)<40)),{hp:1,maxhp:1});
+    if(a.hp/a.maxhp>=S.below)return false;giveShield(a,dmg,S.time,u);ring(a,12,S.c);return true},
+  shelter(u,t,S,dmg,crit,us){
+    const near=us.filter(a=>dist(a,u)<=S.radius);if(near.filter(a=>a.hp<a.maxhp*S.below&&!(a.shelterT>0)).length<2)return false;
+    near.forEach(a=>{a.regen=dmg;a.regenT=a.shelterT=S.time});ring(u,S.radius,S.c);return true},
+  toxin(u,t,S,dmg,crit,us,fs){
+    if(!spare(u)||(!t.boss&&!isFull(u)&&fs.filter(f=>reaches(t,f,S.r)).length<2))return false;
+    for(const[x,y]of[[-8,-7],[8,-7],[-9,1]])fx.push({type:'dart',x:u.x+x,y:u.y+y,to:{x:t.x,y:t.y},life:.3,max:.3});
+    shots.push({x:u.x+9,y:u.y+1,t,dmg,crit,by:u,kind:'dart',c:S.c,splash:S.r,spd:200,dx:0,dy:-1});return true},
+  breath(u,t,S,dmg,crit,us,fs){
+    if(!crowd(t,fs)||!us.some(a=>a.hp<a.maxhp*.9))return false;const{dx,dy,hits}=line(u,t,S,fs);
+    hits.forEach(f=>hurt(f,dmg,crit&&f===t,u));us.forEach(a=>{if(isHurt(a)){healUp(a,a.maxhp*S.part);fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8})}});
+    fx.push({type:'breath',x:u.x,y:u.y-3,dx,dy,len:S.len,life:.8,max:.8,real:true});return true},
 });
+function mendOne(u,S,dmg,us){ // heals the most wounded ally in range; with LAST HOPE up to twice as much, the closer they are to falling
+  const a=weakest(us.filter(a=>dist(u,a)<=u.range),u),k=a.hp/a.maxhp;if(k>=S.below)return false;
+  healUp(a,dmg*(u.passives.dignity?2-k:1));fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8});return true}
 // Summoned helpers of the level 50 abilities. They can't be hit, they last S.time seconds and leave if their hero falls. side: which side of the hero they walk on.
 function summon(id,u,S,side,dmg=0){zones.push({id,pet:true,by:u,S,dmg,side,x:u.x+side,y:u.y,life:S.time,cdT:.4,hits:0,anim:0,face:null});return true}
 function petFight(z,dt,{spd,range,cd},hit){ // walks to the nearest enemy and attacks it
@@ -933,11 +1094,21 @@ const PETS={
       for(let i=0;i<8;i++){const a=i/8*6.283+T;rect(Math.round(x+Math.cos(a)*13),Math.round(y+Math.sin(a)*11),1,1,'#c8fff0')}
       ctx.drawImage(ANGEL_IMG[Math.floor(T*5)%2],x-10,y-8);ctx.globalAlpha=1}},
 };
+function place(id,u,S,at,dmg){summon(id,u,S,0,dmg);Object.assign(zones[zones.length-1],{x:at.x,y:at.y});return true} // like summon, but it stays at a point
 Object.assign(PETS,{
   log:{ // the ninja's decoy: enemies nearby go for it until it breaks
     update(z){if(z.dead)z.life=0},
     end(z){nova(z,9,SMOKE,.4)},
     draw(z){const x=Math.round(z.x)+(z.hit>0?1:0),y=Math.round(z.y);z.hit=Math.max(0,z.hit-.016);rect(x-5,y+5,10,2,map().shade);rect(x-5,y-9,10,15,C.ink);rect(x-4,y-8,8,13,'#8d5a3b');rect(x-4,y-8,2,13,'#b57b58');rect(x+1,y-4,1,7,WOOD);rect(x-4,y-8,8,3,'#e8c79a');rect(x-2,y-7,4,1,'#b57b58');rect(x+4,y-3,3,2,C.ink);rect(x+4,y-3,2,1,'#5fae3f');rect(x-4,y-1,8,1,'#ef5d4a')}},
+  estar:{ // grows until it bursts
+    update(){},
+    end(z){const u=z.by;blast(u,z,z.S.r,z.dmg);nova(z,z.S.r,COMET,.7);for(const a of units)if(!a.dead&&isHurt(a)&&dist(a,z)<=z.S.r*1.6){healUp(a,u.dmg*z.S.heal);fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8})}},
+    draw(z){const k=1-z.life/z.S.time,q=3+Math.round(k*5),x=Math.round(z.x),y=Math.round(z.y);for(let i=0;i<20;i++){const a=i/20*6.283+T;spot(x+Math.cos(a)*z.S.r,y+Math.sin(a)*z.S.r,1,'#5f86ea')}
+      rect(x-1,y-q-3,3,q*2+7,C.ink);rect(x-q-3,y-1,q*2+7,3,C.ink);rect(x,y-q-2,1,q*2+5,'#bfe3ff');rect(x-q-2,y,q*2+5,1,'#bfe3ff');spot(x,y,q+2,'#2f4fb0');spot(x,y,q,'#5f86ea');spot(x,y,q>>1,WH)}},
+  cosmos:{ // small stars around every ally, until they heal
+    update(){},
+    end(z){for(const a of units)if(!a.dead&&isHurt(a)){healUp(a,a.maxhp*z.S.part);fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8})}},
+    draw(){for(const a of units)if(!a.dead)for(let i=0;i<4;i++){const q=i/4*6.283+T*2;spot(a.x+Math.cos(q)*10,a.y-2+Math.sin(q)*6,i%2?1:2,i%2?C.gold:'#bfe3ff')}}},
 });
 function updateZones(dt){
   const now=zones;zones=[]; // what goes off now can add new ones
@@ -952,6 +1123,7 @@ function updateZones(dt){
     return z.life>1e-6||z.tick>0});
   zones=[...keep,...zones];
   for(const f of foes)if(!f.dead){
+    if(f.preyT>0)f.preyT-=dt;
     if(f.poisonT>0){f.poisonT-=dt;hurt(f,f.poison*dt,false,f.poisonBy);f.hit=0}
     if(f.bomb&&(f.bomb.t-=dt)<=0)explode(f)}
 }
@@ -960,7 +1132,7 @@ function sep(list){for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++
   const m=(a.r||4)+(b.r||4);if(d<m&&d>0){const push=(m-d)/2,nx=(a.x-b.x)/d,ny=(a.y-b.y)/d;a.x+=nx*push;a.y+=ny*push;b.x-=nx*push;b.y-=ny*push}else if(d===0){a.x+=.5}}}
 function endRound(win){
   foes=[];shots=[];zones=[];phase='return';
-  for(const u of units){if(u.dead){const h=home(u.k);u.dead=false;u.x=h.x;u.y=h.y}u.hp=u.maxhp;u.mp=u.maxmp;u.shield=0;u.anim=0;u.hit=0;u.face=null;u.leap=null;u.focus=null;for(const k of TIMERS)u[k]=0}
+  for(const u of units){if(u.dead){const h=home(u.k);u.dead=false;u.x=h.x;u.y=h.y}u.hp=u.maxhp;u.mp=u.maxmp;u.shield=0;u.anim=0;u.hit=0;u.face=null;u.leap=null;u.bird=null;u.focus=null;for(const k of TIMERS)u[k]=0}
   banner=win?{t:'ROUND CLEAR',life:1.8,win}:{t:'REGROUP',life:1.8};
   if(win)best=Math.max(best,round);
   if(win&&round>=MAX_ROUND){banner={t:'VICTORY',life:2.2,win:true};msg.textContent='You beat round '+MAX_ROUND+', the cap for now. You can replay it.'}
@@ -1004,7 +1176,9 @@ function update(dt){
     sep(liveU);sep(liveF);updateZones(dt);
     shots=shots.filter(sh=>{
       if(sh.free){const st=sh.spd*dt;sh.x+=sh.dx*st;sh.y+=sh.dy*st;const f=foes.find(f=>!f.dead&&dist(sh,f)<=(f.r||4)+2);if(f){hurt(f,sh.dmg,sh.crit,sh.by);return false}return(sh.free-=st)>0} // scatter arrows fly straight
+      if(sh.jumps!=null&&sh.t.dead&&!nextHop(sh))return false;
       const t=sh.t;if(t.dead)return false;const d=dist(sh,t),st=sh.spd*dt;
+      if(sh.jumps!=null&&d<=st+1.5){hurt(t,sh.dmg,sh.crit,sh.by);return nextHop(sh)}
       if(d<=st+1.5){if(sh.splash){for(const f of foes)if(!f.dead&&dist(f,t)<=sh.splash+(f.r||4)-4&&f!==t)hurt(f,sh.dmg,false,sh.by);hurt(t,sh.dmg,sh.crit,sh.by);fx.push({type:'boom',x:t.x,y:t.y,r:sh.splash,c:sh.c||'',life:.25,max:.25})}else hurt(t,sh.dmg,sh.crit,sh.by);return false}
       sh.dx=(t.x-sh.x)/d;sh.dy=(t.y-sh.y)/d;sh.x+=sh.dx*st;sh.y+=sh.dy*st;return true});
     if(campHp<=0)endRound(false);
@@ -1033,6 +1207,7 @@ function drawZone(z,over){ // ground part under the fighters, falling part over 
   if(z.run)return;
   if(z.pet){if(over)PETS[z.id].draw(z);return}
   if(z.id==='haven'){drawHaven(z,over);return}
+  if(z.id==='sky'){drawSky(z,over);return}
   const n=Math.round(z.r*.9);
   if(z.id==='whirl'){if(over)for(let b=0;b<2;b++)for(let i=0;i<9;i++){const a=T*16+b*Math.PI-i*.13,q=z.r-(i>>2);rect(Math.round(z.x+Math.cos(a)*q),Math.round(z.y+Math.sin(a)*q),i<5?2:1,2,i<4?WH:STEEL)}return}
   if(!over){if(map().light)for(let a=0;a<40;a++)rect(Math.round(z.x+Math.cos(a/20*Math.PI)*z.r),Math.round(z.y+Math.sin(a/20*Math.PI)*z.r),2,2,'#4a3626'); // pale ground: a dark shadow behind each dot
@@ -1087,11 +1262,23 @@ const HERO_FX={
   fairy(f,k){const x=f.x+(f.to.x-f.x)*k,y=f.y+(f.to.y-8-f.y)*k-Math.sin(k*3.1)*8;for(let i=0;i<4;i++)spot(x-(f.to.x-f.x)*i*.05,y+i,i?1:2,i%2?'#a7f070':'#c8fff0')},
 };
 // pictures and effects of the second set of jobs
-const SOUL=['#e8fff6','#a9f0d6','#3fd6a0','#1f7a5e'],SMOKE=[WH,'#c2c3c7','#8fa3ff','#465792'];
+const SOUL=['#e8fff6','#a9f0d6','#3fd6a0','#1f7a5e'],SMOKE=[WH,'#c2c3c7','#8fa3ff','#465792'],ROSE=[WH,'#ffb3c6','#ff6f91',C.gold],PAINT=['#ff6f91',C.gold,'#41c7e8','#7ed957'],SCARLET=[WH,'#ff8f8f','#c22f3d','#2b2230'];
 const tinted=(id,ink,light,dark,isLight)=>{ // a hero in a few shades of one color
   const c=document.createElement('canvas');c.width=c.height=18;const g=c.getContext('2d'),P=(x,y,w,h,k)=>{g.fillStyle=k===C.ink?ink:isLight.includes(k)?light:dark;g.fillRect(x+2,y+2,w,h)};
   HEROES.find(h=>h.id===id).draw(P,(x,y,w,h,k)=>{P(x-1,y-1,w+2,h+2,C.ink);P(x,y,w,h,k)});return c};
 const SHADE_IMG=tinted('reaper','#0b1a16','#8ff0cc','#1f5a48',['#e3edf2','#c9d6dd','#a9bcc8','#3fd6a0']);
+const BEAST_IMG=sprite({k:C.ink,r:'#ff6f91',y:C.gold,b:'#41c7e8',g:'#7ed957',w:WH},['..kk.......kk..','.kwwk.kkk.kwwk.','.kwwwkrrrkwwwk.','..kkkrrrrrkkk..','...krkrrrkrk...','...krrrrrrrk...','..kyykwwwkyyk..','.kyyyyyyyyyyyk.','.kbbbbbbbbbbbk.','.kbbbbbbbbbbbk.','.kggggggggggGk.'.replace('G','g'),'.kggk.kgk.kggk.','.kkkk.kkk.kkkk.']); // a painted bull, seen from the front
+function drawFalcon(b,s=1){ // seen from the side; the wings beat faster in a dive
+  const x=Math.round(b.x),y=Math.round(b.y),m=b.left?-1:1,up=Math.floor(T*(b.dive?16:7))%2,R=(a,c,w,h,k)=>rect(m>0?x+a:x-a-w+1,y+c,w,h,k);
+  R(-5,-2,12,5,C.ink);R(-2,up?-6:-2,6,up?6:8,C.ink);R(-4,-1,8,3,'#a87b50');R(-4,0,2,2,'#6b4d35');R(0,1,4,1,'#f4ead2');R(3,-1,2,2,'#f4ead2');R(4,-1,1,1,C.ink);R(5,0,1,1,C.gold);
+  if(up)R(-1,-5,4,4,'#8a6a4a');else R(-1,1,4,4,'#8a6a4a');R(-1,up?-5:4,4,1,'#6b4d35')}
+function drawSky(z,over){ // a patch of night sky on the ground; stars come down on it
+  const r=z.r,x=Math.round(z.x),y=Math.round(z.y);
+  if(!over){ctx.globalAlpha=.55;for(let j=-r;j<=r;j+=2){const w=Math.round(Math.sqrt(r*r-j*j));rect(x-w,y+j,w*2,2,j%4?'#2a2466':'#231d57')}ctx.globalAlpha=1;
+    for(let i=0;i<40;i++){const a=rnd2(i+2)*6.283,q=Math.sqrt(rnd2(i+70))*r;spot(x+Math.cos(a)*q,y+Math.sin(a)*q,Math.sin(T*4+i)>.5?2:1,PAINT[i%4]);const e=i/40*6.283;spot(x+Math.cos(e)*r,y+Math.sin(e)*r,1,'#a89bff')}return}
+  for(let i=0;i<7;i++){const p=T*1.3+rnd2(i+9),k=p%1,j=i+Math.floor(p)*13,a=rnd2(j)*6.283,q=Math.sqrt(rnd2(j+50))*r,sx=x+Math.cos(a)*q+(1-k)*14,sy=y+Math.sin(a)*q-(1-k)*40;if(sy<BAR+6)continue;
+    for(let e=1;e<5;e++)spot(sx+e*1.4,sy-e*4,1,PAINT[(i+e)%4]);spot(sx,sy,3,WH);rect(Math.round(sx)-3,Math.round(sy),6,1,C.gold);rect(Math.round(sx),Math.round(sy)-3,1,6,C.gold)}
+}
 Object.assign(HERO_FX,{
   reap(f,k){ // the blade swings, all the way round when big, leaving a trail that fades
     const n=f.big?46:26,at=f.a+k*(f.big?7.5:4);ctx.globalAlpha=k>.75?(1-k)*4:1;for(let i=0;i<n;i++){const a=at-i*.09;if(a<f.a)break;const w=Math.max(1,Math.round((f.big?9:5)*(1-i/n)));for(let q=0;q<w;q+=2)spot(f.x+Math.cos(a)*(f.r-q),f.y+Math.sin(a)*(f.r-q),2,q<2?WH:i<n/3?'#a9f0d6':q<5?'#3fd6a0':'#1f7a5e')}
@@ -1099,12 +1286,33 @@ Object.assign(HERO_FX,{
   circle(f,k){ // two rings of runes turning against each other
     const o=f.on,r=f.r*Math.min(1,k*2.5);ctx.globalAlpha=k>.7?(1-k)/.3:1;for(let i=0;i<48;i++){const a=i/48*6.283+k;spot(o.x+Math.cos(a)*r,o.y+Math.sin(a)*r*.75,i%6?1:4,i%6?'#3fd6a0':'#c9ffe9');if(i%2)spot(o.x+Math.cos(-a*1.5)*r*.7,o.y+Math.sin(-a*1.5)*r*.52,i%5?1:3,'#a9f0d6')}ctx.globalAlpha=1},
   shade(f,k){ctx.globalAlpha=Math.min(1,k*5,(1-k)*3);ctx.drawImage(SHADE_IMG,Math.round(f.x)-9,Math.round(f.y)-11);for(let i=0;i<5;i++)spot(f.x-6+i*3,f.y+5-((k*1.5+rnd2(i))%1)*18,2,i%2?'#3fd6a0':'#1f7a5e');ctx.globalAlpha=1},
+  ribbons(f,k){const o=f.on;for(let b=0;b<3;b++)for(let i=0;i<22;i++){const a=k*9+b*2.094-i*.12,r=6+k*46-i*.5;if(r>0)spot(o.x+Math.cos(a)*r,o.y+Math.sin(a)*r*.7,i<8?3:2,[ '#ff6f91',C.gold,'#ffb3c6'][b])}},
+  streak(f,k){const n=f.len*Math.min(1,k*4);for(let i=Math.max(6,n-60);i<n;i+=2)spot(f.x+f.dx*i,f.y+f.dy*i,i>n-8?3:2,i>n-8?WH:k>.5?STEEL:'#c8793c')},
+  flock(f,k){for(let i=0;i<11;i++){const x=14+i*23.5+Math.sin(k*5+i)*5,y=VY-k*(VY-BAR+30)+Math.abs(i-5)*7;if(y>BAR+8&&y<VY)drawFalcon({x,y,left:i<5,dive:true})}},
+  sketch(f,k){const x=f.x+f.dx*f.len*k,y=f.y+f.dy*f.len*k;for(let i=1;i<9;i++)if(i*5<f.len*k)for(const q of[-4,0,4])spot(x-f.dx*i*5-f.dy*q,y-f.dy*i*5+f.dx*q,Math.max(1,4-(i>>1)),PAINT[(i+q+4)%4]);ctx.drawImage(BEAST_IMG,Math.round(x)-7,Math.round(y)-9+(Math.floor(k*10)%2))},
+  scarlet(f,k){for(let i=0;i<36;i++){const a=i*2.4+k*7,r=f.r*(1-k)*(.3+rnd2(i)*.9)+2;spot(f.x+Math.cos(a)*r,f.y+Math.sin(a)*r,i%3?2:3,SCARLET[i%4])}spot(f.x,f.y,4+Math.round(k*10),'#c22f3d');spot(f.x,f.y,2+Math.round(k*6),WH)},
+  card(f,k){const o=f.on;if(o.dead)return;const x=Math.round(o.x)-4,y=Math.round(o.y)-25-Math.round(Math.sin(Math.min(1,k*2)*1.57)*4),c=['#e5484d','#41a6f6',C.gold][f.n];ctx.globalAlpha=k>.75?(1-k)*4:1;rect(x-1,y-1,10,13,C.ink);rect(x,y,8,11,C.gold);rect(x+1,y+1,6,9,'#26306b');
+    if(f.n===0){rect(x+3,y+2,2,6,c);rect(x+2,y+6,4,1,WH)}else if(f.n===1){rect(x+3,y+2,2,1,c);rect(x+2,y+3,4,1,c);rect(x+3,y+4,2,4,c)}else{rect(x+2,y+2,4,4,c);rect(x+3,y+6,2,2,c)}ctx.globalAlpha=1}, // sword, arrow, shield
   signs(f,k){ // three seals light up one after the other
     const o=f.on;if(o.dead)return;for(let i=0;i<3;i++){if(k<i*.2)continue;const x=Math.round(o.x)-13+i*10,y=Math.round(o.y)-20-(i===1?3:0),c=['#ff9d4d','#73eff7','#a7f070'][i];ctx.globalAlpha=k>.75?(1-k)*4:1;rect(x-1,y-1,8,8,C.ink);rect(x,y,6,6,c);rect(x+1+i,y+1,1,4,C.ink);rect(x+1,y+2+(i>>1),4,1,C.ink);ctx.globalAlpha=1}},
   fatal(f,k){ // two long red cuts cross
     const m=Math.min(1,k*5),w=k>.4?(1-k)/.6:1;for(const d of[1,-1])for(let i=-26;i<=-26+52*m;i++){const q=Math.max(1,Math.round((1-Math.abs(i)/27)*7*w));spot(f.x+i*d,f.y-4+i*.8,q,Math.abs(i)<14?WH:'#e5484d');if(q>3)spot(f.x+i*d,f.y-1+i*.8,2,'#8a1c2b')}},
+  link(f,k){for(let i=0;i<5;i++){const p=Math.min(1,Math.max(0,k*1.5-i*.08));spot(f.x+(f.to.x-f.x)*p,f.y+(f.to.y-4-f.y)*p-Math.sin(p*3.1)*7,i?1:2,i%2?'#4fe0ff':WH)}},
+  dart(f,k){for(let i=0;i<4;i++)spot(f.x+(f.to.x-f.x)*Math.max(0,k-i*.05),f.y+(f.to.y-f.y)*Math.max(0,k-i*.05),i?1:2,i?'#b77dff':WH)},
+  breath(f,k){const w=Math.max(1,Math.round(9*Math.sin(Math.min(1,k*4)*1.57)*(k>.6?(1-k)/.4:1)));for(let i=8;i<f.len;i+=2)for(let q=-w;q<=w;q+=2){const y=f.y+f.dy*i+f.dx*q;if(y>BAR+1)spot(f.x+f.dx*i-f.dy*q,y,2,Math.abs(q)<w*.4?WH:Math.abs(q)<w*.8?'#a8f3ff':'#1f8fa8')}
+    for(let i=0;i<16;i++){const d=f.len*((rnd2(i)+k*1.5)%1),q=Math.sin(i+k*14)*(w+3),y=f.y+f.dy*d+f.dx*q;if(y>BAR+1)spot(f.x+f.dx*d-f.dy*q,y,2,i%2?'#4fe0ff':'#a7f070')}},
 });
+const ringAt=(x,y,r,c)=>{for(let i=0;i<r*5;i++){const a=i/(r*5)*6.283+T*9;spot(x+Math.cos(a)*r,y+Math.sin(a)*r,1,i%4?c:WH)}};
 const SHOT_ART={ // how their shots look
+  ring(s,x,y){const r=s.big>1?4:2;ringAt(x,y,r+1,C.ink);ringAt(x,y,r,s.big>1?'#ff8fb3':C.gold)},
+  quarrel(s,x,y){for(let i=0;i<6;i++)rect(Math.round(s.x-s.dx*i),Math.round(s.y-s.dy*i),i?1:2,i?1:2,i<2?STEEL:i>4?'#e5484d':'#c8793c')},
+  paint(s,x,y){const c=PAINT[Math.floor(s.by.hits)%4],r=s.big>1?7:4;spot(x,y,r+2,C.ink);spot(x,y,r,c);spot(x-1,y-1,2,WH);for(let i=1;i<4;i++)spot(x-s.dx*i*4,y-s.dy*i*4,2,PAINT[i])},
+  duo(s,x,y){spot(x,y,4,C.ink);rect(x-1,y-1,1,2,'#c22f3d');rect(x,y-1,1,2,WH)},
+  black(s,x,y){spot(x,y,7,'#2b2230');spot(x,y,5,'#c22f3d');spot(x,y,2,'#ff9d4d');spot(x-s.dx*6,y-s.dy*6,3,'#c22f3d')},
+  white(s,x,y){spot(x,y,7,'#94b0c2');spot(x,y,5,WH);spot(x,y,2,'#a7f070');spot(x-s.dx*6,y-s.dy*6,3,WH)},
+  star(s,x,y){rect(x-3,y,7,1,'#bfe3ff');rect(x,y-3,1,7,'#bfe3ff');spot(x+1,y+1,3,C.gold)},
+  laser(s,x,y){for(let i=0;i<7;i++)rect(Math.round(s.x-s.dx*i),Math.round(s.y-s.dy*i),i<4?2:1,i<4?2:1,i<2?WH:'#4fe0ff')},
+  dart(s,x,y){for(let i=0;i<5;i++)rect(Math.round(s.x-s.dx*i),Math.round(s.y-s.dy*i),2,2,i?'#b77dff':WH)},
   shuriken(s,x,y){const a=Math.floor(T*20)%2;spot(x,y,a?7:5,C.ink);if(a){rect(x-3,y,7,1,WH);rect(x,y-3,1,7,WH)}else for(const d of[-2,-1,1,2]){rect(x+d,y+d,1,1,WH);rect(x+d,y-d,1,1,WH)}rect(x,y,1,1,DSTEEL)},
 };
 function note(x,y,c){rect(x-1,y-6,5,8,C.ink);rect(x,y,2,2,c);rect(x+1,y-5,1,5,c);rect(x+2,y-5,2,2,c)}
@@ -1123,7 +1331,9 @@ function drawLeap(u){ // in the air (leap), or skipping back afterwards (hop)
 function drawAura(u,x,y,front){ // signs of a hero's timed effects, behind (front=false) and in front of the hero
   const rise=(n,c,h,sp=1.4)=>{for(let i=0;i<n;i++){const p=(T*sp+i/n+rnd2(i))%1;rect(x-7+Math.round(i*14/n),Math.round(y+5-p*h),p<.5?2:1,3,c[i%c.length])}};
   if(!front){if(u.rageT>0)rise(8,['#ff5a5f','#ff9d4d','#b13e53'],20,2);if(u.undeadT>0)rise(8,['#5b2a8c','#8a1c2b','#b77dff'],20,2);else if(u.darkT>0)rise(4,['#5b2a8c','#7a3fb8'],15);if(u.hasteT>0)rise(4,['#41a6f6','#73eff7'],16,2);return}
-  if(u.circleT>0)for(let i=0;i<8;i++){const q=i/8*6.283-T;spot(x+Math.cos(q)*8,y+6+Math.sin(q)*3,i%2?2:1,i%2?'#3fd6a0':'#c9ffe9')}
+  if(u.sambaT>0)for(let i=0;i<10;i++){const q=i/10*6.283+T*3;spot(x+Math.cos(q)*9,y+5+Math.sin(q)*3,1,i%2?'#ff8fb3':'#73eff7')}
+  if(u.shelterT>0)for(const d of[-9,8]){rect(x+d,y-2+(Math.floor(T*3)%2),2,3,'#a7f070');rect(x+d+(d<0?1:-1),y-3+(Math.floor(T*3)%2),1,2,'#5fae3f')}
+  if(u.finaleT>0)rise(3,['#ff8fb3',C.gold],15);if(u.cardT>0)rise(3,['#e5484d',C.gold],15,2);if(u.circleT>0)for(let i=0;i<8;i++){const q=i/8*6.283-T;spot(x+Math.cos(q)*8,y+6+Math.sin(q)*3,i%2?2:1,i%2?'#3fd6a0':'#c9ffe9')}
   if(u.passives.culling&&u.cullT<=0)rise(4,['#3fd6a0','#c9ffe9'],18,2);
   if(u.songT>0)note(x+8,y-5+(Math.floor(T*4)%2),C.gold);
   if(u.heatT>0)rise(3,['#ff9d4d','#c2c3c7'],14,2);
@@ -1140,6 +1350,7 @@ function drawBattle(){
   for(const z of zones)drawZone(z,false);
   for(const f of foes)if(!f.dead){const x=Math.round(f.x),y=Math.round(f.y),w=f.img.width,h=f.img.height,hw=w>>1,hh=h>>1;rect(x-hw+2,y+hh-1,w-4,2,map().shade);ctx.drawImage(f.img,x-hw,y-hh);
     if(f.weakT>0){rect(x+hw,y-hh,3,1,'#ff9d4d');rect(x+hw+1,y-hh-2,1,4,'#ff9d4d')} // defenses lowered: small arrow pointing down
+    if(f.preyT>0){rect(x-hw-3,y-hh,3,1,'#f4ead2');rect(x-hw-2,y-hh-1,1,3,'#f4ead2')} // the falcon's prey
     if(f.poisonT>0)for(let i=0;i<3;i++){const p=(T*.7+i/3)%1;rect(x-5+i*4,Math.round(y+hh-4-p*10),2,2,i%2?'#a7f070':'#5fae3f')} // poisoned: bubbles
     if(f.bomb){rect(x-2,y-2,5,5,C.ink);rect(x-1,y-1,3,3,Math.floor(T*(f.bomb.t<1?12:4))%2?'#ff5a5f':'#8a1c2b');rect(x+2,y-4,1,2,C.gold)}
     if(f.slowT>0){rect(x-hw+1,y+hh-2,3,2,'#c9f0ff');rect(x+hw-3,y+hh-2,3,2,'#c9f0ff')}} // slowed: ice at the feet
@@ -1149,12 +1360,13 @@ function drawBattle(){
     if(u.moving)oy=Math.floor(T*8)%2?-1:0;                                       // walk bob
     if(u.anim>0&&u.face){const d=dist(u,u.face)||1;ox=Math.round((u.face.x-u.x)/d*2);oy+=Math.round((u.face.y-u.y)/d*2)} // attack lunge
     const x=Math.round(u.x),y=Math.round(u.y);rect(x-5,y+5,10,2,map().shade);
-    drawAura(u,x,y,false);if(!(u.hit>0&&Math.floor(T*40)%2))drawHero(u.hero,x-7+ox,y-9+oy);          // blink when hit
+    drawAura(u,x,y,false);if(!(u.hit>0&&Math.floor(T*40)%2))drawHero(u.hero,x-7+ox,y-9+oy,!!u.bird);          // blink when hit
     if(u.shield>0)for(let a=0;a<16;a++)rect(Math.round(u.x+Math.cos(a/8*Math.PI)*10),Math.round(u.y-2+Math.sin(a/8*Math.PI)*10),1,1,C.gold); // shield bubble
     drawAura(u,x,y,true);
   }
   for(const u of units)if(!u.dead&&u.regenT>0)for(let i=0;i<3;i++){const p=(T*.8+i/3)%1;rect(Math.round(u.x)-6+i*6,Math.round(u.y+4-p*14),1,2,'#73eff7')} // regen: small sparks rising
   for(const z of zones)drawZone(z,true);
+  for(const u of units)if(!u.dead&&u.bird)drawFalcon(u.bird);
   for(const sh of shots){const x=Math.round(sh.x),y=Math.round(sh.y);
     if(SHOT_ART[sh.kind])SHOT_ART[sh.kind](sh,x,y);
     else if(sh.kind==='bullet'){for(let i=0;i<4;i++)rect(Math.round(sh.x-sh.dx*i),Math.round(sh.y-sh.dy*i),i?1:2,i?1:2,i?'#ff9d4d':WH)}
