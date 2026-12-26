@@ -613,8 +613,8 @@ let fastFwd=false;
 // STAND how far behind them the others do. An enemy that gets within NEAR pixels of the front is fair game for everyone,
 // and so is one that has hit someone, once it is halfway to the front.
 const FRONT=.55,NEAR=30,STAND={tank:0,melee:16,ranged:46,caster:52,healer:62};
-const HERO_PACE=.8; // walking speed of every hero towards the enemies, on top of agility; attack speed and the walk home are not affected
-const FOE_PACE=1.15; // walking speed of every enemy and boss, on top of its own spd; attacks are not affected
+const HERO_PACE=.92; // walking speed of every hero towards the enemies, on top of agility; attack speed and the walk home are not affected
+const FOE_PACE=1.32; // walking speed of every enemy and boss, on top of its own spd; attacks are not affected
 const SPEED=5; // normal game speed; the admin menu can change it until the page is reloaded
 let paused=false,speed=SPEED,noDamage=false; // admin menu switches, all off in normal play
 let best=0; // highest round ever cleared
