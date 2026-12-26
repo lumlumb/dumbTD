@@ -31,7 +31,7 @@ button:disabled{opacity:.4;cursor:default}
 <div class="bar" aria-label="Add money (testing)"><input id="amt" type="number" min="1" value="100" aria-label="Amount"><select id="cur"><option value="0">Copper</option><option value="1">Silver</option><option value="2">Gold</option><option value="3">Platinum</option><option value="4">Diamond</option></select><button id="addM">+ Money</button></div>
 <div class="bar" aria-label="Game speed (testing)"><button id="pau" aria-pressed="false">Pause</button><select id="spd" aria-label="Game speed"><option value="1">1x</option><option value="2">2x</option><option value="5">5x</option><option value="10">10x</option></select><button id="aut" aria-pressed="false">Auto</button><button id="god" aria-pressed="false">No damage</button></div>
 <div class="bar" aria-label="Round shortcuts (testing)"><button id="winR">Win</button><button id="losR">Lose</button><button id="killW">Kill wave</button><button id="team">All heroes</button><button id="delH">- Hero</button></div>
-<div class="bar" aria-label="Spawn an enemy, upgrade heroes (testing)"><select id="foe" aria-label="Enemy"><option value="0">Goblin</option><option value="5">Ogre</option><option value="10">Goblin King</option><option value="troll">Troll</option><option value="15">Troll Goblin</option><option value="20">Troll King</option></select><button id="spn">Spawn</button><button id="up5">+5 upgrades</button></div>
+<div class="bar" aria-label="Spawn an enemy, upgrade heroes (testing)"><select id="foe" aria-label="Enemy"><option value="0">Goblin</option><option value="5">Ogre</option><option value="10">Goblin King</option><option value="troll">Troll</option><option value="15">Troll Goblin</option><option value="20">Troll King</option></select><button id="spn">Spawn</button><button id="up5">+5 upgrades</button><select id="lvl" aria-label="Upgrade level"><option>+0</option><option>+10</option><option>+20</option><option selected>+30</option><option>+40</option><option>+50</option></select><button id="setL">Set level</button></div>
 </div>
 <script>
 const W=264,H=424,cv=document.getElementById('c'),ctx=cv.getContext('2d'),msg=document.getElementById('msg');
@@ -77,7 +77,7 @@ const bg=document.createElement('canvas');bg.width=W;bg.height=H;
   tree(14);well(30);house(50,14,9,ROOF);house(80,18,11,WOOD);house(120,24,14,ROOF);house(166,18,11,WOOD);house(198,14,9,ROOF);well(224);tree(250);
 })();
 // ---- heroes: 14x14 pixel characters drawn with rectangles (P = plain rect, O = rect with ink outline) ----
-const SK='#f0c9a0',WOOD='#73464c',STEEL='#94b0c2',DSTEEL='#566c86',WH='#f4f4f4';
+const SK='#f0c9a0',WOOD='#73464c',STEEL='#94b0c2',DSTEEL='#566c86',WH='#f4f4f4',HAIR='#7a1f2e',SHINE='#a8324a';
 const HEROES=[
   {name:'Axe warrior',tag:'AXE',cost:0,draw:(P,O)=>{
     O(11,5,1,8,WOOD);O(9,1,4,4,WH);P(9,4,4,1,STEEL);               // big axe
@@ -104,8 +104,11 @@ const HEROES=[
     P(6,1,2,1,'#8a46b8');P(5,2,4,1,'#8a46b8');P(4,3,6,1,'#8a46b8');P(3,4,8,1,'#8a46b8')}},   // hat
   {name:'Dark knight',tag:'KNIGHT',cost:200,draw:(P,O)=>{
     O(10,1,3,8,'#c2c3c7');P(11,2,1,6,'#8a8f9e');O(9,9,4,1,'#8a1c2b');O(10,10,2,2,'#2a2f45');       // massive greatsword
-    O(2,1,6,5,SK);P(2,1,6,2,'#7a1f2e');P(2,3,1,3,'#7a1f2e');P(7,3,1,3,'#7a1f2e');P(3,4,1,1,'#e5484d');P(6,4,1,1,'#e5484d');   // dark red hair, glowing eyes
-    O(2,7,6,3,'#3a3f5c');P(3,7,4,1,'#566c86');P(2,9,6,1,'#8a1c2b');O(1,7,1,2,'#8a1c2b');O(8,7,1,2,'#8a1c2b');  // black armor, red trim
+    O(2,7,6,3,'#3a3f5c');P(3,7,4,1,'#566c86');P(2,9,6,1,'#8a1c2b');O(8,7,1,2,'#8a1c2b');                       // black armor, red trim
+    O(0,3,2,8,HAIR);O(2,1,6,5,SK);P(1,2,1,9,HAIR);P(0,10,1,1,C.ink);                                          // long dark red hair, down past her waist
+    P(2,1,6,2,HAIR);P(2,3,1,7,HAIR);P(7,3,1,6,HAIR);P(3,3,1,1,HAIR);                                          // fringe, and locks over both shoulders
+    P(4,1,2,1,SHINE);P(3,2,1,1,SHINE);P(1,4,1,3,SHINE);P(0,6,1,3,SHINE);P(2,7,1,2,SHINE);P(7,6,1,2,SHINE);    // shine
+    P(3,4,1,1,'#ff5a5f');P(6,4,1,1,'#ff5a5f');                                                                // glowing eyes
     O(2,11,2,2,'#2a2f45');O(6,11,2,2,'#2a2f45')}}
 ];
 // ---- basic units: same 14x14 size, but plain; buying one again adds another instead of upgrading it ----
@@ -223,7 +226,7 @@ function upgradeHero(i){
   const n=HEROES[i].name,c=upPrice(i);
   if(ups[i]>=MAX_UPS){say(n+' is fully upgraded (+'+MAX_UPS+').');return}
   if(copper<c){say('Upgrading the '+n+' costs '+c+' copper.');return}
-  copper-=c;ups[i]++;ui();say(n+' is now +'+ups[i]+'. '+(ups[i]<MAX_UPS?'Next: '+upPrice(i)+' copper.':'That is the most.')); // short: a second line would shift the page
+  copper-=c;ups[i]++;ui();const S=SPELLS[i][ABILITY_AT.indexOf(ups[i])];say(S?n+' +'+ups[i]+' learned '+S.name.toLowerCase()+'!':n+' is now +'+ups[i]+'. '+(ups[i]<MAX_UPS?'Next: '+upPrice(i)+' copper.':'That is the most.')); // short: a second line would shift the page
 }
 function drawShopButton(){
   const b=SB,open=shopOpen;
@@ -259,22 +262,23 @@ let tip=-1; // KINDS index
 function drawTip(){
   if(!shopOpen||tip<0)return;
   const unit=isUnit(tip),n=unit?0:ups[tip],st=heroStats(tip,n),up=owned[tip]&&n<MAX_UPS?heroStats(tip,n+1):null; // owned heroes also show what the next upgrade adds
-  const r=unit?cardRect(tip-HEROES.length,1):cardRect(tip),w=106,h=unit?68:84,x=Math.max(PANEL.x,Math.min(PANEL.x+PANEL.w-w,r.x+((r.w-w)>>1))),y=PANEL.y+PANEL.h+2;
+  const r=unit?cardRect(tip-HEROES.length,1):cardRect(tip),w=106,h=unit?68:70+8*SPELLS[tip].length,x=Math.max(PANEL.x,Math.min(PANEL.x+PANEL.w-w,r.x+((r.w-w)>>1))),y=PANEL.y+PANEL.h+2;
   rr(x,y,w,h,C.ink);rr(x+1,y+1,w-2,h-2,C.gold);rr(x+2,y+2,w-4,h-4,C.night);
   text(KINDS[tip].name.toUpperCase()+(n?' +'+n:''),x+6,y+6,C.gold);rect(x+6,y+13,w-12,1,C.slate);
   const num=(v,d=1)=>String(+v.toFixed(d)),vx=x+w-6-(up?24:0);
   [['HP',s=>s.hp],['MP',s=>s.mp||0],['DAMAGE',s=>s.dmg],['AGILITY',s=>s.agi],['ATK SPEED',s=>1/s.cd,2,'/S'],['CRIT',s=>s.crit*100,1,'%']]
     .forEach(([k,f,d,unit=''],j)=>{const ty=y+17+j*8,none=k==='MP'&&!st.mp,t=none?'-':num(f(st),d)+unit;text(k,x+6,ty,C.mist);text(t,vx-tw(t),ty,WH);
       if(up&&!none){const g='+'+num(f(up)-f(st),d);text(g,x+w-6-tw(g),ty,'#a7f070')}});
-  if(unit)return; // basic units have no spell
-  const S=SPELLS[tip];[['SPELL',S.name],['COST',S.cost+' MP']].forEach(([k,t],j)=>{const ty=y+65+j*8;text(k,x+6,ty,C.mist);text(t,x+w-6-tw(t),ty,j?WH:S.c)});
+  if(unit)return; // basic units have no abilities
+  rect(x+6,y+64,w-12,1,C.slate);
+  SPELLS[tip].forEach((S,j)=>{const ty=y+67+j*8,has=n>=ABILITY_AT[j],t=has?S.cost+' MP':'AT +'+ABILITY_AT[j];text(S.name,x+6,ty,has?S.c:C.stone);text(t,x+w-6-tw(t),ty,has?WH:C.stone)}); // abilities: mana cost, or the upgrade that unlocks it
 }
 
 // ---- battle: press START, heroes leave their squares, fight waves of goblins, then walk home ----
 // Placeholder numbers, all easy to tune here. The shop's stat popup reads them directly.
 // agi = agility: it is the movement speed, and it also scales attack speed. cd = seconds between attacks at the
 // hero's starting agility, so twice the agility means twice the attacks. crit = chance of a CRIT_MULT hit,
-// mp = mana pool: full at the start of a round, refills by MP_REGEN a second and is spent on the hero's spell.
+// mp = mana pool: full at the start of a round, refills by MP_REGEN a second and is spent on the hero's abilities.
 const CRIT_MULT=2;
 const STATS=[
   {role:'melee', hp:60,mp:30, dmg:12,cd:.9, range:11,agi:30,crit:.1},                       // axe warrior: hard hitter
@@ -282,7 +286,7 @@ const STATS=[
   {role:'ranged',hp:35,mp:30, dmg:7, cd:.7, range:95,agi:28,shot:'arrow',crit:.2},             // elf archer
   {role:'ranged',hp:30,mp:50, dmg:6, cd:1.4,range:80,agi:26,shot:'orb',splash:14,crit:.1},     // mage: area damage
   {role:'melee', hp:80,mp:30, dmg:18,cd:1.2,range:12,agi:26,crit:.15},                         // dark knight: heavy hits
-  // basic units, same order as UNITS: no mana, no spell
+  // basic units, same order as UNITS: no mana, no abilities
   {role:'melee', hp:45,dmg:4, cd:1,  range:11,agi:24,crit:.05},                               // sword and shield: cheap front line
   {role:'ranged',hp:22,dmg:4, cd:.9, range:85,agi:26,shot:'arrow',crit:.05},                   // archer: stays back
   {role:'melee', hp:65,dmg:9, cd:1,  range:12,agi:44,crit:.1},                                // mounted knight: fast
@@ -293,14 +297,26 @@ function heroStats(i,n=ups[i]||0){
   const b=STATS[i],g=k=>(b[k]||0)*(1+UP[k]*n),agi=g('agi');
   return{...b,hp:g('hp'),mp:g('mp'),dmg:g('dmg'),agi,spd:agi,cd:b.cd*b.agi/agi,crit:b.crit+UP.crit*n};
 }
-// One spell per hero, same order as HEROES. Heroes cast on their own, in place of a normal attack, once they have the mana.
-// mult = damage compared to a normal attack. Spells can crit too.
-const MP_REGEN=2,SPELLS=[
-  {name:'CLEAVE',cost:15,mult:1.5,reach:22,c:'#f4f4f4'},           // hits every enemy in front of the warrior
-  {name:'SHIELD',cost:20,part:.2,radius:45,time:6,c:'#ffcd75'},    // self and nearby allies absorb damage equal to part of the paladin's max HP
-  {name:'SCATTER SHOT',cost:15,mult:1,arrows:5,spread:.22,c:'#a7f070'}, // fan of arrows, each hits the first enemy in its path
-  {name:'FIREBALL',cost:25,mult:3,splash:26,c:'#ff9d4d'},          // big explosion
-  {name:'HEAVY BLOW',cost:15,mult:3,c:'#e5484d'}];                 // one enemy, one huge hit
+// Abilities per hero, same order as HEROES, unlocked at upgrade ABILITY_AT[0], [1], [2]. Heroes cast on their own, in place of a
+// normal attack, taking turns through the ones they have. mult = damage compared to a normal attack. Abilities can crit too.
+// Areas (life) stay on the ground and deal mult every `every` seconds.
+const MP_REGEN=2,ABILITY_AT=[0,30,50],SPELLS=[
+  [{id:'cleave',name:'CLEAVE',cost:15,mult:1.5,reach:22,c:'#f4f4f4'},                       // every enemy in front of the warrior
+   {id:'shout',name:'SHOUT',cost:15,radius:45,weak:1.3,time:6,c:'#ff9d4d'},                 // lowers defenses: nearby enemies take more damage
+   {id:'whirl',name:'WHIRLWIND',cost:20,mult:1,r:26,life:1.2,every:.4,c:'#f4f4f4'}],        // spins, hitting everything around him
+  [{id:'shield',name:'SHIELD',cost:20,part:.2,radius:45,time:6,c:'#ffcd75'},                // self and nearby allies absorb part of the paladin's max HP
+   {id:'heal',name:'HOLY LIGHT',cost:20,part:.25,below:.7,c:'#a7f070'},                     // heals the ally with the lowest health
+   {id:'holy',name:'CONSECRATE',cost:25,mult:.5,r:32,life:6,every:.5,c:'#ffcd75'}],         // holy ground around the paladin
+  [{id:'rain',name:'RAIN OF ARROWS',cost:15,mult:.25,r:24,life:3,every:.5,c:'#a7f070'},      // arrows fall on the target's area
+   {id:'focus',name:'FOCUS SHOT',cost:15,mult:4,c:'#73eff7'},                               // one enemy, one big hit
+   {id:'spread',name:'SPREAD SHOT',cost:20,mult:1.5,arrows:7,spread:.18,c:'#a7f070'}],      // cone of arrows, each hits the first enemy in its path
+  [{id:'fire',name:'FIREBALL',cost:25,mult:3,splash:26,c:'#ff9d4d'},                        // big explosion
+   {id:'chain',name:'CHAIN LIGHTNING',cost:25,mult:3,jumps:4,jump:50,fade:.85,c:'#73eff7'}, // jumps from enemy to enemy, a bit weaker each time
+   {id:'ice',name:'BLIZZARD',cost:30,mult:.6,r:34,life:5,every:.5,slow:.5,c:'#c9f0ff'}],    // area that also halves movement and attack speed
+  [{id:'heavy',name:'HEAVY BLOW',cost:15,mult:3,c:'#e5484d'},                                // one enemy, one huge hit
+   {id:'drain',name:'LIFE DRAIN',cost:20,mult:2.5,part:.5,c:'#ff6b81'},                     // hits one enemy and heals her for part of the damage
+   {id:'dark',name:'DARK SLASH',cost:25,mult:3,len:80,wide:7,c:'#b77dff'}]];                // everything in a line
+const abilities=(i,n=ups[i]||0)=>(SPELLS[i]||[]).filter((_,j)=>n>=ABILITY_AT[j]);
 const WAVES_PER_ROUND=3,VMAX=100,VY=H-VILL,FAST=10,MAX_ROUND=20; // rounds capped at 20 for testing
 // boss every 10th round, mini boss on the middle rounds (5, 15). They join the last wave of their round.
 const BOSSES={
@@ -319,7 +335,7 @@ const goblinsIn=w=>trolls()?3+w:3+Math.floor((round-1)/2)+(w-1);
 const foeStats=()=>{const m=1+.08*(round-1);return{hp:Math.round(20*m),dmg:Math.round(4*m),cd:1,range:10,spd:14}};
 const dropValue=()=>2+Math.floor((round-1)/2);
 let regroup=false; // between waves, surviving heroes walk back to their squares
-let phase='idle',round=1,wave=0,villageHp=VMAX,units=[],foes=[],shots=[],fx=[],spawnQ=0,trollQ=0,spawnT=0,waveT=0,banner=null,T=0;
+let phase='idle',round=1,wave=0,villageHp=VMAX,units=[],foes=[],shots=[],zones=[],fx=[],spawnQ=0,trollQ=0,spawnT=0,waveT=0,banner=null,T=0;
 const STB={x:W-8-35,y:ZT-15,w:35,h:11};
 const home=k=>({x:spots[k].x+SIZE/2,y:spots[k].y+SIZE/2});
 const isOut=k=>phase!=='idle'&&units.some(u=>u.k===k);
@@ -329,8 +345,8 @@ function moveTo(o,tx,ty,dt,mul=1){const dx=tx-o.x,dy=ty-o.y,d=Math.hypot(dx,dy);
   const st=Math.min(d,o.spd*mul*dt);o.x+=dx/d*st;o.y+=dy/d*st;o.moving=true;return false}
 function startRound(){
   if(phase!=='idle')return;
-  units=[];grid.forEach((sq,k)=>{if(sq&&sq.hero!=null){const st=heroStats(sq.hero),h=home(k);units.push({k,hero:sq.hero,...st,maxhp:st.hp,maxmp:st.mp,shield:0,shieldT:0,x:h.x,y:h.y,cdT:0,anim:0,hit:0,moving:false,dead:false,face:null})}});
-  foes=[];shots=[];fx=[];wave=0;villageHp=VMAX;phase='battle';regroup=false;shopOpen=false;sel=-1;drag=null;nextWave();
+  units=[];grid.forEach((sq,k)=>{if(sq&&sq.hero!=null){const st=heroStats(sq.hero),h=home(k);units.push({k,hero:sq.hero,...st,maxhp:st.hp,maxmp:st.mp,spells:abilities(sq.hero),next:0,shield:0,shieldT:0,x:h.x,y:h.y,cdT:0,anim:0,hit:0,moving:false,dead:false,face:null})}});
+  foes=[];shots=[];zones=[];fx=[];wave=0;villageHp=VMAX;phase='battle';regroup=false;shopOpen=false;sel=-1;drag=null;nextWave();
   msg.textContent=units.length?'Round '+round+': defend the village!':'No heroes placed. The '+(trolls()?'trolls and goblins':'goblins')+' head straight for the village!';
 }
 function nextWave(){regroup=false;wave++;waveT=0;trollQ=trollsIn(wave);spawnQ=trollQ+goblinsIn(wave);spawnT=.6;banner={t:'WAVE '+wave,life:1.1};
@@ -339,32 +355,77 @@ function spawnBoss(B){const st=foeStats(),hp=st.hp*B.hp;foes.push({hp,maxhp:hp,d
 function spawnFoe(troll){const st=foeStats(),imgs=troll?TROLLIMG:GOBIMG;
   if(troll)Object.assign(st,TROLL,{hp:Math.round(st.hp*TROLL.hp),dmg:Math.round(st.dmg*TROLL.dmg)});
   foes.push({r:4,...st,maxhp:st.hp,x:16+Math.random()*(W-32),y:BAR-6,cdT:Math.random()*.5,hit:0,dead:false,img:imgs[Math.floor(Math.random()*imgs.length)]})}
-function hurt(t,d,crit){if(t.dead||(noDamage&&!t.img))return;if(crit)fx.push({type:'crit',x:t.x,y:t.y,life:.5,max:.5});if(t.shield>0){const a=Math.min(t.shield,d);t.shield-=a;d-=a}t.hp-=d;t.hit=.12;if(t.hp<=0){t.hp=0;t.dead=true;if(t.img)drop(t)}}
+function hurt(t,d,crit){if(t.dead||(noDamage&&!t.img))return;if(crit)fx.push({type:'crit',x:t.x,y:t.y,life:.5,max:.5});if(t.weakT>0)d*=t.weak;if(t.shield>0){const a=Math.min(t.shield,d);t.shield-=a;d-=a}t.hp-=d;t.hit=.12;if(t.hp<=0){t.hp=0;t.dead=true;if(t.img)drop(t)}}
 const reaches=(u,f,range)=>dist(u,f)<=range+(f.r||4)-4;
-// Casts u's spell at t if there is mana for it and it is worth casting now. Returns true if it was cast.
+// Casts u's next ability at t. An ability that is not worth using right now is skipped; one that u can't afford yet is saved up for.
+// Returns true if something was cast.
 function cast(u,t,liveU,liveF){
-  const S=SPELLS[u.hero];if(!S||u.mp<S.cost)return false;
-  const crit=Math.random()<u.crit,dmg=u.dmg*(S.mult||0)*(crit?CRIT_MULT:1),full=u.mp>=u.maxmp,d=dist(u,t)||1,dx=(t.x-u.x)/d,dy=(t.y-u.y)/d;
-  if(u.hero===0){ // cleave: save it for groups unless the mana is full
-    const hits=liveF.filter(f=>!f.dead&&reaches(u,f,S.reach)&&(f===t||(f.x-u.x)*dx+(f.y-u.y)*dy>=0));
-    if(hits.length<2&&!full)return false;
-    hits.forEach(f=>hurt(f,dmg,crit&&f===t));fx.push({type:'slash',x:u.x,y:u.y,a:Math.atan2(dy,dx),r:S.reach,life:.25,max:.25});
-  }else if(u.hero===1){ // shield: only when someone unshielded nearby has an enemy close
-    const near=liveU.filter(a=>!a.dead&&dist(a,u)<=S.radius);
-    if(!near.some(a=>a.shield<=0&&liveF.some(f=>!f.dead&&dist(a,f)<30)))return false;
-    near.forEach(a=>{a.shield=Math.max(a.shield,u.maxhp*S.part);a.shieldT=S.time});fx.push({type:'boom',x:u.x,y:u.y,r:S.radius,c:S.c,life:.35,max:.35});
-  }else if(u.hero===2){ // scatter shot: save it for groups unless the mana is full
-    if(!full&&liveF.filter(f=>!f.dead&&reaches(u,f,u.range)).length<2)return false;
-    for(let i=0;i<S.arrows;i++){const a=Math.atan2(dy,dx)+(i-(S.arrows-1)/2)*S.spread;shots.push({x:u.x,y:u.y-4,free:u.range+15,dmg,crit,kind:'arrow',spd:170,dx:Math.cos(a),dy:Math.sin(a)})}
-  }else if(u.hero===3)shots.push({x:u.x,y:u.y-4,t,dmg,crit,kind:'fire',splash:S.splash,spd:110,dx:0,dy:-1});
-  else{hurt(t,dmg,crit);fx.push({type:'slam',x:t.x,y:t.y,life:.3,max:.3})}
-  u.mp-=S.cost;fx.push({type:'spell',x:u.x,y:u.y,t:S.name,c:S.c,life:.8,max:.8});return true;
+  for(let n=0;n<u.spells.length;n++){
+    const i=(u.next+n)%u.spells.length,S=u.spells[i];
+    if(u.mp<S.cost)return false;
+    const crit=!!S.mult&&Math.random()<u.crit;
+    if(!CAST[S.id](u,t,S,u.dmg*(S.mult||0)*(crit?CRIT_MULT:1),crit,liveU.filter(a=>!a.dead),liveF.filter(f=>!f.dead)))continue;
+    u.next=(i+1)%u.spells.length;u.mp-=S.cost;fx.push({type:'spell',x:u.x,y:u.y,t:S.name,c:S.c,life:.8,max:.8});return true;
+  }
+  return false;
+}
+const isFull=u=>u.mp>=u.maxmp,ring=(o,r,c)=>fx.push({type:'boom',x:o.x,y:o.y,r,c,life:.35,max:.35});
+// area on the ground; with `on` it follows that hero
+function addZone(S,at,dmg,crit,on=null){zones.push({id:S.id,x:at.x,y:at.y,r:S.r,life:S.life,every:S.every,tick:0,slow:S.slow||0,dmg,on});if(crit)fx.push({type:'crit',x:at.x,y:at.y,life:.5,max:.5});return true}
+// One function per ability id: does it and returns true, or returns false when it is not worth casting now. us and fs are the living heroes and enemies.
+// Group attacks wait for two or more enemies unless the mana is full.
+const CAST={
+  cleave(u,t,S,dmg,crit,us,fs){
+    const d=dist(u,t)||1,hits=fs.filter(f=>reaches(u,f,S.reach)&&(f===t||(f.x-u.x)*(t.x-u.x)/d+(f.y-u.y)*(t.y-u.y)/d>=0));
+    if(hits.length<2&&!isFull(u))return false;
+    hits.forEach(f=>hurt(f,dmg,crit&&f===t));fx.push({type:'slash',x:u.x,y:u.y,a:Math.atan2(t.y-u.y,t.x-u.x),r:S.reach,life:.25,max:.25});return true},
+  shout(u,t,S,dmg,crit,us,fs){
+    const near=fs.filter(f=>reaches(u,f,S.radius)),fresh=near.filter(f=>!(f.weakT>0));
+    if(!fresh.length||(near.length<2&&!t.boss&&!isFull(u)))return false;
+    near.forEach(f=>{f.weak=S.weak;f.weakT=S.time});ring(u,S.radius,S.c);return true},
+  whirl(u,t,S,dmg,crit,us,fs){return(isFull(u)||fs.filter(f=>reaches(u,f,S.r)).length>=2)&&addZone(S,u,dmg,crit,u)},
+  shield(u,t,S,dmg,crit,us,fs){ // only when someone unshielded nearby has an enemy close
+    const near=us.filter(a=>dist(a,u)<=S.radius);
+    if(!near.some(a=>a.shield<=0&&fs.some(f=>dist(a,f)<30)))return false;
+    near.forEach(a=>{a.shield=Math.max(a.shield,u.maxhp*S.part);a.shieldT=S.time});ring(u,S.radius,S.c);return true},
+  heal(u,t,S,dmg,crit,us){
+    const a=us.reduce((m,o)=>o.hp/o.maxhp<m.hp/m.maxhp?o:m,u);
+    if(a.hp/a.maxhp>=S.below)return false;
+    a.hp=Math.min(a.maxhp,a.hp+u.maxhp*S.part);fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8});return true},
+  holy(u,t,S,dmg,crit){return addZone(S,u,dmg,crit)},
+  rain(u,t,S,dmg,crit,us,fs){return(isFull(u)||!!t.boss||fs.filter(f=>dist(f,t)<=S.r).length>=2)&&addZone(S,t,dmg,crit)},
+  focus(u,t,S,dmg,crit){shots.push({x:u.x,y:u.y-4,t,dmg,crit,kind:'focus',c:S.c,spd:260,dx:0,dy:-1});return true},
+  spread(u,t,S,dmg,crit,us,fs){
+    if(!isFull(u)&&fs.filter(f=>reaches(u,f,u.range)).length<2)return false;
+    for(let i=0;i<S.arrows;i++){const a=Math.atan2(t.y-u.y,t.x-u.x)+(i-(S.arrows-1)/2)*S.spread;shots.push({x:u.x,y:u.y-4,free:u.range+15,dmg,crit,kind:'arrow',spd:170,dx:Math.cos(a),dy:Math.sin(a)})}return true},
+  fire(u,t,S,dmg,crit){shots.push({x:u.x,y:u.y-4,t,dmg,crit,kind:'fire',c:S.c,splash:S.splash,spd:110,dx:0,dy:-1});return true},
+  chain(u,t,S,dmg,crit,us,fs){
+    const pts=[{x:u.x+5,y:u.y-8}],hit=[];
+    for(let o=t;o&&hit.length<=S.jumps;){hit.push(o);pts.push({x:o.x,y:o.y});const near=fs.filter(f=>!hit.includes(f)&&reaches(o,f,S.jump));o=nearest(o,near)}
+    hit.forEach((f,i)=>hurt(f,dmg*S.fade**i,crit&&!i));fx.push({type:'bolt',x:u.x,y:u.y,pts,c:S.c,life:.3,max:.3});return true},
+  ice(u,t,S,dmg,crit){return addZone(S,t,dmg,crit)},
+  heavy(u,t,S,dmg,crit){hurt(t,dmg,crit);fx.push({type:'slam',x:t.x,y:t.y,life:.3,max:.3});return true},
+  drain(u,t,S,dmg,crit){ // saved for when she is hurt, unless the mana is full
+    if(u.hp>=u.maxhp*.9&&!isFull(u))return false;
+    const got=Math.min(dmg,t.hp);hurt(t,dmg,crit);u.hp=Math.min(u.maxhp,u.hp+got*S.part);fx.push({type:'drain',x:t.x,y:t.y,to:u,life:.6,max:.6});return true},
+  dark(u,t,S,dmg,crit,us,fs){
+    const d=dist(u,t)||1,dx=(t.x-u.x)/d,dy=(t.y-u.y)/d,hits=fs.filter(f=>{const x=f.x-u.x,y=f.y-u.y,along=x*dx+y*dy;return f===t||(along>=0&&along<=S.len+(f.r||4)&&Math.abs(x*dy-y*dx)<=S.wide+(f.r||4)-4)});
+    if(hits.length<2&&!t.boss&&!isFull(u))return false;
+    hits.forEach(f=>hurt(f,dmg,crit&&f===t));fx.push({type:'dark',x:u.x,y:u.y,dx,dy,len:S.len,life:.4,max:.4});return true},
+};
+function updateZones(dt){
+  zones=zones.filter(z=>{
+    if(z.on){if(z.on.dead)return false;z.x=z.on.x;z.y=z.on.y}
+    const over=foes.filter(f=>!f.dead&&reaches(z,f,z.r));
+    if(z.slow)over.forEach(f=>{f.slow=z.slow;f.slowT=.25});
+    for(z.tick-=dt;z.tick<=0&&z.life>1e-6;z.tick+=z.every,z.life-=z.every)over.forEach(f=>hurt(f,z.dmg));
+    return z.life>1e-6||z.tick>0});
 }
 function drop(f){const v=f.drop?f.drop*dropValue():dropValue();if(f.boss)banner={t:(f.down||f.boss.split(' ').pop())+' DOWN',life:1.2,win:true};copper+=v;fx.push({type:'coin',x:f.x,y:f.y,v,life:.9,max:.9})}
 function sep(list){for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const a=list[i],b=list[j],d=dist(a,b);
   const m=(a.r||4)+(b.r||4);if(d<m&&d>0){const push=(m-d)/2,nx=(a.x-b.x)/d,ny=(a.y-b.y)/d;a.x+=nx*push;a.y+=ny*push;b.x-=nx*push;b.y-=ny*push}else if(d===0){a.x+=.5}}}
 function endRound(win){
-  foes=[];shots=[];phase='return';
+  foes=[];shots=[];zones=[];phase='return';
   for(const u of units){if(u.dead){const h=home(u.k);u.dead=false;u.x=h.x;u.y=h.y}u.hp=u.maxhp;u.mp=u.maxmp;u.shield=0;u.anim=0;u.face=null}
   banner={t:win?'ROUND CLEAR':'DEFEATED',life:1.8,win};
   if(win&&round>=MAX_ROUND){banner={t:'VICTORY',life:2.2,win:true};msg.textContent='You beat round '+MAX_ROUND+', the cap for now. You can replay it.'}
@@ -394,40 +455,60 @@ function update(dt){
       u.x=Math.max(5,Math.min(W-5,u.x));u.y=Math.max(BAR+15,u.y);
     }
     for(const f of liveF){
-      f.cdT-=dt;f.hit=Math.max(0,f.hit-dt);
+      f.weakT=Math.max(0,(f.weakT||0)-dt);f.slowT=Math.max(0,(f.slowT||0)-dt);const fdt=f.slowT>0?dt*f.slow:dt; // slowed enemies move and attack slower
+      f.cdT-=fdt;f.hit=Math.max(0,f.hit-dt);
       const t=nearest(f,liveU);
-      if(t){if(dist(f,t)<=f.range+(f.r||4)-4){if(f.cdT<=0){f.cdT=f.cd;hurt(t,f.dmg)}}else moveTo(f,t.x,t.y,dt)}
-      else if(f.y<VY-3)moveTo(f,f.x,VY-3,dt);
+      if(t){if(dist(f,t)<=f.range+(f.r||4)-4){if(f.cdT<=0){f.cdT=f.cd;hurt(t,f.dmg)}}else moveTo(f,t.x,t.y,fdt)}
+      else if(f.y<VY-3)moveTo(f,f.x,VY-3,fdt);
       else if(f.cdT<=0){f.cdT=f.cd;if(!noDamage)villageHp=Math.max(0,villageHp-f.dmg);fx.push({type:'hit',x:f.x,y:VY+2,life:.2,max:.2})}
     }
-    sep(liveU);sep(liveF);
+    sep(liveU);sep(liveF);updateZones(dt);
     shots=shots.filter(sh=>{
       if(sh.free){const st=sh.spd*dt;sh.x+=sh.dx*st;sh.y+=sh.dy*st;const f=foes.find(f=>!f.dead&&dist(sh,f)<=(f.r||4)+2);if(f){hurt(f,sh.dmg,sh.crit);return false}return(sh.free-=st)>0} // scatter arrows fly straight
       const t=sh.t;if(t.dead)return false;const d=dist(sh,t),st=sh.spd*dt;
-      if(d<=st+1.5){if(sh.splash){for(const f of foes)if(!f.dead&&dist(f,t)<=sh.splash+(f.r||4)-4&&f!==t)hurt(f,sh.dmg);hurt(t,sh.dmg,sh.crit);fx.push({type:'boom',x:t.x,y:t.y,r:sh.splash,c:sh.kind==='fire'?SPELLS[3].c:'',life:.25,max:.25})}else hurt(t,sh.dmg,sh.crit);return false}
+      if(d<=st+1.5){if(sh.splash){for(const f of foes)if(!f.dead&&dist(f,t)<=sh.splash+(f.r||4)-4&&f!==t)hurt(f,sh.dmg);hurt(t,sh.dmg,sh.crit);fx.push({type:'boom',x:t.x,y:t.y,r:sh.splash,c:sh.c||'',life:.25,max:.25})}else hurt(t,sh.dmg,sh.crit);return false}
       sh.dx=(t.x-sh.x)/d;sh.dy=(t.y-sh.y)/d;sh.x+=sh.dx*st;sh.y+=sh.dy*st;return true});
     if(villageHp<=0)endRound(false);
-    else if(spawnQ===0&&foes.every(f=>f.dead)){if(wave>=WAVES_PER_ROUND)endRound(true);else{regroup=true;waveT=0;shots=[]}}
+    else if(spawnQ===0&&foes.every(f=>f.dead)){if(wave>=WAVES_PER_ROUND)endRound(true);else{regroup=true;waveT=0;shots=[];zones=[]}}
   }else if(phase==='return'){
     let all=true;for(const u of units){const h=home(u.k);if(!moveTo(u,h.x,h.y,dt,FAST))all=false}
     if(all&&!banner){phase='idle';units=[];villageHp=VMAX;msg.textContent='Round '+round+' ready. Press START when you are.'}
   }else if(auto&&!shopOpen&&!drag&&grid.some(q=>q&&q.hero!=null)){if((autoT+=dt)>1){autoT=0;startRound()}}
 }
 function hpBar(o,y,col){if(o.hp>=o.maxhp)return;rect(Math.round(o.x)-5,y,10,2,C.ink);rect(Math.round(o.x)-5,y,Math.max(1,Math.ceil(10*o.hp/o.maxhp)),2,col)}
+const LV={rain:'#a7f070',holy:'#ffcd75',ice:'#73eff7'};
+// steady pseudo-random 0..1 for effect pixels
+const rnd2=n=>{const v=Math.sin(n*127.1)*43758.5453;return v-Math.floor(v)};
+function drawZone(z,over){ // ground part under the fighters, falling part over them
+  const n=Math.round(z.r*.9);
+  if(z.id==='whirl'){if(over)for(let b=0;b<2;b++)for(let i=0;i<9;i++){const a=T*16+b*Math.PI-i*.13,q=z.r-(i>>2);rect(Math.round(z.x+Math.cos(a)*q),Math.round(z.y+Math.sin(a)*q),i<5?2:1,2,i<4?WH:STEEL)}return}
+  if(!over){for(let a=0;a<40;a++)rect(Math.round(z.x+Math.cos(a/20*Math.PI)*z.r),Math.round(z.y+Math.sin(a/20*Math.PI)*z.r),1,1,LV[z.id]);
+    for(let i=0;i<n;i++){const a=rnd2(i)*6.283,q=Math.sqrt(rnd2(i+50))*z.r,on=Math.sin(T*5+i)>0;rect(Math.round(z.x+Math.cos(a)*q),Math.round(z.y+Math.sin(a)*q),2,1,z.id==='holy'?(on?'#ffcd75':'#8f6f3a'):z.id==='ice'?(on?'#94b0c2':'#41617f'):'#3f6b46')}
+    if(z.id==='holy'){const x=Math.round(z.x),y=Math.round(z.y);rect(x-1,y-12,2,24,'#8f6f3a');rect(x-8,y-5,16,2,'#8f6f3a')}return}
+  if(z.id==='holy')return;
+  for(let i=0;i<12;i++){const p=T*(z.id==='rain'?2.6:1.2)+rnd2(i+9),k=p%1,j=i+Math.floor(p)*13,a=rnd2(j)*6.283,q=Math.sqrt(rnd2(j+50))*z.r,x=Math.round(z.x+Math.cos(a)*q),y=Math.round(z.y+Math.sin(a)*q-(1-k)*28);
+    if(y<BAR)continue;
+    if(z.id==='rain'){rect(x,y-4,1,4,'#c8793c');rect(x,y,1,1,WH)}else rect(x+Math.round(Math.sin(p*6)*2),y,i%3?1:2,i%3?1:2,'#e6fdff')}
+}
 function drawBattle(){
-  for(const f of foes)if(!f.dead){const x=Math.round(f.x),y=Math.round(f.y),w=f.img.width,h=f.img.height,hw=w>>1,hh=h>>1;rect(x-hw+2,y+hh-1,w-4,2,'#171a2a');ctx.drawImage(f.img,x-hw,y-hh);if(!f.boss)hpBar(f,y-hh-3,'#e5484d')}
+  for(const z of zones)drawZone(z,false);
+  for(const f of foes)if(!f.dead){const x=Math.round(f.x),y=Math.round(f.y),w=f.img.width,h=f.img.height,hw=w>>1,hh=h>>1;rect(x-hw+2,y+hh-1,w-4,2,'#171a2a');ctx.drawImage(f.img,x-hw,y-hh);if(!f.boss)hpBar(f,y-hh-3,'#e5484d');
+    if(f.weakT>0){rect(x+hw,y-hh,3,1,'#ff9d4d');rect(x+hw+1,y-hh-2,1,4,'#ff9d4d')} // defenses lowered: small arrow pointing down
+    if(f.slowT>0){rect(x-hw+1,y+hh-2,3,2,'#c9f0ff');rect(x+hw-3,y+hh-2,3,2,'#c9f0ff')}} // slowed: ice at the feet
   for(const u of units)if(!u.dead){
     let ox=0,oy=0;
     if(u.moving&&!isUnit(u.hero))oy=Math.floor(T*8)%2?-1:0;                                       // walk bob (heroes only)
     if(u.anim>0&&u.face){const d=dist(u,u.face)||1;ox=Math.round((u.face.x-u.x)/d*2);oy+=Math.round((u.face.y-u.y)/d*2)} // attack lunge
     const x=Math.round(u.x),y=Math.round(u.y);rect(x-5,y+5,10,2,'#171a2a');
     if(!(u.hit>0&&Math.floor(T*40)%2))drawHero(u.hero,x-7+ox,y-9+oy);          // blink when hit
-    if(u.shield>0)for(let a=0;a<16;a++)rect(Math.round(u.x+Math.cos(a/8*Math.PI)*10),Math.round(u.y-2+Math.sin(a/8*Math.PI)*10),1,1,SPELLS[1].c); // shield bubble
+    if(u.shield>0)for(let a=0;a<16;a++)rect(Math.round(u.x+Math.cos(a/8*Math.PI)*10),Math.round(u.y-2+Math.sin(a/8*Math.PI)*10),1,1,C.gold); // shield bubble
     hpBar(u,y-14,'#38b764');if(u.maxmp){rect(x-5,y-12,10,2,C.ink);rect(x-5,y-12,Math.floor(10*u.mp/u.maxmp),1,'#41a6f6')}   // mana sits under health
   }
+  for(const z of zones)drawZone(z,true);
   for(const sh of shots){const x=Math.round(sh.x),y=Math.round(sh.y);
     if(sh.kind==='arrow'){for(let i=0;i<4;i++)rect(Math.round(sh.x-sh.dx*i),Math.round(sh.y-sh.dy*i),1,1,i?'#c8793c':WH)}
     else if(sh.kind==='fire'){rect(x-3,y-3,6,6,'#b13e53');rect(x-2,y-2,4,4,'#ff9d4d');rect(x-1,y-1,2,2,C.gold)}
+    else if(sh.kind==='focus'){for(let i=0;i<9;i++)rect(Math.round(sh.x-sh.dx*i),Math.round(sh.y-sh.dy*i),2,2,i<2?WH:sh.c)}
     else if(sh.kind==='rock'){rect(x-3,y-3,6,6,C.ink);rect(x-2,y-2,4,4,DSTEEL);rect(x-2,y-2,2,2,STEEL)}
     else{rect(x-2,y-2,4,4,C.ink);rect(x-1,y-1,2,2,'#73eff7')}}
   for(const f of fx){const k=1-f.life/f.max;
@@ -435,6 +516,11 @@ function drawBattle(){
     else if(f.type==='crit')text('CRIT',Math.round(f.x)-7,Math.round(f.y-12-k*6),C.gold);
     else if(f.type==='boom'){const r=Math.round(4+k*f.r);for(let a=0;a<12;a++)rect(Math.round(f.x+Math.cos(a/12*6.283)*r),Math.round(f.y+Math.sin(a/12*6.283)*r),f.c?2:1,f.c?2:1,f.c||'#73eff7')}
     else if(f.type==='spell')text(f.t,Math.round(Math.max(2,Math.min(W-2-tw(f.t),f.x-tw(f.t)/2))),Math.round(f.y-21-k*6),f.c);
+    else if(f.type==='heal'){for(const[a,b]of[[-7,0],[0,-6],[6,1]]){const x=Math.round(f.x)+a,y=Math.round(f.y-4-k*10)+b;rect(x-2,y,5,1,'#a7f070');rect(x,y-2,1,5,'#a7f070')}}
+    else if(f.type==='bolt'){for(let i=1;i<f.pts.length;i++){const a=f.pts[i-1],b=f.pts[i],m=Math.max(2,Math.ceil(dist(a,b)/5)),flick=Math.floor(k*5);let px=a.x,py=a.y;
+      for(let j=1;j<=m;j++){const w=j<m?(rnd2(i*31+j+flick*7)-.5)*9:0,qx=a.x+(b.x-a.x)*j/m+w,qy=a.y+(b.y-a.y)*j/m+w,l=Math.ceil(Math.hypot(qx-px,qy-py));for(let e=0;e<=l;e++)rect(Math.round(px+(qx-px)*e/(l||1)),Math.round(py+(qy-py)*e/(l||1)),e%2?1:2,1,e%3?f.c:WH);px=qx;py=qy}}}
+    else if(f.type==='drain'){for(let i=0;i<8;i++){const p=Math.min(1,Math.max(0,k*1.6-i*.07)),w=Math.sin(p*Math.PI)*(i%2?7:-7),d=dist(f,f.to)||1,x=f.x+(f.to.x-f.x)*p+(f.to.y-f.y)/d*w,y=f.y+(f.to.y-f.y)*p-(f.to.x-f.x)/d*w;if(p<1)rect(Math.round(x)-1,Math.round(y)-1,i%3?2:3,i%3?2:3,i%3?'#e5484d':'#ff6b81')}}
+    else if(f.type==='dark'){const n=f.len*Math.min(1,k*3);for(let i=9;i<n;i+=2){const w=Math.max(0,Math.round(6*Math.sin(i/f.len*Math.PI)*(1-k)));for(let q=-w;q<=w;q+=2)rect(Math.round(f.x+f.dx*i-f.dy*q),Math.round(f.y+f.dy*i+f.dx*q),2,2,Math.abs(q)>=w-1?'#8a1c2b':Math.abs(q)<2?'#f0e2ff':'#7a3fb8')}}
     else if(f.type==='slash'){for(let i=0;i<=14*Math.min(1,k*2);i++){const a=f.a-1.4+i*.2;for(const q of[f.r-2,f.r])rect(Math.round(f.x+Math.cos(a)*q),Math.round(f.y+Math.sin(a)*q),2,2,WH)}}
     else if(f.type==='slam'){const r=Math.round(3+k*9);for(const[a,b]of[[1,1],[1,-1],[-1,1],[-1,-1]])for(let i=0;i<3;i++)rect(Math.round(f.x)+a*(r-i),Math.round(f.y)+b*(r-i),2,2,'#e5484d')}
     else rect(Math.round(f.x)-2,f.y,4,2,'#e5484d')}
@@ -494,7 +580,7 @@ const bS=document.getElementById('addS');
 function ui(){bS.disabled=count()>=MAX}
 document.getElementById('addM').onclick=()=>{const a=Math.max(1,Math.floor(+document.getElementById('amt').value||0)),t=+document.getElementById('cur').value;copper+=a*1000**t;ui()};
 bS.onclick=()=>{const k=nextFree();if(k!==undefined){grid[k]={hero:null};ui()}};
-document.getElementById('rst').onclick=()=>{reset();copper=30;shopOpen=false;sel=-1;phase='idle';regroup=false;round=1;units=[];foes=[];shots=[];fx=[];banner=null;villageHp=VMAX;info();ui()};
+document.getElementById('rst').onclick=()=>{reset();copper=30;shopOpen=false;sel=-1;phase='idle';regroup=false;round=1;units=[];foes=[];shots=[];zones=[];fx=[];banner=null;villageHp=VMAX;info();ui()};
 for(let r=1;r<=MAX_ROUND;r++)document.getElementById('rnd').add(new Option('Round '+r,r));
 document.getElementById('goR').onclick=()=>{if(phase!=='idle'){msg.textContent='Finish the current round first.';return}round=+document.getElementById('rnd').value;msg.textContent='Jumped to round '+round+(BOSSES[round]?' ('+BOSSES[round].tag.toLowerCase()+': '+BOSSES[round].name.toLowerCase()+')':'')+'.'};
 const $=id=>document.getElementById(id),say=t=>{msg.textContent=t},fighting=()=>phase==='battle'||(say('Press START first.'),false),resting=()=>phase==='idle'||(say('Finish the current round first.'),false);
@@ -510,6 +596,7 @@ $('spn').onclick=()=>{if(!fighting())return;const B=BOSSES[$('foe').value];regro
 $('team').onclick=()=>{if(!resting())return;let full=false;HEROES.forEach((_,i)=>{if(owned[i])return;let k=ranked.find(k=>grid[k]&&grid[k].hero==null);if(k===undefined)k=nextFree();if(k===undefined){full=true;return}grid[k]={hero:i};owned[i]=true});boughtAny=owned.some(Boolean);say(full?'Every square is full.':'All five heroes are on your team.');ui()};
 $('delH').onclick=()=>{if(!resting())return;const q=grid[sel];if(!q||q.hero==null){say('Tap a hero or unit first, then - Hero.');return}const n=KINDS[q.hero].name;if(!isUnit(q.hero)){owned[q.hero]=false;ups[q.hero]=0}q.hero=null;boughtAny=owned.some(Boolean);say(n+' removed.')};
 $('up5').onclick=()=>{if(!resting())return;if(!owned.some(Boolean)){say('Recruit a hero first.');return}owned.forEach((o,i)=>{if(o)ups[i]=Math.min(MAX_UPS,ups[i]+5)});say('Every hero on your team got 5 free upgrades.')}; // free, for testing
+$('setL').onclick=()=>{if(!resting())return;if(!owned.some(Boolean)){say('Recruit a hero first.');return}const n=+$('lvl').value;owned.forEach((o,i)=>{if(o)ups[i]=n});say('Every hero on your team is now +'+n+'.')}; // free, for testing
 $('adm').onclick=()=>{menuOpen(menu.hidden);fit()};
 ui();
 // crisp pixels: scale the canvas by whole device pixels only
