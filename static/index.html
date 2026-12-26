@@ -37,18 +37,21 @@ button:disabled{opacity:.4;cursor:default}
 const W=264,H=424,cv=document.getElementById('c'),ctx=cv.getContext('2d'),msg=document.getElementById('msg');
 cv.width=W;cv.height=H;
 const C={ink:'#1a1c2c',night:'#21263d',dot:'#2a3050',slate:'#333c57',stone:'#566c86',mist:'#94b0c2',gold:'#ffcd75'};
-// Grid: 36 fixed spots in the bottom bar. Unlocked squares can sit on any spot and be dragged to any other spot.
-const COLS=12,ROWS=3,MAX=COLS*ROWS,SIZE=18,GAP=3,VILL=44,BOTTOM=52,START=3,BAR=28; // BAR: height of the black status bar at the top; the field starts below it
-const ORD=[5,6,4,7,3,8,2,9,1,10,0,11],spots=[],ranked=[];
+// Grid: 33 fixed spots above the village. Any locked spot can be unlocked, and unlocked squares can be dragged to any other spot.
+const COLS=11,ROWS=3,MAX=COLS*ROWS,SIZE=18,GAP=3,VILL=44,BOTTOM=52,START=3,BAR=28; // BAR: height of the black status bar at the top; the field starts below it
+const ORD=[5,6,4,7,3,8,2,9,1,10,0],spots=[],ranked=[];
 (function(){
   const w=COLS*SIZE+(COLS-1)*GAP,x0=Math.round((W-w)/2);
   for(let rb=0;rb<ROWS;rb++)for(let col=0;col<COLS;col++)spots[rb*COLS+col]={x:x0+col*(SIZE+GAP),y:H-BOTTOM-SIZE-rb*(SIZE+GAP)};
-  for(let rb=0;rb<ROWS;rb++)ORD.forEach(col=>ranked.push(rb*COLS+col)); // order new squares are unlocked
+  for(let rb=0;rb<ROWS;rb++)ORD.forEach(col=>ranked.push(rb*COLS+col)); // middle first: the starting squares, and the order units fill empty ones
 })();
 let grid=Array(MAX).fill(null); // grid[spot] = {hero,paid} for an unlocked square, or null; hero is an index into KINDS, or null when empty; paid = copper spent on that hero or unit
 const nextFree=()=>ranked.find(k=>!grid[k]),count=()=>grid.filter(Boolean).length;
+const isEmpty=k=>!!grid[k]&&grid[k].hero==null;
+let pick=-1,armed=-1; // pick: the empty square the player tapped for the next purchase. armed: the locked spot a finger tapped once, showing its price
+const dest=()=>isEmpty(pick)?pick:ranked.find(isEmpty); // where the next hero or unit goes; undefined when nothing is empty
 let owned=[false,false,false,false,false],ups=[0,0,0,0,0],boughtAny=false; // ups[i]: upgrades bought for hero i; boughtAny: prices only apply after the first hero is bought
-function reset(){grid=Array(MAX).fill(null);owned=[false,false,false,false,false];ups=[0,0,0,0,0];boughtAny=false;ranked.slice(0,START).forEach((k,i)=>{grid[k]={hero:null}})}
+function reset(){pick=armed=-1;grid=Array(MAX).fill(null);owned=[false,false,false,false,false];ups=[0,0,0,0,0];boughtAny=false;ranked.slice(0,START).forEach((k,i)=>{grid[k]={hero:null}})}
 reset();
 const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
 const rr=(x,y,w,h,c)=>{rect(x+1,y,w-2,h,c);rect(x,y+1,w,h-2,c)}; // rounded corners: cut the 4 corner pixels
@@ -162,10 +165,33 @@ function drawSquare(x,y,edge,on,hero,out){
   rect(x+2,y+1,s-4,1,'#363e60');rect(x+s-5,y+s-6,2,1,'#252b47');rect(x+s-4,y+s-5,1,2,'#252b47');rect(x+4,y+5,1,1,'#252b47'); // highlight + little cracks
   if(out)return;if(hero!=null)drawHero(hero,x+2,y+2);else{const k=on?C.gold:'#4a5578';rect(cx-2,cy-1,4,2,k);rect(cx-1,cy-2,2,4,k)}
 }
+function ghost(i,x,y,a=.4){ctx.globalAlpha=a;drawHero(i,x+2,y+2);ctx.globalAlpha=1} // a faint hero or unit: it belongs here, or would land here
+const shopping=()=>shopOpen&&tip>=0&&!(drag&&drag.moved)?tip:-1; // the shop card being looked at, or -1
+const noRoom=()=>shopping()>=0&&!owned[tip]&&dest()===undefined; // it needs a square and none is empty
 function drawSpot(k){
-  const{x,y}=spots[k],s=SIZE,sl=grid[k],dragging=drag&&drag.moved,lifted=dragging&&drag.from===k,target=dragging&&k===hover&&k!==drag.from;
-  if(!sl||lifted){if(target){rr(x,y,s,s,C.mist);rr(x+1,y+1,s-2,s-2,C.night)}else{rr(x-1,y-1,s+2,s+2,'#191c30');rr(x,y,s,s,'#252a44');rr(x+1,y+1,s-2,s-2,'#22273f')}if(!sl&&!dragging&&k===nextFree()){const n=String(slotPrice()),ok=copper>=slotPrice();drawLock(x+s/2,y+6,ok?C.gold:C.stone);text(n,x+((s-tw(n)+1)>>1),y+11,ok?C.gold:C.stone)}return}
-  const o=isOut(k);drawSquare(x,y,o?'#2c3352':k===sel?C.gold:(target||(!drag&&k===hover))?C.mist:'#3f4870',k===sel&&!o,sl.hero,o);
+  const{x,y}=spots[k],s=SIZE,sl=grid[k],dragging=drag&&drag.moved;
+  if(dragging&&k===drag.from){ // the spot being left: shows who comes here if the drop is a swap
+    const o=hover!==k&&grid[hover];rr(x-1,y-1,s+2,s+2,'#191c30');rr(x,y,s,s,C.stone);rr(x+1,y+1,s-2,s-2,C.night);if(o&&o.hero!=null)ghost(o.hero,x,y,.6);return}
+  if(!sl){ // locked: a dim padlock; pointing at it shows the price
+    const on=!dragging&&(k===hover||k===armed),ok=copper>=slotPrice(),lit=on||noRoom(),c=ok?C.gold:C.stone;
+    rr(x-1,y-1,s+2,s+2,'#191c30');rr(x,y,s,s,on?c:dragging||lit?'#3f4870':'#252a44');rr(x+1,y+1,s-2,s-2,'#22273f');
+    if(on){const n=String(slotPrice());drawLock(x+s/2,y+6,c);text(n,x+((s-tw(n)+1)>>1),y+11,c)}
+    else if(!dragging)drawLock(x+s/2,y+s/2,lit?c:'#343b5a');
+    return}
+  const out=isOut(k),next=sl.hero==null&&k===dest()&&!dragging;
+  drawSquare(x,y,out?'#2c3352':(shopOpen?next:k===sel)?C.gold:(dragging||k===hover)?C.mist:'#3f4870',next,sl.hero,out||next&&shopping()>=0&&!owned[tip]);
+  if(out)ghost(sl.hero,x,y,.25); // away fighting: this square is taken
+}
+function drawMark(){ // shop open: an arrow over the square the next purchase goes to, or over the hero an upgrade is for
+  if(!shopOpen||(drag&&drag.moved))return;
+  const i=shopping(),up=i>=0&&owned[i],k=up?grid.findIndex(q=>q&&q.hero===i):dest();if(k===undefined||k<0)return;
+  const{x,y}=spots[k],cx=x+SIZE/2,ay=y-7+Math.floor(performance.now()/300)%2,c=up?'#a7f070':C.gold;
+  if(i>=0&&!up)ghost(i,x,y,.6);
+  rect(cx-4,ay-1,8,3,C.ink);rect(cx-3,ay+2,6,1,C.ink);rect(cx-2,ay+3,4,1,C.ink);rect(cx-3,ay,6,1,c);rect(cx-2,ay+1,4,1,c);rect(cx-1,ay+2,2,1,c);
+}
+function drawSlotPrice(){ // fixed place for the price of the next square, whichever one is chosen
+  if(count()>=MAX)return;const c=copper>=slotPrice()?C.gold:C.stone,y=STB.y+3,x=spots[0].x;
+  drawLock(x+3,y+2,c);const e=text('UNLOCK',x+10,y,c);coin(0,e+2,y);text(String(slotPrice()),e+8,y,c);
 }
 const FONT={A:'010101111101101',B:'110101110101110',C:'011100100100011',D:'110101101101110',E:'111100110100111',F:'111100110100100',G:'011100101101011',H:'101101111101101',I:'111010010010111',J:'001001001101010',K:'101101110101101',L:'100100100100111',M:'101111111101101',N:'110101101101101',O:'010101101101010',P:'110101110100100',Q:'010101101111011',R:'110101110101101',S:'011100010001110',T:'111010010010010',U:'101101101101111',V:'101101101101010',W:'101101101111101',X:'101101010101101',Y:'101101010010010',Z:'111001010100111','0':'111101101101111','1':'010110010010111','2':'110001010100111','3':'110001010001110','4':'101101111001001','5':'111100110001110','6':'011100111101111','7':'111001010100100','8':'111101111101111','9':'111101111001110','?':'111001010000010','/':'001001010100100','+':'000010111010000','-':'000000111000000','.':'000000000000010','%':'101001010100101'};
 function text(s,x,y,c,z=1){for(const ch of s){const g=FONT[ch];if(g)for(let i=0;i<15;i++)if(g[i]==='1')rect(x+(i%3)*z,y+(i/3|0)*z,z,z,c);x+=4*z}return x}
@@ -187,7 +213,7 @@ const unitCount=i=>grid.filter(q=>q&&q.hero===i).length,unitPrice=i=>KINDS[i].co
 const SLOT_STEP=25,slotPrice=()=>SLOT_STEP*(count()-START+1); // extra squares: 25, 50, 75...
 function buySlot(k){
   const c=slotPrice();if(copper<c){say('A new square costs '+c+' copper.');return}
-  copper-=c;grid[k]={hero:null};sel=-1;ui();say('New square unlocked for '+c+' copper.'+(count()<MAX?' The next one costs '+slotPrice()+'.':''));
+  copper-=c;grid[k]={hero:null};sel=armed=-1;pick=k;ui();say('Unlocked for '+c+' copper.'+(count()<MAX?' The next one costs '+slotPrice()+'.':''));
 }
 const ZT=Math.min(...spots.map(c=>c.y))-8;
 const SB={x:W-6-31,y:5,w:31,h:17};
@@ -211,21 +237,22 @@ function uiClick(p){
   if(unitCardAt(p)>=0){msg.textContent='More units are coming soon.';return true}
   return shopOpen&&inR(p,PANEL);
 }
+const fullUp=()=>count()<MAX?'No empty square. Unlock any for '+slotPrice()+' copper.':'Every square is full.';
 function buyHero(i){
   const h=HEROES[i],c=price(i),first=!boughtAny;
   if(owned[i]){upgradeHero(i);return}
   if(copper<c){msg.textContent='Not enough copper for the '+h.name+'.';return}
-  const k=ranked.find(k=>grid[k]&&grid[k].hero==null);
-  if(k===undefined){msg.textContent='No empty square. Tap the lock to buy one.';return}
-  copper-=c;owned[i]=true;boughtAny=true;grid[k].hero=i;grid[k].paid=c;sel=k;info();ui();if(joinFight(k))say(h.name+' joins the fight!');
+  const k=dest();
+  if(k===undefined){say(fullUp());return}
+  copper-=c;owned[i]=true;boughtAny=true;grid[k].hero=i;grid[k].paid=c;sel=k;pick=-1;info();ui();if(joinFight(k))say(h.name+' joins the fight!');
   if(first)msg.textContent=h.name+' recruited. From now on heroes cost copper.';
 }
 function buyUnit(i){
   const n=KINDS[i].name,c=unitPrice(i);
   if(copper<c){say('Not enough copper: '+n+' costs '+c+'.');return}
-  const k=ranked.find(k=>grid[k]&&grid[k].hero==null);
-  if(k===undefined){say(count()<MAX?'No empty square. Tap the lock to buy one.':'Every square is full.');return}
-  copper-=c;grid[k].hero=i;grid[k].paid=c;sel=k;ui();joinFight(k);say(n+' x'+unitCount(i)+'. Next: '+unitPrice(i)+' copper.');
+  const k=dest();
+  if(k===undefined){say(fullUp());return}
+  copper-=c;grid[k].hero=i;grid[k].paid=c;sel=k;pick=-1;ui();joinFight(k);say(n+' x'+unitCount(i)+'. Next: '+unitPrice(i)+' copper.');
 }
 function upgradeHero(i){
   const n=HEROES[i].name,c=upPrice(i);
@@ -602,15 +629,21 @@ function drawHud(){
 const SAVE_KEY='pixel-defense-save',SAVE_V=1,SID=Math.random().toString(36).slice(2); // SID: this open page
 let seen=Date.now(); // last moment the game was running here; hidden pages stand still
 let mark=0,playedFor=0,elsewhere=false; // mark: how recent the save we continued from is. playedFor: time played here since then. elsewhere: another open page took over the game
-const state=()=>({v:SAVE_V,sid:SID,at:seen,copper,round,best,auto,ups:Object.fromEntries(HEROES.map((h,i)=>[h.id,ups[i]])),
+const state=()=>({v:SAVE_V,sid:SID,at:seen,cols:COLS,copper,round,best,auto,ups:Object.fromEntries(HEROES.map((h,i)=>[h.id,ups[i]])),
   squares:grid.flatMap((q,k)=>q?[{k,who:q.hero==null?null:KINDS[q.hero].id,paid:q.paid||0}]:[])});
 const whole=(v,min,max=Infinity)=>Number.isFinite(v)?Math.min(max,Math.max(min,Math.floor(v))):min;
 function load(d){ // puts a save into the game; anything missing or unknown falls back to something harmless
   if(!d||!Array.isArray(d.squares))return false;
-  grid=Array(MAX).fill(null);owned=HEROES.map(()=>false);copper=whole(d.copper,0);
+  grid=Array(MAX).fill(null);pick=armed=-1;owned=HEROES.map(()=>false);copper=whole(d.copper,0);
   ups=HEROES.map(h=>whole(d.ups&&d.ups[h.id],0,MAX_UPS));
-  for(const q of d.squares.filter(Boolean)){
-    const k=Number.isInteger(q.k)&&q.k>=0&&q.k<MAX&&!grid[q.k]?q.k:nextFree(),i=KINDS.findIndex(o=>o.id===q.who),paid=whole(q.paid,0);
+  // Saves from the 12-wide grid have no cols. Columns keep their number; a square past the new edge moves to the nearest free spot
+  // once the others are down, or its unit takes an empty square if every spot is unlocked.
+  const cols=whole(d.cols,0)||12,at=q=>Number.isInteger(q.k)&&q.k>=0&&q.k<cols*ROWS?{c:q.k%cols,r:Math.floor(q.k/cols)}:null,fits=q=>{const p=at(q);return!!p&&p.c<COLS};
+  const nearestFree=q=>{const p=at(q);return p?ranked.filter(k=>!grid[k]).sort((a,b)=>Math.hypot(a%COLS-p.c,Math.floor(a/COLS)-p.r)-Math.hypot(b%COLS-p.c,Math.floor(b/COLS)-p.r))[0]:nextFree()};
+  const all=d.squares.filter(Boolean);for(let n=MAX;n<all.length;n++)copper+=SLOT_STEP*(n-START+1); // more squares than fit now: the price of the extra ones comes back
+  for(const q of[...all.filter(fits),...all.filter(q=>!fits(q))]){
+    let k=fits(q)?at(q).r*COLS+at(q).c:-1;if(k<0||grid[k])k=nearestFree(q);if(k===undefined&&q.who!=null)k=ranked.find(isEmpty);
+    const i=KINDS.findIndex(o=>o.id===q.who),paid=whole(q.paid,0);
     const gone=q.who!=null&&(k===undefined||i<0||owned[i]);if(gone)copper+=paid; // no longer in the game: give the copper back
     if(k===undefined)continue;
     grid[k]=gone||i<0?{hero:null}:{hero:i,paid};if(!gone&&i>=0&&!isUnit(i))owned[i]=true;
@@ -676,33 +709,35 @@ let last=performance.now();
 function frame(now=performance.now()){
   const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;clockIn();if(!paused&&!elsewhere)for(let i=0;i<speed;i++)update(dt);
   ctx.drawImage(bg,0,0);
-  spots.forEach((_,k)=>drawSpot(k));drawBattle();drawShop();drawHud();drawMoney();drawShopButton();drawTip();drawTown();drawGift();drawElsewhere();
-  if(drag&&drag.moved){const sl=grid[drag.from];drawSquare(Math.round(drag.x-SIZE/2),Math.round(drag.y-SIZE/2),C.gold,true,sl&&sl.hero)}
+  spots.forEach((_,k)=>drawSpot(k));drawMark();drawBattle();drawShop();drawHud();drawSlotPrice();drawMoney();drawShopButton();drawTip();drawTown();drawGift();drawElsewhere();
+  if(drag&&drag.moved){const sl=grid[drag.from],to=spots[hover];drawSquare(to?to.x:Math.round(drag.x-SIZE/2),to?to.y-1:Math.round(drag.y-SIZE/2),C.gold,true,sl&&sl.hero)}
   requestAnimationFrame(frame);
 }
 frame();
 const pos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}};
-const hitAt=p=>spots.findIndex(s=>p.x>=s.x&&p.x<s.x+SIZE&&p.y>=s.y&&p.y<s.y+SIZE);
-function info(){msg.textContent=sel<0?'Recruit heroes and units in the shop, arrange their squares, then press START.':(grid[sel]&&grid[sel].hero!=null?KINDS[grid[sel].hero].name+(ups[grid[sel].hero]?' +'+ups[grid[sel].hero]:''):'Empty square')+'. '+(grid[sel]&&grid[sel].hero!=null?'Drag to move, or to the town to retire.':'Drag it anywhere.')}
+const hitAt=p=>spots.findIndex(s=>inR(p,{x:s.x-GAP/2,y:s.y-GAP/2,w:SIZE+GAP,h:SIZE+GAP})); // no dead gaps between squares
+function info(){msg.textContent=sel<0?'Recruit heroes and units in the shop, arrange their squares, then press START.':(grid[sel]&&grid[sel].hero!=null?KINDS[grid[sel].hero].name+(ups[grid[sel].hero]?' +'+ups[grid[sel].hero]:''):'Empty square')+'. '+(grid[sel]&&grid[sel].hero!=null?'Drag to move, or to the town to retire.':'The next one you buy goes here.')}
 cv.addEventListener('pointerdown',e=>{
   if(elsewhere){resume();return}
   if(gift){gift=null;return}
   const p=pos(e),card=kindAt(p),peek=e.pointerType==='touch'&&card>=0&&card!==tip;tip=card;
   if(peek){msg.textContent=KINDS[card].name+(isUnit(card)?': tap again to buy for '+unitPrice(card)+' copper.':owned[card]?(ups[card]<MAX_UPS?': tap again to upgrade for '+upPrice(card)+' copper.':' is fully upgraded.'):': tap again to recruit.');return} // no hover on touch: first tap shows stats
-  if(uiClick(p))return;const k=hitAt(p);
-  if(k>=0&&k===nextFree()){buySlot(k);return}
-  if(phase!=='idle'){if(k>=0&&grid[k])msg.textContent='You can move squares between rounds.';return}
-  if(k<0||!grid[k]){sel=-1;info();return}
+  const was=armed;armed=-1;if(uiClick(p))return;const k=hitAt(p);
+  if(k>=0&&!grid[k]){ // locked: a click unlocks it; a finger can't hover, so its first tap shows the price
+    if(e.pointerType==='touch'&&was!==k&&copper>=slotPrice()){armed=k;sel=-1;say('Tap again to unlock for '+slotPrice()+' copper.')}else{armed=k;buySlot(k)}return}
+  if(phase!=='idle'){if(isEmpty(k)){pick=k;say('The next one you buy goes here.')}else if(k>=0)msg.textContent='You can move squares between rounds.';return}
+  if(k<0){sel=-1;info();return}
   sel=k;info();drag={from:k,x:p.x,y:p.y,sx:p.x,sy:p.y,moved:false};cv.setPointerCapture(e.pointerId);
 });
 cv.addEventListener('pointermove',e=>{
   const p=pos(e);hover=hitAt(p);tip=kindAt(p);
   if(drag){drag.x=p.x;drag.y=p.y;if(!drag.moved&&Math.hypot(p.x-drag.sx,p.y-drag.sy)>3)drag.moved=true}
-  cv.style.cursor=uiAt(p)||(!drag&&hover>=0&&hover===nextFree())?'pointer':drag&&drag.moved?'grabbing':grid[hover]?'grab':'default';
+  cv.style.cursor=uiAt(p)||(!drag&&hover>=0&&!grid[hover])?'pointer':drag&&drag.moved?'grabbing':grid[hover]?'grab':'default';
 });
 cv.addEventListener('pointerup',e=>{
   if(!drag)return;const d=drag;drag=null;
-  if(d.moved){const p=pos(e),j=hitAt(p);if(inR(p,TOWN)){retire(d.from,p);ui();return}if(j>=0&&j!==d.from){[grid[d.from],grid[j]]=[grid[j],grid[d.from]];sel=j}}
+  if(d.moved){const p=pos(e),j=hitAt(p);if(inR(p,TOWN)){retire(d.from,p);ui();return}if(j>=0&&j!==d.from){[grid[d.from],grid[j]]=[grid[j],grid[d.from]];sel=j;pick=pick===d.from?j:pick===j?d.from:pick}}
+  else if(isEmpty(d.from))pick=d.from;
   info();ui();
 });
 cv.addEventListener('pointercancel',()=>{drag=null});
@@ -726,7 +761,7 @@ $('winR').onclick=()=>{if(fighting())endRound(true)};
 $('losR').onclick=()=>{if(fighting())endRound(false)};
 $('killW').onclick=()=>{if(fighting()){spawnQ=0;foes.forEach(f=>hurt(f,f.hp))}}; // killed enemies still drop their coins
 $('spn').onclick=()=>{if(!fighting())return;const B=BOSSES[$('foe').value];regroup=false;waveT=0;if(B)spawnBoss(B);else spawnFoe($('foe').value==='troll')};
-$('team').onclick=()=>{if(!resting())return;let full=false;HEROES.forEach((_,i)=>{if(owned[i])return;let k=ranked.find(k=>grid[k]&&grid[k].hero==null);if(k===undefined)k=nextFree();if(k===undefined){full=true;return}grid[k]={hero:i};owned[i]=true});boughtAny=owned.some(Boolean);say(full?'Every square is full.':'All five heroes are on your team.');ui()};
+$('team').onclick=()=>{if(!resting())return;let full=false;HEROES.forEach((_,i)=>{if(owned[i])return;let k=dest();if(k===undefined)k=nextFree();if(k===undefined){full=true;return}grid[k]={hero:i};owned[i]=true});boughtAny=owned.some(Boolean);say(full?'Every square is full.':'All five heroes are on your team.');ui()};
 $('delH').onclick=()=>{if(!resting())return;const q=grid[sel];if(!q||q.hero==null){say('Tap a hero or unit first, then - Hero.');return}const n=KINDS[q.hero].name;clearSquare(q);say(n+' removed.')};
 $('up5').onclick=()=>{if(!resting())return;if(!owned.some(Boolean)){say('Recruit a hero first.');return}owned.forEach((o,i)=>{if(o)ups[i]=Math.min(MAX_UPS,ups[i]+5)});say('Every hero on your team got 5 free upgrades.')}; // free, for testing
 $('setL').onclick=()=>{if(!resting())return;if(!owned.some(Boolean)){say('Recruit a hero first.');return}const n=+$('lvl').value;owned.forEach((o,i)=>{if(o)ups[i]=n});say('Every hero on your team is now +'+n+'.')}; // free, for testing
