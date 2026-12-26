@@ -273,7 +273,7 @@ function drawTip(){
   [['HP',s=>s.hp],['MP',s=>s.mp||0],['DAMAGE',s=>s.dmg],['AGILITY',s=>s.agi],['ATK SPEED',s=>1/s.cd,2,'/S'],['CRIT',s=>s.crit*100,1,'%']]
     .forEach(([k,f,d,unit=''],j)=>{const ty=y+17+j*8,none=k==='MP'&&!st.mp,t=none?'-':num(f(st),d)+unit;text(k,x+6,ty,C.mist);text(t,vx-tw(t),ty,WH);
       if(up&&!none){const g='+'+num(f(up)-f(st),d);text(g,x+w-6-tw(g),ty,'#a7f070')}});
-  if(st.heal){const t=num(st.heal)+' HP / '+num(st.healCd)+'S',ty=y+65;text('HEAL',x+6,ty,'#a7f070');text(t,x+w-6-tw(t),ty,WH)}
+  if(st.heal){const t=num(st.heal)+' HP / '+num(st.healCost)+' MP',ty=y+65;text('HEAL',x+6,ty,'#a7f070');text(t,x+w-6-tw(t),ty,WH)}
   if(unit)return; // basic units have no abilities
   rect(x+6,y+64,w-12,1,C.slate);
   SPELLS[tip].forEach((S,j)=>{const ty=y+67+j*8,has=n>=ABILITY_AT[j],t=has?S.cost+' MP':'AT +'+ABILITY_AT[j];text(S.name,x+6,ty,has?S.c:C.stone);text(t,x+w-6-tw(t),ty,has?WH:C.stone)}); // abilities: mana cost, or the upgrade that unlocks it
@@ -283,7 +283,7 @@ function drawTip(){
 // Placeholder numbers, all easy to tune here. The shop's stat popup reads them directly.
 // agi = agility: it is the movement speed, and it also scales attack speed. cd = seconds between attacks at the
 // hero's starting agility, so twice the agility means twice the attacks. crit = chance of a CRIT_MULT hit,
-// mp = mana pool: full at the start of a round, refills by MP_REGEN a second and is spent on the hero's abilities.
+// mp = mana pool: full at the start of a round, refills by MP_REGEN a second and is spent on the hero's abilities or a healer's heals.
 const CRIT_MULT=2;
 const STATS=[
   {role:'melee', hp:60,mp:30, dmg:12,cd:.9, range:11,agi:30,crit:.1},                       // axe warrior: hard hitter
@@ -291,10 +291,10 @@ const STATS=[
   {role:'ranged',hp:35,mp:30, dmg:7, cd:.7, range:95,agi:28,shot:'arrow',crit:.2},             // elf archer
   {role:'ranged',hp:30,mp:50, dmg:6, cd:1.4,range:80,agi:26,shot:'orb',splash:14,crit:.1},     // mage: area damage
   {role:'melee', hp:80,mp:30, dmg:18,cd:1.2,range:12,agi:26,crit:.15},                         // dark knight: heavy hits
-  // basic units, same order as UNITS: no mana, no abilities
+  // basic units, same order as UNITS: no abilities, and only the priest has mana
   {role:'melee', hp:45,dmg:4, cd:1,  range:11,agi:24,crit:.05},                               // sword and shield: cheap front line
   {role:'ranged',hp:22,dmg:4, cd:.9, range:85,agi:26,shot:'arrow',crit:.05},                   // archer: stays back
-  {role:'healer',hp:25,dmg:2, cd:1.5,range:70,agi:26,shot:'light',crit:.05,heal:5,healCd:2,healRange:70}, // priest: heal HP to one ally every healCd seconds
+  {role:'healer',hp:25,mp:30,dmg:2, cd:1.5,range:70,agi:26,shot:'light',crit:.05,heal:5,healCost:15,healCd:2,healRange:70}, // priest: heals one ally for healCost mana, at most every healCd seconds
   {role:'melee', hp:65,dmg:9, cd:1,  range:12,agi:44,crit:.1},                                // cavalry: fast
   {role:'ranged',hp:40,dmg:26,cd:3.5,range:130,agi:12,shot:'rock',crit:.05}];                  // trebuchet: slow, long range, hits hard
 // Each upgrade adds the same amount every time (linear): a share of the starting value, and flat points for crit.
@@ -380,11 +380,12 @@ function cast(u,t,liveU,liveF){
 const HEAL_BELOW=.9;
 function tend(u,liveU,dt){
   u.healT=Math.max(0,(u.healT||0)-dt);
+  if(u.mp<u.healCost)return false; // out of mana: just fight until it refills
   const hurtOnes=liveU.filter(a=>!a.dead&&a.hp<a.maxhp*HEAL_BELOW),near=hurtOnes.filter(a=>dist(u,a)<=u.healRange);
   if(!near.length){const a=nearest(u,hurtOnes);if(!a)return false;moveTo(u,a.x,a.y,dt);return true}
   if(u.healT<=0){
     const a=near.reduce((m,o)=>o.hp/o.maxhp<m.hp/m.maxhp?o:m);
-    a.hp=Math.min(a.maxhp,a.hp+u.heal);u.healT=u.healCd;fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8});
+    a.hp=Math.min(a.maxhp,a.hp+u.heal);u.mp-=u.healCost;u.healT=u.healCd;fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8});
   }
   return false;
 }
