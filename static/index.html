@@ -609,6 +609,7 @@ const BOSSES={
   25:{name:'ORC RIDER',down:'ORC RIDER',tag:'MINI BOSS',img:sprite({...ORC_COLORS,g:'#6f8f3a',h:'#b13e53',f:'#566c86',n:'#94b0c2',e:'#ff5a5f'},ORC_RIDER_MAP),hp:105,dmg:6,cd:.7,spd:20,range:14,r:11,drop:60}, // two axes: hits often, and the wolf is fast
   30:{name:'ORC CHIEFTAIN',down:'CHIEFTAIN',tag:'BOSS',img:sprite({...ORC_COLORS,g:'#6f8f3a',h:'#c8793c',f:'#8a5a3c',r:'#b13e53',e:'#ff5a5f'},ORC_CHIEFTAIN_MAP),hp:180,dmg:14,cd:1.6,spd:10,range:17,r:13,drop:160}}; // one big axe: slow, heavy hits
 let fastFwd=false;
+const HERO_PACE=.8; // walking speed of every hero towards the enemies, on top of agility; attack speed and the walk home are not affected
 const FOE_PACE=1.15; // walking speed of every enemy and boss, on top of its own spd; attacks are not affected
 const SPEED=5; // normal game speed; the admin menu can change it until the page is reloaded
 let paused=false,speed=SPEED,noDamage=false; // admin menu switches, all off in normal play
@@ -1037,7 +1038,7 @@ function update(dt){
       const t=u.passives.shadowstep?stalk(u,liveF):nearest(u,liveF);if(!t){u.moving=false;continue}
       if(dist(u,t)<=u.range+(t.r||4)-4){u.moving=false;u.face=t;
         if(u.cdT<=0){u.cdT=u.cd;u.anim=.16;if(cast(u,t,liveU,liveF))continue;attack(u,t)}}
-      else moveTo(u,t.x,t.y,dt);
+      else moveTo(u,t.x,t.y,dt,HERO_PACE);
       u.x=Math.max(5,Math.min(W-5,u.x));u.y=Math.max(BAR+15,u.y);
     }
     for(const f of liveF){
