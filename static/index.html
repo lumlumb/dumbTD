@@ -475,11 +475,11 @@ function drawTip(){ // stats in two columns, then the whole kit with the level t
   text(HEROES[tip].name.toUpperCase()+(lv?' LEVEL '+lv+'/'+MAX_LEVEL:''),x+6,y+6,C.gold);rect(x+6,y+13,w-12,1,C.slate);
   const pr=lv?upPrice(tip):price(tip),buy=!lv?(pr?'RECRUIT FOR '+pr:'RECRUIT FOR FREE'):up?'NEXT LEVEL FOR '+pr:'TOP LEVEL';text(buy,x+w-6-tw(buy),y+6,lv?'#a7f070':C.mist);
   const num=(v,d=1)=>String(+v.toFixed(d));
-  [['HP',s=>s.hp],['MP',s=>s.mp||0],['DAMAGE',s=>s.dmg],['AGILITY',s=>s.agi],['ATK SPEED',s=>1/s.cd,2,'/S'],['CRIT',s=>s.crit*100,1,'%']]
+  [['HP',s=>s.hp],['MP',s=>s.mp||0],['DAMAGE',s=>s.dmg],['AGILITY',s=>s.agi],['ATK SPEED',s=>1/s.cd,2,'/S'],['CRIT',s=>s.crit*100,1,'%']].filter(([k])=>k!=='MP'||st.mp)
     .forEach(([k,f,d,unit=''],j)=>{const cx=x+6+(j%2)*124,ty=y+17+(j>>1)*8,t=num(f(st),d)+unit;text(k,cx,ty,C.mist);text(t,cx+84-tw(t),ty,WH);
       if(up){const g='+'+num(f(up)-f(st),d);text(g,cx+114-tw(g),ty,'#a7f070')}});
   rect(x+6,y+42,w-12,1,C.slate);
-  SPELLS[tip].forEach((S,j)=>{const ty=y+46+j*8,has=lv>=UNLOCK[j],t=S.passive?'PASSIVE':S.cost+'MP',lt=String(UNLOCK[j]);
+  SPELLS[tip].forEach((S,j)=>{const ty=y+46+j*8,has=lv>=UNLOCK[j],t=S.passive?'PASSIVE':(S.cost?S.cost+'MP ':'')+S.wait+'S',lt=String(UNLOCK[j]);
     text(lt,x+13-tw(lt),ty,has?'#a7f070':C.stone);text(S.name,x+18,ty,has?S.c:C.stone);text(S.info,x+82,ty,has?WH:C.stone);text(t,x+w-6-tw(t),ty,has?C.mist:C.stone)});
 }
 
@@ -487,22 +487,23 @@ function drawTip(){ // stats in two columns, then the whole kit with the level t
 // Placeholder numbers, all easy to tune here. The shop's stat popup reads them directly.
 // agi = agility: it is the movement speed, and it also scales attack speed. cd = seconds between attacks at the
 // hero's starting agility, so twice the agility means twice the attacks. crit = chance of a CRIT_MULT hit,
-// mp = mana pool: full at the start of a round, refills by MP_REGEN a second and is spent on the hero's abilities.
+// mp = mana pool, for casters and healers only: full at the start of a round, refills by MP_REGEN a second and is spent on
+// their spells, on top of the cooldowns. Everyone else has cooldowns only.
 const CRIT_MULT=2;
 const STATS=[
-  {role:'melee', hp:60,mp:30, dmg:12,cd:.9, range:11,agi:30,crit:.1},                       // warrior: hard hitter
-  {role:'melee', hp:110,mp:40,dmg:6, cd:.8, range:11,agi:24,crit:.05},                       // paladin: tank
-  {role:'ranged',hp:35,mp:30, dmg:7, cd:.7, range:95,agi:28,shot:'arrow',crit:.2},             // bard
+  {role:'melee', hp:60, dmg:12,cd:.9, range:11,agi:30,crit:.1},                       // warrior: hard hitter
+  {role:'melee', hp:110, dmg:6, cd:.8, range:11,agi:24,crit:.05},                       // paladin: tank
+  {role:'ranged',hp:35, dmg:7, cd:.7, range:95,agi:28,shot:'arrow',crit:.2},             // bard
   {role:'ranged',hp:30,mp:50, dmg:6, cd:1.4,range:80,agi:26,shot:'orb',splash:14,crit:.1},     // black mage: area damage
-  {role:'melee', hp:80,mp:30, dmg:18,cd:1.2,range:12,agi:26,crit:.15},                        // dark knight: heavy hits
-  {role:'healer',hp:32,mp:50, dmg:5, cd:1.3,range:75,agi:26,shot:'light',crit:.05,careful:true},  // white mage: heals. careful = tries the abilities in order every time, the most important first
-  {role:'melee', hp:55,mp:35, dmg:12,cd:1,  range:16,agi:32,crit:.15},                         // dragoon: leaps, long reach
-  {role:'melee', hp:90,mp:35, dmg:9,cd:.95,range:12,agi:28,crit:.1},                          // gunbreaker: tank with explosions
-  {role:'ranged',hp:38,mp:35, dmg:4.5,cd:.5, range:90,agi:26,shot:'bullet',crit:.15},            // machinist: fast shots
-  {role:'healer',hp:34,mp:50, dmg:5, cd:1.3,range:75,agi:26,shot:'rune',crit:.05,careful:true}, // scholar: shields and a fairy
-  {role:'melee', hp:62,mp:35, dmg:7,cd:.6, range:11,agi:36,crit:.15}];                          // monk: very fast fists
+  {role:'melee', hp:80, dmg:18,cd:1.2,range:12,agi:26,crit:.15},                        // dark knight: heavy hits
+  {role:'healer',hp:32,mp:50, dmg:5, cd:1.3,range:75,agi:26,shot:'light',crit:.05},  // white mage: heals.
+  {role:'melee', hp:55, dmg:12,cd:1,  range:16,agi:32,crit:.15},                         // dragoon: leaps, long reach
+  {role:'melee', hp:90, dmg:9,cd:.95,range:12,agi:28,crit:.1},                          // gunbreaker: tank with explosions
+  {role:'ranged',hp:38, dmg:4.5,cd:.5, range:90,agi:26,shot:'bullet',crit:.15},            // machinist: fast shots
+  {role:'healer',hp:34,mp:50, dmg:5, cd:1.3,range:75,agi:26,shot:'rune',crit:.05}, // scholar: shields and a fairy
+  {role:'melee', hp:62, dmg:7,cd:.6, range:11,agi:36,crit:.15}];                          // monk: very fast fists
 // Each level adds the same amount every time (linear): a share of the starting value, and flat points for crit.
-const UP={hp:.1,mp:.1,dmg:.1,agi:.02,crit:.005};
+const UP={hp:.1,mp:.02,dmg:.1,agi:.02,crit:.005};
 function heroStats(i,n=ups[i]||0){
   const b=STATS[i],g=k=>(b[k]||0)*(1+UP[k]*n),agi=g('agi');
   return{...b,hp:g('hp'),mp:g('mp'),dmg:g('dmg'),agi,spd:agi,cd:b.cd*b.agi/agi,crit:b.crit+UP.crit*n+(passives(i,n).dragoneye?.15:0)};
@@ -510,92 +511,92 @@ function heroStats(i,n=ups[i]||0){
 // Each hero's kit, same order as HEROES: SPELLS[hero][j] unlocks at level UNLOCK[j]. The order is ability, ability, passive, ability, big ability, passive.
 // Heroes cast on their own, in place of a normal attack, taking turns through the abilities they have. mult = damage compared to a normal attack.
 // Abilities can crit too. Areas (life) stay on the ground and deal mult every `every` seconds.
-// cool = seconds before it can be cast again, for the big level 50 abilities: they go first as soon as they are ready.
-// wait = the same for an ordinary ability. Only the monk's have one, on top of a small mana cost, so that CHAKRA has something to shorten.
+// wait = seconds before it can be cast again. big = the level 50 ability: it goes first as soon as it is ready and worth it.
+// cost = mana, for casters and healers only; PLAN decides which spell fits the moment. After any cast a hero rests for REST seconds.
 // info is the line in the shop's stat popup: at most 36 characters (32 for a passive), and only characters that FONT has.
-const MP_REGEN=2,UNLOCK=[1,20,30,40,50,60],PASSIVE=C.gold,SPELLS=[
-  [{id:'cleave',name:'CLEAVE',cost:15,mult:1.5,reach:22,c:'#f4f4f4',info:'HITS EVERY ENEMY IN FRONT'},
-   {id:'shout',name:'SHOUT',cost:15,radius:45,weak:1.3,time:6,c:'#ff9d4d',info:'NEARBY ENEMIES TAKE 30% MORE DAMAGE'},
+const MP_REGEN=2,REST=6,HEAL_REST=5,UNLOCK=[1,20,30,40,50,60],PASSIVE=C.gold,SPELLS=[
+  [{id:'cleave',name:'CLEAVE',wait:16,mult:4,reach:22,c:'#f4f4f4',info:'HITS EVERY ENEMY IN FRONT'},
+   {id:'shout',name:'SHOUT',wait:22,radius:45,weak:1.3,time:10,c:'#ff9d4d',info:'NEARBY ENEMIES TAKE 30% MORE DAMAGE'},
    {id:'bloodthirst',name:'BLOOD THIRST',passive:true,c:PASSIVE,info:'HEALS FOR 10% OF DAMAGE DEALT'},
-   {id:'whirl',name:'WHIRLWIND',cost:20,mult:1,r:26,life:1.2,every:.4,c:'#f4f4f4',info:'SPINS AND HITS EVERYONE AROUND'},
-   {id:'beast',name:'INNER BEAST',cost:30,cool:25,mult:3,r:36,time:6,c:'#ff5a5f',info:'SURE CRITS AND FREE ABILITIES FOR 6S'},
+   {id:'whirl',name:'WHIRLWIND',wait:30,mult:2.3,r:26,life:1.2,every:.4,c:'#f4f4f4',info:'SPINS AND HITS EVERYONE AROUND'},
+   {id:'beast',name:'INNER BEAST',big:true,wait:50,mult:6,r:36,time:6,c:'#ff5a5f',info:'SURE CRITS FOR 6S. RESETS COOLDOWNS'},
    {id:'lastrage',name:'LAST RAGE',passive:true,c:PASSIVE,info:'UP TO +50% DAMAGE WHEN HURT'}],
-  [{id:'shield',name:'SHIELD',cost:20,part:.2,radius:45,time:6,c:'#ffcd75',info:'SHIELDS NEARBY ALLIES'},      // absorbs part of the paladin's max HP
-   {id:'heal',name:'HOLY LIGHT',cost:20,part:.25,below:.7,c:'#a7f070',info:'HEALS THE MOST WOUNDED ALLY'},
+  [{id:'shield',name:'SHIELD',wait:16,part:.35,radius:45,time:8,c:'#ffcd75',info:'SHIELDS NEARBY ALLIES'},      // absorbs part of the paladin's max HP
+   {id:'heal',name:'HOLY LIGHT',wait:22,part:.45,below:.7,c:'#a7f070',info:'HEALS THE MOST WOUNDED ALLY'},
    {id:'block',name:'SHIELD BLOCK',passive:true,c:PASSIVE,info:'HALVES 1 IN 3 HITS TAKEN'},
-   {id:'holy',name:'CONSECRATE',cost:25,mult:.5,r:32,life:6,every:.5,c:'#ffcd75',info:'HOLY GROUND THAT BURNS ENEMIES'},
-   {id:'blades',name:'BLADES OF LIGHT',cost:35,cool:22,mult:8,r:38,part:.2,c:'#fff3c4',info:'FALLING SWORDS HURT ALL AND HEAL ALL'}, // part: share of their max HP the allies get
+   {id:'holy',name:'CONSECRATE',wait:30,mult:1.2,r:32,life:6,every:.5,c:'#ffcd75',info:'HOLY GROUND THAT BURNS ENEMIES'},
+   {id:'blades',name:'BLADES OF LIGHT',big:true,wait:50,mult:16,r:38,part:.3,c:'#fff3c4',info:'FALLING SWORDS HURT ALL AND HEAL ALL'}, // part: share of their max HP the allies get
    {id:'holyguard',name:'HOLY GUARD',passive:true,c:PASSIVE,info:'ONCE A ROUND IMMUNE WHEN DYING'}],
-  [{id:'rain',name:'RAIN OF ARROWS',cost:15,mult:.25,r:24,life:3,every:.5,c:'#a7f070',info:'ARROWS KEEP FALLING ON AN AREA'},
-   {id:'focus',name:'FOCUS SHOT',cost:15,mult:4,c:'#73eff7',info:'ONE BIG HIT ON ONE ENEMY'},
+  [{id:'rain',name:'RAIN OF ARROWS',wait:16,mult:.8,r:24,life:3,every:.5,c:'#a7f070',info:'ARROWS KEEP FALLING ON AN AREA'},
+   {id:'focus',name:'FOCUS SHOT',wait:22,mult:14,c:'#73eff7',info:'ONE BIG HIT ON ONE ENEMY'},
    {id:'doubleshot',name:'DOUBLE SHOT',passive:true,c:PASSIVE,info:'1 IN 4 SHOTS FIRES TWO ARROWS'},
-   {id:'spread',name:'SPREAD SHOT',cost:20,mult:1.5,arrows:7,spread:.18,c:'#a7f070',info:'A CONE OF SEVEN ARROWS'},      // each hits the first enemy in its path
-   {id:'song',name:'BATTLE SONG',cost:35,cool:25,time:10,c:'#ffcd75',info:'WHOLE TEAM DEALS +25% DAMAGE FOR 10S'},
-   {id:'manasong',name:'MANA SONG',passive:true,c:PASSIVE,info:'TEAM REGAINS MANA 25% FASTER'}],
-  [{id:'fire',name:'FIREBALL',cost:25,mult:3,splash:26,c:'#ff9d4d',info:'EXPLODES ON A GROUP'},
-   {id:'chain',name:'CHAIN LIGHTNING',cost:25,mult:3,jumps:4,jump:50,fade:.85,c:'#73eff7',info:'JUMPS ACROSS FIVE ENEMIES'},     // a bit weaker each time
+   {id:'spread',name:'SPREAD SHOT',wait:30,mult:3.8,arrows:7,spread:.18,c:'#a7f070',info:'A CONE OF SEVEN ARROWS'},      // each hits the first enemy in its path
+   {id:'song',name:'BATTLE SONG',big:true,wait:50,time:15,c:'#ffcd75',info:'WHOLE TEAM DEALS +25% DAMAGE FOR 15S'},
+   {id:'manasong',name:'MANA SONG',passive:true,c:PASSIVE,info:'CASTERS REGAIN MANA 50% FASTER'}],
+  [{id:'fire',name:'FIREBALL',cost:20,wait:12,mult:7.5,splash:26,c:'#ff9d4d',info:'FOR BOSSES AND PAIRS'},
+   {id:'chain',name:'CHAIN LIGHTNING',cost:25,wait:18,mult:8,jumps:4,jump:50,fade:.85,c:'#73eff7',info:'JUMPS ACROSS A GROUP OF FIVE'},     // a bit weaker each time
    {id:'manaflow',name:'MANA FLOW',passive:true,c:PASSIVE,info:'REGAINS MANA 50% FASTER'},
-   {id:'ice',name:'BLIZZARD',cost:30,mult:.6,r:34,life:5,every:.5,slow:.5,c:'#c9f0ff',info:'HURTS AND SLOWS AN AREA'},          // halves movement and attack speed
-   {id:'meteor',name:'METEOR',cost:45,cool:22,mult:9,r:46,c:'#ff9d4d',info:'A BURNING ROCK CRUSHES A HUGE AREA'},
+   {id:'ice',name:'BLIZZARD',cost:30,wait:28,mult:1.8,r:34,life:5,every:.5,slow:.5,c:'#c9f0ff',info:'SLOWS AND HURTS GROUPS OF 3+'},          // halves movement and attack speed
+   {id:'meteor',name:'METEOR',cost:45,big:true,wait:50,mult:22,r:46,c:'#ff9d4d',info:'FOR BOSSES AND BIG GROUPS'},
    {id:'luck',name:'ARCANE LUCK',passive:true,c:PASSIVE,info:'1 IN 4 SPELLS COSTS NO MANA'}],
-  [{id:'heavy',name:'HEAVY BLOW',cost:15,mult:3,c:'#e5484d',info:'ONE HUGE HIT ON ONE ENEMY'},
-   {id:'drain',name:'LIFE DRAIN',cost:20,mult:2.5,part:.5,c:'#ff6b81',info:'HITS AND HEALS HER FOR HALF OF IT'},
+  [{id:'heavy',name:'HEAVY BLOW',wait:16,mult:8,c:'#e5484d',info:'ONE HUGE HIT ON ONE ENEMY'},
+   {id:'drain',name:'LIFE DRAIN',wait:22,mult:7.5,part:.5,c:'#ff6b81',info:'HITS AND HEALS HER FOR HALF OF IT'},
    {id:'darkside',name:'DARKSIDE',passive:true,c:PASSIVE,info:'+20% DAMAGE AFTER EACH ABILITY'},
-   {id:'dark',name:'DARK SLASH',cost:25,mult:3,len:80,wide:7,c:'#b77dff',info:'CUTS EVERYTHING IN A LINE'},
-   {id:'shadow',name:'SHADOW SELF',cost:35,cool:24,mult:3,r:34,time:12,c:'#b77dff',info:'HER SHADOW RISES AND FIGHTS FOR 12S'}, // mult, r: the burst of darkness it rises from
+   {id:'dark',name:'DARK SLASH',wait:30,mult:7.5,len:80,wide:7,c:'#b77dff',info:'CUTS EVERYTHING IN A LINE'},
+   {id:'shadow',name:'SHADOW SELF',big:true,wait:50,mult:6,r:34,time:18,c:'#b77dff',info:'HER SHADOW RISES AND FIGHTS FOR 18S'}, // mult, r: the burst of darkness it rises from
    {id:'undying',name:'UNDYING',passive:true,c:PASSIVE,info:'ONCE A ROUND REFUSES TO FALL'}],
-  [{id:'cure',name:'CURE',cost:20,mult:3,below:.75,heals:true,c:'#a7f070',info:'HEALS THE MOST WOUNDED ALLY'},       // mult times the White Mage's damage
-   {id:'regen',name:'REGEN',cost:25,mult:.3,below:.85,radius:50,time:6,heals:true,first:true,c:'#73eff7',info:'NEARBY ALLIES HEAL OVER TIME'},
+  [{id:'cure',name:'CURE',cost:20,wait:8,mult:7,below:.75,heals:true,c:'#a7f070',info:'HEALS ONE BADLY HURT ALLY'},       // mult times the White Mage's damage
+   {id:'regen',name:'REGEN',cost:25,wait:20,mult:.6,below:.85,radius:50,time:6,heals:true,c:'#73eff7',info:'WHEN SEVERAL ALLIES ARE HURT'},
    {id:'lily',name:'WHITE LILY',passive:true,c:PASSIVE,info:'EVERY THIRD HEAL COSTS NO MANA'},
-   {id:'light',name:'HOLY',cost:35,mult:6,c:'#fff3c4',info:'ONE BIG HIT WHEN MANA IS FULL'},                          // so it never takes mana from healing
-   {id:'bless',name:'BLESSING',cost:45,cool:25,below:.45,part:.5,heals:true,c:'#ffb3c7',info:'FULL HEAL FOR ONE AND HALF FOR ALL'},
+   {id:'light',name:'HOLY',cost:35,wait:25,mult:15,c:'#fff3c4',info:'A BIG HIT WHEN ALL ARE HEALTHY'},                          // so healing comes first
+   {id:'bless',name:'BLESSING',cost:45,big:true,wait:50,below:.45,part:.5,heals:true,c:'#ffb3c7',info:'EMERGENCY HEAL FOR EVERYONE'},
    {id:'raise',name:'RAISE',passive:true,c:PASSIVE,info:'ONCE A ROUND REVIVES A HERO'}],
-  [{id:'jump',name:'JUMP',cost:15,mult:3,time:.8,high:70,c:'#73eff7',info:'LEAPS UP AND LANDS ON ONE ENEMY'},          // time: in the air, where nothing can hit
-   {id:'lance',name:'PIERCING THRUST',cost:15,mult:2,len:60,wide:6,c:'#f4f4f4',info:'STABS THROUGH A LINE OF ENEMIES'},
+  [{id:'jump',name:'JUMP',wait:16,mult:8,time:.8,high:70,c:'#73eff7',info:'LEAPS UP AND LANDS ON ONE ENEMY'},          // time: in the air, where nothing can hit
+   {id:'lance',name:'PIERCING THRUST',wait:22,mult:6,len:60,wide:6,c:'#f4f4f4',info:'STABS THROUGH A LINE OF ENEMIES'},
    {id:'dragoneye',name:'DRAGON EYE',passive:true,c:PASSIVE,info:'+15% CRIT CHANCE'},
-   {id:'dive',name:'FIRE DIVE',cost:20,mult:2.5,r:28,time:.9,high:90,c:'#ff9d4d',info:'LANDS IN FLAMES AND BURNS A GROUP'},
-   {id:'star',name:'DRAGON STAR',cost:35,cool:22,mult:7,r:46,time:1.8,high:260,c:'#73eff7',info:'FALLS FROM THE SKY LIKE A COMET'},
+   {id:'dive',name:'FIRE DIVE',wait:30,mult:7.5,r:28,time:.9,high:90,c:'#ff9d4d',info:'LANDS IN FLAMES AND BURNS A GROUP'},
+   {id:'star',name:'DRAGON STAR',big:true,wait:50,mult:15,r:46,time:1.8,high:260,c:'#73eff7',info:'FALLS FROM THE SKY LIKE A COMET'},
    {id:'dragonblood',name:'DRAGON BLOOD',passive:true,c:PASSIVE,info:'ATTACKS 50% FASTER AFTER A LEAP'}],
-  [{id:'burst',name:'BURST SLASH',cost:15,mult:2,r:18,c:'#ffcd75',info:'A SLASH THAT EXPLODES'},
-   {id:'fang',name:'TRIPLE FANG',cost:20,mult:1.3,c:'#73eff7',info:'THREE CUTS AND EACH IS STRONGER'},
+  [{id:'burst',name:'BURST SLASH',wait:16,mult:5,r:18,c:'#ffcd75',info:'A SLASH THAT EXPLODES'},
+   {id:'fang',name:'TRIPLE FANG',wait:22,mult:3.8,c:'#73eff7',info:'THREE CUTS AND EACH IS STRONGER'},
    {id:'loaded',name:'LOADED BLADE',passive:true,c:PASSIVE,info:'EVERY THIRD HIT EXPLODES'},
-   {id:'iron',name:'IRON HEART',cost:20,guard:.6,part:.03,time:6,below:.85,c:'#94b0c2',info:'HEALS AND TAKES 40% LESS DAMAGE'}, // part: of max HP, healed every second
-   {id:'barrel',name:'DOUBLE BLAST',cost:35,cool:22,mult:4.5,r:42,c:'#ffcd75',info:'TWO HUGE EXPLOSIONS ALL AROUND'},
-   {id:'reload',name:'RELOAD',passive:true,c:PASSIVE,info:'CRITS GIVE BACK 3 MANA'}],
-  [{id:'drill',name:'DRILL SHOT',cost:15,mult:5,c:'#73eff7',info:'DRILLS INTO ONE ENEMY'},
-   {id:'scatter',name:'SCATTER BLAST',cost:15,mult:3,reach:48,push:12,c:'#ff9d4d',info:'BLASTS CLOSE ENEMIES BACK'},
+   {id:'iron',name:'IRON HEART',wait:30,guard:.6,part:.03,time:10,below:.85,c:'#94b0c2',info:'HEALS AND TAKES 40% LESS DAMAGE'}, // part: of max HP, healed every second
+   {id:'barrel',name:'DOUBLE BLAST',big:true,wait:50,mult:10,r:42,c:'#ffcd75',info:'TWO HUGE EXPLOSIONS ALL AROUND'},
+   {id:'reload',name:'RELOAD',passive:true,cut:.5,c:PASSIVE,info:'CRITS CUT COOLDOWNS BY 0.5S'}],
+  [{id:'drill',name:'DRILL SHOT',wait:16,mult:14,c:'#73eff7',info:'DRILLS INTO ONE ENEMY'},
+   {id:'scatter',name:'SCATTER BLAST',wait:22,mult:7.5,reach:48,push:12,c:'#ff9d4d',info:'BLASTS CLOSE ENEMIES BACK'},
    {id:'overheat',name:'OVERHEAT',passive:true,c:PASSIVE,info:'FIRES FASTER EVERY 12 SHOTS'},
-   {id:'bomb',name:'TIME BOMB',cost:20,mult:4,part:.3,time:4,r:24,c:'#ff5a5f',info:'STORES DAMAGE FOR 4S THEN EXPLODES'}, // part: share of the damage taken meanwhile
-   {id:'robot',name:'AUTOMATON',cost:35,cool:24,mult:9,r:36,time:12,c:'#ffcd75',info:'A ROBOT FIGHTS FOR 12S THEN BLOWS UP'},
+   {id:'bomb',name:'TIME BOMB',wait:30,mult:11,part:.3,time:4,r:24,c:'#ff5a5f',info:'STORES DAMAGE FOR 4S THEN EXPLODES'}, // part: share of the damage taken meanwhile
+   {id:'robot',name:'AUTOMATON',big:true,wait:50,mult:18,r:36,time:18,c:'#ffcd75',info:'A ROBOT FIGHTS FOR 18S THEN BLOWS UP'},
    {id:'tuning',name:'FINE TUNING',passive:true,c:PASSIVE,info:'EVERY THIRD ABILITY CRITS'}],
-  [{id:'ward',name:'WARD',cost:20,mult:1.6,below:.8,time:6,c:'#4fc3a8',info:'HEALS AND SHIELDS ONE ALLY'},
-   {id:'blight',name:'BLIGHT',cost:15,mult:.8,r:22,time:8,c:'#a7f070',info:'POISONS A GROUP FOR 8S'},                 // mult: every second
+  [{id:'ward',name:'WARD',cost:20,wait:9,mult:3.8,below:.8,time:6,heals:true,c:'#4fc3a8',info:'HEALS AND SHIELDS WHO NEEDS IT'},
+   {id:'blight',name:'BLIGHT',cost:20,wait:16,mult:2,r:22,time:8,c:'#a7f070',info:'POISON WHEN ALL ARE HEALTHY'},                 // mult: every second
    {id:'fairy',name:'FAIRY',passive:true,c:PASSIVE,info:'A FAIRY HEALS THE WOUNDED'},
-   {id:'haven',name:'SAFE HAVEN',cost:25,mult:.3,r:36,life:8,below:.85,c:'#73eff7',info:'ALLIES INSIDE HEAL AND ARE HURT LESS'}, // mult: healed every second
-   {id:'angel',name:'ANGEL',cost:40,cool:26,mult:1.2,time:12,c:'#c8fff0',info:'HEALS AND SHIELDS EVERYONE FOR 12S'},
+   {id:'haven',name:'SAFE HAVEN',cost:25,wait:28,mult:.6,r:36,life:8,below:.85,heals:true,c:'#73eff7',info:'WHEN HURT ALLIES STAND TOGETHER'}, // mult: healed every second
+   {id:'angel',name:'ANGEL',cost:40,big:true,wait:50,mult:2.2,time:15,heals:true,c:'#c8fff0',info:'SHIELDS ALL IN DANGER FOR 15S'},
    {id:'weakspot',name:'WEAK SPOT',passive:true,c:PASSIVE,info:'POISONED ENEMIES TAKE +15%'}],
-  [{id:'palm',name:'PALM STRIKE',cost:10,wait:6,mult:3,c:'#73eff7',info:'ONE STRONG HIT AT CLOSE RANGE'},
-   {id:'flurry',name:'FLURRY OF BLOWS',cost:12,wait:8,mult:.9,hits:5,c:'#ffcd75',info:'FIVE QUICK PUNCHES ON ONE ENEMY'},   // mult: each punch
+  [{id:'palm',name:'PALM STRIKE',wait:14,mult:8,c:'#73eff7',info:'ONE STRONG HIT AT CLOSE RANGE'},
+   {id:'flurry',name:'FLURRY OF BLOWS',wait:20,mult:2.2,hits:5,c:'#ffcd75',info:'FIVE QUICK PUNCHES ON ONE ENEMY'},   // mult: each punch
    {id:'fifth',name:'PERFECT FORM',passive:true,c:PASSIVE,info:'EVERY FIFTH HIT ALWAYS CRITS'},
-   {id:'mantra',name:'MANTRA',cost:15,wait:10,mult:2.4,r:30,c:'#fff3c4',info:'A SHOCKWAVE HITS EVERYONE AROUND'},
-   {id:'dragonkick',name:'DRAGON KICK',cost:30,cool:22,mult:9,rest:.5,r:30,push:45,c:'#ff9d4d',info:'A HUGE KICK THAT KNOCKS ENEMIES BACK'}, // rest: share of the damage for those near the target
-   {id:'chakra',name:'CHAKRA',passive:true,cut:3,c:PASSIVE,info:'EVERY 3 HITS -3S ON ONE COOLDOWN'}]];
+   {id:'mantra',name:'MANTRA',wait:28,mult:5.6,r:30,c:'#fff3c4',info:'A SHOCKWAVE HITS EVERYONE AROUND'},
+   {id:'dragonkick',name:'DRAGON KICK',big:true,wait:50,mult:19,rest:.5,r:30,push:45,c:'#ff9d4d',info:'A HUGE KICK THAT KNOCKS ENEMIES BACK'}, // rest: share of the damage for those near the target
+   {id:'chakra',name:'CHAKRA',passive:true,cut:2,c:PASSIVE,info:'EVERY 3 HITS -2S ON ONE COOLDOWN'}]];
 // ---- stats and kits of the second set of jobs, in the order of HEROES ----
 STATS.push(
-  {role:'melee', hp:56,mp:35, dmg:11.5,cd:1.1,range:15,agi:28,crit:.1},                             // reaper: slow, wide swings
-  {role:'melee', hp:58,mp:40, dmg:9, cd:.55,range:11,agi:40,crit:.2});                             // ninja: the fastest, but fragile
+  {role:'melee', hp:56, dmg:11.5,cd:1.1,range:15,agi:28,crit:.1},                             // reaper: slow, wide swings
+  {role:'melee', hp:58, dmg:9, cd:.55,range:11,agi:40,crit:.2});                             // ninja: the fastest, but fragile
 SPELLS.push(
-  [{id:'slice',name:'REAPING SLICE',cost:15,mult:1.8,reach:25,c:'#c9d6dd',info:'A WIDE SWING HITS ALL IN FRONT'},      // the reaper's kit is james's design
-   {id:'souldrain',name:'SOUL DRAIN',cost:18,mult:3,part:.4,c:'#3fd6a0',info:'HITS ONE AND HEALS FOR 40% OF IT'},
+  [{id:'slice',name:'REAPING SLICE',wait:16,mult:5,reach:25,c:'#c9d6dd',info:'A WIDE SWING HITS ALL IN FRONT'},      // the reaper's kit is james's design
+   {id:'souldrain',name:'SOUL DRAIN',wait:22,mult:8.5,part:.4,c:'#3fd6a0',info:'HITS ONE AND HEALS FOR 40% OF IT'},
    {id:'enshroud',name:'ENSHROUD',passive:true,c:PASSIVE,info:'SHADOW REPEATS EVERY 3RD ABILITY'},
-   {id:'circle',name:'ARCANE CIRCLE',cost:20,radius:60,time:10,c:'#a9f0d6',info:'NEARBY ALLIES DEAL +15% DAMAGE'},
-   {id:'communio',name:'COMMUNIO',cost:35,cool:22,mult:7.5,r:46,c:'#3fd6a0',info:'A HUGE BLAST OF SOULS'},
+   {id:'circle',name:'ARCANE CIRCLE',wait:30,radius:60,time:18,c:'#a9f0d6',info:'NEARBY ALLIES DEAL +15% DAMAGE'},
+   {id:'communio',name:'COMMUNIO',big:true,wait:50,mult:16,r:46,c:'#3fd6a0',info:'A HUGE BLAST OF SOULS'},
    {id:'culling',name:'CULLING TIME',passive:true,wait:10,c:PASSIVE,info:'SURE CRIT EVERY 10S. KILLS -1S'}],                   // wait: seconds until the next sure crit; every enemy that falls takes one off
-  [{id:'shuriken',name:'SHURIKEN',cost:15,mult:1.7,stars:5,spread:.22,far:75,c:'#f4f4f4',info:'THROWS A FAN OF FIVE SHURIKEN'},       // the ninja's kit is james's design
-   {id:'backstab',name:'BACKSTAB',cost:15,mult:4.5,c:'#8fa3ff',info:'APPEARS BEHIND AN ENEMY AND STABS'},
+  [{id:'shuriken',name:'SHURIKEN',wait:14,mult:4.2,stars:5,spread:.22,far:75,c:'#f4f4f4',info:'THROWS A FAN OF FIVE SHURIKEN'},       // the ninja's kit is james's design
+   {id:'backstab',name:'BACKSTAB',wait:20,mult:11,c:'#8fa3ff',info:'APPEARS BEHIND AN ENEMY AND STABS'},
    {id:'decoy',name:'SUBSTITUTION',passive:true,time:5,part:.8,c:PASSIVE,info:'A LOG TAKES ONE FATAL HIT'},              // once a round: 1 health left, and enemies attack the log. part: its health, of the ninja's
-   {id:'signs',name:'HAND SIGNS',cost:15,c:'#ffcd75',info:'A RANDOM ABILITY. FREE AND AT ONCE'},                         // any other one the ninja knows, cooldown or not
-   {id:'fatal',name:'FATAL STRIKE',cost:35,cool:20,mult:15,far:60,c:'#e5484d',info:'ONE DEADLY HIT ON ONE ENEMY'},
+   {id:'signs',name:'HAND SIGNS',wait:28,c:'#ffcd75',info:'CASTS ANOTHER ABILITY AT RANDOM'},                         // any other one the ninja knows, cooldown or not
+   {id:'fatal',name:'FATAL STRIKE',big:true,wait:50,mult:32,far:60,c:'#e5484d',info:'ONE DEADLY HIT ON ONE ENEMY'},
    {id:'shadowstep',name:'SHADOW STEP',passive:true,c:PASSIVE,info:'HUNTS THE WEAKEST ENEMY'}]);
 const unlocked=(i,n)=>SPELLS[i].filter((_,j)=>n+1>=UNLOCK[j]); // n = levels bought
 const abilities=(i,n=ups[i]||0)=>unlocked(i,n).filter(S=>!S.passive),passives=(i,n=ups[i]||0)=>Object.fromEntries(unlocked(i,n).filter(S=>S.passive).map(S=>[S.id,true]));
@@ -612,7 +613,7 @@ let fastFwd=false;
 // Heroes don't run up to meet the enemy: they hold a line and let it come to them. FRONT is how far down the field the tanks stand (0 = top),
 // STAND how far behind them the others do. An enemy that gets within NEAR pixels of the front is fair game for everyone,
 // and so is one that has hit someone, once it is halfway to the front.
-const FRONT=.55,NEAR=30,STAND={tank:0,melee:16,ranged:46,caster:52,healer:62};
+const FRONT=.55,NEAR=30,STAND={tank:0,melee:14,ranged:62,caster:52,healer:66};
 const HERO_PACE=.8; // walking speed of every hero towards the enemies, on top of agility; attack speed and the walk home are not affected
 const FOE_PACE=1.15; // walking speed of every enemy and boss, on top of its own spd; attacks are not affected
 const SPEED=5; // normal game speed; the admin menu can change it until the page is reloaded
@@ -656,7 +657,7 @@ function chase(u,t,dt){
   moveTo(u,t.x,y,dt,HERO_PACE)}
 function moveTo(o,tx,ty,dt,mul=1){const dx=tx-o.x,dy=ty-o.y,d=Math.hypot(dx,dy);if(d<.6){o.x=tx;o.y=ty;o.moving=false;return true}
   const st=Math.min(d,o.spd*mul*dt);o.x+=dx/d*st;o.y+=dy/d*st;o.moving=true;return false}
-const fighter=k=>{const i=grid[k].hero,st=heroStats(i),h=home(k);return{k,hero:i,...st,maxhp:st.hp,maxmp:st.mp,spells:abilities(i),passives:passives(i),next:0,casts:0,heals:0,hits:0,ready:{},shield:0,shieldT:0,x:h.x,y:h.y,cdT:0,anim:0,hit:0,moving:false,dead:false,face:null}};
+const fighter=k=>{const i=grid[k].hero,st=heroStats(i),h=home(k);return{k,hero:i,...st,maxhp:st.hp,maxmp:st.mp,spells:abilities(i),passives:passives(i),next:Math.floor(Math.random()*3),casts:0,heals:0,hits:0,ready:{},restT:Math.random()*4,castAt:T,shield:0,shieldT:0,x:h.x,y:h.y,cdT:0,anim:0,hit:0,moving:false,dead:false,face:null}};
 // Shopping works during a round too: a new hero walks out from its square at once, and an upgrade counts at once.
 function joinFight(k){if(phase!=='battle'||units.length>=MAX)return false;units.push(fighter(k));return true}
 function strengthen(i){for(const u of units)if(u.hero===i){const st=heroStats(i);Object.assign(u,st,{maxhp:st.hp,maxmp:st.mp,hp:st.hp*u.hp/u.maxhp,mp:u.maxmp?st.mp*u.mp/u.maxmp:0,spells:abilities(i),passives:passives(i)})}} // keeps the share of health and mana it had: no free heal, no revival
@@ -689,6 +690,7 @@ function echo(u,S,t){
   const x=u.x-12,y=u.y;fx.push({type:'shade',x,y,life:.8,max:.8,real:true});
   soon(.4,()=>{const fs=foes.filter(f=>!f.dead),to=t.dead?nearest(u,fs):t;if(u.dead||!to||!reaches(u,to,u.range+25))return;
     const crit=!!S.mult&&Math.random()<critOf(u);u.echo=true;CAST[S.id](u,to,S,u.dmg*power(u)*(S.mult||0)*(crit?CRIT_MULT:1),crit,units.filter(a=>!a.dead),fs);u.echo=false})}
+const RELOAD=SPELLS[HEROES.findIndex(h=>h.id==='gunbreaker')].find(S=>S.id==='reload').cut;
 const CULL=()=>SPELLS[HEROES.findIndex(h=>h.id==='reaper')][5].wait; // CULLING TIME: u.cullT counts down to the next sure crit
 function vanish(u,x,y){nova(u,8,SMOKE,.35);u.x=Math.max(5,Math.min(W-5,x));u.y=Math.max(BAR+15,Math.min(VY-8,y));nova(u,8,SMOKE,.35)} // teleports in a puff of smoke
 function stalk(u,fs){ // SHADOW STEP: stays on one enemy until it falls, then appears next to the one with the least health
@@ -698,6 +700,7 @@ function stalk(u,fs){ // SHADOW STEP: stays on one enemy until it falls, then ap
 const lured=f=>nearest(f,zones.filter(z=>z.log&&!z.dead&&dist(z,f)<75)); // the log this enemy goes for, if any
 function tickHero(u,dt,song){
   if(u.passives.culling)u.cullT=(u.cullT??CULL())-dt;
+  u.restT-=dt;
   u.mp=Math.min(u.maxmp,u.mp+MP_REGEN*song*(u.passives.manaflow?1.5:1)*dt);
   if(u.shield>0&&(u.shieldT-=dt)<=0)u.shield=0;
   if(u.regenT>0)healUp(u,u.regen*dt);
@@ -717,7 +720,7 @@ function hurt(t,d,crit,by){
   if(t.bomb)t.bomb.sum+=d;
   if(t.shield>0){const a=Math.min(t.shield,d);t.shield-=a;d-=a}
   const got=Math.min(d,t.hp);t.hp-=d;t.hit=.12;
-  if(by&&!by.dead){if(by.passives.bloodthirst)healUp(by,got*.1);if(by.undeadT>0)healUp(by,got*.3);if(crit&&by.passives.reload)by.mp=Math.min(by.maxmp,by.mp+3)}
+  if(by&&!by.dead){if(by.passives.bloodthirst)healUp(by,got*.1);if(by.undeadT>0)healUp(by,got*.3);if(crit&&by.passives.reload)for(const k in by.ready)by.ready[k]-=RELOAD}
   if(t.hp<=0){if(!t.img&&saved(t))return got;t.hp=0;t.dead=true;if(t.bomb)explode(t);if(t.img){drop(t);for(const u of units)if(u.cullT>0)u.cullT--}}
   return got;
 }
@@ -788,27 +791,64 @@ function drawPops(){
     if(f.v)coin(0,f.x+1,y+1);text(f.t,f.x+(f.v?7:1),y+1,f.c)}
 }
 const reaches=(u,f,range)=>dist(u,f)<=range+(f.r||4)-4;
-// Casts one of u's abilities at t: the big one first when it is ready, then the others in turn. An ability that is not worth using
-// right now is skipped; one that u can't afford yet is saved up for, except the big one. Returns true if something was cast.
+// Casts one of u's abilities at t, unless it still rests from the last one. Casters and healers follow their PLAN. Everyone else uses the big
+// one first when it is ready, then the others in turn. What is not worth using right now is skipped. Returns true if something was cast.
 function cast(u,t,liveU,liveF){
-  const us=liveU.filter(a=>!a.dead),fs=liveF.filter(f=>!f.dead);if(t.dead)return false;
-  const costs=S=>u.rageT>0||(S.heals&&u.passives.lily&&u.heals%3===2)?0:S.cost;
+  const us=liveU.filter(a=>!a.dead),fs=liveF.filter(f=>!f.dead);if(t.dead||u.restT>0)return false;
+  const costs=S=>S.heals&&u.passives.lily&&u.heals%3===2?0:S.cost||0,ready=S=>!(u.ready[S.id]>T);
   const go=S=>{
     const crit=!!S.mult&&(u.rageT>0||(u.passives.tuning&&u.casts%3===2)||Math.random()<critOf(u)),cost=costs(S);
     if(!CAST[S.id](u,t,S,u.dmg*power(u)*(S.mult||0)*(crit?CRIT_MULT:1),crit,us,fs))return false;
     if(!(u.passives.luck&&Math.random()<.25))u.mp-=cost;
-    u.casts++;if(S.heals)u.heals++;if(S.cool||S.wait)u.ready[S.id]=T+(S.cool||S.wait);if(u.passives.darkside)u.darkT=8;if(u.passives.enshroud&&u.casts%3===0)echo(u,S,t);
+    u.casts++;if(S.heals)u.heals++;u.ready[S.id]=T+S.wait;u.castAt=T;u.restT=u.rageT>0||regroup?1.5:S.heals?HEAL_REST:REST;
+    if(u.passives.darkside)u.darkT=8;if(u.passives.enshroud&&u.casts%3===0)echo(u,S,t);
     popup(S.name,S.c,u.x,u.y-21,{life:1,by:u,name:true});return true};
-  const big=u.spells.find(S=>S.cool);
-  if(big&&!(u.ready[big.id]>T)&&u.mp>=costs(big)&&go(big))return true;
-  const list=u.spells.filter(S=>!S.cool).sort((a,b)=>!!b.first-!!a.first); // first: goes before the others when it is worth it and affordable
-  for(let n=0;n<list.length;n++){
-    const i=(u.next+n)%list.length,S=list[i];if(u.ready[S.id]>T)continue;
-    if(u.mp<costs(S)){if(S.first)continue;return false}
-    if(go(S)){u.next=u.careful?0:(i+1)%list.length;return true}
+  const plan=PLAN[HEROES[u.hero].id];
+  if(plan){
+    const p=plan(u,t,us,fs);t=p.at||t;
+    for(const id of p.list){const S=u.spells.find(S=>S.id===id);if(!S||!ready(S)||(regroup&&(!S.heals||S.id==='haven')))continue; // between waves only heals, and none tied to a place
+      if(u.mp<costs(S)){if(S.heals||u.mp<S.cost*.6)continue;return false} // nearly enough mana for the right spell: waits for it
+      if(go(S))return true}
+    return false;
   }
+  const big=u.spells.find(S=>S.big);if(big&&ready(big)&&go(big))return true;
+  const list=u.spells.filter(S=>!S.big);
+  for(let n=0;n<list.length;n++){const i=(u.next+n)%list.length;if(ready(list[i])&&go(list[i])){u.next=(i+1)%list.length;return true}}
   return false;
 }
+// What the casters and healers want to do right now: spells in order of preference, and the enemy they are for.
+const low=a=>a.hp/a.maxhp,inReach=(u,fs)=>fs.filter(f=>reaches(u,f,u.range)),around=(o,fs,r)=>fs.filter(f=>reaches(o,f,r)).length;
+const toughest=(u,t,fs)=>inReach(u,fs).reduce((m,f)=>f.hp>m.hp?f:m,t);
+const PLAN={
+  mage(u,t,us,fs){ // area spells for groups, big hits for bosses, and nothing on a lone enemy unless there is mana to spare
+    const seen=inReach(u,fs),boss=seen.find(f=>f.boss),at=boss||seen.reduce((m,f)=>around(f,fs,26)>around(m,fs,26)?f:m,t),n=around(at,fs,34),list=[];
+    if(boss||n>2)list.push('meteor');
+    if(n>2&&!(at.slowT>0))list.push('ice');
+    if(boss)list.push('fire');
+    if(around(at,fs,50)>2)list.push('chain');
+    if(n>1||u.mp>=u.maxmp*.8)list.push('fire');
+    if(n>1)list.push('chain');
+    return{at,list}},
+  whitemage(u,t,us){ // one badly hurt: Cure. Several hurt: Regen. Real trouble: Blessing. Everyone healthy: Holy
+    const q=low(weakest(us.filter(a=>dist(u,a)<=u.range),u)),many=us.filter(a=>dist(u,a)<=50&&low(a)<.8&&!(a.regenT>0)).length>1,list=[];
+    if(us.some(a=>low(a)<.35)||us.filter(a=>low(a)<.5).length>2)list.push('bless');
+    if(many&&q>=.4)list.push('regen');
+    list.push('cure');if(many)list.push('regen');
+    if(q>=.7&&u.mp>=u.maxmp*.6)list.push('light');
+    return{at:toughest(u,t,foes.filter(f=>!f.dead)),list}},
+  scholar(u,t,us,fs){ // shields and heals whoever needs it most; poison only when nobody does
+    const q=low(weakest(us.filter(a=>dist(u,a)<=u.range),u)),list=[];
+    if(us.some(a=>low(a)<.4)||us.filter(a=>low(a)<.8).length>2)list.push('angel');
+    if(q<.5)list.push('ward');
+    list.push('haven');if(q<hurtBelow({below:.75}))list.push('ward');
+    if(q>=.6&&u.mp>=u.maxmp*.4&&(t.boss||around(t,fs,22)>1||u.mp>=u.maxmp*.9))list.push('blight');
+    return{list}},
+};
+const hurtBelow=S=>regroup?.95:S.below; // the share of health under which an ally gets healed: between waves there is time for smaller wounds
+// Between waves the healers go on healing on the way home, with their own spells. Mana and cooldowns recover as fast as in the fight. The next wave does not wait for it.
+function tend(u,dt){
+  const more=dt*(speed-1);u.restT-=more;u.mp=Math.min(u.maxmp,u.mp+MP_REGEN*more);for(const k in u.ready)u.ready[k]-=more;
+  cast(u,u,units,[])}
 const crowd=(t,fs)=>!!t.boss||fs.length>=3; // enough of a fight for a big ability
 // A leap: up, over and down on t, where land(point) happens; then back to where it started. Nothing can hit a hero in the air.
 function leap(u,t,S,land){
@@ -816,21 +856,21 @@ function leap(u,t,S,land){
   L.land=()=>{const p={x:t.x,y:t.y};land(p);u.hop={x:p.x,y:p.y,t:.35,max:.35};if(u.passives.dragonblood)u.hasteT=5};return true;
 }
 const line=(u,t,S,fs)=>{const d=dist(u,t)||1,dx=(t.x-u.x)/d,dy=(t.y-u.y)/d;return{dx,dy,hits:fs.filter(f=>{const x=f.x-u.x,y=f.y-u.y,along=x*dx+y*dy;return f===t||(along>=0&&along<=S.len+(f.r||4)&&Math.abs(x*dy-y*dx)<=S.wide+(f.r||4)-4)})}}; // enemies in a line from u through t
-const isFull=u=>u.rageT>0||u.mp>=u.maxmp,ring=(o,r,c)=>fx.push({type:'boom',x:o.x,y:o.y,r,c,life:.35,max:.35});
+const PATIENCE=16,isFull=u=>u.rageT>0||(u.maxmp?u.mp>=u.maxmp:T-u.castAt>PATIENCE),ring=(o,r,c)=>fx.push({type:'boom',x:o.x,y:o.y,r,c,life:.35,max:.35});
 // area on the ground; with `on` it follows that hero
 function addZone(S,at,dmg,crit,by,on=null){zones.push({id:S.id,x:at.x,y:at.y,r:S.r,life:S.life,every:S.every,tick:0,slow:S.slow||0,dmg,on,by});if(crit)popup('CRIT',C.gold,at.x,at.y-12,{life:.4,by:at});return true}
 // One function per ability id: does it and returns true, or returns false when it is not worth casting now. us and fs are the living heroes and enemies.
-// Group attacks wait for two or more enemies unless the mana is full.
+// Group attacks wait for two or more enemies, or a boss, but not longer than PATIENCE seconds.
 const CAST={
   cleave(u,t,S,dmg,crit,us,fs){
     const d=dist(u,t)||1,hits=fs.filter(f=>reaches(u,f,S.reach)&&(f===t||(f.x-u.x)*(t.x-u.x)/d+(f.y-u.y)*(t.y-u.y)/d>=0));
-    if(hits.length<2&&!isFull(u))return false;
+    if(hits.length<2&&!t.boss&&!isFull(u))return false;
     hits.forEach(f=>hurt(f,dmg,crit&&f===t,u));fx.push({type:'slash',x:u.x,y:u.y,a:Math.atan2(t.y-u.y,t.x-u.x),r:S.reach,life:.25,max:.25});return true},
   shout(u,t,S,dmg,crit,us,fs){
     const near=fs.filter(f=>reaches(u,f,S.radius)),fresh=near.filter(f=>!(f.weakT>0));
     if(!fresh.length||(near.length<2&&!t.boss&&!isFull(u)))return false;
     near.forEach(f=>{f.weak=S.weak;f.weakT=S.time});ring(u,S.radius,S.c);return true},
-  whirl(u,t,S,dmg,crit,us,fs){return(isFull(u)||fs.filter(f=>reaches(u,f,S.r)).length>=2)&&addZone(S,u,dmg,crit,u,u)},
+  whirl(u,t,S,dmg,crit,us,fs){return(isFull(u)||!!t.boss||fs.filter(f=>reaches(u,f,S.r)).length>=2)&&addZone(S,u,dmg,crit,u,u)},
   shield(u,t,S,dmg,crit,us,fs){ // only when someone unshielded nearby has an enemy close
     const near=us.filter(a=>dist(a,u)<=S.radius);
     if(!near.some(a=>a.shield<=0&&fs.some(f=>dist(a,f)<30)))return false;
@@ -840,19 +880,19 @@ const CAST={
     if(a.hp/a.maxhp>=S.below)return false;
     a.hp=Math.min(a.maxhp,a.hp+u.maxhp*S.part);fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8});return true},
   cure(u,t,S,dmg,crit,us){ // the crit doubles the heal
-    const near=us.filter(a=>dist(u,a)<=u.range),a=near.reduce((m,o)=>o.hp/o.maxhp<m.hp/m.maxhp?o:m,u);
-    if(a.hp/a.maxhp>=S.below)return false;
+    const need=us.filter(a=>dist(u,a)<=u.range&&low(a)<hurtBelow(S)&&(low(a)<.35||a.maxhp-a.hp>=dmg*.5));if(!need.length)return false; // not for a scratch
+    const a=weakest(need,need[0]);
     a.hp=Math.min(a.maxhp,a.hp+dmg);fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8});return true},
   regen(u,t,S,dmg,crit,us){ // two or more wounded allies nearby who don't have it yet
     const near=us.filter(a=>dist(a,u)<=S.radius);
-    if(near.filter(a=>a.hp<a.maxhp*S.below&&!(a.regenT>0)).length<2)return false;
+    if(near.filter(a=>a.hp<a.maxhp*hurtBelow(S)&&!(a.regenT>0)).length<2)return false;
     near.forEach(a=>{a.regen=dmg;a.regenT=S.time});ring(u,S.radius,S.c);return true},
-  light(u,t,S,dmg,crit){if(!isFull(u))return false;hurt(t,dmg,crit,u);fx.push({type:'beam',x:t.x,y:t.y,life:.45,max:.45});return true},
+  light(u,t,S,dmg,crit){hurt(t,dmg,crit,u);fx.push({type:'beam',x:t.x,y:t.y,life:.45,max:.45});return true},
   holy(u,t,S,dmg,crit){return addZone(S,u,dmg,crit,u)},
   rain(u,t,S,dmg,crit,us,fs){return(isFull(u)||!!t.boss||fs.filter(f=>dist(f,t)<=S.r).length>=2)&&addZone(S,t,dmg,crit,u)},
-  focus(u,t,S,dmg,crit){shots.push({x:u.x,y:u.y-4,t,dmg,crit,by:u,kind:'focus',c:S.c,spd:260,dx:0,dy:-1});return true},
+  focus(u,t,S,dmg,crit,us,fs){t=toughest(u,t,fs);shots.push({x:u.x,y:u.y-4,t,dmg,crit,by:u,kind:'focus',c:S.c,spd:260,dx:0,dy:-1});return true},
   spread(u,t,S,dmg,crit,us,fs){
-    if(!isFull(u)&&fs.filter(f=>reaches(u,f,u.range)).length<2)return false;
+    if(!isFull(u)&&!t.boss&&fs.filter(f=>reaches(u,f,u.range)).length<2)return false;
     for(let i=0;i<S.arrows;i++){const a=Math.atan2(t.y-u.y,t.x-u.x)+(i-(S.arrows-1)/2)*S.spread;shots.push({x:u.x,y:u.y-4,free:u.range+15,dmg,crit,by:u,kind:'arrow',spd:170,dx:Math.cos(a),dy:Math.sin(a)})}return true},
   fire(u,t,S,dmg,crit){shots.push({x:u.x,y:u.y-4,t,dmg,crit,by:u,kind:'fire',c:S.c,splash:S.splash,spd:110,dx:0,dy:-1});return true},
   chain(u,t,S,dmg,crit,us,fs){
@@ -861,7 +901,7 @@ const CAST={
     hit.forEach((f,i)=>hurt(f,dmg*S.fade**i,crit&&!i,u));fx.push({type:'bolt',x:u.x,y:u.y,pts,c:S.c,life:.3,max:.3});return true},
   ice(u,t,S,dmg,crit){return addZone(S,t,dmg,crit,u)},
   heavy(u,t,S,dmg,crit){hurt(t,dmg,crit,u);fx.push({type:'slam',x:t.x,y:t.y,life:.3,max:.3});return true},
-  drain(u,t,S,dmg,crit){ // saved for when she is hurt, unless the mana is full
+  drain(u,t,S,dmg,crit){ // saved for when she is hurt, but not for too long
     if(u.hp>=u.maxhp*.9&&!isFull(u))return false;
     const got=Math.min(dmg,t.hp);hurt(t,dmg,crit,u);u.hp=Math.min(u.maxhp,u.hp+got*S.part);fx.push({type:'drain',x:t.x,y:t.y,to:u,life:.6,max:.6});return true},
   dark(u,t,S,dmg,crit,us,fs){
@@ -871,7 +911,7 @@ const CAST={
   // ---- the big level 50 abilities ----
   beast(u,t,S,dmg,crit,us,fs){
     if(!crowd(t,fs))return false;
-    u.rageT=S.time;blast(u,u,S.r,dmg,crit,t);nova(u,S.r,RAGE);return true},
+    u.rageT=S.time;u.ready={};blast(u,u,S.r,dmg,crit,t);nova(u,S.r,RAGE);return true},
   blades(u,t,S,dmg,crit,us,fs){
     if(!crowd(t,fs))return false;const at={x:t.x,y:t.y};
     fx.push({type:'swords',...at,r:S.r,life:.8,max:.8,real:true});
@@ -909,7 +949,7 @@ const CAST={
     if(crit)dmg/=CRIT_MULT;
     for(let n=0;n<S.hits;n++)soon(n*.12,()=>{if(u.dead||t.dead)return;const c=countHit(u)||Math.random()<critOf(u);u.anim=.1;u.face=t;hurt(t,dmg*(c?CRIT_MULT:1),c,u);fx.push({type:'punch',x:t.x+(rnd2(n+T)-.5)*12,y:t.y+(rnd2(n*3+T)-.5)*12,big:c,life:.25,max:.25})});return true},
   mantra(u,t,S,dmg,crit,us,fs){
-    if(!isFull(u)&&fs.filter(f=>reaches(u,f,S.r)).length<2)return false;
+    if(!isFull(u)&&!t.boss&&fs.filter(f=>reaches(u,f,S.r)).length<2)return false;
     blast(u,u,S.r,dmg,crit,t);fx.push({type:'mantra',on:u,r:S.r,life:.8,max:.8});return true},
   dragonkick(u,t,S,dmg,crit,us,fs){
     if(!crowd(t,fs))return false;
@@ -923,7 +963,7 @@ const CAST={
   iron(u,t,S){if(u.hp>=u.maxhp*S.below)return false;
     u.guard=S.guard;u.guardT=S.time;u.regen=u.maxhp*S.part;u.regenT=S.time;ring(u,14,S.c);return true},
   // ---- machinist ----
-  drill(u,t,S,dmg,crit){shots.push({x:u.x,y:u.y-4,t,dmg,crit,by:u,kind:'drill',spd:230,dx:0,dy:-1});return true},
+  drill(u,t,S,dmg,crit,us,fs){t=toughest(u,t,fs);shots.push({x:u.x,y:u.y-4,t,dmg,crit,by:u,kind:'drill',spd:230,dx:0,dy:-1});return true},
   scatter(u,t,S,dmg,crit,us,fs){
     const d=dist(u,t)||1,dx=(t.x-u.x)/d,dy=(t.y-u.y)/d,hits=fs.filter(f=>{const q=dist(u,f)||1;return reaches(u,f,S.reach)&&((f.x-u.x)*dx+(f.y-u.y)*dy)/q>.75});
     if(!hits.length)return false;
@@ -932,10 +972,10 @@ const CAST={
   bomb(u,t,S,dmg,crit){if(t.bomb||(!t.boss&&t.hp<dmg&&!isFull(u)))return false;t.bomb={t:S.time,by:u,dmg,crit,sum:0,part:S.part,r:S.r};return true},
   // ---- scholar ----
   ward(u,t,S,dmg,crit,us){
-    const a=weakest(us.filter(a=>dist(u,a)<=u.range),u);if(a.hp/a.maxhp>=S.below||a.shield>dmg*.5)return false;
+    const a=weakest(us.filter(a=>dist(u,a)<=u.range),u);if(a.hp/a.maxhp>=hurtBelow(S)||a.shield>dmg*.5)return false;
     healUp(a,dmg);a.shield=Math.max(a.shield,dmg);a.shieldT=S.time;fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8});return true},
   blight(u,t,S,dmg,crit,us,fs){
-    if(t.poisonT>1||(!t.boss&&u.mp<u.maxmp*.6))return false; // keeps mana for healing
+    if(t.poisonT>1)return false;
     for(const f of fs)if(reaches(t,f,S.r)){f.poisonT=S.time;f.poison=dmg;f.poisonBy=u;f.exposed=!!u.passives.weakspot}
     ring(t,S.r,S.c);return true},
   haven(u,t,S,dmg,crit,us){
@@ -946,7 +986,7 @@ Object.assign(CAST,{
   // ---- reaper ----
   slice(u,t,S,dmg,crit,us,fs){
     const d=dist(u,t)||1,hits=fs.filter(f=>reaches(u,f,S.reach)&&(f===t||(f.x-u.x)*(t.x-u.x)/d+(f.y-u.y)*(t.y-u.y)/d>=0));
-    if(hits.length<2&&!isFull(u)&&!u.echo)return false;
+    if(hits.length<2&&!t.boss&&!isFull(u)&&!u.echo)return false;
     hits.forEach(f=>hurt(f,dmg,crit&&f===t,u));fx.push({type:'reap',x:u.x,y:u.y,r:S.reach,a:Math.atan2(t.y-u.y,t.x-u.x)-1.6,life:.35,max:.35});return true},
   souldrain(u,t,S,dmg,crit){
     if(u.hp>=u.maxhp*.9&&!t.boss&&!isFull(u)&&!u.echo)return false;
@@ -959,7 +999,7 @@ Object.assign(CAST,{
     blast(u,t,S.r,dmg,crit,t);nova(t,S.r,SOUL,.8);fx.push({type:'reap',x:t.x,y:t.y,r:S.r,a:0,big:true,life:.8,max:.8,real:true});return true},
   // ---- ninja ----
   shuriken(u,t,S,dmg,crit,us,fs){
-    if(!u.weaving&&!isFull(u)&&fs.filter(f=>reaches(u,f,S.far)).length<2)return false;
+    if(!u.weaving&&!isFull(u)&&!t.boss&&fs.filter(f=>reaches(u,f,S.far)).length<2)return false;
     for(let i=0;i<S.stars;i++){const a=Math.atan2(t.y-u.y,t.x-u.x)+(i-(S.stars-1)/2)*S.spread;shots.push({x:u.x,y:u.y-4,free:S.far,dmg,crit,by:u,kind:'shuriken',spd:190,dx:Math.cos(a),dy:Math.sin(a)})}return true},
   backstab(u,t,S,dmg,crit){vanish(u,t.x+(t.x-u.x>0?1:-1)*3,t.y-(t.r||4)-6);hurt(t,dmg,crit,u);fx.push({type:'claw',on:{x:t.x,y:t.y},n:0,c:S.c,life:.35,max:.35});return true},
   signs(u,t,S){
@@ -1040,9 +1080,10 @@ function update(dt){
   if(phase!=='battle'||regroup)dt=real; // only the fighting is sped up: walking home is already FAST, and the pause between rounds leaves time to move heroes
   T+=dt;if(banner&&(banner.life-=real)<=0)banner=null;
   fx=fx.filter(f=>(f.life-=f.type==='pop'||f.real?real:dt)>0); // words and the big level 50 effects stay up equally long at any game speed
-  if(phase==='battle'){const song=units.some(u=>!u.dead&&u.passives.manasong)?1.25:1;for(const u of units)if(!u.dead)tickHero(u,dt,song)}
+  if(phase==='battle'){const song=units.some(u=>!u.dead&&u.passives.manasong)?1.5:1;for(const u of units)if(!u.dead)tickHero(u,dt,song)}
   if(phase==='battle'&&regroup){
     let all=true;for(const u of units)if(!u.dead){u.anim=0;u.hit=0;u.face=null;u.leap=null;const h=home(u.k);if(!moveTo(u,h.x,h.y,dt,FAST))all=false}
+    for(const u of units)if(!u.dead&&jobOf(u)==='healer')tend(u,dt);
     for(const z of zones){z.x=z.by.x+z.side;z.y=z.by.y} // only summoned helpers are left: they walk along
     if(all&&(waveT+=dt)>.5)nextWave();
   }else if(phase==='battle'){
