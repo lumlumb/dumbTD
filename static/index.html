@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Pixel Defense</title>
-<meta name="claude:search" content="A minimal pixel-art idle tower defense game in portrait view. Recruit pixel heroes from a shop, upgrade them by buying them again, place them on a grid of squares above a village, then press Start: heroes march up the field to fight waves of goblins that drop copper coins. Lose and the round simply resets.">
+<meta name="claude:search" content="A minimal pixel-art idle tower defense game in portrait view. Recruit pixel heroes from a shop, upgrade them by buying them again, add basic units such as archers and trebuchets, place them on a grid of squares above a village, then press Start: heroes march up the field to fight waves of goblins that drop copper coins. Lose and the round simply resets.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#e8eaf0;--fg:#1a1c2c;--mut:#566c86;--btn:#fff;--bd:#566c86;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -45,7 +45,7 @@ const ORD=[5,6,4,7,3,8,2,9,1,10,0,11],spots=[],ranked=[];
   for(let rb=0;rb<ROWS;rb++)for(let col=0;col<COLS;col++)spots[rb*COLS+col]={x:x0+col*(SIZE+GAP),y:H-BOTTOM-SIZE-rb*(SIZE+GAP)};
   for(let rb=0;rb<ROWS;rb++)ORD.forEach(col=>ranked.push(rb*COLS+col)); // order new squares are unlocked
 })();
-let grid=Array(MAX).fill(null); // grid[spot] = {hero} for an unlocked square, or null
+let grid=Array(MAX).fill(null); // grid[spot] = {hero} for an unlocked square, or null; hero is an index into KINDS, or null when empty
 const nextFree=()=>ranked.find(k=>!grid[k]),count=()=>grid.filter(Boolean).length;
 let owned=[false,false,false,false,false],ups=[0,0,0,0,0],boughtAny=false; // ups[i]: upgrades bought for hero i; boughtAny: prices only apply after the first hero is bought
 function reset(){grid=Array(MAX).fill(null);owned=[false,false,false,false,false];ups=[0,0,0,0,0];boughtAny=false;ranked.slice(0,START).forEach((k,i)=>{grid[k]={hero:null}})}
@@ -108,7 +108,32 @@ const HEROES=[
     O(2,7,6,3,'#3a3f5c');P(3,7,4,1,'#566c86');P(2,9,6,1,'#8a1c2b');O(1,7,1,2,'#8a1c2b');O(8,7,1,2,'#8a1c2b');  // black armor, red trim
     O(2,11,2,2,'#2a2f45');O(6,11,2,2,'#2a2f45')}}
 ];
-function drawHero(i,x,y){const P=(dx,dy,w,h,c)=>rect(x+dx,y+dy,w,h,c),O=(dx,dy,w,h,c)=>{P(dx-1,dy-1,w+2,h+2,C.ink);P(dx,dy,w,h,c)};HEROES[i].draw(P,O)}
+// ---- basic units: same 14x14 size, but plain; buying one again adds another instead of upgrading it ----
+// cost = price of the first one, step = how much each one you already have adds to the price
+const TUNIC='#41a6f6';
+const UNITS=[
+  {name:'Sword and shield',tag:'SWORD',cost:10,step:5,draw:(P,O)=>{
+    O(11,3,1,6,STEEL);P(10,9,3,1,WOOD);                              // short sword
+    O(4,2,6,4,SK);P(4,2,6,2,STEEL);P(5,4,1,1,C.ink);P(8,4,1,1,C.ink);  // open helmet
+    O(4,7,6,3,TUNIC);P(4,9,6,1,WOOD);O(4,11,2,2,DSTEEL);O(8,11,2,2,DSTEEL);
+    O(1,6,4,4,'#a5683c');P(2,7,2,2,STEEL)}},                          // round wooden shield
+  {name:'Archer',tag:'ARCHER',cost:15,step:5,draw:(P,O)=>{
+    P(1,3,1,1,WOOD);P(0,4,1,6,WOOD);P(1,10,1,1,WOOD);P(2,4,1,6,WH);   // short bow
+    O(4,2,6,4,SK);P(4,2,6,1,TUNIC);P(4,3,1,3,TUNIC);P(9,3,1,3,TUNIC);P(6,4,1,1,C.ink);P(8,4,1,1,C.ink); // hood
+    O(4,7,6,3,TUNIC);P(4,9,6,1,WOOD);O(4,11,2,2,WOOD);O(8,11,2,2,WOOD)}},
+  {name:'Mounted knight',tag:'MOUNTED',cost:30,step:15,draw:(P,O)=>{
+    O(1,8,9,2,'#a5683c');O(10,5,3,3,'#a5683c');P(9,7,2,2,'#a5683c');P(12,6,1,1,C.ink);P(9,5,1,3,WOOD); // horse
+    O(1,11,1,2,WOOD);O(4,11,1,2,WOOD);O(7,11,1,2,WOOD);O(9,11,1,2,WOOD);P(0,8,1,3,WOOD);
+    O(4,1,4,3,STEEL);P(6,2,2,1,C.ink);O(4,5,4,3,TUNIC);P(4,8,4,1,C.gold); // rider and saddle
+    P(8,4,2,1,WH);P(10,3,2,1,WH);P(12,2,2,1,WH)}},                       // lance
+  {name:'Trebuchet',tag:'TREB',cost:50,step:25,draw:(P,O)=>{
+    O(1,10,12,1,WOOD);O(2,11,2,2,DSTEEL);O(10,11,2,2,DSTEEL);           // base and wheels
+    for(let j=0;j<5;j++){P(6-(j>>1),5+j,1,1,'#a5683c');P(7+(j>>1),5+j,1,1,'#a5683c')} // frame
+    for(let j=0;j<5;j++)P(1+j*2,1+j,3,1,'#c8793c');                      // throwing arm
+    O(0,0,2,2,STEEL);O(10,6,3,3,DSTEEL)}}                                // stone and counterweight
+];
+const KINDS=[...HEROES,...UNITS],isUnit=i=>i>=HEROES.length; // one id for everyone on a square: heroes first, then basic units
+function drawHero(i,x,y){const P=(dx,dy,w,h,c)=>rect(x+dx,y+dy,w,h,c),O=(dx,dy,w,h,c)=>{P(dx-1,dy-1,w+2,h+2,C.ink);P(dx,dy,w,h,c)};KINDS[i].draw(P,O)}
 function drawLock(cx,cy,k='#3e4668'){rect(cx-3,cy,6,4,k);rect(cx-2,cy-3,4,1,k);rect(cx-2,cy-2,1,2,k);rect(cx+1,cy-2,1,2,k)}
 // 13x13 pixel goblin. k=outline g=skin y=eyes (ringed in black) b=tunic
 const GOB=['.............','....kkkkk....','...kgggggk...','.k.kkkgkkk.k.','kgkkykgkykkgk','.kgkkkgkkkgk.','..kkggkggkk..','...kgggggk...','...kkkkkkk...','..kkbbbbbkk..','..kgbbbbbgk..','...kbbbbbk...','...kk...kk...'];
@@ -145,6 +170,7 @@ function drawMoney(){ // one line in the top bar, highest tier first, ending jus
 }
 const HERO_STEP=25,price=i=>HERO_STEP*owned.filter(Boolean).length; // 1st hero free, then 25, 50, 75... in any order
 const MAX_UPS=50,UP_STEP=5,upPrice=i=>UP_STEP*(ups[i]+1); // rebuying a hero upgrades it: 5, 10, 15... per hero, up to 50 times
+const unitCount=i=>grid.filter(q=>q&&q.hero===i).length,unitPrice=i=>KINDS[i].cost+KINDS[i].step*unitCount(i); // i is a KINDS index
 const SLOT_STEP=25,slotPrice=()=>SLOT_STEP*(count()-START+1); // extra squares: 25, 50, 75...
 function buySlot(k){
   const c=slotPrice();if(copper<c){say('A new square costs '+c+' copper.');return}
@@ -159,13 +185,15 @@ const cardRect=(i,row=0)=>({x:PANEL.x+PAD+i*(CW+CG),y:PANEL.y+HEAD+row*ROWH,w:CW
 const unitCardAt=p=>shopOpen?[...Array(UNIT_SLOTS).keys()].findIndex(i=>inR(p,cardRect(i,1))):-1;
 const inR=(p,r)=>p.x>=r.x&&p.x<r.x+r.w&&p.y>=r.y&&p.y<r.y+r.h;
 const cardAt=p=>shopOpen?HEROES.findIndex((_,i)=>inR(p,cardRect(i))):-1;
+const kindAt=p=>{const u=unitCardAt(p);return u>=0&&u<UNITS.length?HEROES.length+u:cardAt(p)}; // whose card is under the pointer, or -1
 const uiAt=p=>inR(p,SB)||inR(p,STB)||cardAt(p)>=0||unitCardAt(p)>=0;
 const tw=t=>t.length*4-1;
 function uiClick(p){
   if(inR(p,SB)){shopOpen=!shopOpen;return true}
   if(inR(p,STB)){startRound();return true}
   const i=cardAt(p);if(i>=0){buyHero(i);return true}
-  if(unitCardAt(p)>=0){msg.textContent='Regular units are coming soon.';return true}
+  const u=kindAt(p);if(u>=0){buyUnit(u);return true}
+  if(unitCardAt(p)>=0){msg.textContent='More units are coming soon.';return true}
   return shopOpen&&inR(p,PANEL);
 }
 function buyHero(i){
@@ -177,6 +205,14 @@ function buyHero(i){
   if(k===undefined){msg.textContent='No empty square. Tap the lock to buy one.';return}
   copper-=c;owned[i]=true;boughtAny=true;grid[k].hero=i;sel=k;info();ui();
   if(first)msg.textContent=h.name+' recruited. From now on heroes cost copper.';
+}
+function buyUnit(i){
+  if(phase!=='idle'){say('You can recruit between rounds.');return}
+  const n=KINDS[i].name,c=unitPrice(i);
+  if(copper<c){say('Not enough copper: '+n+' costs '+c+'.');return}
+  const k=ranked.find(k=>grid[k]&&grid[k].hero==null);
+  if(k===undefined){say(count()<MAX?'No empty square. Tap the lock to buy one.':'Every square is full.');return}
+  copper-=c;grid[k].hero=i;sel=k;ui();say(n+' x'+unitCount(i)+'. Next: '+unitPrice(i)+' copper.');
 }
 function upgradeHero(i){
   const n=HEROES[i].name,c=upPrice(i);
@@ -204,21 +240,28 @@ function drawShop(){
       if(pr){coin(0,x,y-1);text(n,x+6,y-1,ok?C.gold:C.stone)}else text(n,x,y-1,C.gold)}
   });
   text('UNITS',P.x+PAD,P.y+4+ROWH,C.mist);
-  for(let i=0;i<UNIT_SLOTS;i++){const r=cardRect(i,1);rr(r.x,r.y,r.w,r.h,C.dot);rr(r.x+1,r.y+1,r.w-2,r.h-2,C.night);
+  UNITS.forEach((u,j)=>{
+    const i=HEROES.length+j,r=cardRect(j,1),n=unitCount(i),pr=unitPrice(i),ok=copper>=pr,t=String(pr);
+    rr(r.x,r.y,r.w,r.h,ok?C.stone:C.dot);rr(r.x+1,r.y+1,r.w-2,r.h-2,C.slate);
+    drawHero(i,r.x+(n?3:(r.w-14)>>1),r.y+3);if(n){const t='X'+n;text(t,r.x+r.w-2-tw(t),r.y+3,'#a7f070')}
+    text(u.tag,r.x+((r.w-tw(u.tag))>>1),r.y+19,ok?WH:C.stone);
+    const x=r.x+((r.w-6-tw(t))>>1);coin(0,x,r.y+25);text(t,x+6,r.y+25,ok?C.gold:C.stone)});
+  for(let i=UNITS.length;i<UNIT_SLOTS;i++){const r=cardRect(i,1);rr(r.x,r.y,r.w,r.h,C.dot);rr(r.x+1,r.y+1,r.w-2,r.h-2,C.night);
     text('?',r.x+((r.w-5)>>1),r.y+6,C.slate,2);text('SOON',r.x+((r.w-15)>>1),r.y+23,C.stone)}
 }
-// stat popup for the hero card being pointed at (mouse) or tapped once (touch)
-let tip=-1;
+// stat popup for the hero or unit card being pointed at (mouse) or tapped once (touch)
+let tip=-1; // KINDS index
 function drawTip(){
   if(!shopOpen||tip<0)return;
-  const n=ups[tip],st=heroStats(tip,n),up=owned[tip]&&n<MAX_UPS?heroStats(tip,n+1):null; // owned heroes also show what the next upgrade adds
-  const r=cardRect(tip),w=106,h=84,x=Math.max(PANEL.x,Math.min(PANEL.x+PANEL.w-w,r.x+((r.w-w)>>1))),y=PANEL.y+PANEL.h+2;
+  const unit=isUnit(tip),n=unit?0:ups[tip],st=heroStats(tip,n),up=owned[tip]&&n<MAX_UPS?heroStats(tip,n+1):null; // owned heroes also show what the next upgrade adds
+  const r=unit?cardRect(tip-HEROES.length,1):cardRect(tip),w=106,h=unit?68:84,x=Math.max(PANEL.x,Math.min(PANEL.x+PANEL.w-w,r.x+((r.w-w)>>1))),y=PANEL.y+PANEL.h+2;
   rr(x,y,w,h,C.ink);rr(x+1,y+1,w-2,h-2,C.gold);rr(x+2,y+2,w-4,h-4,C.night);
-  text(HEROES[tip].name.toUpperCase()+(n?' +'+n:''),x+6,y+6,C.gold);rect(x+6,y+13,w-12,1,C.slate);
+  text(KINDS[tip].name.toUpperCase()+(n?' +'+n:''),x+6,y+6,C.gold);rect(x+6,y+13,w-12,1,C.slate);
   const num=(v,d=1)=>String(+v.toFixed(d)),vx=x+w-6-(up?24:0);
   [['HP',s=>s.hp],['MP',s=>s.mp||0],['DAMAGE',s=>s.dmg],['AGILITY',s=>s.agi],['ATK SPEED',s=>1/s.cd,2,'/S'],['CRIT',s=>s.crit*100,1,'%']]
     .forEach(([k,f,d,unit=''],j)=>{const ty=y+17+j*8,none=k==='MP'&&!st.mp,t=none?'-':num(f(st),d)+unit;text(k,x+6,ty,C.mist);text(t,vx-tw(t),ty,WH);
       if(up&&!none){const g='+'+num(f(up)-f(st),d);text(g,x+w-6-tw(g),ty,'#a7f070')}});
+  if(unit)return; // basic units have no spell
   const S=SPELLS[tip];[['SPELL',S.name],['COST',S.cost+' MP']].forEach(([k,t],j)=>{const ty=y+65+j*8;text(k,x+6,ty,C.mist);text(t,x+w-6-tw(t),ty,j?WH:S.c)});
 }
 
@@ -233,10 +276,15 @@ const STATS=[
   {role:'melee', hp:110,mp:40,dmg:6, cd:.8, range:11,agi:24,crit:.05},                       // paladin: tank
   {role:'ranged',hp:35,mp:30, dmg:7, cd:.7, range:95,agi:28,shot:'arrow',crit:.2},             // elf archer
   {role:'ranged',hp:30,mp:50, dmg:6, cd:1.4,range:80,agi:26,shot:'orb',splash:14,crit:.1},     // mage: area damage
-  {role:'melee', hp:80,mp:30, dmg:18,cd:1.2,range:12,agi:26,crit:.15}];                         // dark knight: heavy hits
+  {role:'melee', hp:80,mp:30, dmg:18,cd:1.2,range:12,agi:26,crit:.15},                         // dark knight: heavy hits
+  // basic units, same order as UNITS: no mana, no spell
+  {role:'melee', hp:45,dmg:4, cd:1,  range:11,agi:24,crit:.05},                               // sword and shield: cheap front line
+  {role:'ranged',hp:22,dmg:4, cd:.9, range:85,agi:26,shot:'arrow',crit:.05},                   // archer: stays back
+  {role:'melee', hp:65,dmg:9, cd:1,  range:12,agi:44,crit:.1},                                // mounted knight: fast
+  {role:'ranged',hp:40,dmg:26,cd:3.5,range:130,agi:12,shot:'rock',crit:.05}];                  // trebuchet: slow, long range, hits hard
 // Each upgrade adds the same amount every time (linear): a share of the starting value, and flat points for crit.
 const UP={hp:.1,mp:.1,dmg:.1,agi:.02,crit:.005};
-function heroStats(i,n=ups[i]){
+function heroStats(i,n=ups[i]||0){
   const b=STATS[i],g=k=>(b[k]||0)*(1+UP[k]*n),agi=g('agi');
   return{...b,hp:g('hp'),mp:g('mp'),dmg:g('dmg'),agi,spd:agi,cd:b.cd*b.agi/agi,crit:b.crit+UP.crit*n};
 }
@@ -281,7 +329,7 @@ function hurt(t,d,crit){if(t.dead||(noDamage&&!t.img))return;if(crit)fx.push({ty
 const reaches=(u,f,range)=>dist(u,f)<=range+(f.r||4)-4;
 // Casts u's spell at t if there is mana for it and it is worth casting now. Returns true if it was cast.
 function cast(u,t,liveU,liveF){
-  const S=SPELLS[u.hero];if(u.mp<S.cost)return false;
+  const S=SPELLS[u.hero];if(!S||u.mp<S.cost)return false;
   const crit=Math.random()<u.crit,dmg=u.dmg*(S.mult||0)*(crit?CRIT_MULT:1),full=u.mp>=u.maxmp,d=dist(u,t)||1,dx=(t.x-u.x)/d,dy=(t.y-u.y)/d;
   if(u.hero===0){ // cleave: save it for groups unless the mana is full
     const hits=liveF.filter(f=>!f.dead&&reaches(u,f,S.reach)&&(f===t||(f.x-u.x)*dx+(f.y-u.y)*dy>=0));
@@ -356,16 +404,17 @@ function drawBattle(){
   for(const f of foes)if(!f.dead){const x=Math.round(f.x),y=Math.round(f.y),w=f.img.width,h=f.img.height,hw=w>>1,hh=h>>1;rect(x-hw+2,y+hh-1,w-4,2,'#171a2a');ctx.drawImage(f.img,x-hw,y-hh);if(!f.boss)hpBar(f,y-hh-3,'#e5484d')}
   for(const u of units)if(!u.dead){
     let ox=0,oy=0;
-    if(u.moving)oy=Math.floor(T*8)%2?-1:0;                                       // walk bob (heroes only)
+    if(u.moving&&!isUnit(u.hero))oy=Math.floor(T*8)%2?-1:0;                                       // walk bob (heroes only)
     if(u.anim>0&&u.face){const d=dist(u,u.face)||1;ox=Math.round((u.face.x-u.x)/d*2);oy+=Math.round((u.face.y-u.y)/d*2)} // attack lunge
     const x=Math.round(u.x),y=Math.round(u.y);rect(x-5,y+5,10,2,'#171a2a');
     if(!(u.hit>0&&Math.floor(T*40)%2))drawHero(u.hero,x-7+ox,y-9+oy);          // blink when hit
     if(u.shield>0)for(let a=0;a<16;a++)rect(Math.round(u.x+Math.cos(a/8*Math.PI)*10),Math.round(u.y-2+Math.sin(a/8*Math.PI)*10),1,1,SPELLS[1].c); // shield bubble
-    hpBar(u,y-14,'#38b764');rect(x-5,y-12,10,2,C.ink);rect(x-5,y-12,Math.floor(10*u.mp/u.maxmp),1,'#41a6f6');   // mana sits under health
+    hpBar(u,y-14,'#38b764');if(u.maxmp){rect(x-5,y-12,10,2,C.ink);rect(x-5,y-12,Math.floor(10*u.mp/u.maxmp),1,'#41a6f6')}   // mana sits under health
   }
   for(const sh of shots){const x=Math.round(sh.x),y=Math.round(sh.y);
     if(sh.kind==='arrow'){for(let i=0;i<4;i++)rect(Math.round(sh.x-sh.dx*i),Math.round(sh.y-sh.dy*i),1,1,i?'#c8793c':WH)}
     else if(sh.kind==='fire'){rect(x-3,y-3,6,6,'#b13e53');rect(x-2,y-2,4,4,'#ff9d4d');rect(x-1,y-1,2,2,C.gold)}
+    else if(sh.kind==='rock'){rect(x-3,y-3,6,6,C.ink);rect(x-2,y-2,4,4,DSTEEL);rect(x-2,y-2,2,2,STEEL)}
     else{rect(x-2,y-2,4,4,C.ink);rect(x-1,y-1,2,2,'#73eff7')}}
   for(const f of fx){const k=1-f.life/f.max;
     if(f.type==='coin'){const y=Math.round(f.y-8-k*12);coin(0,Math.round(f.x)-6,y);text('+'+f.v,Math.round(f.x),y,TIERS[0].h)}
@@ -404,10 +453,10 @@ function frame(now=performance.now()){
 frame();
 const pos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}};
 const hitAt=p=>spots.findIndex(s=>p.x>=s.x&&p.x<s.x+SIZE&&p.y>=s.y&&p.y<s.y+SIZE);
-function info(){msg.textContent=sel<0?'Recruit heroes in the shop, arrange their squares, then press START.':'Square selected: '+(grid[sel]&&grid[sel].hero!=null?HEROES[grid[sel].hero].name+(ups[grid[sel].hero]?' +'+ups[grid[sel].hero]:''):'empty')+'. Drag it anywhere.'}
+function info(){msg.textContent=sel<0?'Recruit heroes and units in the shop, arrange their squares, then press START.':'Square selected: '+(grid[sel]&&grid[sel].hero!=null?KINDS[grid[sel].hero].name+(ups[grid[sel].hero]?' +'+ups[grid[sel].hero]:''):'empty')+'. Drag it anywhere.'}
 cv.addEventListener('pointerdown',e=>{
-  const p=pos(e),card=cardAt(p),peek=e.pointerType==='touch'&&card>=0&&card!==tip;tip=card;
-  if(peek){msg.textContent=HEROES[card].name+(owned[card]?(ups[card]<MAX_UPS?': tap again to upgrade for '+upPrice(card)+' copper.':' is fully upgraded.'):': tap again to recruit.');return} // no hover on touch: first tap shows stats
+  const p=pos(e),card=kindAt(p),peek=e.pointerType==='touch'&&card>=0&&card!==tip;tip=card;
+  if(peek){msg.textContent=KINDS[card].name+(isUnit(card)?': tap again to buy for '+unitPrice(card)+' copper.':owned[card]?(ups[card]<MAX_UPS?': tap again to upgrade for '+upPrice(card)+' copper.':' is fully upgraded.'):': tap again to recruit.');return} // no hover on touch: first tap shows stats
   if(uiClick(p))return;const k=hitAt(p);
   if(phase!=='idle'){if(k>=0&&grid[k])msg.textContent='Squares are locked during a round.';return}
   if(k>=0&&k===nextFree()){buySlot(k);return}
@@ -415,7 +464,7 @@ cv.addEventListener('pointerdown',e=>{
   sel=k;info();drag={from:k,x:p.x,y:p.y,sx:p.x,sy:p.y,moved:false};cv.setPointerCapture(e.pointerId);
 });
 cv.addEventListener('pointermove',e=>{
-  const p=pos(e);hover=hitAt(p);tip=cardAt(p);
+  const p=pos(e);hover=hitAt(p);tip=kindAt(p);
   if(drag){drag.x=p.x;drag.y=p.y;if(!drag.moved&&Math.hypot(p.x-drag.sx,p.y-drag.sy)>3)drag.moved=true}
   cv.style.cursor=uiAt(p)||(!drag&&phase==='idle'&&hover>=0&&hover===nextFree())?'pointer':drag&&drag.moved?'grabbing':grid[hover]?'grab':'default';
 });
@@ -443,8 +492,8 @@ $('winR').onclick=()=>{if(fighting())endRound(true)};
 $('losR').onclick=()=>{if(fighting())endRound(false)};
 $('killW').onclick=()=>{if(fighting()){spawnQ=0;foes.forEach(f=>hurt(f,f.hp))}}; // killed enemies still drop their coins
 $('spn').onclick=()=>{if(!fighting())return;const B=BOSSES[$('foe').value];regroup=false;waveT=0;if(B)spawnBoss(B);else spawnFoe()};
-$('team').onclick=()=>{if(!resting())return;HEROES.forEach((_,i)=>{if(owned[i])return;let k=ranked.find(k=>grid[k]&&grid[k].hero==null);if(k===undefined)k=nextFree();grid[k]={hero:i};owned[i]=true});boughtAny=true;say('All five heroes are on your team.');ui()};
-$('delH').onclick=()=>{if(!resting())return;const q=grid[sel];if(!q||q.hero==null){say('Tap a hero first, then - Hero.');return}const n=HEROES[q.hero].name;owned[q.hero]=false;ups[q.hero]=0;q.hero=null;boughtAny=owned.some(Boolean);say(n+' removed.')};
+$('team').onclick=()=>{if(!resting())return;let full=false;HEROES.forEach((_,i)=>{if(owned[i])return;let k=ranked.find(k=>grid[k]&&grid[k].hero==null);if(k===undefined)k=nextFree();if(k===undefined){full=true;return}grid[k]={hero:i};owned[i]=true});boughtAny=owned.some(Boolean);say(full?'Every square is full.':'All five heroes are on your team.');ui()};
+$('delH').onclick=()=>{if(!resting())return;const q=grid[sel];if(!q||q.hero==null){say('Tap a hero or unit first, then - Hero.');return}const n=KINDS[q.hero].name;if(!isUnit(q.hero)){owned[q.hero]=false;ups[q.hero]=0}q.hero=null;boughtAny=owned.some(Boolean);say(n+' removed.')};
 $('up5').onclick=()=>{if(!resting())return;if(!owned.some(Boolean)){say('Recruit a hero first.');return}owned.forEach((o,i)=>{if(o)ups[i]=Math.min(MAX_UPS,ups[i]+5)});say('Every hero on your team got 5 free upgrades.')}; // free, for testing
 $('adm').onclick=()=>{menuOpen(menu.hidden);fit()};
 ui();
