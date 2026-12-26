@@ -607,9 +607,9 @@ const MP_REGEN=2,REST=6,HEAL_REST=5,UNLOCK=[1,20,30,40,50,60],PASSIVE=C.gold,SPE
    {id:'shadow',name:'SHADOW SELF',big:true,wait:50,mult:6,r:34,time:18,c:'#b77dff',info:'HER SHADOW RISES AND FIGHTS FOR 18S'}, // mult, r: the burst of darkness it rises from
    {id:'undying',name:'UNDYING',passive:true,c:PASSIVE,info:'ONCE A ROUND REFUSES TO FALL'}],
   [{id:'cure',name:'CURE',cost:20,wait:8,mult:7,below:.75,heals:true,c:'#a7f070',info:'HEALS ONE BADLY HURT ALLY'},       // mult times the White Mage's damage
-   {id:'regen',name:'REGEN',cost:25,wait:20,mult:.6,below:.85,radius:50,time:6,heals:true,c:'#73eff7',info:'WHEN SEVERAL ALLIES ARE HURT'},
+   {id:'regen',name:'REGEN',cost:25,wait:20,mult:1.4,below:.85,time:10,heals:true,c:'#73eff7',info:'HEALS ONE ALLY FOR 10S'},              // mult: every second
    {id:'lily',name:'WHITE LILY',passive:true,c:PASSIVE,info:'EVERY THIRD HEAL COSTS NO MANA'},
-   {id:'light',name:'HOLY',cost:35,wait:25,mult:15,c:'#fff3c4',info:'A BIG HIT WHEN ALL ARE HEALTHY'},                          // so healing comes first
+   {id:'cure2',name:'CURE2',cost:35,wait:22,mult:9,below:.8,heals:true,c:'#c8ffb0',info:'HEALS THE TWO LOWEST ALLIES'},                 // mult: each of the two
    {id:'bless',name:'BLESSING',cost:45,big:true,wait:50,below:.45,part:.5,heals:true,c:'#ffb3c7',info:'EMERGENCY HEAL FOR EVERYONE'},
    {id:'raise',name:'RAISE',passive:true,c:PASSIVE,info:'ONCE A ROUND REVIVES A HERO'}],
   [{id:'jump',name:'JUMP',wait:16,mult:8,time:.8,high:70,c:'#73eff7',info:'LEAPS UP AND LANDS ON ONE ENEMY'},          // time: in the air, where nothing can hit
@@ -631,11 +631,11 @@ const MP_REGEN=2,REST=6,HEAL_REST=5,UNLOCK=[1,20,30,40,50,60],PASSIVE=C.gold,SPE
    {id:'robot',name:'AUTOMATON',big:true,wait:50,mult:18,r:36,time:18,c:'#ffcd75',info:'A ROBOT FIGHTS FOR 18S THEN BLOWS UP'},
    {id:'tuning',name:'FINE TUNING',passive:true,c:PASSIVE,info:'EVERY THIRD ABILITY CRITS'}],
   [{id:'ward',name:'WARD',cost:20,wait:9,mult:3.8,below:.8,heals:true,c:'#4fc3a8',info:'HEALS AND SHIELDS WHO NEEDS IT'},
-   {id:'blight',name:'BLIGHT',cost:20,wait:16,mult:2,r:22,time:8,c:'#a7f070',info:'POISON WHEN ALL ARE HEALTHY'},                 // mult: every second
+   {id:'twinward',name:'TWIN SHIELD',cost:22,wait:16,mult:5.5,heals:true,c:'#8fe3d0',info:'SHIELDS THE TWO LOWEST ALLIES'},                // mult: each of the two
    {id:'fairy',name:'FAIRY',passive:true,c:PASSIVE,info:'A FAIRY HEALS THE WOUNDED'},
    {id:'haven',name:'SAFE HAVEN',cost:25,wait:28,mult:.6,r:36,life:8,below:.85,heals:true,c:'#73eff7',info:'WHEN HURT ALLIES STAND TOGETHER'}, // mult: healed every second
    {id:'angel',name:'ANGEL',cost:40,big:true,wait:50,mult:2.2,time:15,heals:true,c:'#c8fff0',info:'SHIELDS ALL IN DANGER FOR 15S'},
-   {id:'weakspot',name:'WEAK SPOT',passive:true,c:PASSIVE,info:'POISONED ENEMIES TAKE +15%'}],
+   {id:'bulwark',name:'STRONG WARDS',passive:true,amp:1.25,c:PASSIVE,info:'OWN SHIELDS ARE 25% STRONGER'}],
   [{id:'palm',name:'PALM STRIKE',wait:14,mult:8,c:'#73eff7',info:'ONE STRONG HIT AT CLOSE RANGE'},
    {id:'flurry',name:'FLURRY OF BLOWS',wait:20,mult:2.2,hits:5,c:'#ffcd75',info:'FIVE QUICK PUNCHES ON ONE ENEMY'},   // mult: each punch
    {id:'fifth',name:'PERFECT FORM',passive:true,crit:3,part:.06,c:PASSIVE,info:'EVERY 5TH HIT CRITS X3 AND HEALS'},      // punches and abilities both count. crit: replaces CRIT_MULT for that hit. part: of max HP, healed by it
@@ -690,10 +690,10 @@ SPELLS.push(
    {id:'verblizzard',name:'VERBLIZZARD',cost:37,wait:26,mult:5.5,r:30,slow:.5,time:5,c:'#c9f0ff',info:'HITS AND SLOWS A GROUP FOR 5S'},
    {id:'engarde',name:'EN GARDE',cost:45,big:true,wait:50,mult:20,r:38,time:.7,high:7,c:'#ff5a5f',info:'DASHES IN AND SLASHES ALL AROUND'},
    {id:'jack',name:'JACK OF TRADES',passive:true,wait:10,c:PASSIVE,info:'COPIES AN ALLY SPELL EVERY 10S'}],
-  [{id:'signal',name:'SIGNAL OF STARS',cost:24,wait:10,mult:4.2,r:34,below:.78,heals:true,c:'#bfe3ff',info:'HEALS ALL AROUND A HURT ALLY'},     // the astrologian's kit is james's design
+  [{id:'signal',name:'SIGNAL OF STARS',cost:24,wait:10,mult:3.7,r:34,below:.78,heals:true,c:'#bfe3ff',info:'HEALS ALL AROUND A HURT ALLY'},     // the astrologian's kit is james's design
    {id:'constellation',name:'CONSTELLATION',cost:8,wait:20,quick:.5,c:'#a89bff',info:'THE NEXT HEAL IS A SURE CRIT'},                          // quick: the rest after it, short, so the heal follows at once
    {id:'tarot',name:'TAROT READER',passive:true,wait:5,c:PASSIVE,info:'A RANDOM CARD EVERY 5S'},                                              // see CARDS
-   {id:'nocturnal',name:'NOCTURNAL STANCE',cost:28,wait:26,mult:7,r:32,radius:75,part:.12,heals:true,c:'#5f86ea',info:'HURTS A GROUP AND HEALS ALLIES'}, // part: of all the damage, for each ally in radius
+   {id:'nocturnal',name:'NOCTURNAL STANCE',cost:28,wait:26,mult:7,r:32,radius:75,part:.11,heals:true,c:'#5f86ea',info:'HURTS A GROUP AND HEALS ALLIES'}, // part: of all the damage, for each ally in radius
    {id:'cosmo',name:'COSMO CALLING',cost:42,big:true,wait:50,mult:1,cards:10,every:.4,c:'#ffcd75',info:'DRAWS TEN CARDS IN A ROW'},
    {id:'deck',name:'DECK BUILDER',passive:true,c:PASSIVE,info:'3 NEW CARDS THAT HARM ENEMIES'}],
   [{id:'kardion',name:'KARDION',cost:20,wait:8,mult:6,heals:true,c:'#7fe3f5',info:'SHIELDS THE ALLY IN MOST DANGER'},                  // the sage's kit is james's design
@@ -800,6 +800,7 @@ function spawnFoe(kind,x=16+Math.random()*(W-32)){const st=foeStats(),{imgs,...K
 // A shield takes damage before health does. It has no timer: it stays until it is broken or the round ends. A new one tops up the old one
 // instead of adding to it, so the bigger of the two counts. worthShield: enough of it is gone for a new shield of size v.
 const giveShield=(a,v)=>{a.shield=Math.max(a.shield,v)},worthShield=(a,v)=>a.shield<v*.5;
+const bulwark=u=>{const p=(u.copying?u.partner:u).passives.bulwark;return p?kitOf(u.copying?u.partner:u,'bulwark').amp:1}; // STRONG WARDS: the scholar's own shields, copied ones too
 const healUp=(a,v)=>{a.hp=Math.min(a.maxhp,a.hp+v)};
 // what the timed effects and passives do to a hero's damage and speed
 const power=u=>(u.passives.lastrage?1+.5*(1-u.hp/u.maxhp):1)*(u.darkT>0?1.2:1)*(u.songT>0?1.25:1)*boons(u);
@@ -812,12 +813,13 @@ const tempo=u=>(u.partnerT>0?1.2:1)*(treat(u,'SPEED UP')?1.25:1)*(1+(u.warm||0))
 const critOf=u=>(u.passives.culling&&u.cullT<=0)||(u.passives.hawkeye&&u.hawkT<=0)?1:u.crit+(treat(u,'CRIT UP')?.25:0);
 const kitOf=(u,id)=>SPELLS[u.hero].find(S=>S.id===id);
 // ---- astrologian: the tarot cards ----
+const CARD_TIME={sword:30,curse:24}; // seconds the lasting cards stay. The same card again starts the time over, it doesn't add up
 // use(target, base, u): base is the damage of the one who draws. The first three are for a random ally, the last three (DECK BUILDER) for a random enemy.
 const CARDS=[
-  {id:'sword',c:'#e5484d',use(a){a.cardT=10}},                                                        // +25% damage
-  {id:'heart',c:'#7ed957',use(a,base){healUp(a,base*3.5)}},
+  {id:'sword',c:'#e5484d',use(a){a.cardT=CARD_TIME.sword}},                                                     // +25% damage
+  {id:'heart',c:'#7ed957',use(a,base){healUp(a,base*3)}},
   {id:'shield',c:C.gold,use(a,base){giveShield(a,base*3.5)}},
-  {id:'curse',c:'#b77dff',foe:true,use(f){f.weak=f.weakT>0?Math.max(f.weak,1.25):1.25;f.weakT=8}},     // takes 25% more damage
+  {id:'curse',c:'#b77dff',foe:true,use(f){f.weak=f.weakT>0?Math.max(f.weak,1.25):1.25;f.weakT=Math.max(f.weakT||0,CARD_TIME.curse)}},   // takes 25% more damage
   {id:'comet',c:'#ff9d4d',foe:true,use(f,base,u){blast(u,f,26,base*7);nova(f,26,COMET,.5)}},
   {id:'stars',c:'#73eff7',foe:true,use(f){stun(f,3)}}];
 function drawCard(u,base,deck,n=0){ // n: how many came before it in the same burst, so they don't cover each other
@@ -917,7 +919,7 @@ function hurt(t,d,crit,by){
   if(t.dead||(noDamage&&!t.img)||t.leap||t.holyT>0)return 0;
   if(t.tangoT>0&&Math.random()<.5){popup('DODGE','#ff8fb3',t.x,t.y-12,{life:.4,by:t});return 0} // TANGO
   if(crit&&(t.boss||!t.img||fx.filter(f=>f.t==='CRIT').length<MOST_CRITS))popup('CRIT',C.gold,t.x,t.y-12,{life:.4,by:t});
-  if(t.weakT>0)d*=t.weak;if(t.poisonT>0&&t.exposed)d*=1.15;if(t.preyT>0)d*=t.prey;if(by&&by.canvas===t&&by.passives.painter)d*=1+by.coats*kitOf(by,'painter').gain;
+  if(t.weakT>0)d*=t.weak;if(t.preyT>0)d*=t.prey;if(by&&by.canvas===t&&by.passives.painter)d*=1+by.coats*kitOf(by,'painter').gain;
   if(!t.img){if(t.guardT>0)d*=t.guard;if(t.havenT>0)d*=.75;if(t.partnerT>0)d*=.85;if(t.keraT>0)d*=t.kera;if(t.passives.block&&Math.random()<1/3){d*=.5;fx.push({type:'block',x:t.x,y:t.y,life:.3,max:.3})}}
   if(crit&&by&&by.passives.culling&&by.cullT<=0)by.cullT=CULL();
   if(t.bomb)t.bomb.sum+=d;
@@ -1050,19 +1052,17 @@ const PLAN={
     if(!zones.some(z=>z.id==='carbuncle'&&z.by===u))list.push('carbuncle');
     if(boss||around(at,fs,32)>1)list.push('garuda');
     return{at,list}},
-  whitemage(u,t,us){ // one badly hurt: Cure. Several hurt: Regen. Real trouble: Blessing. Everyone healthy: Holy
-    const q=low(weakest(us.filter(a=>dist(u,a)<=u.range),u)),many=us.filter(a=>dist(u,a)<=50&&low(a)<.8&&!(a.regenT>0)).length>1,list=[];
+  whitemage(u,t,us){ // real trouble: Blessing. Two hurt: Cure2. One badly hurt: Cure. One hurt less, or still losing health after that: Regen
+    const near=us.filter(a=>dist(u,a)<=u.range).sort((a,b)=>low(a)-low(b)),q=near.length?low(near[0]):1,list=[];
     if(us.some(a=>low(a)<.35)||us.filter(a=>low(a)<.5).length>2)list.push('bless');
-    if(many&&q>=.4)list.push('regen');
-    list.push('cure');if(many)list.push('regen');
-    if(q>=.7&&u.mp>=u.maxmp*.6)list.push('light');
-    return{at:toughest(u,t,foes.filter(f=>!f.dead)),list}},
-  scholar(u,t,us,fs){ // shields and heals whoever needs it most; poison only when nobody does
+    if(near.length>1&&low(near[1])<.65)list.push('cure2');
+    list.push(...q<.5?['cure','regen']:['regen','cure'],'cure2');
+    return{list}},
+  scholar(u,t,us,fs){ // Ward for whoever is badly hurt, else shields first, so that there is less to heal
     const q=low(weakest(us.filter(a=>dist(u,a)<=u.range),u)),list=[];
     if(us.some(a=>low(a)<.4)||us.filter(a=>low(a)<.8).length>2)list.push('angel');
     if(q<.5)list.push('ward');
-    list.push('haven');if(q<hurtBelow({below:.75}))list.push('ward');
-    if(q>=.6&&u.mp>=u.maxmp*.4&&(t.boss||around(t,fs,22)>1||u.mp>=u.maxmp*.9))list.push('blight');
+    list.push('twinward','haven');if(q<hurtBelow({below:.75}))list.push('ward');
     return{list}},
 };
 PLAN.astrologian=(u,t,us,fs)=>{ // reads the stars first when someone is badly hurt, so that the heal after it is a big one
@@ -1133,11 +1133,13 @@ const CAST={
     const need=us.filter(a=>dist(u,a)<=u.range&&low(a)<hurtBelow(S)&&(low(a)<.35||a.maxhp-a.hp>=dmg*.5));if(!need.length)return false; // not for a scratch
     const a=weakest(need,need[0]);
     a.hp=Math.min(a.maxhp,a.hp+dmg);fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8});return true},
-  regen(u,t,S,dmg,crit,us){ // two or more wounded allies nearby who don't have it yet
-    const near=us.filter(a=>dist(a,u)<=S.radius);
-    if(near.filter(a=>a.hp<a.maxhp*hurtBelow(S)&&!(a.regenT>0)).length<2)return false;
-    near.forEach(a=>{a.regen=dmg;a.regenT=S.time});ring(u,S.radius,S.c);return true},
-  light(u,t,S,dmg,crit){hurt(t,dmg,crit,u);fx.push({type:'beam',x:t.x,y:t.y,life:.45,max:.45});return true},
+  regen(u,t,S,dmg,crit,us){ // the most wounded ally who doesn't have it yet
+    const need=us.filter(a=>dist(u,a)<=u.range&&!(a.regenT>0)&&low(a)<hurtBelow(S)&&(low(a)<.35||a.maxhp-a.hp>=dmg*S.time*.3));if(!need.length)return false;
+    const a=weakest(need,need[0]);a.regen=dmg;a.regenT=S.time;ring(a,12,S.c);return true},
+  cure2(u,t,S,dmg,crit,us){ // for two who both need it, or when one is about to fall
+    const two=us.filter(a=>dist(u,a)<=u.range&&isHurt(a)).sort((a,b)=>low(a)-low(b)).slice(0,2);
+    if(!two.length||(low(two[0])>=.35&&!(two.length>1&&two.every(a=>low(a)<hurtBelow(S)&&a.maxhp-a.hp>=dmg*.35))))return false;
+    for(const a of two){healUp(a,dmg);fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8});ring(a,12,S.c)}return true},
   holy(u,t,S,dmg,crit){return addZone(S,u,dmg,crit,u)},
   rain(u,t,S,dmg,crit,us,fs){return(isFull(u)||!!t.boss||fs.filter(f=>dist(f,t)<=S.r).length>=2)&&addZone(S,t,dmg,crit,u)},
   focus(u,t,S,dmg,crit,us,fs){t=toughest(u,t,fs);shots.push({x:u.x,y:u.y-4,t,dmg,crit,by:u,kind:'focus',c:S.c,spd:260,dx:0,dy:-1});return true},
@@ -1222,12 +1224,13 @@ const CAST={
   bomb(u,t,S,dmg,crit){if(t.bomb||(!t.boss&&t.hp<dmg&&!isFull(u)))return false;t.bomb={t:S.time,by:u,dmg,crit,sum:0,part:S.part,r:S.r};return true},
   // ---- scholar ----
   ward(u,t,S,dmg,crit,us){
-    const need=us.filter(a=>dist(u,a)<=u.range&&low(a)<hurtBelow(S)&&(worthShield(a,dmg)||low(a)<.35||a.maxhp-a.hp>=dmg*.5));if(!need.length)return false; // with a good shield only for real wounds
-    const a=weakest(need,need[0]);healUp(a,dmg);giveShield(a,dmg);fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8});return true},
-  blight(u,t,S,dmg,crit,us,fs){
-    if(t.poisonT>1)return false;
-    for(const f of fs)if(reaches(t,f,S.r)){f.poisonT=S.time;f.poison=dmg;f.poisonBy=u;f.exposed=!!u.passives.weakspot}
-    ring(t,S.r,S.c);return true},
+    const v=dmg*bulwark(u),need=us.filter(a=>dist(u,a)<=u.range&&low(a)<hurtBelow(S)&&(worthShield(a,v)||low(a)<.35||a.maxhp-a.hp>=dmg*.5));if(!need.length)return false; // with a good shield only for real wounds
+    const a=weakest(need,need[0]);healUp(a,dmg);giveShield(a,v);fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8});return true},
+  twinward(u,t,S,dmg,crit,us,fs){ // the two with the lowest share of health; between equals, whoever is closest to an enemy
+    if(!fs.some(f=>us.some(a=>dist(a,f)<45)))return false;
+    const v=dmg*bulwark(u),near=a=>Math.min(...fs.map(f=>dist(a,f))),two=us.filter(a=>dist(u,a)<=u.range).sort((a,b)=>low(a)-low(b)||near(a)-near(b)).slice(0,2);
+    if(!two.some(a=>worthShield(a,v)))return false;
+    for(const a of two){giveShield(a,v);fx.push({type:'kardion',on:a,life:.7,max:.7,real:true})}return true},
   haven(u,t,S,dmg,crit,us){
     const a=weakest(us,u);if(a.hp/a.maxhp>=S.below||us.filter(o=>dist(o,a)<=S.r).length<2||zones.some(z=>z.id==='haven'))return false;
     zones.push({id:'haven',x:a.x,y:a.y,r:S.r,life:S.life,heal:dmg});return true},
@@ -1387,7 +1390,7 @@ const PETS={
       ctx.drawImage(ROBOT_IMG,x-7,y-9)}},
   angel:{
     update(z,dt){const u=z.by;z.x+=(u.x+z.side-z.x)*Math.min(1,dt*6);z.y+=(u.y-14-z.y)*Math.min(1,dt*6);
-      if((z.cdT-=dt)<=0){z.cdT=2;for(const a of units)if(!a.dead){healUp(a,z.dmg);giveShield(a,z.dmg)}ring(z,40,'#c8fff0')}},
+      if((z.cdT-=dt)<=0){z.cdT=2;for(const a of units)if(!a.dead){healUp(a,z.dmg);giveShield(a,z.dmg*bulwark(z.by))}ring(z,40,'#c8fff0')}},
     draw(z){const x=Math.round(z.x),y=Math.round(z.y+Math.sin(T*4)*2);ctx.globalAlpha=Math.min(1,z.life);
       for(let i=0;i<8;i++){const a=i/8*6.283+T;rect(Math.round(x+Math.cos(a)*13),Math.round(y+Math.sin(a)*11),1,1,'#c8fff0')}
       ctx.drawImage(ANGEL_IMG[Math.floor(T*5)%2],x-10,y-8);ctx.globalAlpha=1}},
@@ -1435,7 +1438,6 @@ function updateZones(dt){
   for(const f of foes)if(!f.dead){
     if(f.preyT>0)f.preyT-=dt;
     if(f.burnT>0){f.burnT-=dt;hurt(f,f.burn*dt,false,f.burnBy);f.hit=0;if(f.dead)continue}
-    if(f.poisonT>0){f.poisonT-=dt;hurt(f,f.poison*dt,false,f.poisonBy);f.hit=0}
     if(f.bomb&&(f.bomb.t-=dt)<=0)explode(f)}
 }
 function drop(f){
@@ -1779,7 +1781,6 @@ function drawBattle(){
     if(f.weakT>0){rect(x+hw,y-hh,3,1,'#ff9d4d');rect(x+hw+1,y-hh-2,1,4,'#ff9d4d')} // defenses lowered: small arrow pointing down
     for(const u of units)if(u.canvas===f&&u.coats>0&&!u.dead)for(let i=0;i<u.coats;i++)spot(x-6+i*3,y+hh+3,2,PAINT[i%4]) // THE PAINTER: one dab of paint for each coat
     if(f.burnT>0)for(let i=0;i<4;i++){const p=(T*1.6+i/4)%1;rect(x-5+i*3,Math.round(y+hh-3-p*9),2,p<.5?3:2,p<.4?C.gold:p<.7?'#ff7a3d':'#b13e53')} // on fire
-    if(f.poisonT>0)for(let i=0;i<3;i++){const p=(T*.7+i/3)%1;rect(x-5+i*4,Math.round(y+hh-4-p*10),2,2,i%2?'#a7f070':'#5fae3f')} // poisoned: bubbles
     if(f.bomb){rect(x-2,y-2,5,5,C.ink);rect(x-1,y-1,3,3,Math.floor(T*(f.bomb.t<1?12:4))%2?'#ff5a5f':'#8a1c2b');rect(x+2,y-4,1,2,C.gold)}
     if(f.slowT>0){rect(x-hw+1,y+hh-2,3,2,'#c9f0ff');rect(x+hw-3,y+hh-2,3,2,'#c9f0ff')}} // slowed: ice at the feet
   for(const u of units)if(!u.dead){
@@ -1810,7 +1811,6 @@ function drawBattle(){
     if(HERO_FX[f.type]){HERO_FX[f.type](f,k);continue}
     if(f.type==='boom'){const r=Math.round(4+k*f.r);for(let a=0;a<12;a++)rect(Math.round(f.x+Math.cos(a/12*6.283)*r),Math.round(f.y+Math.sin(a/12*6.283)*r),f.c?2:1,f.c?2:1,f.c||'#73eff7')}
     else if(f.type==='heal'){for(const[a,b]of[[-7,0],[0,-6],[6,1]]){const x=Math.round(f.x)+a,y=Math.round(f.y-4-k*10)+b;rect(x-2,y,5,1,'#a7f070');rect(x,y-2,1,5,'#a7f070')}}
-    else if(f.type==='beam'){const w=Math.max(1,Math.round(5*(1-k))),x=Math.round(f.x),y=Math.round(f.y)+4;rect(x-w-1,Math.max(BAR,y-60),w*2+2,Math.min(60,y-BAR),C.gold);rect(x-w,Math.max(BAR,y-60),w*2,Math.min(60,y-BAR),WH);rect(x-w-4,y-1,w*2+8,2,C.gold)}
     else if(f.type==='bolt'){for(let i=1;i<f.pts.length;i++){const a=f.pts[i-1],b=f.pts[i],m=Math.max(2,Math.ceil(dist(a,b)/5)),flick=Math.floor(k*5);let px=a.x,py=a.y;
       for(let j=1;j<=m;j++){const w=j<m?(rnd2(i*31+j+flick*7)-.5)*9:0,qx=a.x+(b.x-a.x)*j/m+w,qy=a.y+(b.y-a.y)*j/m+w,l=Math.ceil(Math.hypot(qx-px,qy-py));for(let e=0;e<=l;e++)rect(Math.round(px+(qx-px)*e/(l||1)),Math.round(py+(qy-py)*e/(l||1)),e%2?1:2,1,e%3?f.c:WH);px=qx;py=qy}}}
     else if(f.type==='drain'){for(let i=0;i<8;i++){const p=Math.min(1,Math.max(0,k*1.6-i*.07)),w=Math.sin(p*Math.PI)*(i%2?7:-7),d=dist(f,f.to)||1,x=f.x+(f.to.x-f.x)*p+(f.to.y-f.y)/d*w,y=f.y+(f.to.y-f.y)*p-(f.to.x-f.x)/d*w;if(p<1)rect(Math.round(x)-1,Math.round(y)-1,i%3?2:3,i%3?2:3,(f.pal||['#e5484d','#ff6b81'])[i%3?0:1])}}
