@@ -671,7 +671,7 @@ SPELLS.push(
    {id:'kera',name:'KERA',cost:20,wait:24,time:10,less:.9,c:'#c8fff0',info:'ALLIES TAKE 10% LESS DAMAGE'},
    {id:'party',name:'PARTY LIKE KARDI',passive:true,wait:15,c:PASSIVE,info:'KARDION HITS ALL EVERY 15S'},
    {id:'prognosis',name:'PROGNOSIS',cost:28,wait:20,mult:8,heal:.7,len:150,wide:11,heals:true,c:'#73eff7',info:'A BEAM THAT HURTS AND HEALS'}, // heal: share of the damage of one hit
-   {id:'holos',name:'HOLOS',cost:25,big:true,wait:50,time:15,amp:1.2,c:'#fff3c4',info:'OWN HEALS AND SHIELDS +20%'},     // the sage's own only (james)
+   {id:'holos',name:'HOLOS',cost:25,big:true,wait:50,time:15,amp:1.5,c:'#fff3c4',info:'OWN HEALS AND SHIELDS +50%'},     // the sage's own only (james)
    {id:'rock',name:'KARDI ROCK',passive:true,c:PASSIVE,info:'EVERY OTHER KARDION IS FREE'}]);
 const unlocked=(i,n)=>SPELLS[i].filter((_,j)=>n+1>=UNLOCK[j]); // n = levels bought
 const abilities=(i,n=ups[i]||0)=>unlocked(i,n).filter(S=>!S.passive),passives=(i,n=ups[i]||0)=>Object.fromEntries(unlocked(i,n).filter(S=>S.passive).map(S=>[S.id,true]));
