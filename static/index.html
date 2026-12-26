@@ -78,31 +78,32 @@ const bg=document.createElement('canvas');bg.width=W;bg.height=H;
 })();
 // ---- heroes: 14x14 pixel characters drawn with rectangles (P = plain rect, O = rect with ink outline) ----
 const SK='#f0c9a0',WOOD='#73464c',STEEL='#94b0c2',DSTEEL='#566c86',WH='#f4f4f4',HAIR='#7a1f2e',SHINE='#a8324a';
+// id is what saves use to find a hero or unit: never change or reuse one. Names, tags and the order can change freely.
 const HEROES=[
-  {name:'Axe warrior',tag:'AXE',cost:0,draw:(P,O)=>{
+  {name:'Axe warrior',tag:'AXE',id:'axe',cost:0,draw:(P,O)=>{
     O(11,5,1,8,WOOD);O(9,1,4,4,WH);P(9,4,4,1,STEEL);               // big axe
     O(2,1,6,5,SK);P(2,1,6,2,'#b13e53');P(2,3,1,3,'#b13e53');P(7,3,1,3,'#b13e53');P(3,4,1,1,C.ink);P(6,4,1,1,C.ink);
     O(2,7,6,3,DSTEEL);P(3,7,4,1,STEEL);P(2,9,6,1,WOOD);P(8,8,3,2,SK);
     O(2,11,2,2,DSTEEL);O(6,11,2,2,DSTEEL)}},
-  {name:'Paladin',tag:'PALADIN',cost:25,draw:(P,O)=>{
+  {name:'Paladin',tag:'PALADIN',id:'paladin',cost:25,draw:(P,O)=>{
     O(1,6,3,5,'#3b5dc9');P(2,7,1,3,C.gold);P(1,8,3,1,C.gold);       // shield
     O(11,2,1,7,WH);P(10,9,3,1,C.gold);P(11,10,1,2,WOOD);            // sword
     O(4,1,6,5,'#8d5a3b');P(4,1,6,2,'#c2c3c7');P(4,3,1,3,'#c2c3c7');P(9,3,1,3,'#c2c3c7');
     P(4,3,6,1,C.ink);P(5,3,2,2,C.ink);P(8,4,1,1,C.ink);              // eye patch + strap
     O(4,7,6,3,STEEL);P(4,7,1,1,C.gold);P(9,7,1,1,C.gold);P(4,9,6,1,C.gold);
     O(4,11,2,2,DSTEEL);O(8,11,2,2,DSTEEL)}},
-  {name:'Elf archer',tag:'ELF',cost:50,draw:(P,O)=>{
+  {name:'Elf archer',tag:'ELF',id:'elf',cost:50,draw:(P,O)=>{
     P(1,2,1,1,'#c8793c');P(0,3,1,8,'#c8793c');P(1,11,1,1,'#c8793c');P(2,3,1,8,WH);   // bow
     O(4,1,6,5,SK);P(4,1,6,2,C.gold);P(4,3,1,2,C.gold);P(9,3,1,2,C.gold);P(5,4,1,1,C.ink);P(8,4,1,1,C.ink);
     O(2,2,2,1,SK);O(10,2,2,1,SK);                                      // pointed ears
     O(4,7,6,3,'#38b764');P(4,9,6,1,WOOD);O(4,11,2,2,WOOD);O(8,11,2,2,WOOD)}},
-  {name:'Mage',tag:'MAGE',cost:100,draw:(P,O)=>{
+  {name:'Mage',tag:'MAGE',id:'mage',cost:100,draw:(P,O)=>{
     O(11,2,1,11,WOOD);O(11,0,2,2,'#73eff7');                           // staff + orb
     O(4,5,6,3,SK);P(5,6,1,1,C.ink);P(8,6,1,1,C.ink);P(5,7,4,1,WH);P(6,8,2,1,WH);
     O(3,9,8,4,'#3b5dc9');P(3,12,8,1,'#2a3f8f');P(6,9,2,1,C.gold);
     P(5,0,4,2,C.ink);P(4,2,6,1,C.ink);P(3,3,8,1,C.ink);P(2,4,10,1,C.ink);                 // hat outline
     P(6,1,2,1,'#8a46b8');P(5,2,4,1,'#8a46b8');P(4,3,6,1,'#8a46b8');P(3,4,8,1,'#8a46b8')}},   // hat
-  {name:'Dark knight',tag:'KNIGHT',cost:200,draw:(P,O)=>{
+  {name:'Dark knight',tag:'KNIGHT',id:'darkknight',cost:200,draw:(P,O)=>{
     O(10,1,3,8,'#c2c3c7');P(11,2,1,6,'#8a8f9e');O(9,9,4,1,'#8a1c2b');O(10,10,2,2,'#2a2f45');       // massive greatsword
     O(2,7,6,3,'#3a3f5c');P(3,7,4,1,'#566c86');P(2,9,6,1,'#8a1c2b');O(8,7,1,2,'#8a1c2b');                       // black armor, red trim
     O(0,3,2,8,HAIR);O(2,1,6,5,SK);P(1,2,1,9,HAIR);P(0,10,1,1,C.ink);                                          // long dark red hair, down past her waist
@@ -115,25 +116,25 @@ const HEROES=[
 // cost = price of the first one, step = how much each one you already have adds to the price
 const TUNIC='#41a6f6';
 const UNITS=[
-  {name:'Sword and shield',tag:'SWORD',cost:10,step:5,draw:(P,O)=>{
+  {name:'Sword and shield',tag:'SWORD',id:'sword',cost:10,step:5,draw:(P,O)=>{
     O(11,3,1,6,STEEL);P(10,9,3,1,WOOD);                              // short sword
     O(4,2,6,4,SK);P(4,2,6,2,STEEL);P(5,4,1,1,C.ink);P(8,4,1,1,C.ink);  // open helmet
     O(4,7,6,3,TUNIC);P(4,9,6,1,WOOD);O(4,11,2,2,DSTEEL);O(8,11,2,2,DSTEEL);
     O(1,6,4,4,'#a5683c');P(2,7,2,2,STEEL)}},                          // round wooden shield
-  {name:'Archer',tag:'ARCHER',cost:15,step:5,draw:(P,O)=>{
+  {name:'Archer',tag:'ARCHER',id:'archer',cost:15,step:5,draw:(P,O)=>{
     P(1,3,1,1,WOOD);P(0,4,1,6,WOOD);P(1,10,1,1,WOOD);P(2,4,1,6,WH);   // short bow
     O(4,2,6,4,SK);P(4,2,6,1,TUNIC);P(4,3,1,3,TUNIC);P(9,3,1,3,TUNIC);P(6,4,1,1,C.ink);P(8,4,1,1,C.ink); // hood
     O(4,7,6,3,TUNIC);P(4,9,6,1,WOOD);O(4,11,2,2,WOOD);O(8,11,2,2,WOOD)}},
-  {name:'Priest',tag:'PRIEST',cost:20,step:10,draw:(P,O)=>{
+  {name:'Priest',tag:'PRIEST',id:'priest',cost:20,step:10,draw:(P,O)=>{
     O(12,3,1,10,WOOD);O(11,1,3,1,C.gold);P(12,0,1,4,C.gold);             // staff with a golden cross
     O(4,1,6,5,SK);P(4,1,6,1,WOOD);P(4,2,1,2,WOOD);P(9,2,1,2,WOOD);P(5,3,1,1,C.ink);P(8,3,1,1,C.ink); // brown hair
     O(3,7,8,6,WH);P(3,7,2,2,TUNIC);P(9,7,2,2,TUNIC);P(6,7,2,5,C.gold);P(3,12,8,1,STEEL)}},  // white robe, blue shoulders, gold stole
-  {name:'Cavalry',tag:'CAVALRY',cost:30,step:15,draw:(P,O)=>{
+  {name:'Cavalry',tag:'CAVALRY',id:'cavalry',cost:30,step:15,draw:(P,O)=>{
     O(1,8,9,2,'#a5683c');O(10,5,3,3,'#a5683c');P(9,7,2,2,'#a5683c');P(12,6,1,1,C.ink);P(9,5,1,3,WOOD); // horse
     O(1,11,1,2,WOOD);O(4,11,1,2,WOOD);O(7,11,1,2,WOOD);O(9,11,1,2,WOOD);P(0,8,1,3,WOOD);
     O(4,1,4,3,STEEL);P(6,2,2,1,C.ink);O(4,5,4,3,TUNIC);P(4,8,4,1,C.gold); // rider and saddle
     P(8,4,2,1,WH);P(10,3,2,1,WH);P(12,2,2,1,WH)}},                       // lance
-  {name:'Trebuchet',tag:'TREB',cost:50,step:25,draw:(P,O)=>{
+  {name:'Trebuchet',tag:'TREB',id:'trebuchet',cost:50,step:25,draw:(P,O)=>{
     O(1,10,12,1,WOOD);O(2,11,2,2,DSTEEL);O(10,11,2,2,DSTEEL);           // base and wheels
     for(let j=0;j<5;j++){P(6-(j>>1),5+j,1,1,'#a5683c');P(7+(j>>1),5+j,1,1,'#a5683c')} // frame
     for(let j=0;j<5;j++)P(1+j*2,1+j,3,1,'#c8793c');                      // throwing arm
@@ -352,6 +353,7 @@ const BOSSES={
   20:{name:'TROLL KING',down:'TROLL KING',tag:'BOSS',img:sprite({k:C.ink,g:'#7d9cc4',n:'#a9c1de',h:'#d9dde8',y:C.gold,e:'#e5484d',w:'#f4f4f4',p:'#8a46b8',r:'#b13e53'},TROLL_KING_MAP),hp:55,dmg:7,spd:9,range:14,r:11,drop:120}}; // FAST: speed-up once one side is wiped out
 let fastFwd=false;
 let paused=false,speed=1,noDamage=false; // admin menu switches, all off in normal play
+let best=0; // highest round ever cleared
 let auto=false,autoT=0; // auto-battle: the next round starts by itself, unless the shop is open or a square is being dragged
 const TROLL_ROUND=11; // only goblins before this round, trolls and goblins mixed from it on
 // Trolls: fewer, slower and bigger than goblins. hp, dmg and drop multiply what a goblin of the same round would have.
@@ -469,6 +471,7 @@ function endRound(win){
   foes=[];shots=[];zones=[];phase='return';
   for(const u of units){if(u.dead){const h=home(u.k);u.dead=false;u.x=h.x;u.y=h.y}u.hp=u.maxhp;u.mp=u.maxmp;u.shield=0;u.anim=0;u.face=null}
   banner=win?{t:'ROUND CLEAR',life:1.8,win}:{t:'REGROUP',life:1.8};
+  if(win)best=Math.max(best,round);
   if(win&&round>=MAX_ROUND){banner={t:'VICTORY',life:2.2,win:true};msg.textContent='You beat round '+MAX_ROUND+', the cap for now. You can replay it.'}
   else if(win){msg.textContent='Round '+round+' cleared! Heroes are heading home.';round++}
   else if(round>1){round--;msg.textContent='Fell back to round '+round+'. You keep everything.'} // no way to lose: only the round number moves
@@ -587,11 +590,69 @@ function drawHud(){
   if(banner){const z=2,t=banner.t,w=tw(t)*z,x=(W-w)>>1,y=140;rr(x-6,y-6,w+12,10*z+2,C.ink);rr(x-5,y-5,w+10,10*z,C.night);
     text(t,x,y,banner.win===false||banner.boss?'#e5484d':banner.win?'#a7f070':C.gold,z)}
 }
+// ---- saving ----
+// The save goes to this browser (localStorage) every few seconds. On the claude.ai page it is also kept in the page's own
+// database, private to each player, so it follows them to other devices. Under Flask there is only the browser copy.
+// A save names heroes and units by id and holds plain values, so new heroes, new prices or a new order don't break old saves.
+// If a later version needs a different shape, raise SAVE_V and convert the older ones in load().
+const SAVE_KEY='pixel-defense-save',SAVE_V=1,SID=Math.random().toString(36).slice(2); // SID: this open page
+let seen=Date.now(); // last moment the game was running here; hidden pages stand still
+let mark=0,playedFor=0,elsewhere=false; // mark: how recent the save we continued from is. playedFor: time played here since then. elsewhere: another open page took over the game
+const state=()=>({v:SAVE_V,sid:SID,at:seen,copper,round,best,auto,ups:Object.fromEntries(HEROES.map((h,i)=>[h.id,ups[i]])),
+  squares:grid.flatMap((q,k)=>q?[{k,who:q.hero==null?null:KINDS[q.hero].id,paid:q.paid||0}]:[])});
+const whole=(v,min,max=Infinity)=>Number.isFinite(v)?Math.min(max,Math.max(min,Math.floor(v))):min;
+function load(d){ // puts a save into the game; anything missing or unknown falls back to something harmless
+  if(!d||!Array.isArray(d.squares))return false;
+  grid=Array(MAX).fill(null);owned=HEROES.map(()=>false);copper=whole(d.copper,0);
+  ups=HEROES.map(h=>whole(d.ups&&d.ups[h.id],0,MAX_UPS));
+  for(const q of d.squares.filter(Boolean)){
+    const k=Number.isInteger(q.k)&&q.k>=0&&q.k<MAX&&!grid[q.k]?q.k:nextFree(),i=KINDS.findIndex(o=>o.id===q.who),paid=whole(q.paid,0);
+    const gone=q.who!=null&&(k===undefined||i<0||owned[i]);if(gone)copper+=paid; // no longer in the game: give the copper back
+    if(k===undefined)continue;
+    grid[k]=gone||i<0?{hero:null}:{hero:i,paid};if(!gone&&i>=0&&!isUnit(i))owned[i]=true;
+  }
+  for(let n=count();n<START;n++)grid[nextFree()]={hero:null};
+  ups=ups.map((n,i)=>owned[i]?n:0);boughtAny=owned.some(Boolean);
+  best=whole(d.best,0,MAX_ROUND);round=whole(d.round,1,MAX_ROUND);seen=mark=whole(d.at,0);playedFor=0;
+  phase='idle';regroup=false;units=[];foes=[];shots=[];zones=[];fx=[];banner=null;villageHp=VMAX;sel=-1;drag=null;setAuto(!!d.auto);ui();
+  msg.textContent='Welcome back. Round '+round+' is ready.';return true;
+}
+function readLocal(){try{return JSON.parse(localStorage.getItem(SAVE_KEY))}catch(e){return null}}
+function save(){if(elsewhere)return;try{localStorage.setItem(SAVE_KEY,JSON.stringify(state()))}catch(e){blocked=true}pushOnline()}
+let blocked=false; // this browser refuses to store anything
+const newer=d=>d&&d.sid!==SID&&d.at>mark; // saved by another open page after the point we continued from
+let online=null,onlineOk=false,pushing=false,pushedAt=0,pulledAt=0,pushed=''; // online: the player's document in the page's database, or null. onlineOk: it has been read, so writing can't bury a newer save
+async function pushOnline(now=false){
+  if(!onlineOk||pushing||elsewhere||(!now&&Date.now()-pushedAt<30000))return;
+  const d=state(),same=JSON.stringify({...d,at:0});if(!now&&same===pushed)return;
+  pushing=true;pushedAt=Date.now();try{await online.set(d);pushed=same}catch(e){}pushing=false; // on failure the browser copy still holds, and the next save tries again
+}
+async function pullOnline(){ // picks up a newer save from another device, then allows writing
+  if(!online)return;onlineOk=false;pulledAt=Date.now();
+  try{const s=await online.get();if(s.metadata&&s.metadata.fromCache)return;
+    const d=s.exists?s.data():null;if(newer(d)&&!(playedFor>60000&&worth()>=worthOf(d))){load(d);clockIn()} // read late, after playing here for a while: keep whichever is further along
+    onlineOk=true;pushOnline(true)}catch(e){}
+}
+const worthOf=d=>whole(d.copper,0)+(d.squares||[]).reduce((n,q)=>n+whole(q.paid,0),0),worth=()=>worthOf(state());
+function resume(){ // the page is looked at again: continue from the latest save, wherever it was made
+  const d=readLocal();if(newer(d))load(d);elsewhere=false;onlineOk=false;clockIn();save();return pullOnline(); // the database is read again before anything is written to it
+}
+const leave=()=>{if(elsewhere)return;save();pushOnline(true);mark=seen;playedFor=0};
+document.addEventListener('visibilitychange',()=>document.hidden?leave():resume());
+addEventListener('pagehide',leave);
+const taken=d=>{if(newer(d)&&!document.hidden)elsewhere=true};
+addEventListener('storage',e=>{if(e.key===SAVE_KEY)taken(readLocal())});
+setInterval(()=>{if(document.hidden)return;save();if(online&&!onlineOk&&!elsewhere&&Date.now()-pulledAt>30000)pullOnline()},5000);
+function drawElsewhere(){
+  if(!elsewhere)return;ctx.globalAlpha=.75;rect(0,BAR,W,H-BAR,C.ink);ctx.globalAlpha=1;
+  ['PLAYING IN ANOTHER WINDOW','TAP TO PLAY HERE'].forEach((t,i)=>text(t,(W-tw(t))>>1,190+i*12,i?C.gold:C.mist));
+}
+function clockIn(){if(elsewhere)return;const now=Date.now(),gap=now-seen;seen=now;if(gap<1000)playedFor+=Math.max(0,gap)}
 let last=performance.now();
 function frame(now=performance.now()){
-  const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;if(!paused)for(let i=0;i<speed;i++)update(dt);
+  const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;clockIn();if(!paused&&!elsewhere)for(let i=0;i<speed;i++)update(dt);
   ctx.drawImage(bg,0,0);
-  spots.forEach((_,k)=>drawSpot(k));drawBattle();drawShop();drawHud();drawMoney();drawShopButton();drawTip();drawTown();
+  spots.forEach((_,k)=>drawSpot(k));drawBattle();drawShop();drawHud();drawMoney();drawShopButton();drawTip();drawTown();drawElsewhere();
   if(drag&&drag.moved){const sl=grid[drag.from];drawSquare(Math.round(drag.x-SIZE/2),Math.round(drag.y-SIZE/2),C.gold,true,sl&&sl.hero)}
   requestAnimationFrame(frame);
 }
@@ -600,6 +661,7 @@ const pos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.w
 const hitAt=p=>spots.findIndex(s=>p.x>=s.x&&p.x<s.x+SIZE&&p.y>=s.y&&p.y<s.y+SIZE);
 function info(){msg.textContent=sel<0?'Recruit heroes and units in the shop, arrange their squares, then press START.':(grid[sel]&&grid[sel].hero!=null?KINDS[grid[sel].hero].name+(ups[grid[sel].hero]?' +'+ups[grid[sel].hero]:''):'Empty square')+'. '+(grid[sel]&&grid[sel].hero!=null?'Drag to move, or to the town to retire.':'Drag it anywhere.')}
 cv.addEventListener('pointerdown',e=>{
+  if(elsewhere){resume();return}
   const p=pos(e),card=kindAt(p),peek=e.pointerType==='touch'&&card>=0&&card!==tip;tip=card;
   if(peek){msg.textContent=KINDS[card].name+(isUnit(card)?': tap again to buy for '+unitPrice(card)+' copper.':owned[card]?(ups[card]<MAX_UPS?': tap again to upgrade for '+upPrice(card)+' copper.':' is fully upgraded.'):': tap again to recruit.');return} // no hover on touch: first tap shows stats
   if(uiClick(p))return;const k=hitAt(p);
@@ -625,7 +687,7 @@ const bS=document.getElementById('addS');
 function ui(){bS.disabled=count()>=MAX}
 document.getElementById('addM').onclick=()=>{const a=Math.max(1,Math.floor(+document.getElementById('amt').value||0)),t=+document.getElementById('cur').value;copper+=a*1000**t;ui()};
 bS.onclick=()=>{const k=nextFree();if(k!==undefined){grid[k]={hero:null};ui()}};
-document.getElementById('rst').onclick=()=>{reset();copper=30;shopOpen=false;sel=-1;phase='idle';regroup=false;round=1;units=[];foes=[];shots=[];zones=[];fx=[];banner=null;villageHp=VMAX;info();ui()};
+document.getElementById('rst').onclick=()=>{reset();copper=30;shopOpen=false;sel=-1;phase='idle';regroup=false;round=1;best=0;units=[];foes=[];shots=[];zones=[];fx=[];banner=null;villageHp=VMAX;setAuto(false);elsewhere=false;mark=seen=Date.now();playedFor=0;save();pushOnline(true);info();ui()};
 for(let r=1;r<=MAX_ROUND;r++)document.getElementById('rnd').add(new Option('Round '+r,r));
 document.getElementById('goR').onclick=()=>{if(phase!=='idle'){msg.textContent='Finish the current round first.';return}round=+document.getElementById('rnd').value;msg.textContent='Jumped to round '+round+(BOSSES[round]?' ('+BOSSES[round].tag.toLowerCase()+': '+BOSSES[round].name.toLowerCase()+')':'')+'.'};
 const $=id=>document.getElementById(id),say=t=>{msg.textContent=t},fighting=()=>phase==='battle'||(say('Press START first.'),false),resting=()=>phase==='idle'||(say('Finish the current round first.'),false);
@@ -645,6 +707,13 @@ $('up5').onclick=()=>{if(!resting())return;if(!owned.some(Boolean)){say('Recruit
 $('setL').onclick=()=>{if(!resting())return;if(!owned.some(Boolean)){say('Recruit a hero first.');return}const n=+$('lvl').value;owned.forEach((o,i)=>{if(o)ups[i]=n});say('Every hero on your team is now +'+n+'.')}; // free, for testing
 $('adm').onclick=()=>{menuOpen(menu.hidden);fit()};
 ui();
+load(readLocal());
+const cannotSave=()=>{if(blocked&&!online)say('This browser blocks saving here.')};
+(async()=>{ // the claude.ai page only; anywhere else window.claude is missing
+  clockIn();save();try{const c=window.claude;if(!c||!c.use)return cannotSave();const[db,user]=await Promise.all([c.use('db'),c.use('user')]),id=user&&await user.id();if(!db||!id)return cannotSave();
+    online=db.doc('data/users/'+id+'/game');await pullOnline();
+    online.onSnapshot(s=>{if(s.exists&&!s.metadata.fromCache&&!s.metadata.hasPendingWrites&&onlineOk)taken(s.data())},()=>{})}catch(e){}
+})();
 // crisp pixels: scale the canvas by whole device pixels only
 // the menu starts closed where it would not fit under a full-size game; opened there, the page scrolls
 const menu=$('menu'),menuOpen=o=>{menu.hidden=!o;$('adm').setAttribute('aria-expanded',o);$('adm').textContent='Admin menu '+(o?'-':'+')};
