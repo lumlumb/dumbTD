@@ -515,15 +515,16 @@ function drawShop(){
     if(!inJob(j).length){rr(r.x,r.y,r.w,r.h,C.dot);rr(r.x+1,r.y+1,r.w-2,r.h-2,C.night);text('?',r.x+((r.w-5)>>1),r.y+9,C.stone,2);text('SOON',r.x+((r.w-15)>>1),r.y+27,C.mist)}
   });
   HEROES.forEach((h,i)=>{
-    const r=cardRect(i),own=owned[i],full=own&&ups[i]>=MAX_UPS,pr=own?upPrice(i):price(i),ok=full||copper>=pr;
+    const r=cardRect(i),own=owned[i],full=own&&ups[i]>=MAX_UPS,pr=own?upPrice(i):price(i),ok=full||copper>=pr,out=grid.some(q=>q.hero===i),dim=out?'#a8967a':C.stone; // dim: text of what you can't afford yet
     rr(r.x,r.y,r.w,r.h,own?(ok?'#38b764':'#2c5a4a'):ok?C.stone:C.dot);rr(r.x+1,r.y+1,r.w-2,r.h-2,C.slate); // green: already on the team
+    if(out){rr(r.x,r.y,r.w,r.h,C.gold);rr(r.x+1,r.y+1,r.w-2,r.h-2,'#4a3f35');text('OUT',r.x+r.w-15,r.y+11,C.gold)} // gold: out on a square, not resting at the camp
     drawHero(i,r.x+(own?3:(r.w-14)>>1),r.y+3);if(own){const t='LV'+level(i);text(t,r.x+r.w-3-tw(t),r.y+3,'#a7f070')}
-    cardName(h.tag,r,ok?WH:C.stone);
+    cardName(h.tag,r,ok?WH:dim);
     const y=r.y+33;
     if(full)text('MAX',r.x+((r.w-11)>>1),y-1,C.gold);
     else{const n=pr?String(pr):'FREE',k=own?'UP':pr?'NEW':'',kw=k?tw(k)+3:0,w=kw+(pr?6+tw(n):tw(n)),x=r.x+((r.w-w)>>1); // says what the price is for: recruiting a NEW hero, or the next level (UP) of one you have
-      if(k)text(k,x,y-1,!ok?C.stone:own?'#a7f070':C.mist);
-      if(pr){coin(0,x+kw,y-1);text(n,x+kw+6,y-1,ok?C.gold:C.stone)}else text(n,x,y-1,C.gold)}
+      if(k)text(k,x,y-1,!ok?dim:own?'#a7f070':C.mist);
+      if(pr){coin(0,x+kw,y-1);text(n,x+kw+6,y-1,ok?C.gold:dim)}else text(n,x,y-1,C.gold)}
   });
 }
 // stat popup for the hero card being pointed at (mouse) or tapped once (touch)
