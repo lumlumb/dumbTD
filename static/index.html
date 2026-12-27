@@ -2181,7 +2181,8 @@ function drawElsewhere(){
 function clockIn(){if(elsewhere)return;const now=Date.now(),gap=now-seen;seen=now;if(gap<1000)playedFor+=Math.max(0,gap);else if(gap>=AWAY_MIN)welcome(gap)}
 // ---- offline earnings: copper for the time the game was closed or hidden. Placeholder numbers ----
 // Every AWAY_ROUND of time away pays what the enemies of the highest cleared round drop (bosses not counted), up to AWAY_MAX of time.
-const AWAY_MIN=60e3,AWAY_ROUND=15*60e3,AWAY_MAX=8*3600e3;
+// A full AWAY_MAX is worth about 3 levels for each of eight heroes who keep up with the rounds, at any stage: it pays 120 copper times the round, and a level for all eight costs 40 times their level.
+const AWAY_MIN=60e3,AWAY_ROUND=144*60e3,AWAY_MAX=8*3600e3;
 let gift=null; // the welcome-back summary on screen, until it is tapped
 function roundPay(r){return roundCopper(Math.max(1,r))}
 function welcome(ms){
