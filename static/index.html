@@ -750,13 +750,13 @@ function heroStats(i,n=ups[i]||0){
   const b=STATS[i],g=k=>(b[k]||0)*(1+UP[k]*n),agi=g('agi');
   return{...b,hp:g('hp'),mp:g('mp'),dmg:g('dmg'),agi,spd:agi,cd:b.cd*b.agi/agi,crit:b.crit+UP.crit*n+(passives(i,n).dragoneye?.15:0)};
 }
-// Each hero's kit, same order as HEROES: SPELLS[hero][j] unlocks at level UNLOCK[j]. The order is ability, ability, passive, ability, big ability, passive, second big ability.
+// Each hero's kit, same order as HEROES: SPELLS[hero][j] unlocks at level UNLOCK[j]. The order is ability, ability, passive, ability, big ability, passive, second big ability, and at 80 another one for the heroes who have it.
 // Heroes cast on their own, in place of a normal attack, taking turns through the abilities they have. mult = damage compared to a normal attack.
 // Abilities can crit too. Areas (life) stay on the ground and deal mult every `every` seconds.
 // wait = seconds before it can be cast again. big = the level 50 and 70 abilities: they go first as soon as they are ready and worth it.
 // cost = mana, for casters and healers only; PLAN decides which spell fits the moment. After any cast a hero rests for REST seconds.
 // info is the line in the shop's stat popup: at most 36 characters (32 for a passive), and only characters that FONT has.
-const MP_REGEN=2,REST=6,HEAL_REST=5,UNLOCK=[1,20,30,40,50,60,70],PASSIVE=C.gold,SPELLS=[
+const MP_REGEN=2,REST=6,HEAL_REST=5,UNLOCK=[1,20,30,40,50,60,70,80],PASSIVE=C.gold,SPELLS=[
   [{id:'cleave',name:'CLEAVE',wait:16,mult:4,reach:22,c:'#f4f4f4',info:'HITS EVERY ENEMY IN FRONT'},
    {id:'shout',name:'SHOUT',wait:22,radius:45,meek:.7,time:10,c:'#ff9d4d',info:'NEARBY ENEMIES DEAL 30% LESS DAMAGE'},
    {id:'bloodthirst',name:'BLOOD THIRST',passive:true,c:PASSIVE,info:'HEALS FOR 10% OF DAMAGE DEALT'},
@@ -912,6 +912,13 @@ for(const[id,S]of Object.entries({
   astrologian:{id:'earthly',name:'EARTHLY STAR',cost:35,wait:45,mult:8,r:52,life:10,c:'#ffcd75',info:'AFTER 10S IT HEALS AND HURTS'},
   sage:{id:'haima',name:'HAIMA',cost:25,wait:40,part:.1,bounces:5,c:'#7fe3f5',info:'10% SHIELD. BREAKS - MOVES ON'},              // never the same ally twice
   pictomancer:{id:'agemog',name:'MOG OF THE AGES',cost:40,wait:30,mult:30,len:220,wide:13,needs:['doodle','draft','colors'],c:'#ffb3c6',info:'A LASER AFTER THE 3 OTHERS'},
+}))SPELLS[HEROES.findIndex(h=>h.id===id)].push({big:true,...S});
+// ---- level 80, james's design. Heroes who are not in this list have nothing there yet ----
+for(const[id,S]of Object.entries({
+  axe:{id:'warcry',name:'WAR CRY',wait:60,time:20,more:1.05,c:'#ff9d4d',info:'WHOLE TEAM DEALS +5% DAMAGE FOR 20S'},
+  paladin:{id:'judgment',name:'JUDGMENT',wait:60,mult:36,c:'#ffcd75',info:'A GIANT HAMMER FALLS ON ONE ENEMY'},
+  darkknight:{id:'shadowbringer',name:'SHADOWBRINGER',wait:60,mult:22,len:150,wide:12,c:'#e5484d',info:'A WAVE OF DARKNESS CUTS A LONG LINE'},
+  gunbreaker:{id:'fullreload',name:'FULL RELOAD',wait:90,quick:.5,c:'#ffcd75',info:'ALL OTHER ABILITIES ARE READY AGAIN'},
 }))SPELLS[HEROES.findIndex(h=>h.id===id)].push({big:true,...S});
 const charged=(u,S)=>(!S.needs||S.needs.every(id=>u.did[id]))&&(!S.lilies||u.lilies>=S.lilies);
 const owed=u=>u.spells.flatMap(S=>S.needs||[]).filter(id=>!u.did[id]); // what is still missing for PERIDOT or MOG OF THE AGES
@@ -1126,9 +1133,9 @@ const power=u=>(u.passives.lastrage?1+.5*(1-u.hp/u.maxhp):1)*(u.darkT>0?1.2:1)*(
 const haste=u=>(u.hasteT>0?1.5:1)*(u.heatT>0?2:1)*(u.rageT>0?1.3:1)*tempo(u);
 const TIMERS=['regenT','rageT','darkT','songT','hasteT','heatT','guardT','havenT','holyT','undeadT']; // seconds left of each timed effect on a hero
 // ---- effects of the second set of jobs ----
-TIMERS.push('passageT','armsT','lightT','agesT','danceT','channelT'); // the level 70 abilities
+TIMERS.push('cryT','passageT','armsT','lightT','agesT','danceT','channelT'); // the level 70 and 80 abilities
 TIMERS.push('keraT','holosT','cardT','circleT','partnerT','tangoT','treatT');
-const boons=u=>(u.circleT>0?1.15:1)*(u.cardT>0?1.25:1)*(u.partnerT>0?1.2:1)*(treat(u,'DAMAGE UP')?1.25:1)*(u.agesT>0?1.1:1);
+const boons=u=>(u.circleT>0?1.15:1)*(u.cardT>0?1.25:1)*(u.partnerT>0?1.2:1)*(treat(u,'DAMAGE UP')?1.25:1)*(u.agesT>0?1.1:1)*(u.cryT>0?u.cry:1);
 const tempo=u=>(u.partnerT>0?1.2:1)*(treat(u,'SPEED UP')?1.25:1)*(1+(u.warm||0));
 const critOf=u=>(u.passives.culling&&u.cullT<=0)||(u.passives.hawkeye&&u.hawkT<=0)?1:u.crit+(treat(u,'CRIT UP')?.25:0)+(u.agesT>0?.1:0);
 const kitOf=(u,id)=>SPELLS[u.hero].find(S=>S.id===id);
@@ -1152,7 +1159,7 @@ function drawn(u){const S=u.passives.paper&&kitOf(u,'paper');if(S)for(const k in
 function coat(u,t){if(!u.passives.painter)return;const S=kitOf(u,'painter');if(u.canvas===t)u.coats=Math.min(S.most,u.coats+1);else{u.canvas=t;u.coats=0}} // THE PAINTER: every hit on the same enemy makes the next one stronger
 // ---- red mage ----
 // Casts S for free: no mana, no cooldown, and nothing that reacts to casting. from = the ally it is copied from, whose damage it uses.
-const FROM_AFAR=['fell','passage','light','salted','geirskogul','meditate','jump','dive','star','finale','heal','iron','circle','blackest'],NO_COPY=['signs']; // signs picks among the ninja's own abilities
+const FROM_AFAR=['warcry','judgment','shadowbringer','fullreload','fell','passage','light','salted','geirskogul','meditate','jump','dive','star','finale','heal','iron','circle','blackest'],NO_COPY=['signs']; // signs picks among the ninja's own abilities
 function freeCast(u,S,t,from=u){
   const fs=foes.filter(f=>!f.dead),us=units.filter(a=>!a.dead);if(u.dead||u.leap||!fs.length)return false;
   if(!charged(from,S))return false;
@@ -1776,6 +1783,19 @@ Object.assign(CAST,{ // ---- the level 70 abilities ----
     if(u.haima||!fs.some(f=>us.some(a=>dist(a,f)<45)))return false;const H={S,left:S.bounces,seen:new Set(),on:null};
     if(!haimaTo(u,H,us.filter(a=>dist(u,a)<=u.range+20)))return false;u.haima=H;return true},
 });
+Object.assign(CAST,{ // ---- the level 80 abilities ----
+  warcry(u,t,S,dmg,crit,us,fs){if(!crowd(t,fs))return false;for(const a of us){a.cry=S.more;a.cryT=S.time}fx.push({type:'warcry',on:u,life:.9,max:.9,real:true});return true},
+  judgment(u,t,S,dmg,crit,us,fs){ // on whoever nearby has the most health
+    if(!crowd(t,fs))return false;t=fs.filter(f=>f===t||reaches(u,f,45)).reduce((m,f)=>(f.boss?1e9:0)+f.hp>(m.boss?1e9:0)+m.hp?f:m,t);
+    fx.push({type:'judgment',on:t,x:t.x,y:t.y,life:1,max:1,real:true});soon(.6,()=>hurt(t,dmg,crit,u));return true},
+  shadowbringer(u,t,S,dmg,crit,us,fs){
+    t=bestLine(u,t,S,fs);const{dx,dy,hits}=line(u,t,S,fs);if(hits.length<3&&!hits.some(f=>f.boss))return false;
+    u.face=t;hits.forEach(f=>hurt(f,dmg,crit&&f===t,u));fx.push({type:'shadowbringer',x:u.x,y:u.y-2,dx,dy,len:S.len,wide:S.wide,life:.9,max:.9,real:true});return true},
+  fullreload(u,t,S,dmg,crit,us,fs){ // once everything big has been used. Its own cooldown stays, so it can't bring itself back
+    const o=u.spells.filter(A=>A!==S&&A.id!==S.id),used=o.filter(A=>u.ready[A.id]>T+4);
+    if(!crowd(t,fs)||used.length<2||(!u.copying&&o.some(A=>A.big&&!used.includes(A))))return false;
+    const own=u.ready[S.id];u.ready=own?{[S.id]:own}:{};fx.push({type:'reload',on:u,life:.9,max:.9,real:true});return true},
+});
 const bestLine=(u,t,S,fs)=>{let at=t,n=-1;for(const f of fs)if(f===t||reaches(u,f,S.len)){const h=line(u,f,S,fs).hits,v=h.length+(h.some(o=>o.boss)?4:0);if(v>n){n=v;at=f}}return at}; // the enemy to aim at so that a line hits the most
 function starBurst(z){ // EARTHLY STAR goes off: heals the allies and hurts the enemies inside
   for(const a of units)if(!a.dead&&dist(a,z)<=z.r&&isHurt(a)){healUp(a,z.dmg);fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8})}
@@ -2265,6 +2285,23 @@ Object.assign(HERO_FX,{
     const o=f.on;if(o.dead)return;const m=Math.min(1,k*2.6);if(m<1)for(let i=0;i<7;i++){const q=Math.max(0,m-i*.06);spot(f.from.x+(o.x-f.from.x)*q,f.from.y-3+(o.y-f.from.y)*q-Math.sin(q*3.1416)*16,i?4-(i>>1):5,i?'#7fe3f5':WH)}
     else{ctx.globalAlpha=(1-k)/.62;for(let b=0;b<6;b++){const a=b*1.047+.52,c=a+1.047;for(let q=0;q<1;q+=.12)spot(o.x+(Math.cos(a)*(1-q)+Math.cos(c)*q)*13,o.y-2+(Math.sin(a)*(1-q)+Math.sin(c)*q)*13,2,b%2?WH:'#7fe3f5')}ctx.globalAlpha=1}},
 });
+Object.assign(HERO_FX,{ // ---- the level 80 abilities ----
+  warcry(f,k){ // the shout rolls out in jagged waves, and a red banner of light stands over the Warrior
+    const o=f.on;for(let b=0;b<4;b++){const q=k*1.5-b*.16;if(q<=0||q>1)continue;const r=q*95,n=Math.round(20+r*.7);ctx.globalAlpha=1-q;for(let i=0;i<n;i++){const a=i/n*6.283,m=r+(i%4<2?3:-3);spot(o.x+Math.cos(a)*m,o.y+Math.sin(a)*m*.8,q<.5?4:3,b%2?C.gold:'#ff5a5f')}}
+    ctx.globalAlpha=k>.7?(1-k)/.3:1;const x=Math.round(o.x),y=Math.max(BAR+16,Math.round(o.y)-24),s=Math.min(1,k*5);for(const d of[-1,1])for(let i=0;i<3;i++){const h=Math.round((12-i*3)*s);rect(x+d*(6+i*4)-1,y-h/2-1|0,4,h+2,C.ink);rect(x+d*(6+i*4),y-h/2|0,2,h,i%2?C.gold:'#ff5a5f')}ctx.globalAlpha=1},
+  judgment(f,k){ // a huge golden hammer swings down out of a beam of light
+    const o=f.on,X=Math.round(o.dead?f.x:o.x),Y=Math.round(o.dead?f.y:o.y),q=Math.min(1,k/.5),e=q*q*q,y=Math.max(BAR+12,Math.round(Y-10-(1-e)*85));ctx.globalAlpha=(k<.6?.35:(1-k)*.8);rect(X-11,BAR+1,22,Math.max(0,Y-BAR),'#fff3c4');ctx.globalAlpha=k>.8?(1-k)*5:1;
+    rect(X-3,y-34<BAR+1?BAR+1:y-34,6,Math.max(0,y-6-Math.max(BAR+1,y-34)),C.ink);rect(X-2,Math.max(BAR+1,y-33),4,Math.max(0,y-6-Math.max(BAR+1,y-33)),'#8d5a3b');rect(X-2,Math.max(BAR+1,y-33),1,Math.max(0,y-6-Math.max(BAR+1,y-33)),'#c79a6b'); // handle
+    rect(X-17,y-9,34,19,C.ink);rect(X-16,y-8,32,17,C.gold);rect(X-16,y-8,32,3,'#fff3c4');rect(X-16,y+6,32,3,'#c8793c');rect(X-11,y-9,3,19,'#8f6f3a');rect(X+8,y-9,3,19,'#8f6f3a');rect(X-1,y-5,3,11,WH);rect(X-4,y-2,9,3,WH);ctx.globalAlpha=1; // head with a cross
+    if(k>.5){const g=(k-.5)*2;for(let i=0;i<34;i++){const a=i/34*6.283,r=30*Math.min(1,g*2.2);spot(X+Math.cos(a)*r,Y+5+Math.sin(a)*r*.6,g<.5?3:2,i%2?C.gold:WH)}for(let i=0;i<14;i++){const a=rnd2(i)*3.1416+3.1416,r=36*g*(.5+rnd2(i+9)*.6);spot(X+Math.cos(a)*r,Y+4+Math.sin(a)*r,3,i%2?'#fff3c4':'#c8793c')}}},
+  shadowbringer(f,k){ // darkness with a burning red heart races down the line, blades of shadow rising along it
+    const n=laser(f,k,[[2,'#0b0716'],[1.6,'#3a1a63'],[1.05,'#7a3fb8'],[.6,'#e5484d'],[.25,'#ffd9d9']],20);ctx.globalAlpha=k>.55?(1-k)/.45:1;
+    for(let i=14;i<n;i+=9){const d=i%2?1:-1,h=(9+rnd2(i)*9)*Math.min(1,k*3),bx=f.x+f.dx*i-f.dy*d*f.wide*.8,by=f.y+f.dy*i+f.dx*d*f.wide*.8;for(let q=0;q<h;q+=2){const X=bx-f.dy*d*q+f.dx*q*.7,Y=by+f.dx*d*q+f.dy*q*.7;if(Y>BAR+4)spot(X,Y,Math.max(1,Math.round(5*(1-q/h))),q<h*.4?'#3a1a63':q<h*.75?'#8a1c2b':'#e5484d')}}ctx.globalAlpha=1},
+  reload(f,k){ // a revolver drum spins over the Gunbreaker while cartridges drop into it
+    const o=f.on;if(o.dead)return;const x=Math.round(o.x),y=Math.max(BAR+14,Math.round(o.y)-26),t=Math.min(1,k*1.4)*6;ctx.globalAlpha=k>.8?(1-k)*5:1;for(let j=-11;j<=11;j++){const w=Math.round(Math.sqrt(128-j*j));rect(x-w,y+j,w*2+1,1,C.ink)}for(let j=-10;j<=10;j++){const w=Math.round(Math.sqrt(104-j*j));rect(x-w,y+j,w*2+1,1,j<-4?'#c2c3c7':'#94b0c2')}
+    for(let i=0;i<6;i++){const a=i*1.047+k*k*14,X=x+Math.cos(a)*6,Y=y+Math.sin(a)*6;spot(X,Y,5,C.ink);if(i<t){spot(X,Y,4,C.gold);spot(X,Y,2,'#fff3c4')}}spot(x,y,3,C.ink);
+    for(let i=0;i<8;i++){const a=i*.785,q=13+k*14;if(k>.55)spot(x+Math.cos(a)*q,y+Math.sin(a)*q,2,i%2?C.gold:WH)}ctx.globalAlpha=1},
+});
 const ringAt=(x,y,r,c)=>{for(let i=0;i<r*5;i++){const a=i/(r*5)*6.283+T*9;spot(x+Math.cos(a)*r,y+Math.sin(a)*r,1,i%4?c:WH)}};
 function drawFalcon(b){ // seen from the side; the wings beat faster on a mission
   const x=Math.round(b.x),y=Math.round(b.y),m=b.left?-1:1,up=Math.floor(T*(b.job?16:7))%2,R=(a,c,w,h,k)=>rect(m>0?x+a:x-a-w+1,y+c,w,h,k);if(y<BAR+7)return;
@@ -2315,6 +2352,7 @@ function drawAura(u,x,y,front){ // signs of a hero's timed effects, behind (fron
   if(u.partnerT>0){const b=Math.floor(T*3)%2;rect(x+7,y-11-b,5,4,C.ink);rect(x+8,y-12-b,1,1,C.ink);rect(x+8,y-10-b,3,1,'#ff6f91');rect(x+8,y-11-b,1,1,'#ff8fb3');rect(x+10,y-11-b,1,1,'#ff8fb3');rect(x+9,y-9-b,1,1,'#ff6f91')} // a small heart: the dance partner
   if(u.armsT>0&&!(u.passageT>0))for(const d of[-1,1])rect(x+d*8-(d>0?0:2),y-9,3,1,'#fff3c4'),rect(x+d*8,y-8,1,2,WH); // little wings: under PASSAGE OF ARMS
   if(u.lightT>0){rect(x-9,y+2,3,3,'#8fe3ff');rect(x-8,y+1,1,5,'#8fe3ff');rect(x-8,y+3,1,1,WH)}
+  if(u.cryT>0){const b=y-14-Math.floor(T*4)%2;rect(x-11,b,5,5,C.ink);rect(x-10,b+1,3,3,'#ff5a5f');rect(x-9,b,1,1,C.gold)} // a small red mark: WAR CRY
   if(u.agesT>0)note(x-12,y-5+(Math.floor(T*4+1)%2),'#ff8fd8');
   if(u.danceT>0)for(let i=0;i<8;i++){const q=i/8*3.1416+T*4;spot(x+Math.cos(q)*9,y+5+Math.sin(q)*3,i%3?1:2,i%2?C.gold:'#ff8fb3')}
   if(u.channelT>0)for(let i=0;i<7;i++){const q=T*3+i*.8976;spot(x+Math.cos(q)*13,y-3+Math.sin(q)*8,4,C.ink);spot(x+Math.cos(q)*13,y-3+Math.sin(q)*8,2,i%2?'#73eff7':C.gold)}
