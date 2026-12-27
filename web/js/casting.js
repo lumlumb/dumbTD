@@ -76,7 +76,7 @@ const PLAN={
   scholar(u,t,us,fs){ // Ward for whoever is badly hurt, else shields first, so that there is less to heal
     const q=low(weakest(us.filter(a=>dist(u,a)<=u.range),u)),list=[];
     if(!u.gratis&&u.mp<u.maxmp*.7)list.push('nerd');
-    if(us.some(a=>low(a)<.4)||us.filter(a=>low(a)<.8).length>2)list.push('angel');
+    if(us.some(a=>low(a)<.4)||us.filter(a=>low(a)<.8).length>2)list.push('twintania');
     if(q<.5)list.push('ward');
     if(q>.4&&(u.gratis||u.mp>=u.maxmp*.4))list.push('bookfair');
     list.push('twinward','haven');if(q<hurtBelow({below:.75}))list.push('ward');

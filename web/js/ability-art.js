@@ -42,6 +42,14 @@ const dots=(p,m)=>sprite({k:C.ink,...p},m);
 const ROBOT_IMG=dots({b:'#c79a6b',d:'#8d5a3b',s:STEEL,g:C.gold,e:'#73eff7',w:WH},['......kgk......','......kkk......','....kkkkkkk....','...kbbbbbbbk...','...kbekbekbk...','...kbbbbbbbk...','.kkkkkkkkkkkkk.','kssskbbbbbksssk','kssskbgggbkssk.','kwsk.bgegb.kswk','kssk.bgggb.kssk','kssk.kdddk.kssk','kkkk.kdddk.kkkk','....kkkkkkk....','...kssk.kssk...','...kssk.kssk...','..ksssk.ksssk..','..kkkkk.kkkkk..']);
 const ANGEL_IMG=[['..k..............k..','.kwk............kwk.','.kwwk...kkkk...kwwk.','kwwwwk.kyyyyk.kwwwwk','kwwwwwkykffkykwwwwwk','.kwwwwwkfffk.wwwwwk.','..kwwwwkkkkkkwwwwk..','...kkwkgggggkkwkk...','.....kkgwwggkk......','......kgwwggk.......','.....kgggwgggk......','.....kggggggggk.....','......kkgggkkk......','........kkk.........'],
   ['....................','....................','.kkk....kkkk....kkk.','kwwwkk.kyyyyk.kkwwwk','kwwwwwkykffkykwwwwwk','.kwwwwwkfffk.wwwwwk.','.kwwwwwkkkkkkwwwwwk.','..kwwwkgggggkkwwwk..','..kwkkkgwwggkkkwk...','...k..kgwwggk..k....','.....kgggwgggk......','.....kggggggggk.....','......kkgggkkk......','........kkk.........']].map(m=>dots({w:'#eafff8',y:C.gold,f:SK,g:'#4fc3a8'},m));
+// TWINTANIA: a crown, long silver hair, a violet gown and four butterfly wings. up: the wings are raised, or half closed
+const QUEEN_IMG=[true,false].map(up=>painted(31,29,({R,M,O})=>{const w='#c8fff0',p='#ff9be0',d='#8a5fd6',h='#e6ecff';
+  const wing=(x,y,a,b)=>{M(x+1,y,a-2,1,w);M(x,y+1,a,b-2,w);M(x+1,y+b-1,a-2,1,w);M(x+2,y+2,a-4,b-4,p);M(x+3,y+3,Math.max(1,a-6),Math.max(1,b-6),WH)};
+  if(up){wing(1,3,11,9);wing(4,13,8,8)}else{wing(5,5,8,9);wing(6,15,6,7)}
+  R(13,6,5,6,SK);R(12,5,7,2,h);R(12,7,1,9,h);R(18,7,1,9,h);R(14,8,1,2);R(16,8,1,2); // face and hair
+  R(12,4,7,1,C.gold);R(12,2,1,2,C.gold);R(15,1,1,3,C.gold);R(18,2,1,2,C.gold);R(15,4,1,1,p); // crown
+  R(13,12,5,4,d);R(14,12,3,1,p);R(12,16,7,3,d);R(11,19,9,4,d);R(11,22,9,1,C.gold);R(15,13,1,9,'#c9a8ff');R(11,13,1,3,SK);R(19,13,1,3,SK);
+  R(21,8,1,12,C.gold);R(20,6,3,3,'#73eff7');R(21,7,1,1,WH)},31)); // her staff
 const PALM_IMG=dots({w:WH,b:'#73eff7'},['....kkkk....','..kkwkwkkk..','..kwkwkwkwk.','..kwkwkwkwk.','..kwkwkwkwk.','kkkwwwwwwwk.','kwkwwwwwwwk.','kwwwwwbbwwk.','.kwwwbbbbwk.','..kwwwbbwwk.','...kwwwwwk..','....kbbbk...','....kkkkk...']);
 const LONG_IMG=dots({g:C.gold,o:'#ff9d4d',r:'#b13e53',w:WH,e:'#ff5a5f'},['.kk..........kk.','kwwk........kwwk','.kwwk.kkkk.kwwk.','..kwkkggggkkwk..','.kkkggggggggkkk.','kookggggggggkook','kokgkkggggkkgkok','.kkgkekggkekgkk.','..kggggggggggk..','..kogggoogggok..','...kogggggggk...','...kokggggkok...','....kwkwwkwk....','....krrrrrrk....','.....kkkkkk.....']);
 const SHADOW_IMG=(()=>{ // the Dark Knight as a silhouette: ink and violet, with a wine red glow in her long hair and burning eyes
@@ -176,6 +184,8 @@ Object.assign(HERO_FX,{
     const l=f.on===f.from?[f.on]:[f.from,f.on];ctx.globalAlpha=k>.65?(1-k)/.35:1;
     if(l.length>1&&!f.on.dead)for(let i=0;i<14;i++){const e=(k*1.6+i/14)%1;spot(f.from.x+(f.on.x-f.from.x)*e,f.from.y-4+(f.on.y-f.from.y)*e-Math.sin(e*3.1416)*9,i%3?2:3,i%2?'#e5484d':'#8a1c2b')}
     for(const o of l){if(o.dead)continue;const g=Math.min(1,k*4);for(let i=0;i<22;i++){const a=i/22*6.283+k*5;spot(o.x+Math.cos(a)*14*g,o.y-2+Math.sin(a)*14*g,i%4?2:3,i%4?'#e5484d':'#ffb3b3')}for(let i=-8*g;i<=8*g;i++)spot(o.x+i,o.y-3-i*.8,Math.abs(i)<5?2:1,Math.abs(i)<4?WH:'#ff6b81')}ctx.globalAlpha=1},
+  fairydust(f,k){ // a trail of dust flies to the ally
+    if(f.to.dead)return;for(let i=0;i<7;i++){const e=Math.min(1,k*1.5)-i*.06;if(e>0)spot(f.x+(f.to.x-f.x)*e,f.y+(f.to.y-4-f.y)*e-Math.sin(e*3.1416)*10,i<2?3:i<4?2:1,i?f.c:WH)}},
   kera(f,k){ // a green ring rises along the body
     const o=f.on;if(o.dead)return;ctx.globalAlpha=k>.7?(1-k)/.3:1;for(let b=0;b<2;b++)for(let i=0;i<20;i++){const a=i/20*6.283,y=o.y+6-((k*1.3+b*.4)%1)*18;spot(o.x+Math.cos(a)*9,y+Math.sin(a)*3,i%5?1:2,i%5?'#a7f070':WH)}ctx.globalAlpha=1},
   prognosis(f,k){ // four thin beams join into a wide one

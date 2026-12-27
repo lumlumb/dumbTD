@@ -22,12 +22,14 @@ const PETS={
     draw(z){const x=Math.round(z.x)+(z.anim>0&&z.face?Math.sign(z.face.x-z.x)*2:0),y=Math.round(z.y)+(z.moving&&Math.floor(T*8)%2?-1:0);rect(x-7,y+8,14,2,map().shade);
       if(z.life<2&&Math.floor(T*10)%2){rect(x-8,y-11,17,1,'#ff5a5f');rect(x-8,y+9,17,1,'#ff5a5f')} // about to blow up
       ctx.drawImage(ROBOT_IMG,x-7,y-9)}},
-  angel:{
-    update(z,dt){const u=z.by;z.x+=(u.x+z.side-z.x)*Math.min(1,dt*6);z.y+=(u.y-14-z.y)*Math.min(1,dt*6);
-      if((z.cdT-=dt)<=0){z.cdT=2;for(const a of units)if(!a.dead){healUp(a,z.dmg*z.S.heal);giveShield(a,z.dmg*bulwark(z.by))}ring(z,40,'#c8fff0')}},
-    draw(z){const x=Math.round(z.x),y=Math.round(z.y+Math.sin(T*4)*2);ctx.globalAlpha=Math.min(1,z.life);
-      for(let i=0;i<8;i++){const a=i/8*6.283+T;rect(Math.round(x+Math.cos(a)*13),Math.round(y+Math.sin(a)*11),1,1,'#c8fff0')}
-      ctx.drawImage(ANGEL_IMG[Math.floor(T*5)%2],x-10,y-8);ctx.globalAlpha=1}},
+  twintania:{ // the scholar's fairy queen, in place of the small fairy
+    update(z,dt){const u=z.by;z.x+=(u.x+z.side-z.x)*Math.min(1,dt*6);z.y+=(u.y-26-z.y)*Math.min(1,dt*6);if((z.cdT-=dt)>0)return;z.cdT=2;
+      const l=units.filter(a=>!a.dead).sort((a,b)=>a.hp-b.hp),n=z.S.most; // by points of health, not by share
+      for(const a of l.slice(-n)){giveShield(a,z.dmg*bulwark(u));fx.push({type:'fairydust',x:z.x,y:z.y,to:a,c:'#ffd6f5',life:.6,max:.6})}
+      for(const a of l.filter(isHurt).slice(0,n)){healUp(a,z.dmg*z.S.heal);fx.push({type:'fairydust',x:z.x,y:z.y,to:a,c:'#a7f070',life:.6,max:.6})}},
+    draw(z){const x=Math.round(z.x),y=Math.round(z.y+Math.sin(T*3)*2);ctx.globalAlpha=Math.min(1,z.life,(z.S.time-z.life)*3+.2);
+      for(let i=0;i<14;i++){const p=(T*.5+i/14)%1;spot(x+Math.sin(i*2.4+T)*(6+p*9),y+6+p*14,p<.5?2:1,i%2?'#ffd6f5':'#c8fff0')} // dust falls from her wings
+      ctx.drawImage(QUEEN_IMG[Math.floor(T*6)%2],x-15,y-15);ctx.globalAlpha=1}},
 };
 Object.assign(PETS,{
   chakram:{ // the dancer's: flies to the group, spins there, and returns

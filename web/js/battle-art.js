@@ -102,7 +102,7 @@ function drawAura(u,x,y,front){ // signs of a hero's timed effects, behind (fron
   if(u.heatT>0)rise(3,['#ff9d4d','#c2c3c7'],14,2);
   if(u.guardT>0)for(const d of[-9,7]){rect(x+d,y-5,3,8,C.ink);rect(x+d+(d<0?0:1),y-4,2,6,STEEL)}
   if(u.holyT>0)for(let a=0;a<20;a++){const q=a/20*6.283+T*2;rect(Math.round(x+Math.cos(q)*11),Math.round(y-2+Math.sin(q)*11),a%2?1:2,a%2?1:2,a%2?C.gold:WH)}
-  if(u.passives.fairy&&!zones.some(z=>z.id==='angel'&&z.by===u)){const a=T*2,fx=Math.round(x+Math.cos(a)*10),fy=Math.round(y-9+Math.sin(a*1.7)*3),f=Math.floor(T*10)%2;rect(fx-2,fy-1-f,2,2,'#c8fff0');rect(fx+2,fy-1-f,2,2,'#c8fff0');rect(fx,fy-1,2,4,'#4fc3a8');rect(fx,fy-1,2,1,C.gold)}
+  if(u.passives.fairy&&!zones.some(z=>z.id==='twintania'&&z.by===u)){const a=T*2,fx=Math.round(x+Math.cos(a)*10),fy=Math.round(y-9+Math.sin(a*1.7)*3),f=Math.floor(T*10)%2;rect(fx-2,fy-1-f,2,2,'#c8fff0');rect(fx+2,fy-1-f,2,2,'#c8fff0');rect(fx,fy-1,2,4,'#4fc3a8');rect(fx,fy-1,2,1,C.gold)}
 }
 function drawHaven(z,over){ // a dome of light: allies inside are safer
   const r=z.r,x=Math.round(z.x),y=Math.round(z.y);

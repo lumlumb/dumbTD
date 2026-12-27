@@ -77,7 +77,7 @@ const CAST={
     if(!t.boss&&fs.filter(f=>reaches(u,f,S.r)).length<3)return false;
     const at=u.copying?{x:u.x,y:u.y}:u;blast(u,at,S.r,dmg,crit,t);nova(at,S.r*.7,GUN,.5);soon(.7,()=>{if(u.dead)return;blast(u,at,S.r,dmg,crit,t);nova(at,S.r,GUN,.7)});return true},
   robot(u,t,S,dmg,crit,us,fs){return crowd(t,fs)&&summon('robot',u,S,12,dmg)},
-  angel(u,t,S,dmg,crit,us,fs){return crowd(t,fs)&&us.some(a=>a.hp<a.maxhp*.9)&&summon('angel',u,S,10,dmg)},
+  twintania(u,t,S,dmg,crit,us,fs){return crowd(t,fs)&&us.some(a=>a.hp<a.maxhp*.9)&&summon('twintania',u,S,14,dmg)},
   // ---- dragoon ----
   jump(u,t,S,dmg,crit){return leap(u,t,S,p=>{hurt(t,dmg,crit,u);fx.push({type:'slam',...p,life:.3,max:.3})})},
   lance(u,t,S,dmg,crit,us,fs){
