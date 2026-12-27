@@ -8,7 +8,7 @@ from ..model import ability, big_ability, hero, passive, ultimate
 DRAGOON = hero(
     id="dragoon", name="Dragoon", job="melee",
     # leaps, long reach
-    stats=dict(role="melee", hp=60, dmg=15, cd=1, range=16, agi=32, crit=0.15),
+    stats=dict(role="melee", hp=60, dmg=17.25, cd=1, range=16, agi=32, crit=0.15),
     kit=[
         # time: in the air, where nothing can hit
         ability(
@@ -50,7 +50,7 @@ DRAGOON = hero(
 MONK = hero(
     id="monk", name="Monk", job="melee",
     # very fast fists
-    stats=dict(role="melee", hp=75, dmg=9, cd=0.6, range=11, agi=36, crit=0.15),
+    stats=dict(role="melee", hp=75, dmg=10.35, cd=0.6, range=11, agi=36, crit=0.15),
     kit=[
         ability(1, "palm", "PALM STRIKE", "ONE STRONG HIT AT CLOSE RANGE", wait=14, mult=8, c="#73eff7"),
         # mult: each punch
@@ -93,7 +93,7 @@ MONK = hero(
 REAPER = hero(
     id="reaper", name="Reaper", job="melee",
     # slow, wide swings
-    stats=dict(role="melee", hp=56, dmg=11.5, cd=1.1, range=15, agi=28, crit=0.1),
+    stats=dict(role="melee", hp=56, dmg=13.23, cd=1.1, range=15, agi=28, crit=0.1),
     kit=[
         ability(
             1, "slice", "REAPING SLICE", "A WIDE SWING HITS ALL IN FRONT", wait=16, mult=6.25, reach=30,
@@ -118,10 +118,8 @@ REAPER = hero(
             70, "execute", "EXECUTE", "UP TO X3 DAMAGE ON LOW HEALTH", wait=60, mult=16, more=2, far=30,
             c="#3fd6a0",
         ),
-        # above: never with less health than this, so it can't kill
         big_ability(
-            80, "crest", "ARCANE CREST", "GIVES 25% HEALTH FOR A 35% SHIELD", wait=45, pay=0.25, part=0.35,
-            above=0.45, c="#a9f0d6",
+            80, "crest", "ARCANE CREST", "A SHIELD OF 35% OF HIS HEALTH", wait=45, part=0.35, c="#a9f0d6",
         ),
         passive(90, "reapsow", "REAP AND SOW", "FALLEN ENEMIES EXPLODE", mult=1.5, r=20),
         # mult: the sweep that comes before it. Bosses are only hit by that
@@ -132,7 +130,7 @@ REAPER = hero(
 NINJA = hero(
     id="ninja", name="Ninja", job="melee",
     # the fastest, but fragile
-    stats=dict(role="melee", hp=58, dmg=9, cd=0.55, range=11, agi=40, crit=0.2),
+    stats=dict(role="melee", hp=58, dmg=10.35, cd=0.55, range=11, agi=40, crit=0.2),
     kit=[
         # the ninja's kit is james's design
         ability(
@@ -157,8 +155,8 @@ NINJA = hero(
         ),
         # part: of the damage dealt
         big_ability(
-            80, "blood", "BLOOD FOR BLOOD", "5S OF HEALING BY DEALING DAMAGE", wait=45, quick=0.5, part=0.2,
-            below=0.7, time=5, c="#e5484d",
+            80, "blood", "BLOOD FOR BLOOD", "10S +25% DAMAGE THAT ALSO HEALS", wait=45, quick=0.5, part=0.2,
+            more=1.25, below=0.7, time=10, c="#e5484d",
         ),
         passive(90, "taijutsu", "TAIJUTSU", "+4% CRIT AFTER EACH MISS UNTIL IT CRITS", gain=0.04),
         # share: of his damage, each

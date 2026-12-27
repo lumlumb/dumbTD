@@ -12,10 +12,14 @@ WARRIOR = hero(
     # the most health of the tanks (james)
     stats=dict(role="melee", hp=120, dmg=13, cd=0.9, range=11, agi=30, crit=0.1),
     kit=[
-        ability(1, "cleave", "CLEAVE", "HITS EVERY ENEMY IN FRONT", wait=16, mult=4, reach=22, c="#f4f4f4"),
+        # james: for the lowest ally. less: only for them. steal: share of damage dealt, for both
         ability(
-            20, "shout", "SHOUT", "NEARBY ENEMIES DEAL 30% LESS DAMAGE", wait=22, radius=45, meek=0.7,
-            time=10, c="#ff9d4d",
+            1, "bloodwhetting", "BLOODWHETTING", "20% LIFESTEAL. ALLY TAKES 20% LESS", wait=20, quick=0.5,
+            less=0.8, steal=0.2, time=10, c="#e5484d",
+        ),
+        ability(
+            20, "cleave", "CLEAVE", "HITS IN FRONT. THEY DEAL 30% LESS", wait=16, mult=4, reach=22, meek=0.7,
+            time=10, c="#f4f4f4",
         ),
         passive(30, "bloodthirst", "BLOOD THIRST", "HEALS FOR 10% OF DAMAGE DEALT"),
         ability(
@@ -51,7 +55,7 @@ PALADIN = hero(
             1, "shield", "HOLY SHIELD", "SHIELDS NEARBY ALLIES", wait=16, part=0.2, radius=45, c="#ffcd75",
         ),
         ability(
-            20, "heal", "HOLY LIGHT", "HEALS THE MOST WOUNDED ALLY", wait=22, part=0.45, below=0.7,
+            20, "heal", "HOLY LIGHT", "HEALS THE LOWEST ALLY", wait=22, part=0.45, below=0.7,
             c="#a7f070",
         ),
         passive(30, "block", "SHIELD BLOCK", "HALVES 1 IN 3 HITS TAKEN"),
@@ -95,8 +99,8 @@ DARK_KNIGHT = hero(
         ),
         passive(30, "darkside", "DARKSIDE", "+20% DAMAGE AFTER EACH ABILITY"),
         ability(
-            40, "oblation", "OBLATION", "ONE ALLY TAKES 10% LESS DAMAGE FOR 15S", wait=30, quick=0.5,
-            less=0.9, time=15, c="#c58cff",
+            40, "oblation", "OBLATION", "ONE ALLY TAKES 10% LESS DAMAGE FOR 10S", wait=15, quick=0.5,
+            less=0.9, time=10, c="#c58cff",
         ),
         # mult, r: the burst of darkness it rises from
         big_ability(
@@ -126,11 +130,16 @@ GUNBREAKER = hero(
     # the most damage of the tanks (james)
     stats=dict(role="melee", hp=100, dmg=16.22, cd=0.95, range=12, agi=28, crit=0.1),
     kit=[
+        # james: for the lowest ally. part: of the ally's own max HP. time: how long enemies look for someone else
         ability(
-            1, "burst", "CRYSTAL BURST", "HITS A GROUP AND SHIELDS ALLIES IN IT", wait=16, mult=5.25, r=18,
-            part=0.1, c="#8fe3ff",
+            1, "crystalcover", "CRYSTAL COVER", "HEALS AN ALLY AND ENEMIES LEAVE THEM", wait=16, quick=0.5,
+            part=0.2, below=0.85, time=5, c="#8fe3ff",
         ),
-        ability(20, "fang", "TRIPLE FANG", "THREE CUTS AND EACH IS STRONGER", wait=22, mult=4.2, c="#73eff7"),
+        # splash: share of each cut that everyone within r of the target gets
+        ability(
+            20, "fang", "TRIPLE FANG", "THREE CUTS THAT HURT ALL AROUND", wait=22, mult=4.83, r=18,
+            splash=0.5, c="#73eff7",
+        ),
         passive(30, "loaded", "LOADED BLADE", "EVERY THIRD HIT EXPLODES"),
         # part: of max HP, healed every second
         ability(

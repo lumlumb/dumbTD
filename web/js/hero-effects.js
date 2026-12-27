@@ -1,9 +1,9 @@
 const TIMERS=['regenT','rageT','darkT','songT','hasteT','heatT','guardT','havenT','holyT','undeadT']; // seconds left of each timed effect on a hero
 // ---- effects of the second set of jobs ----
 TIMERS.push('fateT','wakeT','wallT','forceT','clonesT','vividT','seraT'); // level 100
-TIMERS.push('zealT','oblT','veilT','cryT','bloodT','stretchT','passageT','armsT','lightT','agesT','danceT','channelT'); // the level 70 and 80 abilities
+TIMERS.push('whetT','stealT','hideT','zealT','oblT','veilT','cryT','bloodT','stretchT','passageT','armsT','lightT','agesT','danceT','channelT'); // the level 70 and 80 abilities
 TIMERS.push('keraT','holosT','cardT','circleT','partnerT','tangoT','treatT');
-const boons=u=>(u.circleT>0?1.15:1)*(u.cardT>0?1.25:1)*(u.partnerT>0?1.2:1)*(treat(u,'DAMAGE UP')?1.25:1)*(u.agesT>0?1.1:1)*(u.cryT>0?u.cry:1)*(u.vividT>0?u.vivid:1);
+const boons=u=>(u.circleT>0?1.15:1)*(u.cardT>0?1.25:1)*(u.partnerT>0?1.2:1)*(treat(u,'DAMAGE UP')?1.25:1)*(u.agesT>0?1.1:1)*(u.cryT>0?u.cry:1)*(u.bloodT>0?u.rush:1)*(u.vividT>0?u.vivid:1);
 const tempo=u=>(u.partnerT>0?1.2:1)*(treat(u,'SPEED UP')?1.25:1)*(1+(u.warm||0))*(u.stretchT>0?u.stretch:1)*(u.zealT>0?kitOf(u,'companion').zeal:1)*(u.passives.bloodlust&&u.face&&!u.face.dead?1+kitOf(u,'bloodlust').gain*(1-low(u.face)):1);
 const critOf=u=>(u.passives.culling&&u.cullT<=0)||(u.passives.hawkeye&&u.hawkT<=0)?1:u.crit+(treat(u,'CRIT UP')?.25:0)+(u.agesT>0?.1:0)+(u.tai||0);
 const kitOf=(u,id)=>SPELLS[u.hero].find(S=>S.id===id);
@@ -35,14 +35,14 @@ function drawn(u){const S=u.passives.paper&&kitOf(u,'paper');if(S)for(const k in
 function coat(u,t){if(!u.passives.painter)return;const S=kitOf(u,'painter');if(u.canvas===t)u.coats=Math.min(S.most,u.coats+1);else{u.canvas=t;u.coats=0}} // THE PAINTER: every hit on the same enemy makes the next one stronger
 // ---- red mage ----
 // Casts S for free: no mana, no cooldown, and nothing that reacts to casting. from = the ally it is copied from, whose damage it uses.
-const FROM_AFAR=['oblation','lifelink','innermantra','crest','blood','warcry','judgment','shadowbringer','fullreload','fell','passage','light','salted','geirskogul','meditate','jump','dive','star','finale','heal','iron','circle','blackest'],NO_COPY=['signs']; // signs picks among the ninja's own abilities
+const FROM_AFAR=['bloodwhetting','crystalcover','oblation','lifelink','innermantra','crest','blood','warcry','judgment','shadowbringer','fullreload','fell','passage','light','salted','geirskogul','meditate','jump','dive','star','finale','heal','iron','circle','blackest'],NO_COPY=['signs']; // signs picks among the ninja's own abilities
 function freeCast(u,S,t,from=u){
   const fs=foes.filter(f=>!f.dead),us=units.filter(a=>!a.dead);if(u.dead||u.leap||!fs.length)return false;
   if(!charged(from,S))return false;
   if(!t||t.dead)t=nearest(u,fs);if(!reaches(u,t,u.range+25))return false;
   const crit=!!S.mult&&((S.heals&&!!u.foretold)||Math.random()<critOf(u)),keep={x:u.x,y:u.y,bird:u.bird,partner:u.partner},copy=from!==u,close=copy&&(from.role==='melee'||!!S.reach)&&!FROM_AFAR.includes(S.id);
   if(copy){
-    if(S.id==='shield'||S.id==='heal'||S.id==='burst')S={...S,part:S.part*from.maxhp/u.maxhp}; // these go by the caster's health
+    if(S.id==='shield'||S.id==='heal')S={...S,part:S.part*from.maxhp/u.maxhp}; // these go by the caster's health
     u.bird=from.bird;u.partner=from;u.copying=true; // sends the falconer's falcon, or dances with the dancer
     if(close){const d=dist(u,t)||1,q=(t.r||4)+7;if(d>q){u.x=t.x+(u.x-t.x)/d*q;u.y=t.y+(u.y-t.y)/d*q}}} // sword work happens next to the enemy
   u.given=!copy; // by TWIN CAST: such a GRAND IMPACT is only the blast
@@ -63,7 +63,7 @@ function stun(f,time){f.stunT=Math.max(f.stunT||0,f.boss?time/3:time)}
 // ---- dancer ----
 // DANCING QUEEN: every buff that a hero of the team gets lasts longer, whoever it comes from. Not the short ones of standing in a place, and not the
 // moments of UNDYING, HOLY GUARD and PHOENIX DOWN. u.had: what was left after the last tick; anything else means that the buff was just given.
-const BUFFS=['regenT','rageT','darkT','songT','hasteT','heatT','guardT','keraT','holosT','cardT','circleT','partnerT','tangoT','treatT','zealT','oblT','veilT','cryT','bloodT','stretchT','passageT','lightT','agesT','danceT','fateT'];
+const BUFFS=['whetT','stealT','regenT','rageT','darkT','songT','hasteT','heatT','guardT','keraT','holosT','cardT','circleT','partnerT','tangoT','treatT','zealT','oblT','veilT','cryT','bloodT','stretchT','passageT','lightT','agesT','danceT','fateT'];
 function prolong(u,dt){const w=units.find(w=>w.passives.queen&&!w.dead),had=u.had||(u.had={});for(const k of BUFFS)if(u[k]>0){if(w&&u[k]>1&&u[k]!==had[k])u[k]+=kitOf(w,'queen').more;had[k]=u[k]-dt}}
 function tickDancer(u,dt){
   if(u.passives.warmed){const S=kitOf(u,'warmed');u.warm=Math.min(S.most,(u.warm||0)+S.gain*dt);for(const k in u.ready)u.ready[k]-=u.warm*dt} // back to 0 when a wave starts
@@ -126,5 +126,5 @@ function tickHero(u,dt,song){
   if(u.haima)tickHaima(u);
   if(u.hop&&(u.hop.t-=dt)<=0)u.hop=null;
   if(u.passives.fairy&&(u.fairyT=(u.fairyT||0)-dt)<=0){ // the scholar's fairy looks after whoever needs it most
-    const a=weakest(units.filter(a=>!a.dead),u);if(a.hp<a.maxhp*.95){healUp(a,u.dmg*kitOf(u,'fairy').heal);fx.push({type:'fairy',x:u.x+9,y:u.y-12,to:a,life:.5,max:.5});u.fairyT=2}else u.fairyT=.3}
+    const a=lowest(units.filter(a=>!a.dead&&a.hp<a.maxhp*.95));if(a){healUp(a,u.dmg*kitOf(u,'fairy').heal);fx.push({type:'fairy',x:u.x+9,y:u.y-12,to:a,life:.5,max:.5});u.fairyT=2}else u.fairyT=.3}
 }

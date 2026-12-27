@@ -168,8 +168,14 @@ Object.assign(HERO_FX,{
     for(const[m,c]of[[2,C.ink],[1,'#b77dff'],[0,'#2a1747']])for(let j=-13-m;j<=15+m;j++){const w=Math.round((j<0?11+m:(11+m)*Math.sqrt(Math.max(0,1-(j/(15.5+m))**2)))*g);if(w>0)rect(x-w,y+Math.round(j*g),w*2+1,1,c)}
     rect(x-1,y-Math.round(9*g),3,Math.round(19*g),'#e5484d');rect(x-Math.round(7*g),y-4,Math.round(14*g)+1,3,'#e5484d');rect(x,y-Math.round(8*g),1,Math.round(16*g),'#ffb3c6');
     for(let i=0;i<10;i++){const p=(k*1.8+rnd2(i))%1;rect(Math.round(x-14+rnd2(i+20)*28),Math.round(y+14-p*30),1,3,i%2?'#b77dff':'#8a1c2b')}ctx.globalAlpha=1},
-  crystals(f,k){ // shards burst out of the cut and hang in the air for a moment
-    const q=1-(1-k)**3;ctx.globalAlpha=k>.6?(1-k)/.4:1;for(let i=0;i<12;i++){const a=i/12*6.283+rnd2(i)*.4,r=f.r*q*(.65+rnd2(i+12)*.4),x=Math.round(f.x+Math.cos(a)*r),y=Math.round(f.y+Math.sin(a)*r);rect(x-1,y-3,3,6,C.ink);rect(x,y-3,1,6,'#8fe3ff');rect(x-1,y-1,3,2,i%3?'#4fb4e8':C.gold);rect(x,y-1,1,1,WH)}ctx.globalAlpha=1},
+  crystalcover(f,k){ // a crystal bullet flies to the ally and bursts into shards around them
+    const o=f.on;if(o.dead)return;if(k<.25){const q=k/.25;for(let i=0;i<8;i++){const e=Math.max(0,q-i*.05);spot(f.from.x+(o.x-f.from.x)*e,f.from.y+(o.y-4-f.from.y)*e,5-(i>>1),i?i%2?'#4fb4e8':'#8fe3ff':WH)}return}
+    const p=(k-.25)/.75,q=1-(1-p)**3;ctx.globalAlpha=p>.6?(1-p)/.4:1;for(let i=0;i<12;i++){const a=i/12*6.283+rnd2(i)*.4,r=18*q*(.65+rnd2(i+12)*.4),x=Math.round(o.x+Math.cos(a)*r),y=Math.round(o.y-2+Math.sin(a)*r);rect(x-1,y-3,3,6,C.ink);rect(x,y-3,1,6,'#8fe3ff');rect(x-1,y-1,3,2,i%3?'#4fb4e8':'#a7f070');rect(x,y-1,1,1,WH)}
+    for(let i=0;i<5;i++){const x=Math.round(o.x-8+i*4),y=Math.round(o.y+4-p*(14+i%2*6));rect(x-1,y,3,1,'#a7f070');rect(x,y-1,1,3,'#a7f070')}ctx.globalAlpha=1},
+  bloodwhetting(f,k){ // a red cut opens over both, and blood runs from one to the other
+    const l=f.on===f.from?[f.on]:[f.from,f.on];ctx.globalAlpha=k>.65?(1-k)/.35:1;
+    if(l.length>1&&!f.on.dead)for(let i=0;i<14;i++){const e=(k*1.6+i/14)%1;spot(f.from.x+(f.on.x-f.from.x)*e,f.from.y-4+(f.on.y-f.from.y)*e-Math.sin(e*3.1416)*9,i%3?2:3,i%2?'#e5484d':'#8a1c2b')}
+    for(const o of l){if(o.dead)continue;const g=Math.min(1,k*4);for(let i=0;i<22;i++){const a=i/22*6.283+k*5;spot(o.x+Math.cos(a)*14*g,o.y-2+Math.sin(a)*14*g,i%4?2:3,i%4?'#e5484d':'#ffb3b3')}for(let i=-8*g;i<=8*g;i++)spot(o.x+i,o.y-3-i*.8,Math.abs(i)<5?2:1,Math.abs(i)<4?WH:'#ff6b81')}ctx.globalAlpha=1},
   kera(f,k){ // a green ring rises along the body
     const o=f.on;if(o.dead)return;ctx.globalAlpha=k>.7?(1-k)/.3:1;for(let b=0;b<2;b++)for(let i=0;i<20;i++){const a=i/20*6.283,y=o.y+6-((k*1.3+b*.4)%1)*18;spot(o.x+Math.cos(a)*9,y+Math.sin(a)*3,i%5?1:2,i%5?'#a7f070':WH)}ctx.globalAlpha=1},
   prognosis(f,k){ // four thin beams join into a wide one

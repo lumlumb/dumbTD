@@ -54,24 +54,24 @@ SCHOLAR = hero(
     kit=[
         # mult: the shield. heal: how much of that it heals
         ability(
-            1, "ward", "WARD", "HEALS AND SHIELDS WHO NEEDS IT", cost=20, wait=9, mult=3.8, heal=0.8,
+            1, "ward", "WARD", "HEALS AND SHIELDS WHO NEEDS IT", cost=20, wait=9, mult=3.04, heal=0.9,
             below=0.8, heals=True, c="#4fc3a8",
         ),
         # mult: each of the two
         ability(
-            20, "twinward", "TWIN SHIELD", "SHIELDS THE TWO LOWEST ALLIES", cost=22, wait=16, mult=5.5,
+            20, "twinward", "TWIN SHIELD", "SHIELDS THE TWO LOWEST ALLIES", cost=22, wait=16, mult=4.4,
             heals=True, c="#8fe3d0",
         ),
         # heal: times damage, every 2 seconds
-        passive(30, "fairy", "FAIRY", "A FAIRY HEALS THE WOUNDED", heal=0.64),
+        passive(30, "fairy", "FAIRY", "A FAIRY HEALS THE WOUNDED", heal=0.576),
         # mult: healed every second
         ability(
-            40, "haven", "SAFE HAVEN", "WHEN HURT ALLIES STAND TOGETHER", cost=25, wait=28, mult=0.48, r=36,
+            40, "haven", "SAFE HAVEN", "WHEN HURT ALLIES STAND TOGETHER", cost=25, wait=28, mult=0.432, r=36,
             life=8, below=0.85, heals=True, c="#73eff7",
         ),
         # mult: the shield. heal: how much of that it heals
         big_ability(
-            50, "angel", "ANGEL", "SHIELDS ALL IN DANGER FOR 15S", cost=40, wait=50, mult=2.2, heal=0.8,
+            50, "angel", "ANGEL", "SHIELDS ALL IN DANGER FOR 15S", cost=40, wait=50, mult=1.76, heal=0.9,
             time=15, heals=True, c="#c8fff0",
         ),
         passive(60, "bulwark", "STRONG WARDS", "OWN SHIELDS ARE 25% STRONGER", amp=1.25),
@@ -86,8 +86,8 @@ SCHOLAR = hero(
         passive(90, "reread", "REREAD", "EVERY 10S A SPELL IS CAST TWICE", wait=10),
         # heal: share of each ally's health a second
         ultimate(
-            100, "seraph", "ANGEL FEATHERS", "A GIANT FAIRY GUARDS ALL 10S", cost=30, part=0.2, less=0.7,
-            heal=0.016, time=10, c="#c8fff0",
+            100, "seraph", "ANGEL FEATHERS", "A GIANT FAIRY GUARDS ALL 10S", cost=30, part=0.16, less=0.7,
+            heal=0.0144, time=10, c="#c8fff0",
         ),
     ],
 )

@@ -107,7 +107,7 @@ Object.assign(HERO_FX,{ // ---- the level 80 abilities ----
   lotus(f,k){ // a golden lotus opens under the Monk, with signs of light rising
     const o=f.on;if(o.dead)return;const g=Math.min(1,k*3);ctx.globalAlpha=k>.7?(1-k)/.3:1;for(let b=0;b<10;b++){const a=b*.628;for(let q=5;q<21*g;q+=2){const m=Math.round(Math.sin(q/21*3.1416)*3);for(let e=-m;e<=m;e+=2)spot(o.x+Math.cos(a)*q-Math.sin(a)*e,o.y+5+Math.sin(a)*q*.5+Math.cos(a)*e*.5,2,Math.abs(e)===m?C.gold:b%2?'#fff3c4':'#ffb3c7')}}
     for(let i=0;i<8;i++){const p=(k*1.4+i/8)%1,x=Math.round(o.x+Math.sin(i*2.4)*15),y=Math.round(o.y+4-p*32);rect(x-1,y,3,1,C.gold);rect(x,y-1,1,4,'#fff3c4')}ctx.globalAlpha=1},
-  crest(f,k){ // blood leaves the Reaper and closes into a crest of soul light
+  crest(f,k){ // red sparks fly out and close into a crest of soul light
     const o=f.on;if(o.dead)return;const x=Math.round(o.x),y=Math.round(o.y)-2;ctx.globalAlpha=k>.75?(1-k)*4:1;if(k<.45)for(let i=0;i<16;i++){const a=i*.393+k*4,r=5+Math.sin(k/.45*3.1416)*20;spot(x+Math.cos(a)*r,y+Math.sin(a)*r,3,i%2?'#e5484d':'#8a1c2b')}
     if(k>.3){const s=Math.min(1,(k-.3)*4);for(let i=0;i<=30;i++){const a=-1.571+(i/30-.5)*6*s;spot(x+Math.cos(a)*15,y+Math.sin(a)*15,i%5?2:4,i%5?'#3fd6a0':'#e8fff6');spot(x+Math.cos(a)*12,y+Math.sin(a)*12,1,'#a9f0d6')}const b=y-22;rect(x-6,b-4,13,9,C.ink);rect(x-5,b-3,11,3,'#e8fff6');rect(x-4,b,9,2,'#a9f0d6');rect(x-2,b+2,5,2,'#3fd6a0');rect(x-3,b-2,2,2,C.ink);rect(x+2,b-2,2,2,C.ink)}ctx.globalAlpha=1},
   bloodmoon(f,k){ // a red moon behind the Ninja, and two cuts across it

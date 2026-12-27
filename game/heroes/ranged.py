@@ -67,8 +67,8 @@ MACHINIST = hero(
             targets=3, c="#ff9d4d",
         ),
         big_ability(
-            80, "dismantle", "DISMANTLE", "ONE ENEMY TAKES +10% DAMAGE FOR 15S", wait=45, quick=0.5, time=15,
-            more=1.1, c="#ff9d4d",
+            80, "dismantle", "DISMANTLE", "ONE ENEMY TAKES +25% DAMAGE FOR 15S", wait=45, quick=0.5, time=15,
+            more=1.25, c="#ff9d4d",
         ),
         passive(90, "powder", "GUN POWDER SPECIAL", "CRITS EXPLODE AROUND THE TARGET", mult=0.6, r=14),
         ultimate(
@@ -119,7 +119,7 @@ DANCER = hero(
 FALCONER = hero(
     id="falconer", name="Falconer", job="ranged", falcon=True,
     # crossbow and falcon
-    stats=dict(role="ranged", hp=38, dmg=9, cd=1, range=95, agi=26, shot="quarrel", crit=0.15),
+    stats=dict(role="ranged", hp=38, dmg=8.1, cd=1, range=95, agi=26, shot="quarrel", crit=0.15),
     kit=[
         # the falconer's kit is james's design. mult: each of the two
         ability(1, "twin", "TWIN STRIKE", "BOLT AND FALCON HIT ONE ENEMY", wait=16, mult=6, c="#f4ead2"),
