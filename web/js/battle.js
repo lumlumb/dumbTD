@@ -51,7 +51,7 @@ function update(dt){
         for(const u of liveU)if(!D.met.has(u)&&dist(u,f)<16){D.met.add(u);hurt(u,hitOf(f)*1.6);shove(u,f,16)}
         if((D.lay-=n)<=0){D.lay=14;scorch(f,hitOf(f)*.3)}if((D.left-=n)<=0)f.dash=null;continue}
       if(f.acts)act(f,fdt,liveU);
-      const t=lured(f)||(f.haunt&&nearest(f,aims.filter(u=>rankOf(u))))||nearest(f,aims);
+      const t=lured(f)||(f.haunt&&nearest(f,aims.filter(u=>rankOf(u))))||foeAim(f,aims);
       if(t){const d=dist(f,t);if(d<=f.range+(f.r||4)-4&&mayShoot(f,d)){if(f.cdT<=0){f.cdT=f.cd;f.fought=true;if(f.shot)foeShoot(f,t,aims);else{if(f.breath)breathe(f,t);else hurt(t,hitOf(f));if(f.burns)scorch(t,hitOf(f)*.25);if(f.knock)shove(t,f,f.knock)}}}else moveTo(f,d<CHARGE||f.y>t.y-20?t.x:f.x,t.y,fdt,FOE_PACE)}
       else if(f.y<VY-3)moveTo(f,f.x,VY-3,fdt,FOE_PACE);
       else if(f.cdT<=0){f.cdT=f.cd;if(!noDamage)campHp=Math.max(0,campHp-hitOf(f));fx.push({type:'hit',x:f.x,y:VY+2,life:.2,max:.2})}

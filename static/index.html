@@ -58,6 +58,7 @@ const FOE_PACE=1.32;
 const MEET=0.58;
 const BEHIND={"melee":8,"ranged":14,"caster":20,"healer":26};
 const CHARGE=60;
+const TANK_PULL=40;
 const SLIDE=110;
 const STEADY=2.2;
 const ARMY=3;
@@ -117,7 +118,7 @@ const STATS=[
   {"role":"melee","hp":100,"dmg":18,"cd":1.2,"range":12,"agi":26,"crit":0.15},
   {"role":"healer","hp":32,"mp":50,"dmg":5,"cd":1.3,"range":75,"agi":26,"shot":"light","crit":0.05},
   {"role":"melee","hp":60,"dmg":17.25,"cd":1,"range":16,"agi":32,"crit":0.15},
-  {"role":"melee","hp":100,"dmg":16.22,"cd":0.95,"range":12,"agi":28,"crit":0.1},
+  {"role":"melee","hp":100,"dmg":17.84,"cd":0.95,"range":12,"agi":28,"crit":0.15},
   {"role":"ranged","hp":38,"dmg":4.5,"cd":0.5,"range":90,"agi":26,"shot":"bullet","crit":0.15},
   {"role":"healer","hp":34,"mp":50,"dmg":5,"cd":1.3,"range":75,"agi":26,"shot":"rune","crit":0.05},
   {"role":"melee","hp":75,"dmg":10.35,"cd":0.6,"range":11,"agi":36,"crit":0.15},
@@ -1299,6 +1300,8 @@ const worthIt=(u,f)=>f.fought||u.goal===f||f.y+(u.y-f.y)*f.spd*FOE_PACE/(f.spd*F
 // until someone in front of them is on the way and past them, and walk up no further than BEHIND that hero. Whoever has nobody in front goes freely,
 // and an enemy that got through to someone's own height is always fair game. Leaps and teleports are not walking.
 const jobOf=u=>HEROES[u.hero].job,rankOf=u=>({tank:0,melee:1})[jobOf(u)]??2;
+// Whom an enemy goes for: the nearest hero, but rather a tank if one is hardly further away. Not for those who float past the tanks or shoot at anyone.
+function foeAim(f,list){const n=nearest(f,list);if(!n||f.haunt||f.any||!rankOf(n))return n;const k=nearest(f,list.filter(u=>!rankOf(u)));return k&&dist(f,k)<dist(f,n)+TANK_PULL?k:n}
 function chase(u,t,dt){
   const r=rankOf(u),ahead=u.passives.shadowstep?[]:units.filter(a=>!a.dead&&rankOf(a)<r&&!a.passives.shadowstep);
   if(!ahead.length||t.y>u.y-12){u.out=wave;moveTo(u,t.x,t.y,dt,HERO_PACE);return}
@@ -2526,7 +2529,7 @@ function update(dt){
         for(const u of liveU)if(!D.met.has(u)&&dist(u,f)<16){D.met.add(u);hurt(u,hitOf(f)*1.6);shove(u,f,16)}
         if((D.lay-=n)<=0){D.lay=14;scorch(f,hitOf(f)*.3)}if((D.left-=n)<=0)f.dash=null;continue}
       if(f.acts)act(f,fdt,liveU);
-      const t=lured(f)||(f.haunt&&nearest(f,aims.filter(u=>rankOf(u))))||nearest(f,aims);
+      const t=lured(f)||(f.haunt&&nearest(f,aims.filter(u=>rankOf(u))))||foeAim(f,aims);
       if(t){const d=dist(f,t);if(d<=f.range+(f.r||4)-4&&mayShoot(f,d)){if(f.cdT<=0){f.cdT=f.cd;f.fought=true;if(f.shot)foeShoot(f,t,aims);else{if(f.breath)breathe(f,t);else hurt(t,hitOf(f));if(f.burns)scorch(t,hitOf(f)*.25);if(f.knock)shove(t,f,f.knock)}}}else moveTo(f,d<CHARGE||f.y>t.y-20?t.x:f.x,t.y,fdt,FOE_PACE)}
       else if(f.y<VY-3)moveTo(f,f.x,VY-3,fdt,FOE_PACE);
       else if(f.cdT<=0){f.cdT=f.cd;if(!noDamage)campHp=Math.max(0,campHp-hitOf(f));fx.push({type:'hit',x:f.x,y:VY+2,life:.2,max:.2})}

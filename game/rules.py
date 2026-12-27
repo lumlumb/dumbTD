@@ -33,6 +33,7 @@ FOE_PACE = 1.32  # walking speed of every enemy and boss, on top of its own spd
 MEET = 0.58  # how far down the field heroes want to meet the enemies: 0 = top, 1 = the camp
 BEHIND = dict(melee=8, ranged=14, caster=20, healer=26)  # pixels behind the foremost hero of the front
 CHARGE = 60  # an enemy marches straight down until a hero is this close, then goes for that hero
+TANK_PULL = 40  # an enemy goes for a tank instead of the nearest hero, unless the tank is this many pixels further away (james)
 SLIDE = 110  # how fast a hero slides when knocked back
 STEADY = 2.2  # seconds before the same hero can be knocked back again
 

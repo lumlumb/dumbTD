@@ -128,7 +128,7 @@ DARK_KNIGHT = hero(
 GUNBREAKER = hero(
     id="gunbreaker", name="Gunbreaker", job="tank",
     # the most damage of the tanks (james)
-    stats=dict(role="melee", hp=100, dmg=16.22, cd=0.95, range=12, agi=28, crit=0.1),
+    stats=dict(role="melee", hp=100, dmg=17.84, cd=0.95, range=12, agi=28, crit=0.15),
     kit=[
         # james: for the lowest ally. part: of the ally's own max HP. time: how long enemies look for someone else
         ability(

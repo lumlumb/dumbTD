@@ -63,6 +63,8 @@ const worthIt=(u,f)=>f.fought||u.goal===f||f.y+(u.y-f.y)*f.spd*FOE_PACE/(f.spd*F
 // until someone in front of them is on the way and past them, and walk up no further than BEHIND that hero. Whoever has nobody in front goes freely,
 // and an enemy that got through to someone's own height is always fair game. Leaps and teleports are not walking.
 const jobOf=u=>HEROES[u.hero].job,rankOf=u=>({tank:0,melee:1})[jobOf(u)]??2;
+// Whom an enemy goes for: the nearest hero, but rather a tank if one is hardly further away. Not for those who float past the tanks or shoot at anyone.
+function foeAim(f,list){const n=nearest(f,list);if(!n||f.haunt||f.any||!rankOf(n))return n;const k=nearest(f,list.filter(u=>!rankOf(u)));return k&&dist(f,k)<dist(f,n)+TANK_PULL?k:n}
 function chase(u,t,dt){
   const r=rankOf(u),ahead=u.passives.shadowstep?[]:units.filter(a=>!a.dead&&rankOf(a)<r&&!a.passives.shadowstep);
   if(!ahead.length||t.y>u.y-12){u.out=wave;moveTo(u,t.x,t.y,dt,HERO_PACE);return}
