@@ -124,7 +124,7 @@ DARK_KNIGHT = hero(
 GUNBREAKER = hero(
     id="gunbreaker", name="Gunbreaker", job="tank",
     # the most damage of the tanks (james)
-    stats=dict(role="melee", hp=100, dmg=15.75, cd=0.95, range=12, agi=28, crit=0.1),
+    stats=dict(role="melee", hp=100, dmg=16.22, cd=0.95, range=12, agi=28, crit=0.1),
     kit=[
         ability(
             1, "burst", "CRYSTAL BURST", "HITS A GROUP AND SHIELDS ALLIES IN IT", wait=16, mult=5, r=18,

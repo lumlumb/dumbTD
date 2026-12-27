@@ -144,7 +144,7 @@ PICTOMANCER = hero(
     id="pictomancer", name="Pictomancer", job="caster", card="PICTO- MANCER",
     # what is drawn comes to life
     stats=dict(
-        role="ranged", hp=33, mp=50, dmg=6, cd=1.35, range=80, agi=26, shot="paint", splash=10, crit=0.1,
+        role="ranged", hp=33, mp=50, dmg=6.6, cd=1.35, range=80, agi=26, shot="paint", splash=10, crit=0.1,
     ),
     kit=[
         # the pictomancer's kit is james's design. area: how much of mult a sketch for several
@@ -159,10 +159,11 @@ PICTOMANCER = hero(
             steps=[1, 1.6, 2.6], c="#a89bff",
         ),
         passive(30, "paper", "PEN AND PAPER", "EACH DRAWING CUTS WAITS BY 0.5S", cut=0.5),
-        # red burns one, blue heals an ally, yellow hits a line
+        # red burns one, blue heals an ally, yellow hits a line. heal: lowered when dmg went from 6 to 6.6, so
+        # that only the damage grew
         ability(
             40, "colors", "WATER COLORS", "3 PAINTS. BURN - HEAL - LINE", cost=32, wait=26, mult=6.3,
-            burn=0.945, time=6, heal=1, len=120, wide=11, c="#41c7e8",
+            burn=0.945, time=6, heal=0.909, len=120, wide=11, c="#41c7e8",
         ),
         # hp: times the pictomancer's own. mult: its hits, times 2.5
         big_ability(
