@@ -36,6 +36,309 @@ button:disabled{opacity:.4;cursor:default}
 </div>
 </template>
 <script>
+// ---- made by game/page.py from the Python files in game/: change the numbers there, not here ----
+const MAX_LEVEL=100;
+const UNLOCK=[1,20,30,40,50,60,70,80,90,100];
+const UP={"hp":0.1,"mp":0.02,"dmg":0.1,"agi":0.02,"crit":0.005};
+const CRIT_MULT=2;
+const MP_REGEN=2;
+const REST=6;
+const HEAL_REST=5;
+const PATIENCE=16;
+const REGROUP_REST=5;
+const SMALL_HIT=0.45;
+const SHOT_SPD={"arrow":170,"bullet":240,"ring":150,"quarrel":220,"duo":140,"star":130,"laser":260,"paint":120};
+const MAX_ROUND=100;
+const WAVES_PER_ROUND=3;
+const VMAX=100;
+const SPEED=2;
+const FAST=10;
+const HERO_PACE=0.92;
+const FOE_PACE=1.32;
+const MEET=0.58;
+const BEHIND={"melee":8,"ranged":14,"caster":20,"healer":26};
+const CHARGE=60;
+const SLIDE=110;
+const STEADY=2.2;
+const ARMY=3;
+const ARMY_HP=0.32;
+const ARMY_DMG=0.27;
+const FRONT=13;
+const RANK_GAP=1.6;
+const MOST_FIRES=16;
+const FIRE_LIFE=4;
+const FIRE_TICK=0.5;
+const MOST_GRAVES=40;
+const MOST_RAISED=18;
+const START_COPPER=30;
+const HERO_STEP=25;
+const UP_STEP=5;
+const TIERS=[
+  {"n":"Copper","c":"#c8793c","h":"#e8a46a"},
+  {"n":"Silver","c":"#a9b3c1","h":"#f4f4f4"},
+  {"n":"Gold","c":"#ffcd75","h":"#fff2c2"},
+  {"n":"Platinum","c":"#73eff7","h":"#e6fdff"},
+  {"n":"Diamond","c":"#b77dff","h":"#f0e2ff"}];
+const AWAY_MIN=60000;
+const AWAY_ROUND=8640000;
+const AWAY_MAX=28800000;
+const JOBS=[
+  {"id":"tank","label":["TANKS"]},
+  {"id":"melee","label":["MELEE"]},
+  {"id":"ranged","label":["RANGED"]},
+  {"id":"caster","label":["CASTERS"]},
+  {"id":"healer","label":["HEALERS"]}];
+const HEROES=[
+  {"id":"axe","name":"Warrior","tag":"WARRIOR","job":"tank"},
+  {"id":"paladin","name":"Paladin","tag":"PALADIN","job":"tank"},
+  {"id":"elf","name":"Bard","tag":"BARD","job":"ranged"},
+  {"id":"mage","name":"Black Mage","tag":"BLACK MAGE","job":"caster"},
+  {"id":"darkknight","name":"Dark Knight","tag":"DARK KNIGHT","job":"tank"},
+  {"id":"whitemage","name":"White Mage","tag":"WHITE MAGE","job":"healer"},
+  {"id":"dragoon","name":"Dragoon","tag":"DRAGOON","job":"melee"},
+  {"id":"gunbreaker","name":"Gunbreaker","tag":"GUNBREAKER","job":"tank"},
+  {"id":"machinist","name":"Machinist","tag":"MACHINIST","job":"ranged"},
+  {"id":"scholar","name":"Scholar","tag":"SCHOLAR","job":"healer"},
+  {"id":"monk","name":"Monk","tag":"MONK","job":"melee"},
+  {"id":"reaper","name":"Reaper","tag":"REAPER","job":"melee"},
+  {"id":"ninja","name":"Ninja","tag":"NINJA","job":"melee"},
+  {"id":"dancer","name":"Dancer","tag":"DANCER","job":"ranged"},
+  {"id":"falconer","name":"Falconer","tag":"FALCONER","job":"ranged","falcon":true},
+  {"id":"summoner","name":"Summoner","tag":"SUMMONER","job":"caster"},
+  {"id":"redmage","name":"Red Mage","tag":"RED MAGE","job":"caster"},
+  {"id":"astrologian","name":"Astrologian","tag":"ASTRO- LOGIAN","job":"healer"},
+  {"id":"sage","name":"Sage","tag":"SAGE","job":"healer"},
+  {"id":"pictomancer","name":"Pictomancer","tag":"PICTO- MANCER","job":"caster"}];
+const STATS=[
+  {"role":"melee","hp":120,"dmg":13,"cd":0.9,"range":11,"agi":30,"crit":0.1},
+  {"role":"melee","hp":110,"dmg":6,"cd":0.8,"range":11,"agi":24,"crit":0.05},
+  {"role":"ranged","hp":35,"dmg":7,"cd":0.7,"range":95,"agi":28,"shot":"arrow","crit":0.2},
+  {"role":"ranged","hp":30,"mp":50,"dmg":6,"cd":1.4,"range":80,"agi":26,"shot":"orb","splash":14,"crit":0.1},
+  {"role":"melee","hp":100,"dmg":18,"cd":1.2,"range":12,"agi":26,"crit":0.15},
+  {"role":"healer","hp":32,"mp":50,"dmg":5,"cd":1.3,"range":75,"agi":26,"shot":"light","crit":0.05},
+  {"role":"melee","hp":60,"dmg":15,"cd":1,"range":16,"agi":32,"crit":0.15},
+  {"role":"melee","hp":100,"dmg":15.75,"cd":0.95,"range":12,"agi":28,"crit":0.1},
+  {"role":"ranged","hp":38,"dmg":4.5,"cd":0.5,"range":90,"agi":26,"shot":"bullet","crit":0.15},
+  {"role":"healer","hp":34,"mp":50,"dmg":5,"cd":1.3,"range":75,"agi":26,"shot":"rune","crit":0.05},
+  {"role":"melee","hp":75,"dmg":9,"cd":0.6,"range":11,"agi":36,"crit":0.15},
+  {"role":"melee","hp":56,"dmg":11.5,"cd":1.1,"range":15,"agi":28,"crit":0.1},
+  {"role":"melee","hp":58,"dmg":9,"cd":0.55,"range":11,"agi":40,"crit":0.2},
+  {"role":"ranged","hp":38,"dmg":5.2,"cd":0.7,"range":80,"agi":32,"shot":"ring","crit":0.2},
+  {"role":"ranged","hp":38,"dmg":9,"cd":1,"range":95,"agi":26,"shot":"quarrel","crit":0.15},
+  {"role":"ranged","hp":31,"mp":55,"dmg":5.5,"cd":1.3,"range":80,"agi":26,"shot":"gem","splash":10,"crit":0.1},
+  {"role":"ranged","hp":36,"mp":50,"dmg":6,"cd":1.3,"range":75,"agi":28,"shot":"duo","crit":0.1},
+  {"role":"healer","hp":33,"mp":50,"dmg":5,"cd":1.3,"range":75,"agi":26,"shot":"star","crit":0.05},
+  {"role":"healer","hp":34,"mp":50,"dmg":5,"cd":1,"range":80,"agi":26,"shot":"laser","crit":0.05},
+  {"role":"ranged","hp":33,"mp":50,"dmg":6,"cd":1.35,"range":80,"agi":26,"shot":"paint","splash":10,"crit":0.1}];
+const SPELLS=[
+  [{"id":"cleave","name":"CLEAVE","info":"HITS EVERY ENEMY IN FRONT","wait":16,"mult":4,"reach":22,"c":"#f4f4f4"},{"id":"shout","name":"SHOUT","info":"NEARBY ENEMIES DEAL 30% LESS DAMAGE","wait":22,"radius":45,"meek":0.7,"time":10,"c":"#ff9d4d"},{"id":"bloodthirst","name":"BLOOD THIRST","info":"HEALS FOR 10% OF DAMAGE DEALT","passive":true,"c":"#ffcd75"},{"id":"whirl","name":"WHIRLWIND","info":"SPINS AND HITS EVERYONE AROUND","wait":30,"mult":2.3,"r":26,"life":1.2,"every":0.4,"c":"#f4f4f4"},{"id":"beast","name":"INNER BEAST","info":"SURE CRITS FOR 6S. RESETS COOLDOWNS","wait":50,"big":true,"mult":6,"r":36,"time":6,"c":"#ff5a5f"},{"id":"lastrage","name":"LAST RAGE","info":"UP TO +50% DAMAGE WHEN HURT","passive":true,"c":"#ffcd75"},{"id":"fell","name":"FELL CLEAVE","info":"FLIPS IN - SLAMS AND STUNS A GROUP","wait":60,"big":true,"mult":20,"r":36,"stun":3,"time":0.9,"high":46,"c":"#ff5a5f"},{"id":"warcry","name":"WAR CRY","info":"WHOLE TEAM DEALS +5% DAMAGE FOR 20S","wait":60,"big":true,"time":20,"more":1.05,"c":"#ff9d4d"},{"id":"bloodlust","name":"BLOODLUST","info":"FASTER ATTACKS THE LOWER THE TARGET IS","passive":true,"c":"#ffcd75","gain":0.5},{"id":"landwaker","name":"LAND WAKER","info":"NOBODY CAN FALL FOR 5S","wait":120,"big":true,"top":true,"save":true,"time":5,"c":"#ff9d4d"}],
+  [{"id":"shield","name":"HOLY SHIELD","info":"SHIELDS NEARBY ALLIES","wait":16,"part":0.2,"radius":45,"c":"#ffcd75"},{"id":"heal","name":"HOLY LIGHT","info":"HEALS THE MOST WOUNDED ALLY","wait":22,"part":0.45,"below":0.7,"c":"#a7f070"},{"id":"block","name":"SHIELD BLOCK","info":"HALVES 1 IN 3 HITS TAKEN","passive":true,"c":"#ffcd75"},{"id":"holy","name":"CONSECRATE","info":"HOLY GROUND THAT BURNS ENEMIES","wait":30,"mult":1.2,"r":32,"life":6,"every":0.5,"c":"#ffcd75"},{"id":"blades","name":"BLADES OF LIGHT","info":"FALLING SWORDS HURT ALL AND HEAL ALL","wait":50,"big":true,"mult":16,"r":38,"part":0.3,"c":"#fff3c4"},{"id":"holyguard","name":"HOLY GUARD","info":"ONCE A ROUND IMMUNE WHEN DYING","passive":true,"c":"#ffcd75"},{"id":"passage","name":"PASSAGE OF ARMS","info":"WINGS. ALLIES TAKE 15% LESS DAMAGE","wait":60,"big":true,"radius":60,"less":0.85,"time":15,"c":"#fff3c4"},{"id":"judgment","name":"JUDGMENT","info":"A GIANT HAMMER FALLS ON ONE ENEMY","wait":60,"big":true,"mult":36,"c":"#ffcd75"},{"id":"divine","name":"DIVINE GRACE","info":"NULLIFIES A HIT EVERY 20S. BLOCKS -1S","passive":true,"c":"#ffcd75","wait":20,"cut":1},{"id":"bastion","name":"LAST BASTION","info":"TEAM TAKES 80% LESS DAMAGE 5S","wait":120,"big":true,"top":true,"save":true,"time":5,"less":0.2,"c":"#fff3c4"}],
+  [{"id":"rain","name":"RAIN OF ARROWS","info":"ARROWS KEEP FALLING ON AN AREA","wait":16,"mult":0.8,"r":24,"life":3,"every":0.5,"c":"#a7f070"},{"id":"focus","name":"FOCUS SHOT","info":"ONE BIG HIT ON ONE ENEMY","wait":22,"mult":14,"c":"#73eff7"},{"id":"doubleshot","name":"DOUBLE SHOT","info":"1 IN 4 SHOTS FIRES TWO ARROWS","passive":true,"c":"#ffcd75"},{"id":"spread","name":"SPREAD SHOT","info":"A CONE OF SEVEN ARROWS","wait":30,"mult":3.8,"arrows":7,"spread":0.18,"c":"#a7f070"},{"id":"song","name":"BATTLE SONG","info":"WHOLE TEAM DEALS +25% DAMAGE FOR 15S","wait":50,"big":true,"time":15,"c":"#ffcd75"},{"id":"manasong","name":"MANA SONG","info":"CASTERS REGAIN MANA 50% FASTER","passive":true,"c":"#ffcd75"},{"id":"agesong","name":"SONG OF THE AGES","info":"TEAM GETS +10% CRIT AND DAMAGE","wait":60,"big":true,"time":20,"c":"#ff8fd8"},{"id":"tuningtime","name":"TUNING TIME","info":"ALL OTHER ABILITIES ARE READY AGAIN","wait":90,"big":true,"quick":0.5,"c":"#ffcd75"},{"id":"pitch","name":"PITCH PERFECT","info":"CRITS CUT ALL TEAM COOLDOWNS BY 1S","passive":true,"c":"#ffcd75","cut":1},{"id":"sagittarius","name":"SAGITTARIUS ARROW","info":"A GIANT ARROW THROUGH ALL","wait":120,"big":true,"top":true,"mult":36,"len":430,"wide":26,"c":"#a7f070"}],
+  [{"id":"fire","name":"FIREBALL","info":"FOR BOSSES AND PAIRS","wait":12,"cost":20,"mult":7.5,"splash":26,"c":"#ff9d4d"},{"id":"chain","name":"CHAIN LIGHTNING","info":"JUMPS ACROSS A GROUP OF FIVE","wait":18,"cost":25,"mult":8,"jumps":4,"jump":50,"fade":0.85,"c":"#73eff7"},{"id":"manaflow","name":"MANA FLOW","info":"REGAINS MANA 50% FASTER","passive":true,"c":"#ffcd75"},{"id":"ice","name":"BLIZZARD","info":"SLOWS AND HURTS GROUPS OF 3+","wait":28,"cost":30,"mult":1.8,"r":34,"life":5,"every":0.5,"slow":0.5,"c":"#c9f0ff"},{"id":"meteor","name":"METEOR","info":"FOR BOSSES AND BIG GROUPS","wait":50,"big":true,"cost":45,"mult":22,"r":46,"c":"#ff9d4d"},{"id":"luck","name":"ARCANE LUCK","info":"1 IN 4 SPELLS COSTS NO MANA","passive":true,"c":"#ffcd75"},{"id":"peridot","name":"PERIDOT","info":"HUGE HIT AFTER THE 3 OTHERS","wait":30,"big":true,"cost":40,"mult":42,"needs":["fire","chain","ice"],"c":"#a7f070"},{"id":"leylines","name":"LEYLINES","info":"A CIRCLE. INSIDE COOLDOWNS ARE 25% SHORTER","wait":60,"big":true,"cost":20,"quick":0.5,"r":18,"time":20,"cut":0.25,"c":"#b77dff"},{"id":"swift","name":"SWIFTCAST","info":"EVERY 20S 3 FREE SPELLS. CRITS -1S","passive":true,"c":"#ffcd75","wait":20,"free":3,"cut":1,"rest":2},{"id":"starfall","name":"STARFALL","info":"METEORS RAIN ON THE FIELD","wait":120,"big":true,"top":true,"cost":40,"mult":8,"r":30,"hits":16,"every":0.2,"c":"#ff7a3d"}],
+  [{"id":"blackest","name":"THE BLACKEST NIGHT","info":"SHIELDS THE LOWEST ALLY","wait":10,"part":0.25,"c":"#b77dff"},{"id":"drain","name":"LIFE DRAIN","info":"HITS AND HEALS HER FOR HALF OF IT","wait":22,"mult":7.5,"part":0.5,"c":"#ff6b81"},{"id":"darkside","name":"DARKSIDE","info":"+20% DAMAGE AFTER EACH ABILITY","passive":true,"c":"#ffcd75"},{"id":"oblation","name":"OBLATION","info":"ONE ALLY TAKES 10% LESS DAMAGE FOR 15S","wait":30,"quick":0.5,"less":0.9,"time":15,"c":"#c58cff"},{"id":"shadow","name":"SHADOW SELF","info":"HER SHADOW RISES AND FIGHTS FOR 18S","wait":50,"big":true,"mult":6,"r":34,"time":18,"c":"#b77dff"},{"id":"undying","name":"UNDYING","info":"ONCE A ROUND REFUSES TO FALL","passive":true,"c":"#ffcd75"},{"id":"salted","name":"SALT AND EARTH","info":"DARK GROUND PULLS ENEMIES IN","wait":60,"big":true,"mult":1.3,"r":36,"life":8,"every":0.5,"pull":62,"c":"#b77dff"},{"id":"shadowbringer","name":"SHADOWBRINGER","info":"A WAVE OF DARKNESS CUTS A LONG LINE","wait":60,"big":true,"mult":22,"len":150,"wide":12,"c":"#e5484d"},{"id":"darkarts","name":"DARK ARTS","info":"BLACKEST NIGHT BREAKS - FREE SHADOWBRINGER","passive":true,"c":"#ffcd75"},{"id":"darkforce","name":"DARK FORCE","info":"8S DAMAGE HEALS HER INSTEAD","wait":120,"big":true,"top":true,"save":true,"time":8,"below":0.5,"c":"#e5484d"}],
+  [{"id":"cure","name":"CURE","info":"HEALS ONE BADLY HURT ALLY","wait":8,"cost":20,"mult":7,"below":0.75,"heals":true,"c":"#a7f070"},{"id":"regen","name":"REGEN","info":"HEALS ONE ALLY FOR 10S","wait":20,"cost":25,"mult":1.4,"below":0.85,"time":10,"heals":true,"c":"#73eff7"},{"id":"lily","name":"WHITE LILY","info":"EVERY THIRD SPELL COSTS NO MANA","passive":true,"c":"#ffcd75"},{"id":"cure2","name":"CURE II","info":"HEALS THE TWO LOWEST ALLIES","wait":22,"cost":35,"mult":9,"below":0.8,"heals":true,"c":"#c8ffb0"},{"id":"bless","name":"BLESSING","info":"EMERGENCY HEAL FOR EVERYONE","wait":50,"big":true,"cost":45,"below":0.45,"part":0.5,"heals":true,"c":"#ffb3c7"},{"id":"raise","name":"RAISE","info":"ONCE A ROUND REVIVES A HERO","passive":true,"c":"#ffcd75"},{"id":"misery","name":"AFFLATUS MISERY","info":"A BIG BLAST AFTER 3 FREE SPELLS","wait":20,"big":true,"mult":26,"share":0.5,"r":36,"quick":2,"lilies":3,"c":"#ffb3c7"},{"id":"aquaveil","name":"AQUAVEIL","info":"ONE ALLY - 15% SHIELD AND 15% LESS DAMAGE","wait":30,"big":true,"cost":15,"quick":0.5,"part":0.15,"less":0.85,"time":15,"c":"#73c7ff"},{"id":"phoenix","name":"PHOENIX DOWN","info":"ONCE A ROUND REVIVES A FALLEN TEAM","passive":true,"c":"#ffcd75","time":5},{"id":"pulse","name":"PULSE OF LIFE","info":"HEALS ALL. REVIVES THE FALLEN","wait":120,"big":true,"top":true,"cost":30,"save":true,"heals":true,"c":"#ffb3c7"}],
+  [{"id":"jump","name":"JUMP","info":"LEAPS UP AND LANDS ON ONE ENEMY","wait":16,"mult":8,"time":0.8,"high":70,"c":"#73eff7"},{"id":"lance","name":"PIERCING THRUST","info":"STABS THROUGH A LINE OF ENEMIES","wait":22,"mult":6,"len":60,"wide":6,"c":"#f4f4f4"},{"id":"dragoneye","name":"DRAGON EYE","info":"+15% CRIT CHANCE","passive":true,"c":"#ffcd75"},{"id":"dive","name":"FIRE DIVE","info":"LANDS IN FLAMES AND BURNS A GROUP","wait":30,"mult":7.5,"r":28,"time":0.9,"high":90,"c":"#ff9d4d"},{"id":"star","name":"DRAGON STAR","info":"FALLS FROM THE SKY LIKE A COMET","wait":50,"big":true,"mult":15,"r":46,"time":1.8,"high":260,"c":"#73eff7"},{"id":"dragonblood","name":"DRAGON BLOOD","info":"ATTACKS 50% FASTER AFTER A LEAP","passive":true,"c":"#ffcd75"},{"id":"geirskogul","name":"GEIRSKOGUL","info":"A DRAGON BEAM THROUGH A LINE","wait":60,"big":true,"mult":22,"len":170,"wide":11,"c":"#73eff7"},{"id":"lifelink","name":"LIFELINK","info":"NEXT ABILITY +50% AND HEALS HIM","wait":45,"big":true,"quick":0.3,"amp":1.5,"part":0.1,"c":"#ff6b81"},{"id":"eyes","name":"EYES OF THE DRAGON","info":"+15% DAMAGE TO THE CURRENT TARGET","passive":true,"c":"#ffcd75","more":1.15},{"id":"dragonsong","name":"DRAGONSONG DIVE","info":"RIDES A DRAGON OVER THE FIELD","wait":120,"big":true,"top":true,"mult":22,"burn":1,"fire":5,"r":60,"time":3.4,"c":"#73eff7"}],
+  [{"id":"burst","name":"CRYSTAL BURST","info":"HITS A GROUP AND SHIELDS ALLIES IN IT","wait":16,"mult":5,"r":18,"part":0.05,"c":"#8fe3ff"},{"id":"fang","name":"TRIPLE FANG","info":"THREE CUTS AND EACH IS STRONGER","wait":22,"mult":4.2,"c":"#73eff7"},{"id":"loaded","name":"LOADED BLADE","info":"EVERY THIRD HIT EXPLODES","passive":true,"c":"#ffcd75"},{"id":"iron","name":"IRON HEART","info":"HEALS AND TAKES 40% LESS DAMAGE","wait":30,"guard":0.6,"part":0.03,"time":10,"below":0.85,"c":"#94b0c2"},{"id":"barrel","name":"DOUBLE BLAST","info":"TWO HUGE EXPLOSIONS ALL AROUND","wait":50,"big":true,"mult":24,"r":42,"c":"#ffcd75"},{"id":"reload","name":"RELOAD","info":"CRITS CUT COOLDOWNS BY 1S","passive":true,"c":"#ffcd75","cut":1},{"id":"light","name":"HEART OF LIGHT","info":"15% SHIELD AND 15% LESS DAMAGE","wait":60,"big":true,"radius":60,"less":0.85,"part":0.15,"time":15,"c":"#8fe3ff"},{"id":"fullreload","name":"FULL RELOAD","info":"ALL OTHER ABILITIES ARE READY AGAIN","wait":90,"big":true,"quick":0.5,"c":"#ffcd75"},{"id":"locked","name":"LOCKED AND LOADED","info":"FIRST ABILITY ON A NEW TARGET CRITS","passive":true,"c":"#ffcd75"},{"id":"gunmetal","name":"GUNMETAL SOUL","info":"BLASTS MARCH ACROSS THE FIELD","wait":120,"big":true,"top":true,"mult":24,"rows":10,"every":0.17,"c":"#ff9d4d"}],
+  [{"id":"drill","name":"DRILL SHOT","info":"DRILLS INTO ONE ENEMY","wait":16,"mult":14,"c":"#73eff7"},{"id":"scatter","name":"SCATTER BLAST","info":"BLASTS CLOSE ENEMIES BACK","wait":22,"mult":7.5,"reach":48,"push":12,"c":"#ff9d4d"},{"id":"overheat","name":"OVERHEAT","info":"FIRES FASTER EVERY 12 SHOTS","passive":true,"c":"#ffcd75"},{"id":"bomb","name":"TIME BOMB","info":"STORES DAMAGE FOR 4S THEN EXPLODES","wait":30,"mult":11,"part":0.3,"time":4,"r":24,"c":"#ff5a5f"},{"id":"robot","name":"AUTOMATON","info":"A ROBOT FIGHTS FOR 18S THEN BLOWS UP","wait":50,"big":true,"mult":18,"r":36,"time":18,"c":"#ffcd75"},{"id":"tuning","name":"FINE TUNING","info":"EVERY THIRD ABILITY CRITS","passive":true,"c":"#ffcd75"},{"id":"chainsaw","name":"CHAINSAW","info":"SAWS THREE ENEMIES IN A ROW","wait":60,"big":true,"mult":1.9,"hits":6,"every":0.4,"targets":3,"c":"#ff9d4d"},{"id":"dismantle","name":"DISMANTLE","info":"ONE ENEMY TAKES +10% DAMAGE FOR 15S","wait":45,"big":true,"quick":0.5,"time":15,"more":1.1,"c":"#ff9d4d"},{"id":"powder","name":"GUN POWDER SPECIAL","info":"CRITS EXPLODE AROUND THE TARGET","passive":true,"c":"#ffcd75","mult":0.6,"r":14},{"id":"satellite","name":"SATELLITE BEAM","info":"A SKY LASER HUNTS ENEMIES","wait":120,"big":true,"top":true,"mult":1.7,"r":20,"every":0.25,"time":10,"c":"#73eff7"}],
+  [{"id":"ward","name":"WARD","info":"HEALS AND SHIELDS WHO NEEDS IT","wait":9,"cost":20,"mult":3.8,"below":0.8,"heals":true,"c":"#4fc3a8"},{"id":"twinward","name":"TWIN SHIELD","info":"SHIELDS THE TWO LOWEST ALLIES","wait":16,"cost":22,"mult":5.5,"heals":true,"c":"#8fe3d0"},{"id":"fairy","name":"FAIRY","info":"A FAIRY HEALS THE WOUNDED","passive":true,"c":"#ffcd75"},{"id":"haven","name":"SAFE HAVEN","info":"WHEN HURT ALLIES STAND TOGETHER","wait":28,"cost":25,"mult":0.6,"r":36,"life":8,"below":0.85,"heals":true,"c":"#73eff7"},{"id":"angel","name":"ANGEL","info":"SHIELDS ALL IN DANGER FOR 15S","wait":50,"big":true,"cost":40,"mult":2.2,"time":15,"heals":true,"c":"#c8fff0"},{"id":"bulwark","name":"STRONG WARDS","info":"OWN SHIELDS ARE 25% STRONGER","passive":true,"c":"#ffcd75","amp":1.25},{"id":"nerd","name":"BOOK NERD","info":"NEXT 2 SPELLS COST NO MANA","wait":45,"big":true,"quick":0.5,"free":2,"c":"#c8fff0"},{"id":"bookfair","name":"BOOK FAIR","info":"ALL COOLDOWNS OF ALL ALLIES -5S","wait":45,"big":true,"cost":20,"quick":0.5,"cut":5,"c":"#ffcd75"},{"id":"reread","name":"REREAD","info":"EVERY 10S A SPELL IS CAST TWICE","passive":true,"c":"#ffcd75","wait":10},{"id":"seraph","name":"ANGEL FEATHERS","info":"A GIANT FAIRY GUARDS ALL 10S","wait":120,"big":true,"top":true,"cost":30,"part":0.2,"less":0.7,"heal":0.02,"time":10,"c":"#c8fff0"}],
+  [{"id":"palm","name":"PALM STRIKE","info":"ONE STRONG HIT AT CLOSE RANGE","wait":14,"mult":8,"c":"#73eff7"},{"id":"flurry","name":"FLURRY OF BLOWS","info":"FIVE QUICK PUNCHES ON ONE ENEMY","wait":20,"mult":2.2,"hits":5,"c":"#ffcd75"},{"id":"fifth","name":"PERFECT FORM","info":"EVERY 5TH HIT CRITS X3 AND HEALS","passive":true,"c":"#ffcd75","crit":3,"part":0.06},{"id":"mantra","name":"THUNDER CLAP","info":"A SHOCKWAVE HITS EVERYONE AROUND","wait":28,"mult":5.6,"r":30,"c":"#fff3c4"},{"id":"dragonkick","name":"DRAGON KICK","info":"A HUGE KICK THAT KNOCKS ENEMIES BACK","wait":50,"big":true,"mult":19,"rest":0.5,"r":30,"push":45,"c":"#ff9d4d"},{"id":"chakra","name":"CHAKRA","info":"EVERY 3 HITS -2S ON ONE COOLDOWN","passive":true,"c":"#ffcd75","cut":2},{"id":"meditate","name":"MEDITATE","info":"SENDS OUT 7 CLONES THAT DASH","wait":60,"big":true,"mult":5,"hits":7,"every":0.7,"far":110,"c":"#73eff7"},{"id":"innermantra","name":"MANTRA","info":"HEALS 25% AND SHIELDS 25% OF HEALTH","wait":45,"big":true,"part":0.25,"below":0.75,"c":"#fff3c4"},{"id":"thirdeye","name":"THIRD EYE","info":"EVERY THIRD HIT CUTS A TEAM COOLDOWN BY 2S","passive":true,"c":"#ffcd75","cut":2},{"id":"finalheaven","name":"FINAL HEAVEN","info":"ONE PUNCH AND A SHOCKWAVE","wait":120,"big":true,"top":true,"mult":60,"share":0.35,"len":170,"wide":62,"c":"#73eff7"}],
+  [{"id":"slice","name":"REAPING SLICE","info":"A WIDE SWING HITS ALL IN FRONT","wait":16,"mult":5,"reach":25,"c":"#c9d6dd"},{"id":"souldrain","name":"SOUL DRAIN","info":"HITS ONE AND HEALS FOR 40% OF IT","wait":22,"mult":8.5,"part":0.4,"c":"#3fd6a0"},{"id":"enshroud","name":"ENSHROUD","info":"SHADOW REPEATS EVERY 3RD ABILITY","passive":true,"c":"#ffcd75"},{"id":"circle","name":"ARCANE CIRCLE","info":"NEARBY ALLIES DEAL +15% DAMAGE","wait":30,"radius":60,"time":18,"c":"#a9f0d6"},{"id":"communio","name":"COMMUNIO","info":"A HUGE BLAST OF SOULS","wait":50,"big":true,"mult":16,"r":46,"c":"#3fd6a0"},{"id":"culling","name":"CULLING TIME","info":"SURE CRIT EVERY 10S. KILLS -1S","passive":true,"c":"#ffcd75","wait":10},{"id":"execute","name":"EXECUTE","info":"UP TO X3 DAMAGE ON LOW HEALTH","wait":60,"big":true,"mult":16,"more":2,"far":30,"c":"#3fd6a0"},{"id":"crest","name":"ARCANE CREST","info":"GIVES 25% HEALTH FOR A 35% SHIELD","wait":45,"big":true,"pay":0.25,"part":0.35,"above":0.45,"c":"#a9f0d6"},{"id":"reapsow","name":"REAP AND SOW","info":"FALLEN ENEMIES EXPLODE","passive":true,"c":"#ffcd75","mult":1.5,"r":20},{"id":"theend","name":"THE END","info":"REAPS ALL UNDER 30% HEALTH","wait":120,"big":true,"top":true,"mult":10,"below":0.3,"c":"#3fd6a0"}],
+  [{"id":"shuriken","name":"SHURIKEN","info":"THROWS A FAN OF FIVE SHURIKEN","wait":14,"mult":4.2,"stars":5,"spread":0.22,"far":75,"c":"#f4f4f4"},{"id":"backstab","name":"BACKSTAB","info":"APPEARS BEHIND AN ENEMY AND STABS","wait":20,"mult":11,"c":"#8fa3ff"},{"id":"decoy","name":"SUBSTITUTION","info":"A LOG TAKES ONE FATAL HIT","passive":true,"c":"#ffcd75","time":5,"part":0.8},{"id":"signs","name":"HAND SIGNS","info":"CASTS ANOTHER ABILITY AT RANDOM","wait":28,"c":"#ffcd75"},{"id":"fatal","name":"FATAL STRIKE","info":"ONE DEADLY HIT ON ONE ENEMY","wait":50,"big":true,"mult":32,"far":60,"c":"#e5484d"},{"id":"shadowstep","name":"SHADOW STEP","info":"HUNTS THE WEAKEST ENEMY","passive":true,"c":"#ffcd75"},{"id":"toad","name":"TOAD JUTSU","info":"TURNS NEARBY ENEMIES INTO FROGS","wait":45,"big":true,"r":44,"time":3,"c":"#7ed957"},{"id":"blood","name":"BLOOD FOR BLOOD","info":"5S OF HEALING BY DEALING DAMAGE","wait":45,"big":true,"quick":0.5,"part":0.2,"below":0.7,"time":5,"c":"#e5484d"},{"id":"taijutsu","name":"TAIJUTSU","info":"+4% CRIT AFTER EACH MISS UNTIL IT CRITS","passive":true,"c":"#ffcd75","gain":0.04},{"id":"chimatsuri","name":"CHIMATSURI","info":"3 CLONES COPY HIM FOR 10S","wait":120,"big":true,"top":true,"time":10,"share":0.5,"clones":3,"c":"#8fa3ff"}],
+  [{"id":"chakram","name":"CHAKRAM WHIRL","info":"A CHAKRAM SPINS THROUGH A GROUP","wait":16,"mult":1.3,"r":24,"hits":5,"every":0.3,"c":"#ffcd75"},{"id":"flashy","name":"FLASHY DANCE","info":"STUNS ALL ENEMIES IN A CONE","wait":22,"len":80,"wide":0.65,"time":4,"c":"#ff8fb3"},{"id":"partner","name":"DANCE PARTNER","info":"BOOSTS A RANDOM ALLY FOR 10S","passive":true,"c":"#ffcd75","wait":10},{"id":"tango","name":"TANGO","info":"DANCER AND PARTNER DODGE 1 IN 2","wait":30,"time":12,"c":"#ff6f91"},{"id":"finale","name":"FINALE","info":"DASHES INTO THE BIGGEST GROUP","wait":50,"big":true,"mult":24,"r":42,"time":0.8,"high":7,"far":150,"c":"#ff8fb3"},{"id":"warmed","name":"WARMED UP","info":"SPEEDS UP UNTIL THE WAVE ENDS","passive":true,"c":"#ffcd75","gain":0.02,"most":0.5},{"id":"agedance","name":"DANCE OF THE AGES","info":"TEAM GETS +10% DODGE HP SHIELD","wait":60,"big":true,"time":20,"more":1.1,"dodge":0.1,"c":"#ff8fb3"},{"id":"stretch","name":"DEEP STRETCH","info":"20S FASTER ATTACKS AND COOLDOWNS","wait":60,"big":true,"quick":0.5,"time":20,"more":1.1,"cut":0.1,"c":"#ff8fb3"},{"id":"queen","name":"DANCING QUEEN","info":"ALL BUFFS OF THE TEAM LAST 5S LONGER","passive":true,"c":"#ffcd75","more":5},{"id":"lotus","name":"CRIMSON LOTUS","info":"NEXT ABILITY OF ALL HITS TWICE","wait":120,"big":true,"top":true,"c":"#ff6f91"}],
+  [{"id":"twin","name":"TWIN STRIKE","info":"BOLT AND FALCON HIT ONE ENEMY","wait":16,"mult":6,"c":"#f4ead2"},{"id":"scout","name":"SCOUT","info":"MARKS ALL. THEY TAKE +20% DAMAGE","wait":22,"time":12,"more":1.2,"c":"#c9f0ff"},{"id":"whistle","name":"WHISTLE","info":"A TREAT GIVES A RANDOM BUFF","passive":true,"c":"#ffcd75","wait":15,"time":10},{"id":"screech","name":"FALCON SCREECH","info":"STUNS ENEMIES AROUND THE FALCON","wait":30,"r":36,"time":4,"c":"#f4ead2"},{"id":"armbow","name":"ARM BOW BLAST","info":"A CHARGED SHOT THROUGH A LINE","wait":50,"big":true,"mult":19,"len":220,"wide":9,"charge":2.5,"c":"#ff9d4d"},{"id":"hawkeye","name":"HAWKEYE","info":"SURE CRIT EVERY 10S. SHOTS -0.5S","passive":true,"c":"#ffcd75","wait":10,"cut":0.5},{"id":"hawkshot","name":"HAWKSHOT","info":"THE HAWK PIERCES A WHOLE LINE","wait":60,"big":true,"mult":24,"len":230,"wide":10,"c":"#f4d58a"},{"id":"flyby","name":"FLYBY","info":"THE FALCON CARRIES HIM. 8 ATTACKS","wait":60,"big":true,"mult":5,"hits":8,"r":12,"time":4,"far":150,"c":"#f4d58a"},{"id":"companion","name":"ANIMAL COMPANION","info":"FALCON ATTACKS. CRITS SPEED EACH OTHER UP","passive":true,"c":"#ffcd75","mult":0.6,"every":1.4,"fast":1.5,"zeal":1.3,"time":4},{"id":"skyhunt","name":"SKY HUNT","info":"A FLOCK DIVES ON EVERY ENEMY","wait":120,"big":true,"top":true,"mult":18,"boss":4,"c":"#f4d58a"}],
+  [{"id":"carbuncle","name":"SUMMON CARBUNCLE","info":"A GEM BEAST FIGHTS FOR 15S","wait":18,"cost":15,"mult":1.8,"time":15,"c":"#73eff7"},{"id":"garuda","name":"SUMMON GARUDA","info":"A STORM HITS GROUPS AND BOSSES","wait":24,"cost":22,"mult":1.45,"r":32,"life":4,"every":0.5,"c":"#7ff0b8"},{"id":"bookworm","name":"BOOK WORM","info":"SPELLS CUT OTHER COOLDOWNS BY 1S","passive":true,"c":"#ffcd75","cut":1},{"id":"titan","name":"SUMMON TITAN","info":"SHIELDS ALL WHEN DANGER IS CLOSE","wait":30,"cost":25,"mult":3,"c":"#e0b080"},{"id":"ifrit","name":"SUMMON IFRIT","info":"A FIRE BEAM THAT BURNS A LINE","wait":50,"big":true,"cost":35,"mult":26,"share":0.5,"burn":2,"time":8,"wide":9,"c":"#ff7a3d"},{"id":"grace","name":"SUMMONER'S GRACE","info":"NEXT SPELL COSTS 30% LESS MANA","passive":true,"c":"#ffcd75","cut":0.3},{"id":"bahamut","name":"SUMMON BAHAMUT","info":"A PROTO DRAGON CLEAVES GROUPS","wait":60,"big":true,"cost":40,"mult":4.5,"reach":46,"every":2.5,"time":15,"last":17,"wide":60,"c":"#8fa3ff"},{"id":"binge","name":"BINGE READ","info":"3 RANDOM SUMMONS AT ONCE","wait":90,"big":true,"cost":40,"mult":1,"picks":3,"c":"#ffcd75"},{"id":"special","name":"SPECIAL SUMMON","info":"EVERYTHING IS SUMMONED TWICE","passive":true,"c":"#ffcd75"},{"id":"firebird","name":"SUMMON PHOENIX","info":"BURNS ENEMIES. HEALS ALLIES","wait":120,"big":true,"top":true,"cost":40,"mult":5,"burn":0.8,"part":0.07,"every":2,"time":10,"c":"#ff9d4d"}],
+  [{"id":"verfire","name":"VERFIRE","info":"BURNS ONE STRONG ENEMY FOR 6S","wait":12,"cost":22,"mult":6.5,"burn":1,"time":6,"c":"#ff9d4d"},{"id":"zslash","name":"Z SLASH","info":"A FLYING Z CUTS THROUGH A LINE","wait":18,"cost":31,"mult":7,"len":115,"wide":10,"c":"#e5484d"},{"id":"twincast","name":"TWIN CAST","info":"EACH SPELL CASTS ANOTHER FREE","passive":true,"c":"#ffcd75"},{"id":"verblizzard","name":"VERBLIZZARD","info":"HITS AND SLOWS A GROUP FOR 5S","wait":26,"cost":37,"mult":5.5,"r":30,"slow":0.5,"time":5,"c":"#c9f0ff"},{"id":"engarde","name":"EN GARDE","info":"DASHES IN AND SLASHES ALL AROUND","wait":50,"big":true,"cost":45,"mult":20,"r":38,"time":0.7,"high":7,"c":"#ff5a5f"},{"id":"jack","name":"JACK OF TRADES","info":"COPIES AN ALLY SPELL EVERY 10S","passive":true,"c":"#ffcd75","wait":10},{"id":"impact","name":"GRAND IMPACT","info":"INSTANT. NEXT 2 SPELLS ARE FREE","wait":45,"big":true,"cost":30,"mult":8,"r":28,"quick":0.5,"free":2,"c":"#ff8f8f"},{"id":"deusvault","name":"DEUS VAULT","info":"DASHES THROUGH ENEMIES - HUGE BLAST - FLIPS BACK","wait":60,"big":true,"cost":45,"mult":24,"share":0.5,"r":40,"wide":9,"far":130,"time":0.8,"high":5,"c":"#ff5a7a"},{"id":"balance","name":"THE BALANCE","info":"SWORD CRIT - NEXT SPELL CRITS AND BACK","passive":true,"c":"#ffcd75"},{"id":"scourge","name":"VERMILION STORM","info":"A STORM OF FIRE AND ICE","wait":120,"big":true,"top":true,"cost":40,"mult":3.2,"burn":0.6,"slow":0.5,"every":0.5,"time":5,"c":"#ff5a7a"}],
+  [{"id":"signal","name":"SIGNAL OF STARS","info":"HEALS ALL AROUND A HURT ALLY","wait":10,"cost":24,"mult":3.7,"r":34,"below":0.78,"heals":true,"c":"#bfe3ff"},{"id":"constellation","name":"CONSTELLATION","info":"THE NEXT HEAL IS A SURE CRIT","wait":20,"cost":8,"quick":0.5,"c":"#a89bff"},{"id":"tarot","name":"TAROT READER","info":"A RANDOM CARD EVERY 5S","passive":true,"c":"#ffcd75","wait":5},{"id":"nocturnal","name":"NOCTURNAL STANCE","info":"HURTS A GROUP AND HEALS ALLIES","wait":26,"cost":28,"mult":7,"r":32,"radius":75,"part":0.11,"heals":true,"c":"#5f86ea"},{"id":"cosmo","name":"COSMO CALLING","info":"DRAWS TEN CARDS IN A ROW","wait":50,"big":true,"cost":42,"mult":1,"cards":10,"every":0.4,"c":"#ffcd75"},{"id":"deck","name":"DECK BUILDER","info":"3 NEW CARDS THAT HARM ENEMIES","passive":true,"c":"#ffcd75"},{"id":"earthly","name":"EARTHLY STAR","info":"AFTER 10S IT HEALS AND HURTS","wait":45,"big":true,"cost":35,"mult":8,"r":52,"life":10,"c":"#ffcd75"},{"id":"graviga","name":"GRAVIGA","info":"PULLS A GROUP TOGETHER AND CRUSHES IT","wait":45,"big":true,"cost":28,"mult":0.6,"r":26,"pull":75,"life":4,"every":0.5,"c":"#a89bff"},{"id":"loadeddeck","name":"LOADED DECK","info":"3 MORE CARDS - 9 IN ALL","passive":true,"c":"#ffcd75"},{"id":"stasis","name":"ASTRAL STASIS","info":"STOPS TIME FOR ENEMIES 5S","wait":120,"big":true,"top":true,"cost":30,"time":5,"c":"#a89bff"}],
+  [{"id":"kardion","name":"KARDION","info":"SHIELDS THE ALLY IN MOST DANGER","wait":8,"cost":20,"mult":6,"heals":true,"c":"#7fe3f5"},{"id":"kera","name":"KERA","info":"ALLIES TAKE 10% LESS DAMAGE","wait":24,"cost":20,"time":10,"less":0.9,"c":"#c8fff0"},{"id":"party","name":"PARTY LIKE KARDI","info":"KARDION HITS ALL EVERY 15S","passive":true,"c":"#ffcd75","wait":15},{"id":"prognosis","name":"PROGNOSIS","info":"A BEAM THAT HURTS AND HEALS","wait":20,"cost":28,"mult":8,"heal":0.7,"len":150,"wide":11,"heals":true,"c":"#73eff7"},{"id":"holos","name":"HOLOS","info":"OWN HEALS AND SHIELDS +50%","wait":50,"big":true,"cost":25,"time":15,"amp":1.5,"c":"#fff3c4"},{"id":"rock","name":"KARDI ROCK","info":"EVERY OTHER KARDION IS FREE","passive":true,"c":"#ffcd75"},{"id":"haima","name":"HAIMA","info":"15% SHIELD. BREAKS - MOVES ON","wait":40,"big":true,"cost":25,"part":0.15,"bounces":3,"c":"#7fe3f5"},{"id":"panhaima","name":"PANHAIMA","info":"A 10% SHIELD FOR ALL ALLIES","wait":30,"big":true,"cost":20,"quick":0.5,"part":0.1,"c":"#7fe3f5"},{"id":"seamless","name":"SEAMLESS STREAM","info":"EVERY 20S A SHIELD IS 50% STRONGER","passive":true,"c":"#ffcd75","wait":20,"amp":1.5},{"id":"techne","name":"TECHNE MAKRE","info":"LASERS HIT ALL. 15% SHIELDS","wait":120,"big":true,"top":true,"cost":30,"mult":7,"part":0.15,"c":"#7fe3f5"}],
+  [{"id":"doodle","name":"DOODLE","info":"A SKETCH FALLS ON ONE OR SEVERAL","wait":11,"cost":20,"mult":9.45,"area":0.6,"r":26,"c":"#ff6f91"},{"id":"draft","name":"DRAFT","info":"3 DRAWINGS AND EACH IS STRONGER","wait":22,"cost":30,"mult":5.25,"steps":[1,1.6,2.6],"c":"#a89bff"},{"id":"paper","name":"PEN AND PAPER","info":"EACH DRAWING CUTS WAITS BY 0.5S","passive":true,"c":"#ffcd75","cut":0.5},{"id":"colors","name":"WATER COLORS","info":"3 PAINTS. BURN - HEAL - LINE","wait":26,"cost":32,"mult":6.3,"burn":0.945,"time":6,"heal":1,"len":120,"wide":11,"c":"#41c7e8"},{"id":"golem","name":"CLAY SCULPTOR","info":"A CLAY GOLEM TAUNTS ENEMIES","wait":50,"big":true,"cost":42,"mult":1.05,"time":25,"hp":5.25,"taunt":95,"c":"#d9a066"},{"id":"painter","name":"THE PAINTER","info":"SAME TARGET - +10% A HIT TO +50%","passive":true,"c":"#ffcd75","gain":0.1,"most":5},{"id":"agemog","name":"MOG OF THE AGES","info":"A LASER AFTER THE 3 OTHERS","wait":30,"big":true,"cost":40,"mult":31.5,"len":220,"wide":13,"needs":["doodle","draft","colors"],"c":"#ffb3c6"},{"id":"pictoperfect","name":"PICTO PERFECT","info":"THE NEXT 3 SPELLS ARE SURE CRITS","wait":45,"big":true,"cost":15,"quick":0.5,"free":3,"c":"#ffd76e"},{"id":"high","name":"PAINTER'S HIGH","info":"COOLDOWNS -3% A CAST UP TO 15%","passive":true,"c":"#ffcd75","gain":0.03,"most":5},{"id":"chromatic","name":"PAINTED WORLD","info":"STUNS ALL. ALLIES +21% DAMAGE","wait":120,"big":true,"top":true,"cost":40,"stun":4,"more":1.21,"time":12,"c":"#ffd76e"}]];
+const CARDS=[
+  {"id":"death","name":"DEATH","c":"#e5484d","foe":true,"part":0.15},
+  {"id":"lovers","name":"THE LOVERS","c":"#ff6f91","mult":3},
+  {"id":"chariot","name":"THE CHARIOT","c":"#ffcd75","mult":3.5},
+  {"id":"devil","name":"THE DEVIL","c":"#b77dff","foe":true,"t":25,"more":1.25},
+  {"id":"tower","name":"THE TOWER","c":"#ff9d4d","foe":true,"mult":7,"r":26},
+  {"id":"hanged","name":"THE HANGED MAN","c":"#73eff7","foe":true,"stun":3},
+  {"id":"strength","name":"STRENGTH","c":"#ff7a3d","t":30},
+  {"id":"moon","name":"THE MOON","c":"#8fa3ff","foe":true,"t":25,"less":0.75},
+  {"id":"wheel","name":"WHEEL OF FORTUNE","c":"#7ed957","t":30,"cut":0.25}];
+const MAPS=[
+  {"id":"night","who":"goblins","from":1,"ground":"#21263d","shade":"#171a2a","soil":"#4e4038","soil2":"#43362f","road":"#6b5a4a","road2":"#7d6a58","tree":"#257179","sq":{"ring":"#191c30","away":"#22273f","face":"#2c3352","rim":"#3f4870","hi":"#363e60","crack":"#252b47","plus":"#4a5578"}},
+  {"id":"forest","who":"trolls and goblins","from":11,"ground":"#1c3329","shade":"#0f1d18","soil":"#3f3b2c","soil2":"#353224","road":"#5b5340","road2":"#6d644c","tree":"#1f6046","sq":{"ring":"#101f19","away":"#1b2f27","face":"#2b4038","rim":"#4a6b52","hi":"#38534a","crack":"#22342d","plus":"#5d8268"}},
+  {"id":"barrens","who":"orcs, trolls and goblins","from":21,"light":true,"ground":"#b08a56","shade":"#7d5d38","soil":"#8f6d45","soil2":"#80603b","road":"#a58253","road2":"#b89463","tree":"#7f8038","sq":{"ring":"#3b2a20","away":"#8f6e45","face":"#54402f","rim":"#cfa873","hi":"#665040","crack":"#443325","plus":"#9c7c58"}},
+  {"id":"graveyard","who":"undead","from":31,"fog":true,"ground":"#2f2b3b","shade":"#17141f","soil":"#3d3640","soil2":"#322c36","road":"#575060","road2":"#6a6273","tree":"#4a4152","sq":{"ring":"#17141f","away":"#292534","face":"#3b3848","rim":"#666079","hi":"#4a465a","crack":"#2d2a38","plus":"#7d7693"}},
+  {"id":"mountains","who":"giants and wolves","from":41,"light":true,"air":{"n":70,"c":["#f4f8ff","#dcecfa"],"vx":-9,"vy":26,"sway":7},"ground":"#8ba6c4","shade":"#5f7a9c","soil":"#7a6f73","soil2":"#6b6166","road":"#96898a","road2":"#aa9d9c","tree":"#2f6460","sq":{"ring":"#2c3c58","away":"#7590b0","face":"#465d80","rim":"#c4d9ec","hi":"#58719a","crack":"#374c6c","plus":"#9db8d6"}},
+  {"id":"ruins","who":"golems and elementals","from":51,"air":{"n":34,"c":["#ffe38a","#8ff0dc"],"vx":3,"vy":-7,"sway":10,"alpha":0.7},"ground":"#35504f","shade":"#1c302f","soil":"#4c4a40","soil2":"#413f37","road":"#6a6554","road2":"#7d7763","tree":"#4a7a48","sq":{"ring":"#162827","away":"#2d4645","face":"#46605c","rim":"#86a394","hi":"#58746d","crack":"#364d4a","plus":"#8fb0a0"}},
+  {"id":"city","who":"soldiers and war machines","from":61,"air":{"n":46,"c":["#ff9d4d","#ffcd75","#ff5a3d","#8a7f86"],"vx":6,"vy":-20,"sway":8,"alpha":0.8},"ground":"#3b343c","shade":"#1d181f","soil":"#40353a","soil2":"#352b30","road":"#5d4c4c","road2":"#725d58","tree":"#6b7488","sq":{"ring":"#17131a","away":"#332c34","face":"#4c444e","rim":"#8a7a78","hi":"#5f5560","crack":"#383139","plus":"#a08a80"}},
+  {"id":"lava","who":"demons","from":71,"air":{"n":50,"c":["#ff7a3d","#ffcd75","#ff5a3d"],"vx":4,"vy":-24,"sway":9,"alpha":0.85},"ground":"#3b2326","shade":"#1d1013","soil":"#46302c","soil2":"#392622","road":"#6a4a3c","road2":"#83604a","tree":"#2c1c22","sq":{"ring":"#180c10","away":"#331e21","face":"#4a2f31","rim":"#a5623f","hi":"#5e3b3a","crack":"#371f22","plus":"#c07a4a"}},
+  {"id":"islands","who":"creatures of the void","from":81,"air":{"n":44,"c":["#c58aff","#ff8ff0","#7dffe0","#f4f8ff"],"vx":-4,"vy":-9,"sway":14,"alpha":0.8},"ground":"#51497a","shade":"#231c42","soil":"#4a4164","soil2":"#3d3556","road":"#6d6190","road2":"#857aa8","tree":"#7a4fc0","sq":{"ring":"#1c1638","away":"#453d6b","face":"#5d5488","rim":"#a89ada","hi":"#6f659c","crack":"#443b68","plus":"#b8aae6"}},
+  {"id":"peak","who":"dragons and their cult","from":91,"air":{"n":60,"c":["#c9bfc0","#8f8488","#ff9d4d","#e8e0dc"],"vx":-6,"vy":15,"sway":10,"alpha":0.75},"ground":"#574a50","shade":"#2a2126","soil":"#54463f","soil2":"#473a35","road":"#75635a","road2":"#8c786c","tree":"#6b5a5f","sq":{"ring":"#211a20","away":"#4b3f45","face":"#5f525a","rim":"#c0a08a","hi":"#74656c","crack":"#483c43","plus":"#cbb09a"}}];
+const GOBLIN={"hp":20,"dmg":4,"cd":1,"range":10,"spd":14};
+const FOES={
+  goblin:{"hp":1,"dmg":1,"drop":1},
+  troll:{"hp":4,"dmg":3,"drop":3,"cd":1.3,"range":12,"spd":11,"r":6,"gap":7.5},
+  orc:{"hp":3,"dmg":3.5,"drop":3,"cd":1.1,"range":12,"spd":16,"r":6,"gap":7.5},
+  gobarcher:{"hp":0.8,"dmg":0.55,"drop":1,"cd":1.7,"range":60,"spd":14,"shot":"arrow"},
+  trollspear:{"hp":3,"dmg":1.7,"drop":3,"cd":2.2,"range":55,"spd":11,"r":6,"gap":7.5,"shot":"spear"},
+  orcarcher:{"hp":2.2,"dmg":1.8,"drop":3,"cd":1.8,"range":66,"spd":15,"r":6,"gap":7.5,"shot":"arrow"},
+  skeleton:{"hp":2,"dmg":2.2,"drop":2,"range":11,"spd":15,"r":5,"gap":6,"bones":true},
+  skelarcher:{"hp":1.6,"dmg":2,"drop":2,"cd":1.7,"range":66,"spd":14,"r":5,"gap":6,"shot":"arrow","bones":true},
+  ghoul:{"hp":5.5,"dmg":4,"drop":4,"cd":1.3,"range":12,"spd":10,"r":6,"gap":7.5},
+  bonemage:{"hp":1.8,"dmg":2.6,"drop":3,"cd":2.4,"range":74,"spd":13,"r":5,"gap":6.5,"shot":"hex","splash":14,"any":true,"bones":true},
+  ghost:{"hp":1.8,"dmg":2.4,"drop":3,"cd":1.2,"range":11,"spd":17,"r":5,"gap":6,"haunt":true},
+  wolf:{"hp":1.8,"dmg":2.4,"drop":2,"cd":0.8,"range":11,"spd":23,"r":5,"gap":6.5},
+  winterwolf:{"hp":1.8,"dmg":2.2,"drop":2,"cd":1.8,"range":58,"spd":19,"r":5,"gap":6.5,"shot":"frost"},
+  giant:{"hp":9,"dmg":6,"drop":5,"cd":1.8,"range":15,"spd":9,"r":8,"gap":9.5,"knock":12},
+  rockgiant:{"hp":7,"dmg":4,"drop":5,"cd":3,"range":76,"spd":9,"r":8,"gap":9.5,"shot":"boulder","splash":14,"knock":7},
+  golem:{"hp":8,"dmg":6,"drop":5,"cd":1.6,"range":14,"spd":8,"r":8,"gap":9,"armor":11},
+  sentinel:{"hp":4,"dmg":3.6,"drop":4,"cd":2.4,"range":90,"spd":10,"r":6,"gap":7.5,"shot":"beam","armor":11},
+  fireling:{"hp":2.6,"dmg":3.2,"drop":3,"cd":2.3,"range":72,"spd":14,"r":5,"gap":6.5,"shot":"ember","splash":14,"any":true},
+  waterling:{"hp":3.4,"dmg":3,"drop":2,"cd":1.1,"range":11,"spd":14,"r":5,"gap":6.5},
+  windling:{"hp":2.2,"dmg":2.6,"drop":3,"cd":1,"range":11,"spd":20,"r":5,"gap":6.5,"haunt":true},
+  trooper:{"hp":3.4,"dmg":3.4,"drop":3,"range":12,"spd":14,"r":5,"gap":7},
+  rifleman:{"hp":2.2,"dmg":2.8,"drop":3,"cd":1.9,"range":95,"spd":14,"r":5,"gap":7,"shot":"slug"},
+  drone:{"hp":2,"dmg":2.2,"drop":3,"cd":1.5,"range":34,"spd":21,"r":5,"gap":7.5,"shot":"slug","haunt":true,"fly":true},
+  walker:{"hp":7,"dmg":4.2,"drop":5,"cd":1.6,"range":88,"spd":10,"r":8,"gap":9.5,"shot":"plasma","armor":11},
+  cannon:{"hp":5,"dmg":5,"drop":5,"cd":3.6,"range":140,"spd":9,"r":8,"gap":9.5,"shot":"shell","splash":18,"any":true,"armor":11},
+  imp:{"hp":2.4,"dmg":3,"drop":2,"cd":0.8,"range":11,"spd":19,"r":5,"gap":6},
+  hexer:{"hp":2.4,"dmg":3.2,"drop":3,"cd":2.4,"range":76,"spd":14,"r":5,"gap":6.5,"shot":"ember","splash":12,"any":true,"burns":true},
+  hound:{"hp":3,"dmg":3.6,"drop":3,"cd":0.9,"range":12,"spd":24,"r":6,"gap":7},
+  brute:{"hp":9.5,"dmg":6.5,"drop":5,"cd":1.6,"range":16,"spd":9,"r":9,"gap":10,"burns":true},
+  gargoyle:{"hp":3.2,"dmg":3.2,"drop":3,"cd":1.1,"range":12,"spd":18,"r":6,"gap":8,"haunt":true,"fly":true},
+  voidling:{"hp":3,"dmg":3.2,"drop":2,"cd":0.9,"range":11,"spd":17,"r":5,"gap":6.5},
+  voideye:{"hp":2.8,"dmg":3.2,"drop":3,"cd":2,"range":82,"spd":15,"r":6,"gap":7.5,"shot":"voidorb","any":true,"fly":true},
+  fallen:{"hp":5,"dmg":4.6,"drop":4,"cd":1.2,"range":13,"spd":13,"r":6,"gap":7.5,"guarded":0.5},
+  voidmage:{"hp":2.8,"dmg":3.8,"drop":4,"cd":2.6,"range":78,"spd":12,"r":5,"gap":7,"shot":"voidorb","splash":16,"any":true},
+  echo:{"hp":9,"dmg":6.5,"drop":5,"cd":1.6,"range":15,"spd":9,"r":8,"gap":9.5,"knock":10},
+  echoshot:{"hp":3.4,"dmg":3.2,"drop":3,"cd":1.8,"range":80,"spd":14,"r":6,"gap":7.5,"shot":"arrow"},
+  whelp:{"hp":3,"dmg":3.4,"drop":2,"cd":0.9,"range":12,"spd":19,"r":6,"gap":7},
+  cultist:{"hp":3.6,"dmg":4,"drop":3,"cd":0.9,"range":12,"spd":15,"r":5,"gap":7},
+  cultmage:{"hp":2.8,"dmg":3.8,"drop":3,"cd":2.4,"range":80,"spd":13,"r":5,"gap":7,"shot":"ember","splash":14,"any":true},
+  wyvern:{"hp":4,"dmg":3.8,"drop":4,"cd":1.8,"range":56,"spd":18,"r":7,"gap":10,"shot":"ember","haunt":true,"fly":true},
+  drake:{"hp":10,"dmg":5,"drop":6,"cd":2.2,"range":32,"spd":9,"r":10,"gap":11.5,"breath":44,"burns":true}};
+const FOE_SHOTS={"arrow":150,"spear":130,"hex":95,"frost":115,"boulder":100,"voidorb":110,"slug":230,"plasma":120,"shell":85,"ember":105,"beam":260};
+const BOSSES={
+  5:{"name":"OGRE","tag":"MINI BOSS","hp":12,"dmg":3,"spd":9,"range":12,"r":8,"drop":0.5},
+  10:{"name":"GOBLIN KING","tag":"BOSS","hp":18,"dmg":3,"spd":10,"range":12,"r":8,"drop":1},
+  15:{"name":"TROLL GOBLIN","down":"TROLL GOBLIN","tag":"MINI BOSS","hp":40,"dmg":6,"spd":9,"range":13,"r":9,"drop":0.5},
+  20:{"name":"TROLL KING","down":"TROLL KING","tag":"BOSS","hp":55,"dmg":7,"spd":9,"range":14,"r":11,"drop":1},
+  25:{"name":"ORC RIDER","down":"ORC RIDER","tag":"MINI BOSS","hp":105,"dmg":6,"cd":0.7,"spd":20,"range":14,"r":11,"drop":0.5},
+  30:{"name":"ORC CHIEFTAIN","down":"CHIEFTAIN","tag":"BOSS","hp":180,"dmg":14,"cd":1.6,"spd":10,"range":17,"r":13,"drop":1},
+  35:{"name":"ORC NECROMANCER","down":"NECROMANCER","tag":"MINI BOSS","hp":215,"dmg":8,"cd":1.3,"spd":11,"range":72,"r":11,"drop":0.5,"shot":"hex","splash":16,"any":true,"acts":{"raise":8}},
+  40:{"name":"UNDEAD LICH","down":"LICH","tag":"BOSS","hp":340,"dmg":8.5,"cd":1.5,"spd":10,"range":78,"r":13,"drop":1,"shot":"frost","volley":3,"any":true,"acts":{"rise":9,"chill":7}},
+  45:{"name":"TWO-HEADED GIANT","down":"TWO-HEADED GIANT","tag":"MINI BOSS","hp":360,"dmg":9,"cd":0.9,"spd":10,"range":19,"r":15,"drop":0.5,"knock":12,"acts":{"pound":6}},
+  50:{"name":"FROST GIANT KING","down":"GIANT KING","tag":"BOSS","hp":560,"dmg":17,"cd":1.6,"spd":10,"range":22,"r":17,"drop":1,"knock":18,"acts":{"avalanche":7,"howl":11}},
+  55:{"name":"CRYSTAL GOLEM","down":"CRYSTAL GOLEM","tag":"MINI BOSS","hp":330,"dmg":13,"cd":1.4,"spd":9,"range":20,"r":16,"drop":0.5,"knock":10,"armor":11,"acts":{"shards":6,"skin":13}},
+  60:{"name":"ELEMENTAL LORD","down":"ELEMENTAL LORD","tag":"BOSS","hp":560,"dmg":9,"cd":1.5,"spd":10,"range":82,"r":17,"drop":1,"shot":"ember","splash":14,"volley":3,"any":true,"acts":{"elements":5}},
+  65:{"name":"ARMORED MECH","down":"ARMORED MECH","tag":"MINI BOSS","hp":330,"dmg":7,"cd":0.8,"spd":9,"range":92,"r":18,"drop":0.5,"shot":"slug","volley":2,"any":true,"armor":11,"acts":{"rockets":6}},
+  70:{"name":"MAD EMPEROR","down":"EMPEROR","tag":"BOSS","hp":600,"dmg":10,"cd":1.4,"spd":9,"range":96,"r":18,"drop":1,"shot":"plasma","splash":14,"volley":2,"any":true,"acts":{"lightning":6,"arms":10,"barrier":15}},
+  75:{"name":"HELLHOUND RIDER","down":"HELLHOUND RIDER","tag":"MINI BOSS","hp":400,"dmg":9,"cd":0.9,"spd":20,"range":20,"r":17,"drop":0.5,"burns":true,"acts":{"ride":5}},
+  80:{"name":"DEMON PRINCE","down":"DEMON PRINCE","tag":"BOSS","hp":560,"dmg":11,"cd":1.4,"spd":10,"range":24,"r":21,"drop":1,"burns":true,"knock":12,"acts":{"hellfire":6,"legion":12,"souls":9}},
+  85:{"name":"CORRUPTED PALADIN","down":"DARK PALADIN","tag":"MINI BOSS","hp":380,"dmg":12,"cd":1.4,"spd":10,"range":22,"r":18,"drop":0.5,"knock":10,"guarded":0.12,"acts":{"verdict":6,"blessing":9}},
+  90:{"name":"VOID QUEEN","down":"VOID QUEEN","tag":"BOSS","hp":560,"dmg":8,"cd":1.4,"spd":10,"range":88,"r":20,"drop":1,"shot":"voidorb","splash":12,"volley":3,"any":true,"acts":{"hole":8,"brood":12,"blink":7}},
+  95:{"name":"TWIN WYVERNS","down":"TWIN WYVERNS","tag":"MINI BOSS","hp":190,"dmg":8,"cd":1.3,"spd":13,"range":64,"r":18,"drop":0.25,"shot":"ember","splash":14,"burns":true,"any":true,"fly":true,"acts":{"dive":7,"gust":10,"fury":0.5},"twin":{"shot":"frost","burns":false,"acts":{"gust":8,"dive":9,"fury":0.5}}},
+  100:{"name":"ANCIENT DRAGON","down":"ANCIENT DRAGON","tag":"FINAL BOSS","hp":560,"dmg":10.5,"cd":1.7,"spd":9,"range":38,"r":27,"drop":1,"breath":62,"burns":true,"knock":14,"acts":{"inferno":7,"skyfire":10,"wingbeat":12,"hatch":13,"fury":0.5}}};
+const ROUNDS=[
+  {"waves":[{"goblin":3,"gobarcher":1},{"goblin":3,"gobarcher":2},{"goblin":4,"gobarcher":2}],"strength":1.0,"easing":0.6,"copper":196,"coin":13.066666666666666},
+  {"waves":[{"goblin":3,"gobarcher":1},{"goblin":3,"gobarcher":2},{"goblin":4,"gobarcher":2}],"strength":1.214657262411154,"easing":0.7,"copper":212,"coin":14.133333333333333},
+  {"waves":[{"goblin":3,"gobarcher":2},{"goblin":4,"gobarcher":2},{"goblin":5,"gobarcher":2}],"strength":1.4672968343181279,"easing":0.8,"copper":228,"coin":12.666666666666666},
+  {"waves":[{"goblin":4,"gobarcher":2},{"goblin":5,"gobarcher":2},{"goblin":6,"gobarcher":2}],"strength":1.7640531747586115,"easing":0.9,"copper":244,"coin":11.619047619047619},
+  {"waves":[{"goblin":4,"gobarcher":2},{"goblin":5,"gobarcher":2},{"goblin":6,"gobarcher":2}],"strength":2.112,"easing":1,"copper":260,"coin":12.380952380952381},
+  {"waves":[{"goblin":5,"gobarcher":2},{"goblin":6,"gobarcher":2},{"goblin":6,"gobarcher":3}],"strength":2.5034842440134533,"easing":1,"copper":276,"coin":11.5},
+  {"waves":[{"goblin":6,"gobarcher":2},{"goblin":6,"gobarcher":3},{"goblin":7,"gobarcher":3}],"strength":2.9578448255213483,"easing":1,"copper":292,"coin":10.814814814814815},
+  {"waves":[{"goblin":6,"gobarcher":2},{"goblin":6,"gobarcher":3},{"goblin":7,"gobarcher":3}],"strength":3.484457031373641,"easing":1,"copper":308,"coin":11.407407407407407},
+  {"waves":[{"goblin":6,"gobarcher":3},{"goblin":7,"gobarcher":3},{"goblin":8,"gobarcher":3}],"strength":4.094031757742878,"easing":1,"copper":324,"coin":10.8},
+  {"waves":[{"goblin":7,"gobarcher":3},{"goblin":8,"gobarcher":3},{"goblin":8,"gobarcher":4}],"strength":4.7988,"easing":1,"copper":360,"coin":10.909090909090908},
+  {"waves":[{"goblin":4,"gobarcher":2,"troll":2,"trollspear":1},{"goblin":5,"gobarcher":2,"troll":3,"trollspear":1},{"goblin":6,"gobarcher":2,"troll":3,"trollspear":2}],"strength":4.310667629097078,"easing":1,"copper":396,"coin":6.947368421052632},
+  {"waves":[{"goblin":4,"gobarcher":2,"troll":2,"trollspear":1},{"goblin":5,"gobarcher":2,"troll":3,"trollspear":1},{"goblin":6,"gobarcher":2,"troll":3,"trollspear":2}],"strength":3.8645391574920764,"easing":1,"copper":432,"coin":7.578947368421052},
+  {"waves":[{"goblin":4,"gobarcher":2,"troll":2,"trollspear":1},{"goblin":5,"gobarcher":2,"troll":3,"trollspear":1},{"goblin":6,"gobarcher":2,"troll":3,"trollspear":2}],"strength":3.4583087543802176,"easing":1,"copper":468,"coin":8.210526315789474},
+  {"waves":[{"goblin":5,"gobarcher":2,"troll":3,"trollspear":1},{"goblin":6,"gobarcher":2,"troll":3,"trollspear":2},{"goblin":6,"gobarcher":3,"troll":4,"trollspear":2}],"strength":3.089624426179592,"easing":1,"copper":504,"coin":7.304347826086956},
+  {"waves":[{"goblin":5,"gobarcher":2,"troll":3,"trollspear":1},{"goblin":6,"gobarcher":2,"troll":3,"trollspear":2},{"goblin":6,"gobarcher":3,"troll":4,"trollspear":2}],"strength":2.7560000000000002,"easing":1,"copper":540,"coin":7.826086956521739},
+  {"waves":[{"goblin":5,"gobarcher":2,"troll":3,"trollspear":1},{"goblin":6,"gobarcher":2,"troll":3,"trollspear":2},{"goblin":6,"gobarcher":3,"troll":4,"trollspear":2}],"strength":2.8600000000000003,"easing":1,"copper":576,"coin":8.347826086956522},
+  {"waves":[{"goblin":6,"gobarcher":2,"troll":3,"trollspear":2},{"goblin":6,"gobarcher":3,"troll":4,"trollspear":2},{"goblin":7,"gobarcher":3,"troll":5,"trollspear":2}],"strength":2.9640000000000004,"easing":1,"copper":612,"coin":7.555555555555555},
+  {"waves":[{"goblin":6,"gobarcher":2,"troll":3,"trollspear":2},{"goblin":6,"gobarcher":3,"troll":4,"trollspear":2},{"goblin":7,"gobarcher":3,"troll":5,"trollspear":2}],"strength":3.0680000000000005,"easing":1,"copper":648,"coin":8.0},
+  {"waves":[{"goblin":6,"gobarcher":2,"troll":3,"trollspear":2},{"goblin":6,"gobarcher":3,"troll":4,"trollspear":2},{"goblin":7,"gobarcher":3,"troll":5,"trollspear":2}],"strength":3.172,"easing":1,"copper":684,"coin":8.444444444444445},
+  {"waves":[{"goblin":6,"gobarcher":3,"troll":4,"trollspear":2},{"goblin":7,"gobarcher":3,"troll":5,"trollspear":2},{"goblin":8,"gobarcher":3,"troll":6,"trollspear":2}],"strength":3.2760000000000002,"easing":1,"copper":720,"coin":7.741935483870968},
+  {"waves":[{"goblin":5,"gobarcher":2,"troll":1,"trollspear":1,"orc":3,"orcarcher":1},{"goblin":6,"gobarcher":2,"troll":2,"trollspear":1,"orc":3,"orcarcher":2},{"goblin":6,"gobarcher":3,"troll":3,"trollspear":1,"orc":4,"orcarcher":2}],"strength":3.250908794391246,"easing":1,"copper":756,"coin":7.875},
+  {"waves":[{"goblin":5,"gobarcher":2,"troll":1,"trollspear":1,"orc":3,"orcarcher":1},{"goblin":6,"gobarcher":2,"troll":2,"trollspear":1,"orc":3,"orcarcher":2},{"goblin":6,"gobarcher":3,"troll":3,"trollspear":1,"orc":4,"orcarcher":2}],"strength":3.222955554361279,"easing":1,"copper":792,"coin":8.25},
+  {"waves":[{"goblin":5,"gobarcher":2,"troll":1,"trollspear":1,"orc":3,"orcarcher":2},{"goblin":6,"gobarcher":2,"troll":2,"trollspear":1,"orc":4,"orcarcher":2},{"goblin":6,"gobarcher":3,"troll":3,"trollspear":1,"orc":5,"orcarcher":2}],"strength":3.192395497380369,"easing":1,"copper":828,"coin":7.885714285714286},
+  {"waves":[{"goblin":5,"gobarcher":2,"troll":2,"trollspear":1,"orc":3,"orcarcher":2},{"goblin":6,"gobarcher":2,"troll":3,"trollspear":1,"orc":4,"orcarcher":2},{"goblin":6,"gobarcher":3,"troll":3,"trollspear":2,"orc":5,"orcarcher":2}],"strength":3.159468520839675,"easing":1,"copper":864,"coin":7.578947368421052},
+  {"waves":[{"goblin":5,"gobarcher":2,"troll":2,"trollspear":1,"orc":4,"orcarcher":2},{"goblin":6,"gobarcher":2,"troll":3,"trollspear":1,"orc":5,"orcarcher":2},{"goblin":6,"gobarcher":3,"troll":3,"trollspear":2,"orc":6,"orcarcher":2}],"strength":3.1244,"easing":1,"copper":900,"coin":7.317073170731708},
+  {"waves":[{"goblin":5,"gobarcher":2,"troll":2,"trollspear":1,"orc":4,"orcarcher":2},{"goblin":6,"gobarcher":2,"troll":3,"trollspear":1,"orc":5,"orcarcher":2},{"goblin":6,"gobarcher":3,"troll":3,"trollspear":2,"orc":6,"orcarcher":2}],"strength":3.0869159965418485,"easing":1,"copper":936,"coin":7.609756097560975},
+  {"waves":[{"goblin":5,"gobarcher":2,"troll":3,"trollspear":1,"orc":5,"orcarcher":2},{"goblin":6,"gobarcher":2,"troll":3,"trollspear":2,"orc":6,"orcarcher":2},{"goblin":6,"gobarcher":3,"troll":4,"trollspear":2,"orc":6,"orcarcher":3}],"strength":3.0477128908301485,"easing":1,"copper":972,"coin":6.8936170212765955},
+  {"waves":[{"goblin":5,"gobarcher":2,"troll":3,"trollspear":1,"orc":5,"orcarcher":2},{"goblin":6,"gobarcher":2,"troll":3,"trollspear":2,"orc":6,"orcarcher":2},{"goblin":6,"gobarcher":3,"troll":4,"trollspear":2,"orc":6,"orcarcher":3}],"strength":3.0069776282318257,"easing":1,"copper":1008,"coin":7.148936170212766},
+  {"waves":[{"goblin":5,"gobarcher":2,"troll":3,"trollspear":1,"orc":6,"orcarcher":2},{"goblin":6,"gobarcher":2,"troll":3,"trollspear":2,"orc":6,"orcarcher":3},{"goblin":6,"gobarcher":3,"troll":4,"trollspear":2,"orc":7,"orcarcher":3}],"strength":2.9648853451966377,"easing":1,"copper":1044,"coin":6.96},
+  {"waves":[{"goblin":5,"gobarcher":2,"troll":3,"trollspear":2,"orc":6,"orcarcher":2},{"goblin":6,"gobarcher":2,"troll":4,"trollspear":2,"orc":6,"orcarcher":3},{"goblin":6,"gobarcher":3,"troll":5,"trollspear":2,"orc":7,"orcarcher":3}],"strength":2.9215999999999998,"easing":1,"copper":1080,"coin":6.7924528301886795},
+  {"waves":[{"skeleton":9,"skelarcher":4,"ghoul":3,"bonemage":3,"ghost":2},{"skeleton":10,"skelarcher":5,"ghoul":4,"bonemage":4,"ghost":2},{"skeleton":11,"skelarcher":6,"ghoul":5,"bonemage":5,"ghost":2}],"strength":2.85814766558211,"easing":1,"copper":1116,"coin":5.8125},
+  {"waves":[{"skeleton":9,"skelarcher":4,"ghoul":3,"bonemage":3,"ghost":2},{"skeleton":10,"skelarcher":5,"ghoul":4,"bonemage":4,"ghost":2},{"skeleton":11,"skelarcher":6,"ghoul":5,"bonemage":5,"ghost":2}],"strength":2.794525412117429,"easing":1,"copper":1152,"coin":6.0},
+  {"waves":[{"skeleton":9,"skelarcher":4,"ghoul":3,"bonemage":3,"ghost":2},{"skeleton":10,"skelarcher":5,"ghoul":4,"bonemage":4,"ghost":2},{"skeleton":11,"skelarcher":6,"ghoul":5,"bonemage":5,"ghost":2}],"strength":2.7308754348444317,"easing":1,"copper":1188,"coin":6.1875},
+  {"waves":[{"skeleton":10,"skelarcher":4,"ghoul":3,"bonemage":3,"ghost":2},{"skeleton":11,"skelarcher":5,"ghoul":4,"bonemage":4,"ghost":2},{"skeleton":12,"skelarcher":6,"ghoul":5,"bonemage":5,"ghost":2}],"strength":2.667327546369904,"easing":1,"copper":1224,"coin":6.181818181818182},
+  {"waves":[{"skeleton":10,"skelarcher":4,"ghoul":4,"bonemage":3,"ghost":3},{"skeleton":11,"skelarcher":5,"ghoul":5,"bonemage":4,"ghost":3},{"skeleton":12,"skelarcher":6,"ghoul":6,"bonemage":5,"ghost":3}],"strength":2.604,"easing":1,"copper":1260,"coin":5.7534246575342465},
+  {"waves":[{"skeleton":10,"skelarcher":5,"ghoul":4,"bonemage":4,"ghost":3},{"skeleton":11,"skelarcher":6,"ghoul":5,"bonemage":5,"ghost":3},{"skeleton":12,"skelarcher":7,"ghoul":6,"bonemage":6,"ghost":3}],"strength":2.5347467012269855,"easing":1,"copper":1296,"coin":5.538461538461538},
+  {"waves":[{"skeleton":11,"skelarcher":5,"ghoul":4,"bonemage":4,"ghost":3},{"skeleton":12,"skelarcher":6,"ghoul":5,"bonemage":5,"ghost":3},{"skeleton":13,"skelarcher":7,"ghoul":6,"bonemage":6,"ghost":3}],"strength":2.4662416360109423,"easing":1,"copper":1332,"coin":5.55},
+  {"waves":[{"skeleton":11,"skelarcher":5,"ghoul":4,"bonemage":4,"ghost":3},{"skeleton":12,"skelarcher":6,"ghoul":5,"bonemage":5,"ghost":3},{"skeleton":13,"skelarcher":7,"ghoul":6,"bonemage":6,"ghost":3}],"strength":2.39856789116902,"easing":1,"copper":1368,"coin":5.7},
+  {"waves":[{"skeleton":11,"skelarcher":5,"ghoul":5,"bonemage":4,"ghost":4},{"skeleton":12,"skelarcher":6,"ghoul":6,"bonemage":5,"ghost":4},{"skeleton":13,"skelarcher":7,"ghoul":7,"bonemage":6,"ghost":4}],"strength":2.331799069760666,"easing":1,"copper":1404,"coin":5.379310344827586},
+  {"waves":[{"skeleton":12,"skelarcher":5,"ghoul":5,"bonemage":4,"ghost":4},{"skeleton":13,"skelarcher":6,"ghoul":6,"bonemage":5,"ghost":4},{"skeleton":14,"skelarcher":7,"ghoul":7,"bonemage":6,"ghost":4}],"strength":2.2660000000000005,"easing":1,"copper":1440,"coin":5.393258426966292},
+  {"waves":[{"wolf":9,"winterwolf":4,"giant":3,"rockgiant":2},{"wolf":10,"winterwolf":5,"giant":4,"rockgiant":3},{"wolf":11,"winterwolf":6,"giant":5,"rockgiant":4}],"strength":2.3957871383676577,"easing":1,"copper":1476,"coin":7.569230769230769},
+  {"waves":[{"wolf":9,"winterwolf":4,"giant":3,"rockgiant":2},{"wolf":10,"winterwolf":5,"giant":4,"rockgiant":3},{"wolf":11,"winterwolf":6,"giant":5,"rockgiant":4}],"strength":2.5320889438192706,"easing":1,"copper":1512,"coin":7.753846153846154},
+  {"waves":[{"wolf":9,"winterwolf":4,"giant":3,"rockgiant":2},{"wolf":10,"winterwolf":5,"giant":4,"rockgiant":3},{"wolf":11,"winterwolf":6,"giant":5,"rockgiant":4}],"strength":2.6752102909081263,"easing":1,"copper":1548,"coin":7.938461538461539},
+  {"waves":[{"wolf":10,"winterwolf":4,"giant":3,"rockgiant":2},{"wolf":11,"winterwolf":5,"giant":4,"rockgiant":3},{"wolf":12,"winterwolf":6,"giant":5,"rockgiant":4}],"strength":2.825469713729299,"easing":1,"copper":1584,"coin":7.880597014925373},
+  {"waves":[{"wolf":10,"winterwolf":4,"giant":3,"rockgiant":2},{"wolf":11,"winterwolf":5,"giant":4,"rockgiant":3},{"wolf":12,"winterwolf":6,"giant":5,"rockgiant":4}],"strength":2.9832,"easing":1,"copper":1620,"coin":8.059701492537313},
+  {"waves":[{"wolf":10,"winterwolf":5,"giant":4,"rockgiant":3},{"wolf":11,"winterwolf":6,"giant":5,"rockgiant":4},{"wolf":12,"winterwolf":7,"giant":6,"rockgiant":5}],"strength":2.9056824749229007,"easing":1,"copper":1656,"coin":6.987341772151899},
+  {"waves":[{"wolf":11,"winterwolf":5,"giant":4,"rockgiant":3},{"wolf":12,"winterwolf":6,"giant":5,"rockgiant":4},{"wolf":13,"winterwolf":7,"giant":6,"rockgiant":5}],"strength":2.8293232098117276,"easing":1,"copper":1692,"coin":6.962962962962963},
+  {"waves":[{"wolf":11,"winterwolf":5,"giant":4,"rockgiant":3},{"wolf":12,"winterwolf":6,"giant":5,"rockgiant":4},{"wolf":13,"winterwolf":7,"giant":6,"rockgiant":5}],"strength":2.75416559443505,"easing":1,"copper":1728,"coin":7.111111111111111},
+  {"waves":[{"wolf":11,"winterwolf":5,"giant":4,"rockgiant":3},{"wolf":12,"winterwolf":6,"giant":5,"rockgiant":4},{"wolf":13,"winterwolf":7,"giant":6,"rockgiant":5}],"strength":2.6802471595615915,"easing":1,"copper":1764,"coin":7.2592592592592595},
+  {"waves":[{"wolf":12,"winterwolf":5,"giant":4,"rockgiant":3},{"wolf":13,"winterwolf":6,"giant":5,"rockgiant":4},{"wolf":14,"winterwolf":7,"giant":6,"rockgiant":5}],"strength":2.6076,"easing":1,"copper":1800,"coin":7.228915662650603},
+  {"waves":[{"waterling":8,"golem":4,"sentinel":3,"fireling":4,"windling":2},{"waterling":9,"golem":5,"sentinel":4,"fireling":5,"windling":3},{"waterling":10,"golem":6,"sentinel":5,"fireling":6,"windling":4}],"strength":3.3000000000000003,"easing":1,"copper":1836,"coin":7.373493975903615},
+  {"waves":[{"waterling":8,"golem":4,"sentinel":3,"fireling":4,"windling":2},{"waterling":9,"golem":5,"sentinel":4,"fireling":5,"windling":3},{"waterling":10,"golem":6,"sentinel":5,"fireling":6,"windling":4}],"strength":3.450083402618728,"easing":1,"copper":1872,"coin":7.518072289156627},
+  {"waves":[{"waterling":8,"golem":4,"sentinel":3,"fireling":4,"windling":2},{"waterling":9,"golem":5,"sentinel":4,"fireling":5,"windling":3},{"waterling":10,"golem":6,"sentinel":5,"fireling":6,"windling":4}],"strength":3.606098035273029,"easing":1,"copper":1908,"coin":7.662650602409639},
+  {"waves":[{"waterling":9,"golem":4,"sentinel":3,"fireling":4,"windling":2},{"waterling":10,"golem":5,"sentinel":4,"fireling":5,"windling":3},{"waterling":11,"golem":6,"sentinel":5,"fireling":6,"windling":4}],"strength":3.768261738290717,"easing":1,"copper":1944,"coin":7.623529411764705},
+  {"waves":[{"waterling":9,"golem":4,"sentinel":3,"fireling":4,"windling":2},{"waterling":10,"golem":5,"sentinel":4,"fireling":5,"windling":3},{"waterling":11,"golem":6,"sentinel":5,"fireling":6,"windling":4}],"strength":3.9368000000000003,"easing":1,"copper":1980,"coin":7.764705882352941},
+  {"waves":[{"waterling":9,"golem":5,"sentinel":4,"fireling":5,"windling":2},{"waterling":10,"golem":6,"sentinel":5,"fireling":6,"windling":3},{"waterling":11,"golem":7,"sentinel":6,"fireling":7,"windling":4}],"strength":3.905601444659054,"easing":1,"copper":2016,"coin":6.927835051546392},
+  {"waves":[{"waterling":10,"golem":5,"sentinel":4,"fireling":5,"windling":3},{"waterling":11,"golem":6,"sentinel":5,"fireling":6,"windling":4},{"waterling":12,"golem":7,"sentinel":6,"fireling":7,"windling":5}],"strength":3.873799729914425,"easing":1,"copper":2052,"coin":6.705882352941177},
+  {"waves":[{"waterling":10,"golem":5,"sentinel":4,"fireling":5,"windling":3},{"waterling":11,"golem":6,"sentinel":5,"fireling":6,"windling":4},{"waterling":12,"golem":7,"sentinel":6,"fireling":7,"windling":5}],"strength":3.8414381118067595,"easing":1,"copper":2088,"coin":6.823529411764706},
+  {"waves":[{"waterling":10,"golem":5,"sentinel":4,"fireling":5,"windling":3},{"waterling":11,"golem":6,"sentinel":5,"fireling":6,"windling":4},{"waterling":12,"golem":7,"sentinel":6,"fireling":7,"windling":5}],"strength":3.808558197954711,"easing":1,"copper":2124,"coin":6.9411764705882355},
+  {"waves":[{"waterling":11,"golem":5,"sentinel":4,"fireling":5,"windling":3},{"waterling":12,"golem":6,"sentinel":5,"fireling":6,"windling":4},{"waterling":13,"golem":7,"sentinel":6,"fireling":7,"windling":5}],"strength":3.7752,"easing":1,"copper":2160,"coin":6.923076923076923},
+  {"waves":[{"trooper":9,"rifleman":4,"walker":2,"drone":2,"cannon":1},{"trooper":10,"rifleman":5,"walker":3,"drone":3,"cannon":2},{"trooper":11,"rifleman":6,"walker":4,"drone":4,"cannon":3}],"strength":4.06,"easing":1,"copper":2196,"coin":9.265822784810126},
+  {"waves":[{"trooper":9,"rifleman":4,"walker":2,"drone":2,"cannon":1},{"trooper":10,"rifleman":5,"walker":3,"drone":3,"cannon":2},{"trooper":11,"rifleman":6,"walker":4,"drone":4,"cannon":3}],"strength":4.116,"easing":1,"copper":2232,"coin":9.417721518987342},
+  {"waves":[{"trooper":9,"rifleman":4,"walker":2,"drone":2,"cannon":1},{"trooper":10,"rifleman":5,"walker":3,"drone":3,"cannon":2},{"trooper":11,"rifleman":6,"walker":4,"drone":4,"cannon":3}],"strength":4.172,"easing":1,"copper":2268,"coin":9.569620253164556},
+  {"waves":[{"trooper":10,"rifleman":4,"walker":2,"drone":2,"cannon":1},{"trooper":11,"rifleman":5,"walker":3,"drone":3,"cannon":2},{"trooper":12,"rifleman":6,"walker":4,"drone":4,"cannon":3}],"strength":4.228,"easing":1,"copper":2304,"coin":9.365853658536585},
+  {"waves":[{"trooper":10,"rifleman":4,"walker":2,"drone":2,"cannon":1},{"trooper":11,"rifleman":5,"walker":3,"drone":3,"cannon":2},{"trooper":12,"rifleman":6,"walker":4,"drone":4,"cannon":3}],"strength":4.284,"easing":1,"copper":2340,"coin":9.512195121951219},
+  {"waves":[{"trooper":10,"rifleman":5,"walker":3,"drone":2,"cannon":1},{"trooper":11,"rifleman":6,"walker":4,"drone":3,"cannon":2},{"trooper":12,"rifleman":7,"walker":5,"drone":4,"cannon":3}],"strength":4.22217362534452,"easing":1,"copper":2376,"coin":8.8},
+  {"waves":[{"trooper":11,"rifleman":5,"walker":3,"drone":3,"cannon":2},{"trooper":12,"rifleman":6,"walker":4,"drone":4,"cannon":3},{"trooper":13,"rifleman":7,"walker":5,"drone":5,"cannon":4}],"strength":4.160546706170829,"easing":1,"copper":2412,"coin":7.96039603960396},
+  {"waves":[{"trooper":11,"rifleman":5,"walker":3,"drone":3,"cannon":2},{"trooper":12,"rifleman":6,"walker":4,"drone":4,"cannon":3},{"trooper":13,"rifleman":7,"walker":5,"drone":5,"cannon":4}],"strength":4.099153982505429,"easing":1,"copper":2448,"coin":8.07920792079208},
+  {"waves":[{"trooper":11,"rifleman":5,"walker":3,"drone":3,"cannon":2},{"trooper":12,"rifleman":6,"walker":4,"drone":4,"cannon":3},{"trooper":13,"rifleman":7,"walker":5,"drone":5,"cannon":4}],"strength":4.03802816105385,"easing":1,"copper":2484,"coin":8.198019801980198},
+  {"waves":[{"trooper":12,"rifleman":5,"walker":3,"drone":3,"cannon":2},{"trooper":13,"rifleman":6,"walker":4,"drone":4,"cannon":3},{"trooper":14,"rifleman":7,"walker":5,"drone":5,"cannon":4}],"strength":3.9772000000000003,"easing":1,"copper":2520,"coin":8.076923076923077},
+  {"waves":[{"imp":9,"hexer":4,"hound":3,"brute":2,"gargoyle":2},{"imp":10,"hexer":5,"hound":4,"brute":3,"gargoyle":3},{"imp":11,"hexer":6,"hound":5,"brute":4,"gargoyle":4}],"strength":4.62,"easing":1,"copper":2556,"coin":12.0},
+  {"waves":[{"imp":9,"hexer":4,"hound":3,"brute":2,"gargoyle":2},{"imp":10,"hexer":5,"hound":4,"brute":3,"gargoyle":3},{"imp":11,"hexer":6,"hound":5,"brute":4,"gargoyle":4}],"strength":4.59016536460886,"easing":1,"copper":2592,"coin":12.169014084507042},
+  {"waves":[{"imp":9,"hexer":4,"hound":3,"brute":2,"gargoyle":2},{"imp":10,"hexer":5,"hound":4,"brute":3,"gargoyle":3},{"imp":11,"hexer":6,"hound":5,"brute":4,"gargoyle":4}],"strength":4.5598692963724305,"easing":1,"copper":2628,"coin":12.338028169014084},
+  {"waves":[{"imp":10,"hexer":4,"hound":3,"brute":2,"gargoyle":2},{"imp":11,"hexer":5,"hound":4,"brute":3,"gargoyle":3},{"imp":12,"hexer":6,"hound":5,"brute":4,"gargoyle":4}],"strength":4.52913878883131,"easing":1,"copper":2664,"coin":12.164383561643836},
+  {"waves":[{"imp":10,"hexer":4,"hound":3,"brute":2,"gargoyle":2},{"imp":11,"hexer":5,"hound":4,"brute":3,"gargoyle":3},{"imp":12,"hexer":6,"hound":5,"brute":4,"gargoyle":4}],"strength":4.498,"easing":1,"copper":2700,"coin":12.32876712328767},
+  {"waves":[{"imp":10,"hexer":5,"hound":4,"brute":3,"gargoyle":2},{"imp":11,"hexer":6,"hound":5,"brute":4,"gargoyle":3},{"imp":12,"hexer":7,"hound":6,"brute":5,"gargoyle":4}],"strength":4.447483279811564,"easing":1,"copper":2736,"coin":10.857142857142858},
+  {"waves":[{"imp":11,"hexer":5,"hound":4,"brute":3,"gargoyle":3},{"imp":12,"hexer":6,"hound":5,"brute":4,"gargoyle":4},{"imp":13,"hexer":7,"hound":6,"brute":5,"gargoyle":5}],"strength":4.396959537562331,"easing":1,"copper":2772,"coin":10.382022471910112},
+  {"waves":[{"imp":11,"hexer":5,"hound":4,"brute":3,"gargoyle":3},{"imp":12,"hexer":6,"hound":5,"brute":4,"gargoyle":4},{"imp":13,"hexer":7,"hound":6,"brute":5,"gargoyle":5}],"strength":4.346454734626741,"easing":1,"copper":2808,"coin":10.51685393258427},
+  {"waves":[{"imp":11,"hexer":5,"hound":4,"brute":3,"gargoyle":3},{"imp":12,"hexer":6,"hound":5,"brute":4,"gargoyle":4},{"imp":13,"hexer":7,"hound":6,"brute":5,"gargoyle":5}],"strength":4.295993666064894,"easing":1,"copper":2844,"coin":10.651685393258427},
+  {"waves":[{"imp":12,"hexer":5,"hound":4,"brute":3,"gargoyle":3},{"imp":13,"hexer":6,"hound":5,"brute":4,"gargoyle":4},{"imp":14,"hexer":7,"hound":6,"brute":5,"gargoyle":5}],"strength":4.2456,"easing":1,"copper":2880,"coin":10.54945054945055},
+  {"waves":[{"voidling":8,"fallen":3,"voideye":2,"voidmage":2,"echo":2,"echoshot":2},{"voidling":9,"fallen":4,"voideye":3,"voidmage":3,"echo":3,"echoshot":3},{"voidling":10,"fallen":5,"voideye":4,"voidmage":4,"echo":4,"echoshot":4}],"strength":4.8100000000000005,"easing":1,"copper":2916,"coin":12.30379746835443},
+  {"waves":[{"voidling":8,"fallen":3,"voideye":2,"voidmage":2,"echo":2,"echoshot":2},{"voidling":9,"fallen":4,"voideye":3,"voidmage":3,"echo":3,"echoshot":3},{"voidling":10,"fallen":5,"voideye":4,"voidmage":4,"echo":4,"echoshot":4}],"strength":5.2144826665316195,"easing":1,"copper":2952,"coin":12.455696202531646},
+  {"waves":[{"voidling":8,"fallen":3,"voideye":2,"voidmage":2,"echo":2,"echoshot":2},{"voidling":9,"fallen":4,"voideye":3,"voidmage":3,"echo":3,"echoshot":3},{"voidling":10,"fallen":5,"voideye":4,"voidmage":4,"echo":4,"echoshot":4}],"strength":5.652332474297668,"easing":1,"copper":2988,"coin":12.60759493670886},
+  {"waves":[{"voidling":9,"fallen":3,"voideye":2,"voidmage":2,"echo":2,"echoshot":2},{"voidling":10,"fallen":4,"voideye":3,"voidmage":3,"echo":3,"echoshot":3},{"voidling":11,"fallen":5,"voideye":4,"voidmage":4,"echo":4,"echoshot":4}],"strength":6.126261576251094,"easing":1,"copper":3024,"coin":12.444444444444445},
+  {"waves":[{"voidling":9,"fallen":3,"voideye":2,"voidmage":2,"echo":2,"echoshot":2},{"voidling":10,"fallen":4,"voideye":3,"voidmage":3,"echo":3,"echoshot":3},{"voidling":11,"fallen":5,"voideye":4,"voidmage":4,"echo":4,"echoshot":4}],"strength":6.6392,"easing":1,"copper":3060,"coin":12.592592592592593},
+  {"waves":[{"voidling":9,"fallen":4,"voideye":2,"voidmage":2,"echo":2,"echoshot":2},{"voidling":10,"fallen":5,"voideye":3,"voidmage":3,"echo":3,"echoshot":3},{"voidling":11,"fallen":6,"voideye":4,"voidmage":4,"echo":4,"echoshot":4}],"strength":6.8428667753405135,"easing":1,"copper":3096,"coin":12.141176470588235},
+  {"waves":[{"voidling":10,"fallen":4,"voideye":3,"voidmage":3,"echo":3,"echoshot":3},{"voidling":11,"fallen":5,"voideye":4,"voidmage":4,"echo":4,"echoshot":4},{"voidling":12,"fallen":6,"voideye":5,"voidmage":5,"echo":5,"echoshot":5}],"strength":7.052039404841244,"easing":1,"copper":3132,"coin":10.235294117647058},
+  {"waves":[{"voidling":10,"fallen":4,"voideye":3,"voidmage":3,"echo":3,"echoshot":3},{"voidling":11,"fallen":5,"voideye":4,"voidmage":4,"echo":4,"echoshot":4},{"voidling":12,"fallen":6,"voideye":5,"voidmage":5,"echo":5,"echoshot":5}],"strength":7.266856955566553,"easing":1,"copper":3168,"coin":10.352941176470589},
+  {"waves":[{"voidling":10,"fallen":4,"voideye":3,"voidmage":3,"echo":3,"echoshot":3},{"voidling":11,"fallen":5,"voideye":4,"voidmage":4,"echo":4,"echoshot":4},{"voidling":12,"fallen":6,"voideye":5,"voidmage":5,"echo":5,"echoshot":5}],"strength":7.487461860961105,"easing":1,"copper":3204,"coin":10.470588235294118},
+  {"waves":[{"voidling":11,"fallen":4,"voideye":3,"voidmage":3,"echo":3,"echoshot":3},{"voidling":12,"fallen":5,"voideye":4,"voidmage":4,"echo":4,"echoshot":4},{"voidling":13,"fallen":6,"voideye":5,"voidmage":5,"echo":5,"echoshot":5}],"strength":7.714,"easing":1,"copper":3240,"coin":10.384615384615385},
+  {"waves":[{"whelp":8,"cultist":4,"cultmage":4,"wyvern":2,"drake":2},{"whelp":9,"cultist":5,"cultmage":5,"wyvern":3,"drake":3},{"whelp":10,"cultist":6,"cultmage":6,"wyvern":4,"drake":4}],"strength":7.215999999999999,"easing":1,"copper":3276,"coin":14.0},
+  {"waves":[{"whelp":8,"cultist":4,"cultmage":4,"wyvern":2,"drake":2},{"whelp":9,"cultist":5,"cultmage":5,"wyvern":3,"drake":3},{"whelp":10,"cultist":6,"cultmage":6,"wyvern":4,"drake":4}],"strength":7.704429973933327,"easing":1,"copper":3312,"coin":14.153846153846153},
+  {"waves":[{"whelp":8,"cultist":4,"cultmage":4,"wyvern":2,"drake":2},{"whelp":9,"cultist":5,"cultmage":5,"wyvern":3,"drake":3},{"whelp":10,"cultist":6,"cultmage":6,"wyvern":4,"drake":4}],"strength":8.225152448435226,"easing":1,"copper":3348,"coin":14.307692307692308},
+  {"waves":[{"whelp":9,"cultist":4,"cultmage":4,"wyvern":2,"drake":2},{"whelp":10,"cultist":5,"cultmage":5,"wyvern":3,"drake":3},{"whelp":11,"cultist":6,"cultmage":6,"wyvern":4,"drake":4}],"strength":8.780265097985486,"easing":1,"copper":3384,"coin":14.1},
+  {"waves":[{"whelp":9,"cultist":5,"cultmage":4,"wyvern":2,"drake":2},{"whelp":10,"cultist":6,"cultmage":5,"wyvern":3,"drake":3},{"whelp":11,"cultist":7,"cultmage":6,"wyvern":4,"drake":4}],"strength":9.372,"easing":1,"copper":3420,"coin":13.734939759036145},
+  {"waves":[{"whelp":9,"cultist":5,"cultmage":4,"wyvern":2,"drake":3},{"whelp":10,"cultist":6,"cultmage":5,"wyvern":3,"drake":4},{"whelp":11,"cultist":7,"cultmage":6,"wyvern":4,"drake":5}],"strength":8.920215980489562,"easing":1,"copper":3456,"coin":12.9438202247191},
+  {"waves":[{"whelp":10,"cultist":5,"cultmage":5,"wyvern":3,"drake":3},{"whelp":11,"cultist":6,"cultmage":6,"wyvern":4,"drake":4},{"whelp":12,"cultist":7,"cultmage":7,"wyvern":5,"drake":5}],"strength":8.489475849880597,"easing":1,"copper":3492,"coin":11.877551020408163},
+  {"waves":[{"whelp":10,"cultist":5,"cultmage":5,"wyvern":3,"drake":3},{"whelp":11,"cultist":6,"cultmage":6,"wyvern":4,"drake":4},{"whelp":12,"cultist":7,"cultmage":7,"wyvern":5,"drake":5}],"strength":8.07884901409604,"easing":1,"copper":3528,"coin":12.0},
+  {"waves":[{"whelp":10,"cultist":6,"cultmage":5,"wyvern":3,"drake":3},{"whelp":11,"cultist":7,"cultmage":6,"wyvern":4,"drake":4},{"whelp":12,"cultist":8,"cultmage":7,"wyvern":5,"drake":5}],"strength":7.687442563048404,"easing":1,"copper":3564,"coin":11.762376237623762},
+  {"waves":[{"whelp":11,"cultist":6,"cultmage":5,"wyvern":3,"drake":3},{"whelp":12,"cultist":7,"cultmage":6,"wyvern":4,"drake":4},{"whelp":13,"cultist":8,"cultmage":7,"wyvern":5,"drake":5}],"strength":7.314399999999999,"easing":1,"copper":3600,"coin":11.650485436893204}];
+// ======== web/js/squares.js ========
 const W=360,H=424,cv=document.getElementById('c'),ctx=cv.getContext('2d'),msg=document.getElementById('msg');
 cv.width=W;cv.height=H;
 const C={ink:'#1a1c2c',night:'#21263d',dot:'#2a3050',slate:'#333c57',stone:'#566c86',mist:'#94b0c2',gold:'#ffcd75'};
@@ -61,33 +364,11 @@ let garden={}; // the White Mage's count of spells and unspent WHITE LILIES carr
 function reset(){garden={};pick=-1;grid=noOne();bench=[];owned=HEROES.map(()=>false);ups=HEROES.map(()=>0);boughtAny=false}
 const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
 const rr=(x,y,w,h,c)=>{rect(x+1,y,w-2,h,c);rect(x,y+1,w,h-2,c)}; // rounded corners: cut the 4 corner pixels
+// ======== web/js/maps.js ========
 // ---- maps: one per stage of 10 rounds ----
 // Each map has its own ground and square colors. `light` maps get a dark outline on loose text and effects, so they show on pale ground.
-// sq: ring = dark border of a square, away = a square whose hero is being dragged,
-// face/rim/hi/crack = stone tile, plus = the + on an empty one
 const WHITE='#f4f8ff';
-const MAPS=[
-  {id:'night',who:'goblins',from:1,ground:C.night,shade:'#171a2a',soil:'#4e4038',soil2:'#43362f',road:'#6b5a4a',road2:'#7d6a58',tree:'#257179',
-    sq:{ring:'#191c30',away:'#22273f',face:'#2c3352',rim:'#3f4870',hi:'#363e60',crack:'#252b47',plus:'#4a5578'}},
-  {id:'forest',who:'trolls and goblins',from:11,ground:'#1c3329',shade:'#0f1d18',soil:'#3f3b2c',soil2:'#353224',road:'#5b5340',road2:'#6d644c',tree:'#1f6046',
-    sq:{ring:'#101f19',away:'#1b2f27',face:'#2b4038',rim:'#4a6b52',hi:'#38534a',crack:'#22342d',plus:'#5d8268'}},
-  {id:'barrens',who:'orcs, trolls and goblins',from:21,light:true,ground:'#b08a56',shade:'#7d5d38',soil:'#8f6d45',soil2:'#80603b',road:'#a58253',road2:'#b89463',tree:'#7f8038',
-    sq:{ring:'#3b2a20',away:'#8f6e45',face:'#54402f',rim:'#cfa873',hi:'#665040',crack:'#443325',plus:'#9c7c58'}},
-  {id:'graveyard',who:'undead',from:31,fog:true,ground:'#2f2b3b',shade:'#17141f',soil:'#3d3640',soil2:'#322c36',road:'#575060',road2:'#6a6273',tree:'#4a4152',
-    sq:{ring:'#17141f',away:'#292534',face:'#3b3848',rim:'#666079',hi:'#4a465a',crack:'#2d2a38',plus:'#7d7693'}},
-  {id:'mountains',who:'giants and wolves',from:41,light:true,air:{n:70,c:[WHITE,'#dcecfa'],vx:-9,vy:26,sway:7},ground:'#8ba6c4',shade:'#5f7a9c',soil:'#7a6f73',soil2:'#6b6166',road:'#96898a',road2:'#aa9d9c',tree:'#2f6460',
-    sq:{ring:'#2c3c58',away:'#7590b0',face:'#465d80',rim:'#c4d9ec',hi:'#58719a',crack:'#374c6c',plus:'#9db8d6'}},
-  {id:'ruins',who:'golems and elementals',from:51,air:{n:34,c:['#ffe38a','#8ff0dc'],vx:3,vy:-7,sway:10,alpha:.7},ground:'#35504f',shade:'#1c302f',soil:'#4c4a40',soil2:'#413f37',road:'#6a6554',road2:'#7d7763',tree:'#4a7a48',
-    sq:{ring:'#162827',away:'#2d4645',face:'#46605c',rim:'#86a394',hi:'#58746d',crack:'#364d4a',plus:'#8fb0a0'}},
-  {id:'city',who:'soldiers and war machines',from:61,air:{n:46,c:['#ff9d4d',C.gold,'#ff5a3d','#8a7f86'],vx:6,vy:-20,sway:8,alpha:.8},ground:'#3b343c',shade:'#1d181f',soil:'#40353a',soil2:'#352b30',road:'#5d4c4c',road2:'#725d58',tree:'#6b7488',
-    sq:{ring:'#17131a',away:'#332c34',face:'#4c444e',rim:'#8a7a78',hi:'#5f5560',crack:'#383139',plus:'#a08a80'}},
-  {id:'lava',who:'demons',from:71,air:{n:50,c:['#ff7a3d',C.gold,'#ff5a3d'],vx:4,vy:-24,sway:9,alpha:.85},ground:'#3b2326',shade:'#1d1013',soil:'#46302c',soil2:'#392622',road:'#6a4a3c',road2:'#83604a',tree:'#2c1c22',
-    sq:{ring:'#180c10',away:'#331e21',face:'#4a2f31',rim:'#a5623f',hi:'#5e3b3a',crack:'#371f22',plus:'#c07a4a'}},
-  {id:'islands',who:'creatures of the void',from:81,air:{n:44,c:['#c58aff','#ff8ff0','#7dffe0',WHITE],vx:-4,vy:-9,sway:14,alpha:.8},ground:'#51497a',shade:'#231c42',soil:'#4a4164',soil2:'#3d3556',road:'#6d6190',road2:'#857aa8',tree:'#7a4fc0',
-    sq:{ring:'#1c1638',away:'#453d6b',face:'#5d5488',rim:'#a89ada',hi:'#6f659c',crack:'#443b68',plus:'#b8aae6'}},
-  {id:'peak',who:'dragons and their cult',from:91,air:{n:60,c:['#c9bfc0','#8f8488','#ff9d4d','#e8e0dc'],vx:-6,vy:15,sway:10,alpha:.75},ground:'#574a50',shade:'#2a2126',soil:'#54463f',soil2:'#473a35',road:'#75635a',road2:'#8c786c',tree:'#6b5a5f',
-    sq:{ring:'#211a20',away:'#4b3f45',face:'#5f525a',rim:'#c0a08a',hi:'#74656c',crack:'#483c43',plus:'#cbb09a'}},
-];
+// MAPS comes from game/stages.py.
 const mapAt=r=>MAPS.reduce((a,m,i)=>r>=m.from?i:a,0);
 const FIRE={x:W/2,y:H-9}; // where the campfire's flames stand
 const fieldTop=BAR,zoneTop=Math.min(...spots.map(c=>c.y))-8; // zoneTop: where the squares' patch of ground begins
@@ -382,131 +663,132 @@ function drawFlock(){ // in real time, like the fire
   const t=stillFire.matches?0:performance.now()/1000,put=(o,x,y)=>ctx.drawImage(o,x,y-o.height+1); // y: the row the feet stand on
   for(const b of flock){const k=(t+b.i*1.9)%5.3;put(k>5.1?b.shut:k>2&&k<2.35||k>2.7&&k<3.05?b.dip:b.up,b.x,b.y)}
 }
+// ======== web/js/hero-art.js ========
 // ---- heroes: 14x14 pixel characters drawn with rectangles (P = plain rect, O = rect with ink outline) ----
 const SK='#f0c9a0',WOOD='#73464c',STEEL='#94b0c2',DSTEEL='#566c86',WH='#f4f4f4',HAIR='#7a1f2e',SHINE='#a8324a';
 // id is what saves use to find a hero: never change or reuse one. Names, tags and the order can change freely.
-const HEROES=[
-  {name:'Warrior',tag:'WARRIOR',id:'axe',job:'tank',cost:0,draw:(P,O)=>{
+// The heroes themselves are in game/heroes/. Here is what each of them looks like, by id.
+const HERO_ART={
+  axe:(P,O)=>{
     O(10,0,1,13,'#b07a45');P(11,-1,3,9,C.ink);P(14,0,1,7,C.ink);P(8,2,2,3,C.ink);                        // axe: long handle
     P(11,2,1,3,DSTEEL);P(12,1,1,5,STEEL);P(13,1,1,5,WH);P(12,0,1,1,WH);P(12,6,1,1,WH);P(9,3,1,1,STEEL);     // blade flaring out to a bright curved edge, small spike behind
     O(2,1,6,5,SK);P(2,1,6,2,'#b13e53');P(2,3,1,3,'#b13e53');P(7,3,1,3,'#b13e53');P(3,4,1,1,C.ink);P(6,4,1,1,C.ink);
     O(2,7,6,3,DSTEEL);P(3,7,4,1,STEEL);P(2,9,6,1,WOOD);P(8,8,3,2,SK);
-    O(2,11,2,2,DSTEEL);O(6,11,2,2,DSTEEL)}},
-  {name:'Paladin',tag:'PALADIN',id:'paladin',job:'tank',cost:25,draw:(P,O)=>{
+    O(2,11,2,2,DSTEEL);O(6,11,2,2,DSTEEL)},
+  paladin:(P,O)=>{
     O(1,6,3,5,'#3b5dc9');P(2,7,1,3,C.gold);P(1,8,3,1,C.gold);       // shield
     O(11,2,1,7,WH);P(10,9,3,1,C.gold);P(11,10,1,2,WOOD);            // sword
     O(4,1,6,5,'#8d5a3b');P(4,1,6,2,'#c2c3c7');P(4,3,1,3,'#c2c3c7');P(9,3,1,3,'#c2c3c7');
     P(4,3,6,1,C.ink);P(5,3,2,2,C.ink);P(8,4,1,1,C.ink);              // eye patch + strap
     O(4,7,6,3,STEEL);P(4,7,1,1,C.gold);P(9,7,1,1,C.gold);P(4,9,6,1,C.gold);
-    O(4,11,2,2,DSTEEL);O(8,11,2,2,DSTEEL)}},
-  {name:'Bard',tag:'BARD',id:'elf',job:'ranged',cost:50,draw:(P,O)=>{
+    O(4,11,2,2,DSTEEL);O(8,11,2,2,DSTEEL)},
+  elf:(P,O)=>{
     P(1,2,2,1,C.ink);P(0,3,1,8,C.ink);P(1,11,2,1,C.ink);P(1,3,1,8,C.gold);P(2,2,1,2,C.gold);P(2,10,1,2,C.gold);P(3,3,1,8,WH);P(2,4,1,6,'#8f6f3a'); // a bow strung like a harp
     O(5,2,6,4,SK);P(5,2,1,3,C.gold);P(10,2,1,4,C.gold);P(5,3,2,1,C.gold);P(6,4,1,1,C.ink);P(9,4,1,1,C.ink);O(11,3,2,1,SK);  // pointed ear
     P(4,0,8,3,C.ink);P(5,1,7,1,'#8a46b8');P(6,0,4,1,'#a564d3');P(11,-1,2,1,C.ink);P(12,0,2,2,C.ink);P(11,0,1,2,WH);P(12,0,1,1,'#ff6b81'); // plum cap with a feather
-    O(5,7,6,3,'#38b764');P(5,7,6,1,'#8a46b8');P(10,8,2,4,'#8a46b8');P(7,8,1,1,C.gold);P(5,9,5,1,WOOD);O(5,11,2,2,WOOD);O(9,11,2,2,WOOD)}}, // short cape
-  {name:'Black Mage',tag:'BLACK MAGE',id:'mage',job:'caster',cost:100,draw:(P,O)=>{
+    O(5,7,6,3,'#38b764');P(5,7,6,1,'#8a46b8');P(10,8,2,4,'#8a46b8');P(7,8,1,1,C.gold);P(5,9,5,1,WOOD);O(5,11,2,2,WOOD);O(9,11,2,2,WOOD)}, // short cape
+  mage:(P,O)=>{
     O(11,3,1,10,WOOD);O(10,0,3,3,'#b13e53');P(11,0,1,2,'#ff9d4d');      // staff with an ember
     O(4,5,6,3,'#241c33');P(5,6,1,1,C.gold);P(8,6,1,1,C.gold);           // face in the shadow of the hat, eyes glowing
     O(4,8,6,5,'#5b4796');P(6,9,2,4,'#3a2d66');P(4,12,6,1,'#b13e53');O(3,9,1,2,'#5b4796');O(10,9,1,2,'#5b4796');P(4,9,1,2,'#5b4796');P(9,9,1,2,'#5b4796'); // robe and sleeves
     P(6,0,4,1,C.ink);P(5,1,5,1,C.ink);P(4,2,6,1,C.ink);P(3,3,8,1,C.ink);P(1,4,12,2,C.ink); // hat outline
-    P(7,0,2,1,'#6a4fa3');P(6,1,2,1,'#6a4fa3');P(5,2,4,1,'#6a4fa3');P(4,3,6,1,'#b13e53');P(2,4,10,1,'#6a4fa3')}}, // bent hat with a red band
-  {name:'Dark Knight',tag:'DARK KNIGHT',id:'darkknight',job:'tank',cost:200,draw:(P,O)=>{
+    P(7,0,2,1,'#6a4fa3');P(6,1,2,1,'#6a4fa3');P(5,2,4,1,'#6a4fa3');P(4,3,6,1,'#b13e53');P(2,4,10,1,'#6a4fa3')}, // bent hat with a red band
+  darkknight:(P,O)=>{
     O(10,1,3,8,'#c2c3c7');P(11,2,1,6,'#8a8f9e');O(9,9,4,1,'#8a1c2b');O(10,10,2,2,'#2a2f45');       // massive greatsword
     O(2,7,6,3,'#3a3f5c');P(3,7,4,1,'#566c86');P(2,9,6,1,'#8a1c2b');O(8,7,1,2,'#8a1c2b');                       // black armor, red trim
     O(0,3,2,8,HAIR);O(2,1,6,5,SK);P(1,2,1,9,HAIR);P(0,10,1,1,C.ink);                                          // long dark red hair, down past her waist
     P(2,1,6,2,HAIR);P(2,3,1,7,HAIR);P(7,3,1,6,HAIR);P(3,3,1,1,HAIR);                                          // fringe, and locks over both shoulders
     P(4,1,2,1,SHINE);P(3,2,1,1,SHINE);P(1,4,1,3,SHINE);P(0,6,1,3,SHINE);P(2,7,1,2,SHINE);P(7,6,1,2,SHINE);    // shine
     P(3,4,1,1,'#ff5a5f');P(6,4,1,1,'#ff5a5f');                                                                // glowing eyes
-    O(2,11,2,2,'#2a2f45');O(6,11,2,2,'#2a2f45')}},
-  {name:'White Mage',tag:'WHITE MAGE',id:'whitemage',job:'healer',cost:0,draw:(P,O)=>{
+    O(2,11,2,2,'#2a2f45');O(6,11,2,2,'#2a2f45')},
+  whitemage:(P,O)=>{
     O(12,3,1,10,WOOD);O(11,0,3,3,'#a7f070');P(12,1,1,1,WH);             // staff with a green crystal
     O(3,1,7,6,WH);P(3,1,1,1,C.ink);P(9,1,1,1,C.ink);P(4,3,5,3,SK);P(4,3,5,1,'#c8793c');P(5,4,1,1,C.ink);P(7,4,1,1,C.ink); // white hood
-    O(2,8,9,5,WH);P(6,8,1,4,'#d8dee9');P(2,11,9,1,'#e58aa0');P(2,12,9,1,'#d8dee9');P(5,7,3,1,'#e58aa0')}}, // white robe with a rose hem and clasp
-  {name:'Dragoon',tag:'DRAGOON',id:'dragoon',job:'melee',draw:(P,O)=>{
+    O(2,8,9,5,WH);P(6,8,1,4,'#d8dee9');P(2,11,9,1,'#e58aa0');P(2,12,9,1,'#d8dee9');P(5,7,3,1,'#e58aa0')}, // white robe with a rose hem and clasp
+  dragoon:(P,O)=>{
     O(12,3,1,10,WOOD);O(11,1,3,2,WH);P(12,0,1,1,WH);P(12,2,1,1,STEEL);                                       // long lance
     P(1,0,1,3,C.ink);P(8,0,1,3,C.ink);P(2,0,1,2,'#73eff7');P(7,0,1,2,'#73eff7');                              // swept-back horns
     O(2,2,6,4,'#2f5f8a');P(3,2,4,1,'#5f9cc9');P(3,4,4,1,C.ink);P(3,4,1,1,C.gold);P(6,4,1,1,C.gold);P(4,5,2,1,'#1f3f63'); // dragon helm, eyes in the slit
     O(2,7,6,3,'#2f5f8a');P(1,7,2,1,'#73eff7');P(7,7,2,1,'#73eff7');P(4,7,2,3,'#1f3f63');P(8,8,3,2,'#5f9cc9');P(2,9,6,1,C.gold); // spiked shoulders
-    O(2,11,2,2,'#1f3f63');O(6,11,2,2,'#1f3f63')}},
-  {name:'Gunbreaker',tag:'GUNBREAKER',id:'gunbreaker',job:'tank',draw:(P,O)=>{
+    O(2,11,2,2,'#1f3f63');O(6,11,2,2,'#1f3f63')},
+  gunbreaker:(P,O)=>{
     O(11,0,2,8,WH);P(12,0,1,8,STEEL);O(10,7,3,3,DSTEEL);P(11,8,1,1,C.gold);O(11,11,1,1,WOOD);                  // blade with a revolver drum at its base
     O(2,1,6,5,'#b8794f');P(2,1,6,2,'#dfe3ea');P(2,3,1,2,'#dfe3ea');P(1,2,1,2,'#dfe3ea');P(2,2,6,1,'#2f9c8c');P(4,4,1,1,C.ink);P(7,4,1,1,C.ink); // short white hair, teal headband
     O(1,7,8,3,'#4b4f5e');P(4,7,2,3,'#d9c08a');P(1,7,8,1,'#6b7080');P(9,8,1,2,'#b8794f');P(1,9,8,1,'#2f9c8c');P(1,10,2,2,'#4b4f5e');P(7,10,2,2,'#4b4f5e'); // long open coat
-    O(3,11,1,2,WOOD);O(6,11,1,2,WOOD)}},
-  {name:'Machinist',tag:'MACHINIST',id:'machinist',job:'ranged',draw:(P,O)=>{
+    O(3,11,1,2,WOOD);O(6,11,1,2,WOOD)},
+  machinist:(P,O)=>{
     O(0,6,4,2,STEEL);P(0,6,4,1,WH);P(3,8,1,2,WOOD);P(1,8,1,1,C.gold);                                         // big pistol
     O(5,1,6,5,SK);P(5,1,6,1,'#e0763c');P(10,2,1,4,'#e0763c');P(11,3,1,4,'#e0763c');P(5,2,6,1,WOOD);P(5,2,2,1,'#73eff7');P(8,2,2,1,'#73eff7');P(6,4,1,1,C.ink);P(9,4,1,1,C.ink); // ginger hair, goggles
     O(5,7,6,3,'#8d5a3b');P(7,7,2,3,WH);P(4,8,1,1,SK);P(5,9,6,1,C.gold);O(12,8,1,4,DSTEEL);P(12,7,1,1,C.gold);  // leather coat, tool on the belt
-    O(5,11,2,2,DSTEEL);O(9,11,2,2,DSTEEL)}},
-  {name:'Scholar',tag:'SCHOLAR',id:'scholar',job:'healer',draw:(P,O)=>{
+    O(5,11,2,2,DSTEEL);O(9,11,2,2,DSTEEL)},
+  scholar:(P,O)=>{
     O(4,2,6,4,SK);P(4,2,1,3,'#4a3529');P(9,2,1,3,'#4a3529');P(5,4,1,1,C.ink);P(8,4,1,1,C.ink);
     P(1,0,12,3,C.ink);P(2,1,10,1,'#2c7a5b');P(4,0,6,1,'#3f9c76');P(12,1,1,4,C.gold);                           // flat scholar's cap with a tassel
     O(3,7,8,6,'#2c7a5b');P(6,7,2,6,'#e6d6b4');P(3,12,8,1,C.gold);P(3,7,1,5,'#3f9c76');
-    O(1,8,5,3,'#8a46b8');P(1,8,5,2,WH);P(3,8,1,3,'#8a46b8')}}, // open book
-  {name:'Monk',tag:'MONK',id:'monk',job:'melee',draw:(P,O)=>{
+    O(1,8,5,3,'#8a46b8');P(1,8,5,2,WH);P(3,8,1,3,'#8a46b8')}, // open book
+  monk:(P,O)=>{
     O(4,1,6,5,'#d9a066');P(6,-1,2,2,C.ink);P(6,0,2,1,'#3a2530');P(4,1,6,1,'#3a2530');P(4,2,6,1,'#ff9d4d');P(10,2,3,1,'#ff9d4d');P(12,3,1,2,'#ff9d4d');P(5,4,1,1,C.ink);P(8,4,1,1,C.ink); // topknot, headband with loose ends
     O(1,6,3,3,WH);P(1,8,3,1,C.gold);O(10,7,3,3,WH);P(10,9,3,1,C.gold);                                         // wrapped fists, raised
     O(4,7,6,3,'#d9a066');P(4,7,2,2,'#ef7d57');P(6,8,2,1,'#ef7d57');P(4,9,6,1,C.gold);                          // open vest over one shoulder, sash
-    O(3,11,3,2,'#ef7d57');O(8,11,3,2,'#ef7d57')}}
-];
+    O(3,11,3,2,'#ef7d57');O(8,11,3,2,'#ef7d57')}};
 // The second set of jobs. `falcon`: has a pet falcon, which sits on the arm (out=false) until it flies.
 function bird(P,x,y){P(x-1,y-1,5,8,C.ink);P(x,y,3,2,'#f4ead2');P(x+3,y+1,1,1,C.gold);P(x+2,y,1,1,C.ink);P(x,y+2,3,3,'#a87b50');P(x,y+2,1,4,'#6b4d35');P(x+2,y+2,1,2,'#f4ead2')}
-HEROES.push(
-  {name:'Reaper',tag:'REAPER',id:'reaper',job:'melee',draw:(P,O)=>{
+Object.assign(HERO_ART,{
+  reaper:(P,O)=>{
     O(11,2,1,11,'#4a3a4f');                                                     // scythe: a long pole, and a blade that curves over the hood
     O(3,3,6,4,'#2b3140');P(4,4,4,3,SK);P(4,4,4,1,'#dfe6ea');P(4,5,1,1,'#dfe6ea');P(5,5,1,1,'#3fd6a0');P(7,5,1,1,'#3fd6a0'); // hood, pale hair, green eyes
     O(3,8,6,3,'#2b3140');P(5,8,2,3,'#1f7a5e');P(3,8,1,1,'#3fd6a0');P(8,8,1,1,'#3fd6a0');P(9,8,2,2,SK);
     P(2,11,8,2,C.ink);P(3,11,2,1,'#2b3140');P(7,11,2,1,'#2b3140');P(3,12,1,1,'#2b3140');P(8,12,1,1,'#2b3140');P(5,11,2,1,'#1f7a5e');
-    P(3,-1,10,4,C.ink);P(1,0,3,4,C.ink);P(0,2,3,4,C.ink);P(4,0,8,1,'#e3edf2');P(3,1,8,1,'#a9bcc8');P(2,1,2,1,'#e3edf2');P(1,2,3,1,'#c9d6dd');P(1,3,1,2,'#c9d6dd')}}, // torn hem, and the blade
-  {name:'Ninja',tag:'NINJA',id:'ninja',job:'melee',draw:(P,O)=>{
+    P(3,-1,10,4,C.ink);P(1,0,3,4,C.ink);P(0,2,3,4,C.ink);P(4,0,8,1,'#e3edf2');P(3,1,8,1,'#a9bcc8');P(2,1,2,1,'#e3edf2');P(1,2,3,1,'#c9d6dd');P(1,3,1,2,'#c9d6dd')}, // torn hem, and the blade
+  ninja:(P,O)=>{
     O(4,1,6,5,'#33406b');P(4,3,6,1,SK);P(5,3,1,1,C.ink);P(8,3,1,1,C.ink);P(4,1,6,1,'#465792');P(6,1,2,1,STEEL);   // mask and headband
     P(4,6,6,1,'#ef5d4a');O(4,7,6,3,'#33406b');P(6,7,2,2,'#465792');P(4,9,6,1,'#b13e53');
     P(0,5,2,5,C.ink);P(0,6,1,3,WH);P(1,9,2,1,C.ink);P(1,8,2,1,WOOD);P(3,8,1,1,SK);                                   // short blade, held low on each side
     P(11,10,3,1,C.ink);P(10,9,1,1,SK);P(11,9,1,1,WOOD);P(12,10,2,3,C.ink);P(12,10,1,2,WH);
     O(3,11,2,2,'#33406b');O(9,11,2,2,'#33406b');
-    P(9,4,4,3,C.ink);P(11,3,4,3,C.ink);P(9,5,3,1,'#ef5d4a');P(9,6,2,1,'#b13e53');P(11,4,3,1,'#ef5d4a');P(12,5,1,1,'#b13e53')}},          // red scarf, blown back
-  {name:'Dancer',tag:'DANCER',id:'dancer',job:'ranged',draw:(P,O)=>{
+    P(9,4,4,3,C.ink);P(11,3,4,3,C.ink);P(9,5,3,1,'#ef5d4a');P(9,6,2,1,'#b13e53');P(11,4,3,1,'#ef5d4a');P(12,5,1,1,'#b13e53')},          // red scarf, blown back
+  dancer:(P,O)=>{
     const ring=(x,y)=>{P(x+1,y-1,2,6,C.ink);P(x-1,y+1,6,2,C.ink);P(x,y,4,4,C.ink);P(x+1,y,2,1,C.gold);P(x+1,y+3,2,1,C.gold);P(x,y+1,1,2,C.gold);P(x+3,y+1,1,2,C.gold)};
     P(9,0,4,3,C.ink);P(10,1,2,4,C.ink);P(9,1,2,1,'#5a2f5e');P(10,2,1,3,'#5a2f5e');                                    // ponytail
     O(4,1,6,5,'#c98d62');P(4,1,6,2,'#5a2f5e');P(4,3,1,1,'#5a2f5e');P(7,1,1,1,'#ff8fb3');P(5,4,1,1,C.ink);P(8,4,1,1,C.ink);
     O(3,9,8,2,'#ff6f91');O(4,7,6,3,'#c98d62');P(4,7,6,1,'#ff6f91');P(6,7,2,1,'#ffb3c6');P(3,9,8,1,C.gold);P(3,10,8,1,'#ff6f91');P(5,10,1,1,'#ffb3c6');P(8,10,1,1,'#ffb3c6');  // top, bare waist, skirt
-    ring(0,5);ring(10,6);O(4,12,2,1,'#c98d62');O(8,12,2,1,'#c98d62')}},
-  {name:'Falconer',tag:'FALCONER',id:'falconer',job:'ranged',falcon:true,draw:(P,O,out)=>{
+    ring(0,5);ring(10,6);O(4,12,2,1,'#c98d62');O(8,12,2,1,'#c98d62')},
+  falconer:(P,O,out)=>{
     O(4,2,6,4,SK);P(3,0,8,2,C.ink);P(4,1,6,2,'#5f7a3a');P(3,2,8,1,'#7d9a4a');P(9,0,1,2,'#e5484d');P(5,4,1,1,C.ink);P(8,4,1,1,C.ink); // cap with a feather
     O(4,7,6,3,'#8a5a3c');P(5,7,1,3,'#5f7a3a');P(4,9,6,1,WOOD);
     P(0,3,3,9,C.ink);P(1,4,1,7,'#c8793c');P(0,6,1,3,C.ink);P(2,7,3,2,C.ink);P(0,7,5,1,STEEL);P(3,8,2,1,WOOD);   // crossbow strapped to the arm
     O(4,11,2,2,WOOD);O(8,11,2,2,WOOD);
-    if(!out)bird(P,11,1);P(10,7,3,2,C.ink);P(10,7,2,1,'#8a5a3c')}},                // the falcon sits on the other arm until it flies
-  {name:'Summoner',tag:'SUMMONER',id:'summoner',job:'caster',draw:(P,O)=>{
+    if(!out)bird(P,11,1);P(10,7,3,2,C.ink);P(10,7,2,1,'#8a5a3c')},                // the falcon sits on the other arm until it flies
+  summoner:(P,O)=>{
     O(4,2,6,4,SK);P(4,2,6,1,'#257179');P(4,3,1,4,'#38b7a4');P(9,3,1,4,'#38b7a4');P(5,3,2,1,'#38b7a4');P(5,4,1,1,C.ink);P(8,4,1,1,C.ink);     // sea green hair
     P(5,-1,4,3,C.ink);P(6,0,2,2,C.gold);P(6,-1,1,1,'#fff2c2');                                                   // one golden horn
     O(3,7,8,6,'#9c2f4a');P(6,7,2,6,'#e6d6b4');P(3,7,8,1,C.gold);P(3,12,8,1,C.gold);P(6,9,2,1,'#73eff7');       // crimson robe, a gem on the front
-    O(11,6,2,3,'#73eff7');P(11,6,1,1,WH);P(11,10,2,1,'#9c2f4a')}},  // crystal floating over the hand
-  {name:'Red Mage',tag:'RED MAGE',id:'redmage',job:'caster',draw:(P,O)=>{
+    O(11,6,2,3,'#73eff7');P(11,6,1,1,WH);P(11,10,2,1,'#9c2f4a')},  // crystal floating over the hand
+  redmage:(P,O)=>{
     P(11,1,2,9,C.ink);P(12,1,1,7,WH);P(10,7,4,3,C.ink);P(11,8,3,1,C.gold);P(12,9,1,1,'#e5484d');                  // rapier, point up
     O(4,4,6,2,SK);P(4,4,1,2,WH);P(9,4,1,2,WH);P(5,4,1,1,C.ink);P(8,4,1,1,C.ink);
     P(1,2,12,2,C.ink);P(3,0,8,2,C.ink);P(4,1,6,1,'#c22f3d');P(2,3,10,1,'#e5484d');P(4,2,6,1,C.ink);P(1,0,3,2,C.ink);P(1,1,3,1,WH);P(0,0,2,1,WH); // wide flat hat with a white plume
     O(4,7,6,4,'#c22f3d');P(6,7,2,4,'#2b2230');P(6,7,2,1,WH);P(3,7,1,5,'#8a1c2b');P(2,7,1,6,C.ink);P(10,8,1,1,WH);
-    P(3,11,8,2,C.ink);P(3,11,2,2,'#8a1c2b');P(5,11,1,2,'#2b2230');P(8,11,2,2,'#2b2230')}},
-  {name:'Astrologian',tag:'ASTRO- LOGIAN',id:'astrologian',job:'healer',draw:(P,O)=>{
+    P(3,11,8,2,C.ink);P(3,11,2,2,'#8a1c2b');P(5,11,1,2,'#2b2230');P(8,11,2,2,'#2b2230')},
+  astrologian:(P,O)=>{
     P(9,2,6,6,C.ink);P(10,3,4,4,'#2f4fb0');P(9,4,1,2,C.gold);P(10,6,1,1,C.gold);P(13,3,1,1,C.gold);P(14,4,1,2,C.gold);P(11,4,2,2,'#bfe3ff');P(10,3,2,1,'#5f86ea'); // star globe, floating
     O(3,1,5,5,SK);P(3,1,5,2,'#e8d08a');P(2,2,1,6,'#e8d08a');P(1,2,1,6,C.ink);P(7,3,1,1,'#e8d08a');P(5,2,1,1,'#73eff7');P(4,4,1,1,C.ink);P(6,4,1,1,C.ink);   // pale gold hair, gem on the brow
-    O(3,7,5,6,'#26306b');P(5,7,1,6,C.gold);P(3,12,5,1,C.gold);P(3,9,1,1,WH);P(7,10,1,1,WH);P(8,8,2,2,C.ink);P(8,8,1,1,SK);O(2,8,1,3,'#26306b')}},
-  {name:'Sage',tag:'SAGE',id:'sage',job:'healer',draw:(P,O)=>{
+    O(3,7,5,6,'#26306b');P(5,7,1,6,C.gold);P(3,12,5,1,C.gold);P(3,9,1,1,WH);P(7,10,1,1,WH);P(8,8,2,2,C.ink);P(8,8,1,1,SK);O(2,8,1,3,'#26306b')},
+  sage:(P,O)=>{
     const n=(x,y)=>{P(x-1,y-1,3,5,C.ink);P(x,y,1,3,WH);P(x,y+1,1,1,'#4fe0ff')};n(1,1);n(12,1);n(0,7);n(13,7);     // four floating rods
     O(4,1,6,5,SK);P(4,1,6,2,'#6d7fa8');P(4,3,1,1,'#6d7fa8');P(5,4,1,1,'#4fe0ff');P(8,4,1,1,'#4fe0ff');P(4,4,6,1,C.ink);P(5,4,1,1,'#4fe0ff');P(8,4,1,1,'#4fe0ff'); // glasses
     O(3,7,8,4,'#e9f1f5');P(6,7,2,4,'#1f8fa8');P(3,7,1,3,'#b9cad6');P(10,7,1,3,'#b9cad6');P(3,10,3,1,'#1f8fa8');P(8,10,3,1,'#1f8fa8');  // long white coat
-    O(4,11,2,2,'#2a4a5a');O(8,11,2,2,'#2a4a5a')}},
-  {name:'Pictomancer',tag:'PICTO- MANCER',id:'pictomancer',job:'caster',draw:(P,O)=>{
+    O(4,11,2,2,'#2a4a5a');O(8,11,2,2,'#2a4a5a')},
+  pictomancer:(P,O)=>{
     O(12,4,1,9,'#d9a066');O(11,0,3,3,'#ff6f91');P(11,1,3,1,C.gold);P(11,2,3,1,'#41c7e8');                        // giant brush, tip in three colors
     O(3,3,6,3,SK);P(3,3,1,3,'#e8a46a');P(8,3,1,3,'#e8a46a');P(4,4,1,1,C.ink);P(7,4,1,1,C.ink);
     P(2,0,8,3,C.ink);P(3,0,6,1,'#7f6df2');P(2,1,8,2,'#7f6df2');P(1,1,1,2,C.ink);P(10,1,1,2,C.ink);P(3,1,3,1,'#a89bff');P(3,3,6,1,'#e8a46a'); // beret
     O(2,7,8,5,'#fff3dc');P(3,8,1,1,'#ff6f91');P(5,10,2,1,'#41c7e8');P(8,9,1,1,'#7ed957');P(3,11,1,1,C.gold);P(5,7,2,1,'#7f6df2');P(10,8,2,1,SK); // smock with paint on it
     P(3,12,2,1,WOOD);P(7,12,2,1,WOOD)}});
-// The shop has one row per job, in this order. `job` on a hero says which row it is in; a job nobody has yet shows a SOON card.
-const JOBS=[{id:'tank',label:['TANKS']},{id:'melee',label:['MELEE']},{id:'ranged',label:['RANGED']},{id:'caster',label:['CASTERS']},{id:'healer',label:['HEALERS']}];
+for(const h of HEROES)h.draw=HERO_ART[h.id];
 reset();
 function drawHero(i,x,y,out=false){const P=(dx,dy,w,h,c)=>rect(x+dx,y+dy,w,h,c),O=(dx,dy,w,h,c)=>{P(dx-1,dy-1,w+2,h+2,C.ink);P(dx,dy,w,h,c)};HEROES[i].draw(P,O,out)}
+// ======== web/js/enemy-art.js ========
 // 13x13 pixel goblin. k=outline g=skin y=eyes (ringed in black) b=tunic
 const GOB=['.............','....kkkkk....','...kgggggk...','.k.kkkgkkk.k.','kgkkykgkykkgk','.kgkkkgkkkgk.','..kkggkggkk..','...kgggggk...','...kkkkkkk...','..kkbbbbbkk..','..kgbbbbbgk..','...kbbbbbk...','...kk...kk...'];
 const OGRE_MAP=['......k.kkk.k......', '.....kgkgggkgk.....', '......kgygygk......', '......kkgggkk......', '.....kkkkkkkkk.....', '....kooooooooook...', '....kokkooookkok...', '....kooooooooook...', '....kowkwwwkwook...', '..kkkookkkkkkookkk.', '.kooookooooooooook.', 'koookkooooooooookok', 'kook.koooooooook.kk', 'kok..kbbbbbbbbbk.kw', 'kok..kbbbbbbbbbk.kw', 'kook.kkbbbbbbbkk.kw', '.kk..koook.kooook.k', '.....koook.koook...', '.....kkkkk.kkkkk...'];
@@ -735,6 +1017,7 @@ const ANCIENT=painted(93,74,({R,M,O})=>{const s='#8c1f2c',l='#c8443a',d='#4f1020
   R(37,8,19,14,s);R(38,7,17,3,l);R(45,3,3,6,d);R(44,5,5,3,d);R(41,9,2,3,d);R(50,9,2,3,d);M(38,13,6,2);M(39,15,5,3,g);M(41,15,1,3);M(39,15,1,1,WH);R(36,20,21,10,l);R(38,20,17,2,s);M(40,22,3,2);M(41,23,1,1,o);R(36,27,21,3);R(38,30,17,3,s);for(const x of[37,41,45,49,53])R(x,27,2,2,WH);for(const x of[39,43,47,51])R(x,29,2,1,WH);R(44,28,5,2,o);R(45,28,3,1,g);R(43,33,7,2,h);M(40,31,1,3,h); // head, burning throat
   R(33,34,27,24,s);R(33,34,27,2,l);R(38,35,17,24,b);for(let y=38;y<58;y+=4)R(38,y,17,1,bd);R(45,37,3,20,'#f8cc78');M(23,35,12,11,s);M(23,35,12,2,l);M(25,38,2,2,d);M(29,40,2,2,d);M(26,43,2,2,d);M(21,46,9,12,s);M(21,46,3,12,l);M(18,58,13,6,d);M(18,58,13,1,s);for(const x of[17,21,25,29])M(x,62,2,4,h); // chest, forelegs, claws
   M(32,56,11,8,s);M(32,56,11,1,l);M(31,64,12,5,d);for(const x of[31,35,39])M(x,68,2,3,h);R(60,55,10,6,s);R(68,52,9,6,s);R(75,46,7,8,s);R(80,40,5,8,l);R(82,35,3,6,s);R(79,31,9,4,h);R(82,28,3,4,h);R(62,55,6,1,l);R(70,52,5,1,l);R(65,53,2,2,h);R(72,49,2,3,h);R(77,43,2,3,h)});
+// ======== web/js/field.js ========
 let hover=-1,sel=-1,drag=null;
 function drawSquare(x,y,edge,on,hero,out){
   const s=SIZE,cx=x+s/2,cy=y+s/2,Q=map().sq;
@@ -762,9 +1045,9 @@ function drawMark(){ // shop open: an arrow over the place the next purchase goe
 const FONT={A:'010101111101101',B:'110101110101110',C:'011100100100011',D:'110101101101110',E:'111100110100111',F:'111100110100100',G:'011100101101011',H:'101101111101101',I:'111010010010111',J:'001001001101010',K:'101101110101101',L:'100100100100111',M:'101111111101101',N:'110101101101101',O:'010101101101010',P:'110101110100100',Q:'010101101111011',R:'110101110101101',S:'011100010001110',T:'111010010010010',U:'101101101101111',V:'101101101101010',W:'101101101111101',X:'101101010101101',Y:'101101010010010',Z:'111001010100111','0':'111101101101111','1':'010110010010111','2':'110001010100111','3':'110001010001110','4':'101101111001001','5':'111100110001110','6':'011100111101111','7':'111001010100100','8':'111101111101111','9':'111101111001110','?':'111001010000010','/':'001001010100100','+':'000010111010000','-':'000000111000000','.':'000000000000010','%':'101001010100101',"'":'010010000000000'};
 let halo=false; // on: loose text gets a dark outline, for pale ground
 function text(s,x,y,c,z=1){if(halo){halo=false;for(const[a,b]of[[-1,0],[1,0],[0,-1],[0,1]])text(s,x+a,y+b,C.ink,z);halo=true}for(const ch of s){const g=FONT[ch];if(g)for(let i=0;i<15;i++)if(g[i]==='1')rect(x+(i%3)*z,y+(i/3|0)*z,z,z,c);x+=4*z}return x}
+// ======== web/js/money.js ========
 // ---- shop: toggled by the button at the right end of the top bar, opens downward; rows are categories ----
-let copper=30,shopOpen=false; // all money is stored as copper; 1000 of a tier = 1 of the next
-const TIERS=[{n:'Copper',c:'#c8793c',h:'#e8a46a'},{n:'Silver',c:'#a9b3c1',h:'#f4f4f4'},{n:'Gold',c:'#ffcd75',h:'#fff2c2'},{n:'Platinum',c:'#73eff7',h:'#e6fdff'},{n:'Diamond',c:'#b77dff',h:'#f0e2ff'}];
+let copper=START_COPPER,shopOpen=false; // all money is stored as copper; 1000 of a tier = 1 of the next
 function coin(t,x,y){const T=TIERS[t];rect(x+1,y,3,5,C.ink);rect(x,y+1,5,3,C.ink);rect(x+1,y+1,3,3,T.c);rect(x+1,y+1,1,1,T.h)}
 function split(v){const out=[];for(let t=0;t<TIERS.length;t++){const d=t<TIERS.length-1?v%1000:v;out.push(d);v=Math.floor(v/1000)}return out}
 // Amounts in tiers, such as 2 silver 100 copper for 2100: the highest three that aren't zero. Use these wherever an amount can pass 999.
@@ -780,10 +1063,9 @@ function drawMoney(){ // one line in the top bar, highest tier first, ending jus
   const total=()=>tiers.reduce((w,t)=>w+wide(t)+gap,-gap);while(tiers.length>1&&total()>room)tiers.pop();
   let x=SB.x-6-total();for(const t of tiers){coin(t,x,11);text(String(parts[t]),x+6,11,TIERS[t].h);x+=wide(t)+gap}
 }
-const HERO_STEP=25,price=i=>HERO_STEP*owned.filter(Boolean).length; // 1st hero free, then 25, 50, 75... in any order
-// Heroes start at level 1; rebuying one raises its level for 5, 10, 15... copper. To raise the cap, change MAX_LEVEL and give SPELLS and UNLOCK more entries if it should unlock something.
+// Heroes start at level 1; rebuying one raises its level for 5, 10, 15... copper. The cap is MAX_LEVEL in game/rules.py.
 // ups[i] counts the levels bought, so level = ups + 1. Saves hold ups, which keeps the strength of heroes from before levels.
-const MAX_LEVEL=100,MAX_UPS=MAX_LEVEL-1,UP_STEP=5,upPrice=i=>UP_STEP*(ups[i]+1),level=i=>ups[i]+1;
+const MAX_UPS=MAX_LEVEL-1,price=i=>HERO_STEP*owned.filter(Boolean).length,upPrice=i=>UP_STEP*(ups[i]+1),level=i=>ups[i]+1; // the first hero is free, see game/economy.py
 const ZT=Math.min(...spots.map(c=>c.y))-8;
 const SB={x:W-6-31,y:5,w:31,h:17};
 const CW=43,CH=39,CG=3,PAD=5,LABELW=35; // one row per job: its name on the left, its heroes to the right
@@ -822,6 +1104,7 @@ function upgradeHero(i){
   if(copper<c){say('The next level for the '+n+' costs '+c+' copper.');return}
   copper-=c;ups[i]++;strengthen(i);const q=at(placeOf(i));q.paid=(q.paid||0)+c;const S=SPELLS[i][UNLOCK.indexOf(level(i))];say(n+(S?' level '+level(i)+' learned '+S.name.toLowerCase()+'!':' is now level '+level(i)+'. '+(ups[i]<MAX_UPS?'Next: '+upPrice(i)+' copper.':'That is the most.'))); // short: a second line would shift the page
 }
+// ======== web/js/camp.js ========
 // ---- the camp: heroes beyond the 8 on the squares rest around the campfire, and swap in and out ----
 // Drag a hero between the squares and the camp or around the campfire, tap one at the camp and then a square, or use the quick way:
 // tap a hero twice, or tap it and press the button left of the squares (quickMove). This works at any time: during a round
@@ -883,6 +1166,7 @@ function drawCamp(){ // while a hero is dragged: show the free places, and for o
   const t='REST',w=tw(t)+8,x=over?Math.max(2,Math.min(W-w-2,Math.round(drag.x-w/2))):(W-w)>>1,y=over?Math.round(drag.y)-SIZE/2-14:b.y+2; // at rest it sits just above the campfire
   rr(x,y,w,11,C.ink);rr(x+1,y+1,w-2,9,c);rr(x+2,y+2,w-4,7,C.night);text(t,x+4,y+3,c);
 }
+// ======== web/js/shop.js ========
 function drawShopButton(){
   const b=SB,open=shopOpen;
   rr(b.x,b.y,b.w,b.h,C.ink);rr(b.x+1,b.y+1,b.w-2,b.h-2,open?C.gold:C.stone);rr(b.x+2,b.y+2,b.w-4,b.h-4,C.night);
@@ -936,398 +1220,68 @@ function drawTip(){ // the stats, then the whole kit with the level that unlocks
     text(lt,x+6,ty,has?'#a7f070':C.stone);text(S.name,x+17,ty,has?S.c:C.stone);text(t,x+w-6-tw(t),ty,has?C.mist:C.stone);
     lines.forEach((l,i)=>text(l,x+6,ty+(i+1)*7,has?WH:C.stone));ty+=gap+lines.length*7});
 }
-
-// ---- battle: press START, heroes leave their squares, fight waves of goblins, then walk home ----
-// Placeholder numbers, all easy to tune here. The shop's stat popup reads them directly.
-// agi = agility: it is the movement speed, and it also scales attack speed. cd = seconds between attacks at the
-// hero's starting agility, so twice the agility means twice the attacks. crit = chance of a CRIT_MULT hit,
-// mp = mana pool, for casters and healers only: full at the start of a round, refills by MP_REGEN a second and is spent on
-// their spells, on top of the cooldowns. Everyone else has cooldowns only.
-const CRIT_MULT=2;
-const STATS=[
-  {role:'melee', hp:120, dmg:13,cd:.9, range:11,agi:30,crit:.1},                      // warrior: the most health of the tanks (james)
-  {role:'melee', hp:110, dmg:6, cd:.8, range:11,agi:24,crit:.05},                       // paladin: shields and heals
-  {role:'ranged',hp:35, dmg:7, cd:.7, range:95,agi:28,shot:'arrow',crit:.2},             // bard
-  {role:'ranged',hp:30,mp:50, dmg:6, cd:1.4,range:80,agi:26,shot:'orb',splash:14,crit:.1},     // black mage: area damage
-  {role:'melee', hp:100,dmg:18,cd:1.2,range:12,agi:26,crit:.15},                        // dark knight: heavy hits
-  {role:'healer',hp:32,mp:50, dmg:5, cd:1.3,range:75,agi:26,shot:'light',crit:.05},  // white mage: heals.
-  {role:'melee', hp:60, dmg:15,cd:1,  range:16,agi:32,crit:.15},                         // dragoon: leaps, long reach
-  {role:'melee', hp:100,dmg:15.75,cd:.95,range:12,agi:28,crit:.1},                         // gunbreaker: the most damage of the tanks (james)
-  {role:'ranged',hp:38, dmg:4.5,cd:.5, range:90,agi:26,shot:'bullet',crit:.15},            // machinist: fast shots
-  {role:'healer',hp:34,mp:50, dmg:5, cd:1.3,range:75,agi:26,shot:'rune',crit:.05}, // scholar: shields and a fairy
-  {role:'melee', hp:75, dmg:9,cd:.6, range:11,agi:36,crit:.15}];                          // monk: very fast fists
-// Each level adds the same amount every time (linear): a share of the starting value, and flat points for crit.
-const UP={hp:.1,mp:.02,dmg:.1,agi:.02,crit:.005};
+// ======== web/js/hero-stats.js ========
+// ---- hero stats and kits: the numbers of each hero (STATS, SPELLS) come from game/heroes/, how they grow (UP, UNLOCK) from game/rules.py ----
 function heroStats(i,n=ups[i]||0){
   const b=STATS[i],g=k=>(b[k]||0)*(1+UP[k]*n),agi=g('agi');
   return{...b,hp:g('hp'),mp:g('mp'),dmg:g('dmg'),agi,spd:agi,cd:b.cd*b.agi/agi,crit:b.crit+UP.crit*n+(passives(i,n).dragoneye?.15:0)};
 }
-// Each hero's kit, same order as HEROES: SPELLS[hero][j] unlocks at level UNLOCK[j]. The order is ability, ability, passive, ability, big ability, passive, second big ability, and at 80 another one for the heroes who have it.
-// Heroes cast on their own, in place of a normal attack, taking turns through the abilities they have. mult = damage compared to a normal attack.
-// Abilities can crit too. Areas (life) stay on the ground and deal mult every `every` seconds.
-// wait = seconds before it can be cast again. big = the level 50 and 70 abilities: they go first as soon as they are ready and worth it.
-// cost = mana, for casters and healers only; PLAN decides which spell fits the moment. After any cast a hero rests for REST seconds.
-// info is the line in the shop's stat popup: at most 36 characters (32 for a passive), and only characters that FONT has.
-const MP_REGEN=2,REST=6,HEAL_REST=5,UNLOCK=[1,20,30,40,50,60,70,80,90,100],PASSIVE=C.gold,SPELLS=[
-  [{id:'cleave',name:'CLEAVE',wait:16,mult:4,reach:22,c:'#f4f4f4',info:'HITS EVERY ENEMY IN FRONT'},
-   {id:'shout',name:'SHOUT',wait:22,radius:45,meek:.7,time:10,c:'#ff9d4d',info:'NEARBY ENEMIES DEAL 30% LESS DAMAGE'},
-   {id:'bloodthirst',name:'BLOOD THIRST',passive:true,c:PASSIVE,info:'HEALS FOR 10% OF DAMAGE DEALT'},
-   {id:'whirl',name:'WHIRLWIND',wait:30,mult:2.3,r:26,life:1.2,every:.4,c:'#f4f4f4',info:'SPINS AND HITS EVERYONE AROUND'},
-   {id:'beast',name:'INNER BEAST',big:true,wait:50,mult:6,r:36,time:6,c:'#ff5a5f',info:'SURE CRITS FOR 6S. RESETS COOLDOWNS'},
-   {id:'lastrage',name:'LAST RAGE',passive:true,c:PASSIVE,info:'UP TO +50% DAMAGE WHEN HURT'}],
-  [{id:'shield',name:'HOLY SHIELD',wait:16,part:.2,radius:45,c:'#ffcd75',info:'SHIELDS NEARBY ALLIES'},      // absorbs part of the paladin's max HP
-   {id:'heal',name:'HOLY LIGHT',wait:22,part:.45,below:.7,c:'#a7f070',info:'HEALS THE MOST WOUNDED ALLY'},
-   {id:'block',name:'SHIELD BLOCK',passive:true,c:PASSIVE,info:'HALVES 1 IN 3 HITS TAKEN'},
-   {id:'holy',name:'CONSECRATE',wait:30,mult:1.2,r:32,life:6,every:.5,c:'#ffcd75',info:'HOLY GROUND THAT BURNS ENEMIES'},
-   {id:'blades',name:'BLADES OF LIGHT',big:true,wait:50,mult:16,r:38,part:.3,c:'#fff3c4',info:'FALLING SWORDS HURT ALL AND HEAL ALL'}, // part: share of their max HP the allies get
-   {id:'holyguard',name:'HOLY GUARD',passive:true,c:PASSIVE,info:'ONCE A ROUND IMMUNE WHEN DYING'}],
-  [{id:'rain',name:'RAIN OF ARROWS',wait:16,mult:.8,r:24,life:3,every:.5,c:'#a7f070',info:'ARROWS KEEP FALLING ON AN AREA'},
-   {id:'focus',name:'FOCUS SHOT',wait:22,mult:14,c:'#73eff7',info:'ONE BIG HIT ON ONE ENEMY'},
-   {id:'doubleshot',name:'DOUBLE SHOT',passive:true,c:PASSIVE,info:'1 IN 4 SHOTS FIRES TWO ARROWS'},
-   {id:'spread',name:'SPREAD SHOT',wait:30,mult:3.8,arrows:7,spread:.18,c:'#a7f070',info:'A CONE OF SEVEN ARROWS'},      // each hits the first enemy in its path
-   {id:'song',name:'BATTLE SONG',big:true,wait:50,time:15,c:'#ffcd75',info:'WHOLE TEAM DEALS +25% DAMAGE FOR 15S'},
-   {id:'manasong',name:'MANA SONG',passive:true,c:PASSIVE,info:'CASTERS REGAIN MANA 50% FASTER'}],
-  [{id:'fire',name:'FIREBALL',cost:20,wait:12,mult:7.5,splash:26,c:'#ff9d4d',info:'FOR BOSSES AND PAIRS'},
-   {id:'chain',name:'CHAIN LIGHTNING',cost:25,wait:18,mult:8,jumps:4,jump:50,fade:.85,c:'#73eff7',info:'JUMPS ACROSS A GROUP OF FIVE'},     // a bit weaker each time
-   {id:'manaflow',name:'MANA FLOW',passive:true,c:PASSIVE,info:'REGAINS MANA 50% FASTER'},
-   {id:'ice',name:'BLIZZARD',cost:30,wait:28,mult:1.8,r:34,life:5,every:.5,slow:.5,c:'#c9f0ff',info:'SLOWS AND HURTS GROUPS OF 3+'},          // halves movement and attack speed
-   {id:'meteor',name:'METEOR',cost:45,big:true,wait:50,mult:22,r:46,c:'#ff9d4d',info:'FOR BOSSES AND BIG GROUPS'},
-   {id:'luck',name:'ARCANE LUCK',passive:true,c:PASSIVE,info:'1 IN 4 SPELLS COSTS NO MANA'}],
-  [{id:'blackest',name:'THE BLACKEST NIGHT',wait:10,part:.25,c:'#b77dff',info:'SHIELDS THE LOWEST ALLY'},
-   {id:'drain',name:'LIFE DRAIN',wait:22,mult:7.5,part:.5,c:'#ff6b81',info:'HITS AND HEALS HER FOR HALF OF IT'},
-   {id:'darkside',name:'DARKSIDE',passive:true,c:PASSIVE,info:'+20% DAMAGE AFTER EACH ABILITY'},
-   {id:'oblation',name:'OBLATION',wait:30,quick:.5,less:.9,time:15,c:'#c58cff',info:'ONE ALLY TAKES 10% LESS DAMAGE FOR 15S'},
-   {id:'shadow',name:'SHADOW SELF',big:true,wait:50,mult:6,r:34,time:18,c:'#b77dff',info:'HER SHADOW RISES AND FIGHTS FOR 18S'}, // mult, r: the burst of darkness it rises from
-   {id:'undying',name:'UNDYING',passive:true,c:PASSIVE,info:'ONCE A ROUND REFUSES TO FALL'}],
-  [{id:'cure',name:'CURE',cost:20,wait:8,mult:7,below:.75,heals:true,c:'#a7f070',info:'HEALS ONE BADLY HURT ALLY'},       // mult times the White Mage's damage
-   {id:'regen',name:'REGEN',cost:25,wait:20,mult:1.4,below:.85,time:10,heals:true,c:'#73eff7',info:'HEALS ONE ALLY FOR 10S'},              // mult: every second
-   {id:'lily',name:'WHITE LILY',passive:true,c:PASSIVE,info:'EVERY THIRD SPELL COSTS NO MANA'},
-   {id:'cure2',name:'CURE II',cost:35,wait:22,mult:9,below:.8,heals:true,c:'#c8ffb0',info:'HEALS THE TWO LOWEST ALLIES'},                 // mult: each of the two
-   {id:'bless',name:'BLESSING',cost:45,big:true,wait:50,below:.45,part:.5,heals:true,c:'#ffb3c7',info:'EMERGENCY HEAL FOR EVERYONE'},
-   {id:'raise',name:'RAISE',passive:true,c:PASSIVE,info:'ONCE A ROUND REVIVES A HERO'}],
-  [{id:'jump',name:'JUMP',wait:16,mult:8,time:.8,high:70,c:'#73eff7',info:'LEAPS UP AND LANDS ON ONE ENEMY'},          // time: in the air, where nothing can hit
-   {id:'lance',name:'PIERCING THRUST',wait:22,mult:6,len:60,wide:6,c:'#f4f4f4',info:'STABS THROUGH A LINE OF ENEMIES'},
-   {id:'dragoneye',name:'DRAGON EYE',passive:true,c:PASSIVE,info:'+15% CRIT CHANCE'},
-   {id:'dive',name:'FIRE DIVE',wait:30,mult:7.5,r:28,time:.9,high:90,c:'#ff9d4d',info:'LANDS IN FLAMES AND BURNS A GROUP'},
-   {id:'star',name:'DRAGON STAR',big:true,wait:50,mult:15,r:46,time:1.8,high:260,c:'#73eff7',info:'FALLS FROM THE SKY LIKE A COMET'},
-   {id:'dragonblood',name:'DRAGON BLOOD',passive:true,c:PASSIVE,info:'ATTACKS 50% FASTER AFTER A LEAP'}],
-  [{id:'burst',name:'CRYSTAL BURST',wait:16,mult:5,r:18,part:.05,c:'#8fe3ff',info:'HITS A GROUP AND SHIELDS ALLIES IN IT'},
-   {id:'fang',name:'TRIPLE FANG',wait:22,mult:4.2,c:'#73eff7',info:'THREE CUTS AND EACH IS STRONGER'},
-   {id:'loaded',name:'LOADED BLADE',passive:true,c:PASSIVE,info:'EVERY THIRD HIT EXPLODES'},
-   {id:'iron',name:'IRON HEART',wait:30,guard:.6,part:.03,time:10,below:.85,c:'#94b0c2',info:'HEALS AND TAKES 40% LESS DAMAGE'}, // part: of max HP, healed every second
-   {id:'barrel',name:'DOUBLE BLAST',big:true,wait:50,mult:24,r:42,c:'#ffcd75',info:'TWO HUGE EXPLOSIONS ALL AROUND'},
-   {id:'reload',name:'RELOAD',passive:true,cut:1,c:PASSIVE,info:'CRITS CUT COOLDOWNS BY 1S'}],
-  [{id:'drill',name:'DRILL SHOT',wait:16,mult:14,c:'#73eff7',info:'DRILLS INTO ONE ENEMY'},
-   {id:'scatter',name:'SCATTER BLAST',wait:22,mult:7.5,reach:48,push:12,c:'#ff9d4d',info:'BLASTS CLOSE ENEMIES BACK'},
-   {id:'overheat',name:'OVERHEAT',passive:true,c:PASSIVE,info:'FIRES FASTER EVERY 12 SHOTS'},
-   {id:'bomb',name:'TIME BOMB',wait:30,mult:11,part:.3,time:4,r:24,c:'#ff5a5f',info:'STORES DAMAGE FOR 4S THEN EXPLODES'}, // part: share of the damage taken meanwhile
-   {id:'robot',name:'AUTOMATON',big:true,wait:50,mult:18,r:36,time:18,c:'#ffcd75',info:'A ROBOT FIGHTS FOR 18S THEN BLOWS UP'},
-   {id:'tuning',name:'FINE TUNING',passive:true,c:PASSIVE,info:'EVERY THIRD ABILITY CRITS'}],
-  [{id:'ward',name:'WARD',cost:20,wait:9,mult:3.8,below:.8,heals:true,c:'#4fc3a8',info:'HEALS AND SHIELDS WHO NEEDS IT'},
-   {id:'twinward',name:'TWIN SHIELD',cost:22,wait:16,mult:5.5,heals:true,c:'#8fe3d0',info:'SHIELDS THE TWO LOWEST ALLIES'},                // mult: each of the two
-   {id:'fairy',name:'FAIRY',passive:true,c:PASSIVE,info:'A FAIRY HEALS THE WOUNDED'},
-   {id:'haven',name:'SAFE HAVEN',cost:25,wait:28,mult:.6,r:36,life:8,below:.85,heals:true,c:'#73eff7',info:'WHEN HURT ALLIES STAND TOGETHER'}, // mult: healed every second
-   {id:'angel',name:'ANGEL',cost:40,big:true,wait:50,mult:2.2,time:15,heals:true,c:'#c8fff0',info:'SHIELDS ALL IN DANGER FOR 15S'},
-   {id:'bulwark',name:'STRONG WARDS',passive:true,amp:1.25,c:PASSIVE,info:'OWN SHIELDS ARE 25% STRONGER'}],
-  [{id:'palm',name:'PALM STRIKE',wait:14,mult:8,c:'#73eff7',info:'ONE STRONG HIT AT CLOSE RANGE'},
-   {id:'flurry',name:'FLURRY OF BLOWS',wait:20,mult:2.2,hits:5,c:'#ffcd75',info:'FIVE QUICK PUNCHES ON ONE ENEMY'},   // mult: each punch
-   {id:'fifth',name:'PERFECT FORM',passive:true,crit:3,part:.06,c:PASSIVE,info:'EVERY 5TH HIT CRITS X3 AND HEALS'},      // punches and abilities both count. crit: replaces CRIT_MULT for that hit. part: of max HP, healed by it
-   {id:'mantra',name:'THUNDER CLAP',wait:28,mult:5.6,r:30,c:'#fff3c4',info:'A SHOCKWAVE HITS EVERYONE AROUND'},
-   {id:'dragonkick',name:'DRAGON KICK',big:true,wait:50,mult:19,rest:.5,r:30,push:45,c:'#ff9d4d',info:'A HUGE KICK THAT KNOCKS ENEMIES BACK'}, // rest: share of the damage for those near the target
-   {id:'chakra',name:'CHAKRA',passive:true,cut:2,c:PASSIVE,info:'EVERY 3 HITS -2S ON ONE COOLDOWN'}]];
-// ---- stats and kits of the second set of jobs, in the order of HEROES ----
-STATS.push(
-  {role:'melee', hp:56, dmg:11.5,cd:1.1,range:15,agi:28,crit:.1},                             // reaper: slow, wide swings
-  {role:'melee', hp:58, dmg:9, cd:.55,range:11,agi:40,crit:.2},                              // ninja: the fastest, but fragile
-  {role:'ranged',hp:38, dmg:5.2,cd:.7,range:80,agi:32,shot:'ring',crit:.2},                   // dancer: stuns, and lifts a partner
-  {role:'ranged',hp:38, dmg:9, cd:1,  range:95,agi:26,shot:'quarrel',crit:.15},              // falconer: crossbow and falcon
-  {role:'ranged',hp:31,mp:55,dmg:5.5,cd:1.3,range:80,agi:26,shot:'gem',splash:10,crit:.1},     // summoner: calls beasts and elementals
-  {role:'ranged',hp:36,mp:50, dmg:6, cd:1.3,range:75,agi:28,shot:'duo',crit:.1},               // red mage: spells, a sword, and borrowed tricks
-  {role:'healer',hp:33,mp:50, dmg:5, cd:1.3,range:75,agi:26,shot:'star',crit:.05},    // astrologian: heals by the stars, and draws cards
-  {role:'healer',hp:34,mp:50, dmg:5, cd:1,  range:80,agi:26,shot:'laser',crit:.05},   // sage: shields, so that less has to be healed
-  {role:'ranged',hp:33,mp:50, dmg:6, cd:1.35,range:80,agi:26,shot:'paint',splash:10,crit:.1}); // pictomancer: what is drawn comes to life
-SPELLS.push(
-  [{id:'slice',name:'REAPING SLICE',wait:16,mult:5,reach:25,c:'#c9d6dd',info:'A WIDE SWING HITS ALL IN FRONT'},      // the reaper's kit is james's design
-   {id:'souldrain',name:'SOUL DRAIN',wait:22,mult:8.5,part:.4,c:'#3fd6a0',info:'HITS ONE AND HEALS FOR 40% OF IT'},
-   {id:'enshroud',name:'ENSHROUD',passive:true,c:PASSIVE,info:'SHADOW REPEATS EVERY 3RD ABILITY'},
-   {id:'circle',name:'ARCANE CIRCLE',wait:30,radius:60,time:18,c:'#a9f0d6',info:'NEARBY ALLIES DEAL +15% DAMAGE'},
-   {id:'communio',name:'COMMUNIO',big:true,wait:50,mult:16,r:46,c:'#3fd6a0',info:'A HUGE BLAST OF SOULS'},
-   {id:'culling',name:'CULLING TIME',passive:true,wait:10,c:PASSIVE,info:'SURE CRIT EVERY 10S. KILLS -1S'}],                   // wait: seconds until the next sure crit; every enemy that falls takes one off
-  [{id:'shuriken',name:'SHURIKEN',wait:14,mult:4.2,stars:5,spread:.22,far:75,c:'#f4f4f4',info:'THROWS A FAN OF FIVE SHURIKEN'},       // the ninja's kit is james's design
-   {id:'backstab',name:'BACKSTAB',wait:20,mult:11,c:'#8fa3ff',info:'APPEARS BEHIND AN ENEMY AND STABS'},
-   {id:'decoy',name:'SUBSTITUTION',passive:true,time:5,part:.8,c:PASSIVE,info:'A LOG TAKES ONE FATAL HIT'},              // once a round: 1 health left, and enemies attack the log. part: its health, of the ninja's
-   {id:'signs',name:'HAND SIGNS',wait:28,c:'#ffcd75',info:'CASTS ANOTHER ABILITY AT RANDOM'},                         // any other one the ninja knows, cooldown or not
-   {id:'fatal',name:'FATAL STRIKE',big:true,wait:50,mult:32,far:60,c:'#e5484d',info:'ONE DEADLY HIT ON ONE ENEMY'},
-   {id:'shadowstep',name:'SHADOW STEP',passive:true,c:PASSIVE,info:'HUNTS THE WEAKEST ENEMY'}],
-  [{id:'chakram',name:'CHAKRAM WHIRL',wait:16,mult:1.3,r:24,hits:5,every:.3,c:'#ffcd75',info:'A CHAKRAM SPINS THROUGH A GROUP'},     // the dancer's kit is james's design. mult: each of its hits
-   {id:'flashy',name:'FLASHY DANCE',wait:22,len:80,wide:.65,time:4,c:'#ff8fb3',info:'STUNS ALL ENEMIES IN A CONE'},                // wide: half the angle of the cone. Bosses: see stun()
-   {id:'partner',name:'DANCE PARTNER',passive:true,wait:10,c:PASSIVE,info:'BOOSTS A RANDOM ALLY FOR 10S'},                       // more damage, faster attacks, less damage taken
-   {id:'tango',name:'TANGO',wait:30,time:12,c:'#ff6f91',info:'DANCER AND PARTNER DODGE 1 IN 2'},
-   {id:'finale',name:'FINALE',big:true,wait:50,mult:24,r:42,time:.8,high:7,far:150,c:'#ff8fb3',info:'DASHES INTO THE BIGGEST GROUP'},
-   {id:'warmed',name:'WARMED UP',passive:true,gain:.02,most:.5,c:PASSIVE,info:'SPEEDS UP UNTIL THE WAVE ENDS'}],                 // gain per second, for attacks and cooldowns
-  [{id:'twin',name:'TWIN STRIKE',wait:16,mult:6,c:'#f4ead2',info:'BOLT AND FALCON HIT ONE ENEMY'},                              // the falconer's kit is james's design. mult: each of the two
-   {id:'scout',name:'SCOUT',wait:22,time:12,more:1.2,c:'#c9f0ff',info:'MARKS ALL. THEY TAKE +20% DAMAGE'},
-   {id:'whistle',name:'WHISTLE',passive:true,wait:15,time:10,c:PASSIVE,info:'A TREAT GIVES A RANDOM BUFF'},
-   {id:'screech',name:'FALCON SCREECH',wait:30,r:36,time:4,c:'#f4ead2',info:'STUNS ENEMIES AROUND THE FALCON'},
-   {id:'armbow',name:'ARM BOW BLAST',big:true,wait:50,mult:19,len:220,wide:9,charge:2.5,c:'#ff9d4d',info:'A CHARGED SHOT THROUGH A LINE'},
-   {id:'hawkeye',name:'HAWKEYE',passive:true,wait:10,cut:.5,c:PASSIVE,info:'SURE CRIT EVERY 10S. SHOTS -0.5S'}],
-  [{id:'carbuncle',name:'SUMMON CARBUNCLE',cost:15,wait:18,mult:1.8,time:15,c:'#73eff7',info:'A GEM BEAST FIGHTS FOR 15S'},      // the summoner's kit is james's design, and the most mana-efficient of the casters. mult: each bite
-   {id:'garuda',name:'SUMMON GARUDA',cost:22,wait:24,mult:1.45,r:32,life:4,every:.5,c:'#7ff0b8',info:'A STORM HITS GROUPS AND BOSSES'},
-   {id:'bookworm',name:'BOOK WORM',passive:true,cut:1,c:PASSIVE,info:'SPELLS CUT OTHER COOLDOWNS BY 1S'},
-   {id:'titan',name:'SUMMON TITAN',cost:25,wait:30,mult:3,c:'#e0b080',info:'SHIELDS ALL WHEN DANGER IS CLOSE'},
-   {id:'ifrit',name:'SUMMON IFRIT',cost:35,big:true,wait:50,mult:26,share:.5,burn:2,time:8,wide:9,c:'#ff7a3d',info:'A FIRE BEAM THAT BURNS A LINE'}, // share: for those on the way to the target. burn: every second
-   {id:'grace',name:'SUMMONER\'S GRACE',passive:true,cut:.3,c:PASSIVE,info:'NEXT SPELL COSTS 30% LESS MANA'}],
-  [{id:'verfire',name:'VERFIRE',cost:22,wait:12,mult:6.5,burn:1,time:6,c:'#ff9d4d',info:'BURNS ONE STRONG ENEMY FOR 6S'},        // the red mage's kit is james's design. burn: times damage, every second
-   {id:'zslash',name:'Z SLASH',cost:31,wait:18,mult:7,len:115,wide:10,c:'#e5484d',info:'A FLYING Z CUTS THROUGH A LINE'},
-   {id:'twincast',name:'TWIN CAST',passive:true,c:PASSIVE,info:'EACH SPELL CASTS ANOTHER FREE'},                               // a random other one; the free one never sets off another
-   {id:'verblizzard',name:'VERBLIZZARD',cost:37,wait:26,mult:5.5,r:30,slow:.5,time:5,c:'#c9f0ff',info:'HITS AND SLOWS A GROUP FOR 5S'},
-   {id:'engarde',name:'EN GARDE',cost:45,big:true,wait:50,mult:20,r:38,time:.7,high:7,c:'#ff5a5f',info:'DASHES IN AND SLASHES ALL AROUND'},
-   {id:'jack',name:'JACK OF TRADES',passive:true,wait:10,c:PASSIVE,info:'COPIES AN ALLY SPELL EVERY 10S'}],
-  [{id:'signal',name:'SIGNAL OF STARS',cost:24,wait:10,mult:3.7,r:34,below:.78,heals:true,c:'#bfe3ff',info:'HEALS ALL AROUND A HURT ALLY'},     // the astrologian's kit is james's design
-   {id:'constellation',name:'CONSTELLATION',cost:8,wait:20,quick:.5,c:'#a89bff',info:'THE NEXT HEAL IS A SURE CRIT'},                          // quick: the rest after it, short, so the heal follows at once
-   {id:'tarot',name:'TAROT READER',passive:true,wait:5,c:PASSIVE,info:'A RANDOM CARD EVERY 5S'},                                              // see CARDS
-   {id:'nocturnal',name:'NOCTURNAL STANCE',cost:28,wait:26,mult:7,r:32,radius:75,part:.11,heals:true,c:'#5f86ea',info:'HURTS A GROUP AND HEALS ALLIES'}, // part: of all the damage, for each ally in radius
-   {id:'cosmo',name:'COSMO CALLING',cost:42,big:true,wait:50,mult:1,cards:10,every:.4,c:'#ffcd75',info:'DRAWS TEN CARDS IN A ROW'},
-   {id:'deck',name:'DECK BUILDER',passive:true,c:PASSIVE,info:'3 NEW CARDS THAT HARM ENEMIES'}],
-  [{id:'kardion',name:'KARDION',cost:20,wait:8,mult:6,heals:true,c:'#7fe3f5',info:'SHIELDS THE ALLY IN MOST DANGER'},                  // the sage's kit is james's design
-   {id:'kera',name:'KERA',cost:20,wait:24,time:10,less:.9,c:'#c8fff0',info:'ALLIES TAKE 10% LESS DAMAGE'},
-   {id:'party',name:'PARTY LIKE KARDI',passive:true,wait:15,c:PASSIVE,info:'KARDION HITS ALL EVERY 15S'},
-   {id:'prognosis',name:'PROGNOSIS',cost:28,wait:20,mult:8,heal:.7,len:150,wide:11,heals:true,c:'#73eff7',info:'A BEAM THAT HURTS AND HEALS'}, // heal: share of the damage of one hit
-   {id:'holos',name:'HOLOS',cost:25,big:true,wait:50,time:15,amp:1.5,c:'#fff3c4',info:'OWN HEALS AND SHIELDS +50%'},     // the sage's own only (james)
-   {id:'rock',name:'KARDI ROCK',passive:true,c:PASSIVE,info:'EVERY OTHER KARDION IS FREE'}],
-  [{id:'doodle',name:'DOODLE',cost:20,wait:11,mult:9.45,area:.6,r:26,c:'#ff6f91',info:'A SKETCH FALLS ON ONE OR SEVERAL'},          // the pictomancer's kit is james's design. area: how much of mult a sketch for several deals; see DOODLES
-   {id:'draft',name:'DRAFT',cost:30,wait:22,mult:5.25,steps:[1,1.6,2.6],c:'#a89bff',info:'3 DRAWINGS AND EACH IS STRONGER'},         // steps: times mult, for each version
-   {id:'paper',name:'PEN AND PAPER',passive:true,cut:.5,c:PASSIVE,info:'EACH DRAWING CUTS WAITS BY 0.5S'},
-   {id:'colors',name:'WATER COLORS',cost:32,wait:26,mult:6.3,burn:.945,time:6,heal:1,len:120,wide:11,c:'#41c7e8',info:'3 PAINTS. BURN - HEAL - LINE'}, // red burns one, blue heals an ally, yellow hits a line
-   {id:'golem',name:'CLAY SCULPTOR',cost:42,big:true,wait:50,mult:1.05,time:25,hp:5.25,taunt:95,c:'#d9a066',info:'A CLAY GOLEM TAUNTS ENEMIES'}, // hp: times the pictomancer's own. mult: its hits, times 2.5
-   {id:'painter',name:'THE PAINTER',passive:true,gain:.1,most:5,c:PASSIVE,info:'SAME TARGET - +10% A HIT TO +50%'}]);
-// ---- the level 70 abilities, james's design ----
-// needs: the hero must have cast each of these since the last time. lilies: free spells of WHITE LILY it takes. free: how many of the next spells cost no mana.
-for(const[id,S]of Object.entries({
-  axe:{id:'fell',name:'FELL CLEAVE',wait:60,mult:20,r:36,stun:3,time:.9,high:46,c:'#ff5a5f',info:'FLIPS IN - SLAMS AND STUNS A GROUP'},
-  paladin:{id:'passage',name:'PASSAGE OF ARMS',wait:60,radius:60,less:.85,time:15,c:'#fff3c4',info:'WINGS. ALLIES TAKE 15% LESS DAMAGE'}, // for allies who stay near while the wings are out
-  elf:{id:'agesong',name:'SONG OF THE AGES',wait:60,time:20,c:'#ff8fd8',info:'TEAM GETS +10% CRIT AND DAMAGE'},
-  mage:{id:'peridot',name:'PERIDOT',cost:40,wait:30,mult:42,needs:['fire','chain','ice'],c:'#a7f070',info:'HUGE HIT AFTER THE 3 OTHERS'},
-  darkknight:{id:'salted',name:'SALT AND EARTH',wait:60,mult:1.3,r:36,life:8,every:.5,pull:62,c:'#b77dff',info:'DARK GROUND PULLS ENEMIES IN'},  // pull: how far away it still grabs them
-  whitemage:{id:'misery',name:'AFFLATUS MISERY',wait:20,mult:26,share:.5,r:36,quick:2,lilies:3,c:'#ffb3c7',info:'A BIG BLAST AFTER 3 FREE SPELLS'}, // share: for those near the target
-  dragoon:{id:'geirskogul',name:'GEIRSKOGUL',wait:60,mult:22,len:170,wide:11,c:'#73eff7',info:'A DRAGON BEAM THROUGH A LINE'},
-  gunbreaker:{id:'light',name:'HEART OF LIGHT',wait:60,radius:60,less:.85,part:.15,time:15,c:'#8fe3ff',info:'15% SHIELD AND 15% LESS DAMAGE'},  // part: of each ally's own max HP
-  machinist:{id:'chainsaw',name:'CHAINSAW',wait:60,mult:1.9,hits:6,every:.4,targets:3,c:'#ff9d4d',info:'SAWS THREE ENEMIES IN A ROW'},      // mult: each of its hits
-  scholar:{id:'nerd',name:'BOOK NERD',wait:45,quick:.5,free:2,c:'#c8fff0',info:'NEXT 2 SPELLS COST NO MANA'},
-  monk:{id:'meditate',name:'MEDITATE',big:true,wait:60,mult:5,hits:7,every:.7,far:110,c:'#73eff7',info:'SENDS OUT 7 CLONES THAT DASH'},       // mult: each clone
-  reaper:{id:'execute',name:'EXECUTE',wait:60,mult:16,more:2,far:30,c:'#3fd6a0',info:'UP TO X3 DAMAGE ON LOW HEALTH'},                  // more: added share of the damage when the target is almost dead
-  ninja:{id:'toad',name:'TOAD JUTSU',wait:45,r:44,time:3,c:'#7ed957',info:'TURNS NEARBY ENEMIES INTO FROGS'},                       // bosses: a third of the time, like a stun
-  dancer:{id:'agedance',name:'DANCE OF THE AGES',wait:60,time:20,more:1.1,dodge:.1,c:'#ff8fb3',info:'TEAM GETS +10% DODGE HP SHIELD'},
-  falconer:{id:'hawkshot',name:'HAWKSHOT',wait:60,mult:24,len:230,wide:10,c:'#f4d58a',info:'THE HAWK PIERCES A WHOLE LINE'},
-  summoner:{id:'bahamut',name:'SUMMON BAHAMUT',cost:40,wait:60,mult:4.5,reach:46,every:2.5,time:15,last:17,wide:60,c:'#8fa3ff',info:'A PROTO DRAGON CLEAVES GROUPS'}, // james: a proto dragon whose hits cleave. mult: each cleave, on all in front of him. last, wide: the one all around with which he leaves
-  redmage:{id:'impact',name:'GRAND IMPACT',cost:30,wait:45,mult:8,r:28,quick:.5,free:2,c:'#ff8f8f',info:'INSTANT. NEXT 2 SPELLS ARE FREE'},
-  astrologian:{id:'earthly',name:'EARTHLY STAR',cost:35,wait:45,mult:8,r:52,life:10,c:'#ffcd75',info:'AFTER 10S IT HEALS AND HURTS'},
-  sage:{id:'haima',name:'HAIMA',cost:25,wait:40,part:.15,bounces:3,c:'#7fe3f5',info:'15% SHIELD. BREAKS - MOVES ON'},              // never the same ally twice
-  pictomancer:{id:'agemog',name:'MOG OF THE AGES',cost:40,wait:30,mult:31.5,len:220,wide:13,needs:['doodle','draft','colors'],c:'#ffb3c6',info:'A LASER AFTER THE 3 OTHERS'},
-}))SPELLS[HEROES.findIndex(h=>h.id===id)].push({big:true,...S});
-// ---- level 80, james's design. Heroes who are not in this list have nothing there yet ----
-for(const[id,S]of Object.entries({
-  axe:{id:'warcry',name:'WAR CRY',wait:60,time:20,more:1.05,c:'#ff9d4d',info:'WHOLE TEAM DEALS +5% DAMAGE FOR 20S'},
-  paladin:{id:'judgment',name:'JUDGMENT',wait:60,mult:36,c:'#ffcd75',info:'A GIANT HAMMER FALLS ON ONE ENEMY'},
-  darkknight:{id:'shadowbringer',name:'SHADOWBRINGER',wait:60,mult:22,len:150,wide:12,c:'#e5484d',info:'A WAVE OF DARKNESS CUTS A LONG LINE'},
-  gunbreaker:{id:'fullreload',name:'FULL RELOAD',wait:90,quick:.5,c:'#ffcd75',info:'ALL OTHER ABILITIES ARE READY AGAIN'},
-  dragoon:{id:'lifelink',name:'LIFELINK',wait:45,quick:.3,amp:1.5,part:.1,c:'#ff6b81',info:'NEXT ABILITY +50% AND HEALS HIM'},          // part: of the damage that ability deals
-  monk:{id:'innermantra',name:'MANTRA',wait:45,part:.25,below:.75,c:'#fff3c4',info:'HEALS 25% AND SHIELDS 25% OF HEALTH'},
-  reaper:{id:'crest',name:'ARCANE CREST',wait:45,pay:.25,part:.35,above:.45,c:'#a9f0d6',info:'GIVES 25% HEALTH FOR A 35% SHIELD'},    // above: never with less health than this, so it can't kill
-  ninja:{id:'blood',name:'BLOOD FOR BLOOD',wait:45,quick:.5,part:.2,below:.7,time:5,c:'#e5484d',info:'5S OF HEALING BY DEALING DAMAGE'},   // part: of the damage dealt
-  elf:{id:'tuningtime',name:'TUNING TIME',wait:90,quick:.5,c:'#ffcd75',info:'ALL OTHER ABILITIES ARE READY AGAIN'},
-  machinist:{id:'dismantle',name:'DISMANTLE',wait:45,quick:.5,time:15,more:1.1,c:'#ff9d4d',info:'ONE ENEMY TAKES +10% DAMAGE FOR 15S'},
-  dancer:{id:'stretch',name:'DEEP STRETCH',wait:60,quick:.5,time:20,more:1.1,cut:.1,c:'#ff8fb3',info:'20S FASTER ATTACKS AND COOLDOWNS'},     // more: attack speed. cut: how much shorter cooldowns are
-  falconer:{id:'flyby',name:'FLYBY',wait:60,mult:5,hits:8,r:12,time:4,far:150,c:'#f4d58a',info:'THE FALCON CARRIES HIM. 8 ATTACKS'},     // mult: each attack, on all within r. far: how far away he looks for enemies
-  mage:{id:'leylines',name:'LEYLINES',cost:20,wait:60,quick:.5,r:18,time:20,cut:.25,c:'#b77dff',info:'A CIRCLE. INSIDE COOLDOWNS ARE 25% SHORTER'}, // for the one who drew it
-  summoner:{id:'binge',name:'BINGE READ',cost:40,wait:90,mult:1,picks:3,c:'#ffcd75',info:'3 RANDOM SUMMONS AT ONCE'},                    // james: regardless of their cooldowns. They don't use them up and cost nothing extra
-  redmage:{id:'deusvault',name:'DEUS VAULT',cost:45,wait:60,mult:24,share:.5,r:40,wide:9,far:130,time:.8,high:5,c:'#ff5a7a',info:'DASHES THROUGH ENEMIES - HUGE BLAST - FLIPS BACK'}, // share: for those on the way
-  pictomancer:{id:'pictoperfect',name:'PICTO PERFECT',cost:15,wait:45,quick:.5,free:3,c:'#ffd76e',info:'THE NEXT 3 SPELLS ARE SURE CRITS'},
-  whitemage:{id:'aquaveil',name:'AQUAVEIL',cost:15,wait:30,quick:.5,part:.15,less:.85,time:15,c:'#73c7ff',info:'ONE ALLY - 15% SHIELD AND 15% LESS DAMAGE'},
-  scholar:{id:'bookfair',name:'BOOK FAIR',cost:20,wait:45,quick:.5,cut:5,c:'#ffcd75',info:'ALL COOLDOWNS OF ALL ALLIES -5S'},                   // not its own
-  sage:{id:'panhaima',name:'PANHAIMA',cost:20,wait:30,quick:.5,part:.1,c:'#7fe3f5',info:'A 10% SHIELD FOR ALL ALLIES'},                         // of each ally's own health
-  astrologian:{id:'graviga',name:'GRAVIGA',cost:28,wait:45,mult:.6,r:26,pull:75,life:4,every:.5,c:'#a89bff',info:'PULLS A GROUP TOGETHER AND CRUSHES IT'},       // james: healers do little damage. mult: every tick. pull: how far away it still drags enemies, never bosses
-}))SPELLS[HEROES.findIndex(h=>h.id===id)].push({big:true,...S});
-// ---- level 90, james's design: one more passive each ----
-for(const[id,S]of Object.entries({
-  axe:{id:'bloodlust',name:'BLOODLUST',gain:.5,info:'FASTER ATTACKS THE LOWER THE TARGET IS'},           // gain: attack speed against a target with no health left
-  paladin:{id:'divine',name:'DIVINE GRACE',wait:20,cut:1,info:'NULLIFIES A HIT EVERY 20S. BLOCKS -1S'},
-  darkknight:{id:'darkarts',name:'DARK ARTS',info:'BLACKEST NIGHT BREAKS - FREE SHADOWBRINGER'},
-  gunbreaker:{id:'locked',name:'LOCKED AND LOADED',info:'FIRST ABILITY ON A NEW TARGET CRITS'},
-  dragoon:{id:'eyes',name:'EYES OF THE DRAGON',more:1.15,info:'+15% DAMAGE TO THE CURRENT TARGET'},
-  monk:{id:'thirdeye',name:'THIRD EYE',cut:2,info:'EVERY THIRD HIT CUTS A TEAM COOLDOWN BY 2S'},         // the longest one that is running
-  reaper:{id:'reapsow',name:'REAP AND SOW',mult:1.5,r:20,info:'FALLEN ENEMIES EXPLODE'},
-  ninja:{id:'taijutsu',name:'TAIJUTSU',gain:.04,info:'+4% CRIT AFTER EACH MISS UNTIL IT CRITS'},
-  elf:{id:'pitch',name:'PITCH PERFECT',cut:1,info:'CRITS CUT ALL TEAM COOLDOWNS BY 1S'},
-  machinist:{id:'powder',name:'GUN POWDER SPECIAL',mult:.6,r:14,info:'CRITS EXPLODE AROUND THE TARGET'},
-  dancer:{id:'queen',name:'DANCING QUEEN',more:5,info:'ALL BUFFS OF THE TEAM LAST 5S LONGER'},
-  falconer:{id:'companion',name:'ANIMAL COMPANION',mult:.6,every:1.4,fast:1.5,zeal:1.3,time:4,info:'FALCON ATTACKS. CRITS SPEED EACH OTHER UP'}, // mult, every: the falcon's own attacks. fast: the falcon after a crit of the falconer. zeal: the other way round
-  mage:{id:'swift',name:'SWIFTCAST',wait:20,free:3,cut:1,rest:2,info:'EVERY 20S 3 FREE SPELLS. CRITS -1S'},   // free of mana and cooldowns
-  summoner:{id:'special',name:'SPECIAL SUMMON',info:'EVERYTHING IS SUMMONED TWICE'},
-  redmage:{id:'balance',name:'THE BALANCE',info:'SWORD CRIT - NEXT SPELL CRITS AND BACK'},
-  pictomancer:{id:'high',name:'PAINTER\'S HIGH',gain:.03,most:5,info:'COOLDOWNS -3% A CAST UP TO 15%'},
-  whitemage:{id:'phoenix',name:'PHOENIX DOWN',time:5,info:'ONCE A ROUND REVIVES A FALLEN TEAM'},
-  scholar:{id:'reread',name:'REREAD',wait:10,info:'EVERY 10S A SPELL IS CAST TWICE'},
-  astrologian:{id:'loadeddeck',name:'LOADED DECK',info:'3 MORE CARDS - 9 IN ALL'},
-  sage:{id:'seamless',name:'SEAMLESS STREAM',wait:20,amp:1.5,info:'EVERY 20S A SHIELD IS 50% STRONGER'},
-}))SPELLS[HEROES.findIndex(h=>h.id===id)].push({passive:true,c:PASSIVE,...S});
-// ---- level 100: the last and biggest ability of each hero. top: nothing copies, repeats, resets, prolongs or gives away one of these (james left the rule to us).
-// Cooldown reductions do count. save: kept for when the team is in trouble. The others wait for a boss or an army, and for each other, see topAt. ----
-for(const[id,S]of Object.entries({
-  axe:{id:'landwaker',name:'LAND WAKER',save:true,time:5,c:'#ff9d4d',info:'NOBODY CAN FALL FOR 5S'},
-  paladin:{id:'bastion',name:'LAST BASTION',save:true,time:5,less:.2,c:'#fff3c4',info:'TEAM TAKES 80% LESS DAMAGE 5S'},
-  darkknight:{id:'darkforce',name:'DARK FORCE',save:true,time:8,below:.5,c:'#e5484d',info:'8S DAMAGE HEALS HER INSTEAD'},
-  gunbreaker:{id:'gunmetal',name:'GUNMETAL SOUL',mult:24,rows:10,every:.17,c:'#ff9d4d',info:'BLASTS MARCH ACROSS THE FIELD'},
-  dragoon:{id:'dragonsong',name:'DRAGONSONG DIVE',mult:22,burn:1,fire:5,r:60,time:3.4,c:'#73eff7',info:'RIDES A DRAGON OVER THE FIELD'},           // burn: a second, for fire seconds
-  monk:{id:'finalheaven',name:'FINAL HEAVEN',mult:60,share:.35,len:170,wide:62,c:'#73eff7',info:'ONE PUNCH AND A SHOCKWAVE'},                 // share: for those behind the target
-  reaper:{id:'theend',name:'THE END',mult:10,below:.3,c:'#3fd6a0',info:'REAPS ALL UNDER 30% HEALTH'},                                     // mult: the sweep that comes before it. Bosses are only hit by that
-  ninja:{id:'chimatsuri',name:'CHIMATSURI',time:10,share:.5,clones:3,c:'#8fa3ff',info:'3 CLONES COPY HIM FOR 10S'},                       // share: of his damage, each
-  elf:{id:'sagittarius',name:'SAGITTARIUS ARROW',mult:36,len:430,wide:26,c:'#a7f070',info:'A GIANT ARROW THROUGH ALL'},
-  machinist:{id:'satellite',name:'SATELLITE BEAM',mult:1.7,r:20,every:.25,time:10,c:'#73eff7',info:'A SKY LASER HUNTS ENEMIES'},
-  dancer:{id:'lotus',name:'CRIMSON LOTUS',c:'#ff6f91',info:'NEXT ABILITY OF ALL HITS TWICE'},
-  falconer:{id:'skyhunt',name:'SKY HUNT',mult:18,boss:4,c:'#f4d58a',info:'A FLOCK DIVES ON EVERY ENEMY'},                                  // boss: how many falcons dive at a boss
-  mage:{id:'starfall',name:'STARFALL',cost:40,mult:8,r:30,hits:16,every:.2,c:'#ff7a3d',info:'METEORS RAIN ON THE FIELD'},
-  summoner:{id:'firebird',name:'SUMMON PHOENIX',cost:40,mult:5,burn:.8,part:.07,every:2,time:10,c:'#ff9d4d',info:'BURNS ENEMIES. HEALS ALLIES'}, // part: of each ally's health, every time it beats its wings
-  redmage:{id:'scourge',name:'VERMILION STORM',cost:40,mult:3.2,burn:.6,slow:.5,every:.5,time:5,c:'#ff5a7a',info:'A STORM OF FIRE AND ICE'},
-  pictomancer:{id:'chromatic',name:'PAINTED WORLD',cost:40,stun:4,more:1.21,time:12,c:'#ffd76e',info:'STUNS ALL. ALLIES +21% DAMAGE'},
-  whitemage:{id:'pulse',name:'PULSE OF LIFE',cost:30,save:true,heals:true,c:'#ffb3c7',info:'HEALS ALL. REVIVES THE FALLEN'},
-  scholar:{id:'seraph',name:'ANGEL FEATHERS',cost:30,part:.2,less:.7,heal:.02,time:10,c:'#c8fff0',info:'A GIANT FAIRY GUARDS ALL 10S'},      // heal: share of each ally's health a second
-  astrologian:{id:'stasis',name:'ASTRAL STASIS',cost:30,time:5,c:'#a89bff',info:'STOPS TIME FOR ENEMIES 5S'},
-  sage:{id:'techne',name:'TECHNE MAKRE',cost:30,mult:7,part:.15,c:'#7fe3f5',info:'LASERS HIT ALL. 15% SHIELDS'},
-}))SPELLS[HEROES.findIndex(h=>h.id===id)].push({big:true,top:true,wait:120,...S});
 const BLADES=['zslash','engarde','deusvault'],SEAMS=['kardion','haima','panhaima']; // THE BALANCE: the rest are spells. SEAMLESS STREAM: what it makes stronger
 const charged=(u,S)=>(!S.needs||S.needs.every(id=>u.did[id]))&&(!S.lilies||u.lilies>=S.lilies);
 const owed=u=>u.spells.flatMap(S=>S.needs||[]).filter(id=>!u.did[id]); // what is still missing for PERIDOT or MOG OF THE AGES
 const unlocked=(i,n)=>SPELLS[i].filter((_,j)=>n+1>=UNLOCK[j]); // n = levels bought
 const abilities=(i,n=ups[i]||0)=>unlocked(i,n).filter(S=>!S.passive),passives=(i,n=ups[i]||0)=>Object.fromEntries(unlocked(i,n).filter(S=>S.passive).map(S=>[S.id,true]));
-const WAVES_PER_ROUND=3,VMAX=100,VY=H-VILL,FAST=10,MAX_ROUND=100; // ten stages of ten rounds. FAST: speed-up once one side is wiped out
-// boss every 10th round, mini boss on the middle rounds (5, 15, 25 and so on). They join the last wave of their round.
-const BOSSES={ // drop: how much copper on top, as a share of what the rest of the round pays
-  5:{name:'OGRE',tag:'MINI BOSS',img:sprite({k:C.ink,g:'#38b764',y:C.gold,o:'#7a8a4a',w:'#f4f4f4',b:'#73464c'},OGRE_MAP),hp:12,dmg:3,spd:9,range:12,r:8,drop:.5},
-  10:{name:'GOBLIN KING',tag:'BOSS',img:sprite({k:C.ink,g:'#38b764',y:C.gold,w:'#f4f4f4',p:'#8a46b8',r:'#b13e53'},KING_MAP),hp:18,dmg:3,spd:10,range:12,r:8,drop:1},
-  15:{name:'TROLL GOBLIN',down:'TROLL GOBLIN',tag:'MINI BOSS',img:sprite({k:C.ink,g:'#38b764',b:'#b13e53',t:'#9a86b8',n:'#beadd6',y:C.gold,w:'#f4f4f4',l:'#73464c'},TROLL_GOBLIN_MAP),hp:40,dmg:6,spd:9,range:13,r:9,drop:.5},
-  20:{name:'TROLL KING',down:'TROLL KING',tag:'BOSS',img:sprite({k:C.ink,g:'#7d9cc4',n:'#a9c1de',h:'#d9dde8',y:C.gold,e:'#e5484d',w:'#f4f4f4',p:'#8a46b8',r:'#b13e53'},TROLL_KING_MAP),hp:55,dmg:7,spd:9,range:14,r:11,drop:1},
-  25:{name:'ORC RIDER',down:'ORC RIDER',tag:'MINI BOSS',img:sprite({...ORC_COLORS,g:'#6f8f3a',h:'#b13e53',f:'#566c86',n:'#94b0c2',e:'#ff5a5f'},ORC_RIDER_MAP),hp:105,dmg:6,cd:.7,spd:20,range:14,r:11,drop:.5}, // two axes: hits often, and the wolf is fast
-  30:{name:'ORC CHIEFTAIN',down:'CHIEFTAIN',tag:'BOSS',img:sprite({...ORC_COLORS,g:'#6f8f3a',h:'#c8793c',f:'#8a5a3c',r:'#b13e53',e:'#ff5a5f'},ORC_CHIEFTAIN_MAP),hp:180,dmg:14,cd:1.6,spd:10,range:17,r:13,drop:1}, // one big axe: slow, heavy hits
-  // the two spell casters. acts: what else they do, every so many seconds; see ACTS
-  35:{name:'ORC NECROMANCER',down:'NECROMANCER',tag:'MINI BOSS',img:sprite({...GEAR,b:BONE,e:GLOW,g:'#6f8f3a',w:'#f4f4f4',p:'#4a3a66',r:'#9c3434',y:'#a98a4a'},geared(ORC_NECRO_MAP,24,[SKULL_STAFF,17,1])),hp:215,dmg:8,cd:1.3,spd:11,range:72,r:11,drop:.5,shot:'hex',splash:16,any:true,acts:{raise:8}},
-  40:{name:'UNDEAD LICH',down:'LICH',tag:'BOSS',img:sprite({...GEAR,b:BONE,e:COLD,c:COLD,y:'#d9b45a',p:'#3d4f8f',q:'#2a3563'},geared(LICH_MAP,26,[ICE_STAFF,20,0])),hp:340,dmg:8.5,cd:1.5,spd:10,range:78,r:13,drop:1,shot:'frost',volley:3,any:true,acts:{rise:9,chill:7}},
-  // the giants knock heroes back (knock: how far) with every hit
-  45:{name:'TWO-HEADED GIANT',down:'TWO-HEADED GIANT',tag:'MINI BOSS',img:TWIN_GIANT,hp:360,dmg:9,cd:.9,spd:10,range:19,r:15,drop:.5,knock:12,acts:{pound:6}},
-  50:{name:'FROST GIANT KING',down:'GIANT KING',tag:'BOSS',img:FROST_KING,hp:560,dmg:17,cd:1.6,spd:10,range:22,r:17,drop:1,knock:18,acts:{avalanche:7,howl:11}},
-  // stone shrugs off small hits (armor, see hurt)
-  55:{name:'CRYSTAL GOLEM',down:'CRYSTAL GOLEM',tag:'MINI BOSS',img:CRYSTAL_GOLEM,hp:330,dmg:13,cd:1.4,spd:9,range:20,r:16,drop:.5,knock:10,armor:11,acts:{shards:6,skin:13}},
-  60:{name:'ELEMENTAL LORD',down:'ELEMENTAL LORD',tag:'BOSS',img:ELEMENT_LORD,hp:560,dmg:9,cd:1.5,spd:10,range:82,r:17,drop:1,shot:'ember',splash:14,volley:3,any:true,acts:{elements:5}},
-  65:{name:'ARMORED MECH',down:'ARMORED MECH',tag:'MINI BOSS',img:MECH,hp:330,dmg:7,cd:.8,spd:9,range:92,r:18,drop:.5,shot:'slug',volley:2,any:true,armor:11,acts:{rockets:6}},
-  70:{name:'MAD EMPEROR',down:'EMPEROR',tag:'BOSS',img:EMPEROR,hp:600,dmg:10,cd:1.4,spd:9,range:96,r:18,drop:1,shot:'plasma',splash:14,volley:2,any:true,acts:{lightning:6,arms:10,barrier:15}},
-  // the demons set the ground on fire where they hit (burns), see scorch
-  75:{name:'HELLHOUND RIDER',down:'HELLHOUND RIDER',tag:'MINI BOSS',img:HELL_RIDER,hp:400,dmg:9,cd:.9,spd:20,range:20,r:17,drop:.5,burns:true,acts:{ride:5}},
-  80:{name:'DEMON PRINCE',down:'DEMON PRINCE',tag:'BOSS',img:DEMON_PRINCE,hp:560,dmg:11,cd:1.4,spd:10,range:24,r:21,drop:1,burns:true,knock:12,acts:{hellfire:6,legion:12,souls:9}},
-  85:{name:'CORRUPTED PALADIN',down:'DARK PALADIN',tag:'MINI BOSS',img:DARK_PALADIN,hp:380,dmg:12,cd:1.4,spd:10,range:22,r:18,drop:.5,knock:10,guarded:.12,acts:{verdict:6,blessing:9}},
-  90:{name:'VOID QUEEN',down:'VOID QUEEN',tag:'BOSS',img:VOID_QUEEN,hp:560,dmg:8,cd:1.4,spd:10,range:88,r:20,drop:1,shot:'voidorb',splash:12,volley:3,any:true,acts:{hole:8,brood:12,blink:7}},
-  // the dragons. twin: what is different about the second one of a pair; they share the bar at the top. breath: how far their fire reaches
-  95:{name:'TWIN WYVERNS',down:'TWIN WYVERNS',tag:'MINI BOSS',img:WYVERN_FIRE,hp:190,dmg:8,cd:1.3,spd:13,range:64,r:18,drop:.25,shot:'ember',splash:14,burns:true,any:true,fly:true,acts:{dive:7,gust:10,fury:.5},twin:{img:WYVERN_ICE,shot:'frost',burns:false,acts:{gust:8,dive:9,fury:.5}}},
-  100:{name:'ANCIENT DRAGON',down:'ANCIENT DRAGON',tag:'FINAL BOSS',img:ANCIENT,hp:560,dmg:10.5,cd:1.7,spd:9,range:38,r:27,drop:1,breath:62,burns:true,knock:14,acts:{inferno:7,skyfire:10,wingbeat:12,hatch:13,fury:.5}}};
+// ======== web/js/rounds.js ========
+// ---- rounds: the bosses, enemies, waves, difficulty and copper of every round come from game/ ----
+const VY=H-VILL;
+// What the bosses of game/bosses.py look like, by round
+const BOSS_ART={
+  5:sprite({k:C.ink,g:'#38b764',y:C.gold,o:'#7a8a4a',w:'#f4f4f4',b:'#73464c'},OGRE_MAP),
+  10:sprite({k:C.ink,g:'#38b764',y:C.gold,w:'#f4f4f4',p:'#8a46b8',r:'#b13e53'},KING_MAP),
+  15:sprite({k:C.ink,g:'#38b764',b:'#b13e53',t:'#9a86b8',n:'#beadd6',y:C.gold,w:'#f4f4f4',l:'#73464c'},TROLL_GOBLIN_MAP),
+  20:sprite({k:C.ink,g:'#7d9cc4',n:'#a9c1de',h:'#d9dde8',y:C.gold,e:'#e5484d',w:'#f4f4f4',p:'#8a46b8',r:'#b13e53'},TROLL_KING_MAP),
+  25:sprite({...ORC_COLORS,g:'#6f8f3a',h:'#b13e53',f:'#566c86',n:'#94b0c2',e:'#ff5a5f'},ORC_RIDER_MAP),
+  30:sprite({...ORC_COLORS,g:'#6f8f3a',h:'#c8793c',f:'#8a5a3c',r:'#b13e53',e:'#ff5a5f'},ORC_CHIEFTAIN_MAP),
+  35:sprite({...GEAR,b:BONE,e:GLOW,g:'#6f8f3a',w:'#f4f4f4',p:'#4a3a66',r:'#9c3434',y:'#a98a4a'},geared(ORC_NECRO_MAP,24,[SKULL_STAFF,17,1])),
+  40:sprite({...GEAR,b:BONE,e:COLD,c:COLD,y:'#d9b45a',p:'#3d4f8f',q:'#2a3563'},geared(LICH_MAP,26,[ICE_STAFF,20,0])),
+  45:TWIN_GIANT,
+  50:FROST_KING,
+  55:CRYSTAL_GOLEM,
+  60:ELEMENT_LORD,
+  65:MECH,
+  70:EMPEROR,
+  75:HELL_RIDER,
+  80:DEMON_PRINCE,
+  85:DARK_PALADIN,
+  90:VOID_QUEEN,
+  95:WYVERN_FIRE,
+  100:ANCIENT,
+};
+for(const r in BOSSES)BOSSES[r].img=BOSS_ART[r];
+BOSSES[95].twin.img=WYVERN_ICE; // the ice one of the pair
+// and the enemies of game/enemies.py. Each one that comes gets one of the pictures of its kind
+const FOE_IMGS={goblin:GOBIMG, troll:TROLLIMG, orc:ORCIMG, gobarcher:GOB_ARCHERIMG,
+  trollspear:TROLL_SPEARIMG, orcarcher:ORC_ARCHERIMG, skeleton:SKELIMG, skelarcher:SKEL_ARCHERIMG,
+  ghoul:GHOULIMG, bonemage:BONEMAGEIMG, ghost:GHOSTIMG, wolf:WOLFIMG,
+  winterwolf:WINTERWOLFIMG, giant:GIANTIMG, rockgiant:ROCKGIANTIMG, golem:GOLEMIMG,
+  sentinel:SENTINELIMG, fireling:FIRELINGIMG, waterling:WATERLINGIMG, windling:WINDLINGIMG,
+  trooper:TROOPERIMG, rifleman:RIFLEMANIMG, drone:DRONEIMG, walker:WALKERIMG,
+  cannon:CANNONIMG, imp:IMPIMG, hexer:HEXERIMG, hound:HOUNDIMG,
+  brute:BRUTEIMG, gargoyle:GARGOYLEIMG, voidling:VOIDLINGIMG, voideye:VOIDEYEIMG,
+  fallen:FALLENIMG, voidmage:VOIDMAGEIMG, echo:ECHOIMG, echoshot:ECHO_SHOOTIMG,
+  whelp:WHELPIMG, cultist:CULTISTIMG, cultmage:CULTMAGEIMG, wyvern:WYVERNIMG,
+  drake:DRAKEIMG};
+for(const kind in FOES)FOES[kind].imgs=FOE_IMGS[kind];
 let fastFwd=false;
-const HERO_PACE=.92; // walking speed of every hero towards the enemies, on top of agility; attack speed and the walk home are not affected
-const FOE_PACE=1.32; // walking speed of every enemy and boss, on top of its own spd; attacks are not affected
-const MEET=.58; // how far down the field heroes want to meet the enemies: 0 = top, 1 = the camp
-const SPEED=2; // normal game speed; the admin menu can change it until the page is reloaded
 let paused=false,speed=SPEED,noDamage=false; // admin menu switches, all off in normal play
 let best=0; // highest round ever cleared
 let auto=false,autoT=0; // auto-battle: the next round starts by itself, unless a hero is being dragged
-// Armies: every wave brings ARMY times as many enemies as waveFoes says, each with a share of the health, damage and copper, so the totals of a round stay
-// what they would be without it. Bosses are not divided.
-const ARMY=3,ARMY_HP=.32,ARMY_DMG=.27; // a little under 1/ARMY: more of them reach the heroes at once
-const easing=()=>Math.min(1,.5+.1*round); // armies hit softer in rounds 1 to 4, where one or two heroes stand alone
-const FRONT=13,RANK_GAP=1.6; // they march in ranks: how many side by side, and how many seconds between two ranks
-const CHARGE=60; // an enemy marches straight down until a hero is this close, then goes for that hero
-// Enemy kinds. hp, dmg and drop multiply what a goblin of the same round has; the rest replaces the goblin's own numbers.
-// gap: the room it keeps to the others in the crowd (r is how big it is when it gets hit).
-// Trolls are slow and tough. Orcs have less health than trolls, but they are faster and hit harder.
-const FOES={
-  goblin:{imgs:GOBIMG,hp:1,dmg:1,drop:1},
-  troll:{imgs:TROLLIMG,hp:4,dmg:3,drop:3,cd:1.3,range:12,spd:11,r:6,gap:7.5},
-  orc:{imgs:ORCIMG,hp:3,dmg:3.5,drop:3,cd:1.1,range:12,spd:16,r:6,gap:7.5},
-  // Ranged ones stop range pixels away and shoot (shot: what flies, see FOE_SHOTS). They hurt less than their brothers with blades, but all of them can reach.
-  // splash: also hits everyone that close to the target. any: aims at anyone in reach, not only at the nearest hero.
-  gobarcher:{imgs:GOB_ARCHERIMG,hp:.8,dmg:.55,drop:1,cd:1.7,range:60,spd:14,shot:'arrow'},
-  trollspear:{imgs:TROLL_SPEARIMG,hp:3,dmg:1.7,drop:3,cd:2.2,range:55,spd:11,r:6,gap:7.5,shot:'spear'},
-  orcarcher:{imgs:ORC_ARCHERIMG,hp:2.2,dmg:1.8,drop:3,cd:1.8,range:66,spd:15,r:6,gap:7.5,shot:'arrow'},
-  // The undead. bones: leaves a heap of bones that the lich can raise. haunt: floats through the ranks to whoever stands behind the tanks.
-  skeleton:{imgs:SKELIMG,hp:2,dmg:2.2,drop:2,range:11,spd:15,r:5,gap:6,bones:true},
-  skelarcher:{imgs:SKEL_ARCHERIMG,hp:1.6,dmg:2,drop:2,cd:1.7,range:66,spd:14,r:5,gap:6,shot:'arrow',bones:true},
-  ghoul:{imgs:GHOULIMG,hp:5.5,dmg:4,drop:4,cd:1.3,range:12,spd:10,r:6,gap:7.5},
-  bonemage:{imgs:BONEMAGEIMG,hp:1.8,dmg:2.6,drop:3,cd:2.4,range:74,spd:13,r:5,gap:6.5,shot:'hex',splash:14,any:true,bones:true},
-  ghost:{imgs:GHOSTIMG,hp:1.8,dmg:2.4,drop:3,cd:1.2,range:11,spd:17,r:5,gap:6,haunt:true},
-  // The mountains. Wolves are quick and light, giants slow and tough. knock: a hit pushes the hero back that far, tanks half as far.
-  wolf:{imgs:WOLFIMG,hp:1.8,dmg:2.4,drop:2,cd:.8,range:11,spd:23,r:5,gap:6.5},
-  winterwolf:{imgs:WINTERWOLFIMG,hp:1.8,dmg:2.2,drop:2,cd:1.8,range:58,spd:19,r:5,gap:6.5,shot:'frost'},
-  giant:{imgs:GIANTIMG,hp:9,dmg:6,drop:5,cd:1.8,range:15,spd:9,r:8,gap:9.5,knock:12},
-  rockgiant:{imgs:ROCKGIANTIMG,hp:7,dmg:4,drop:5,cd:3,range:76,spd:9,r:8,gap:9.5,shot:'boulder',splash:14,knock:7},
-  // The ruins. armor: hits below that size do much less, see hurt. The wind blows right past the tanks.
-  golem:{imgs:GOLEMIMG,hp:8,dmg:6,drop:5,cd:1.6,range:14,spd:8,r:8,gap:9,armor:11},
-  sentinel:{imgs:SENTINELIMG,hp:4,dmg:3.6,drop:4,cd:2.4,range:90,spd:10,r:6,gap:7.5,shot:'beam',armor:11},
-  fireling:{imgs:FIRELINGIMG,hp:2.6,dmg:3.2,drop:3,cd:2.3,range:72,spd:14,r:5,gap:6.5,shot:'ember',splash:14,any:true},
-  waterling:{imgs:WATERLINGIMG,hp:3.4,dmg:3,drop:2,cd:1.1,range:11,spd:14,r:5,gap:6.5},
-  windling:{imgs:WINDLINGIMG,hp:2.2,dmg:2.6,drop:3,cd:1,range:11,spd:20,r:5,gap:6.5,haunt:true},
-  // The burning city. Its machines are steel (armor) and shoot from far away. fly: over everyone's heads, like the ghosts but solid.
-  trooper:{imgs:TROOPERIMG,hp:3.4,dmg:3.4,drop:3,range:12,spd:14,r:5,gap:7},
-  rifleman:{imgs:RIFLEMANIMG,hp:2.2,dmg:2.8,drop:3,cd:1.9,range:95,spd:14,r:5,gap:7,shot:'slug'},
-  drone:{imgs:DRONEIMG,hp:2,dmg:2.2,drop:3,cd:1.5,range:34,spd:21,r:5,gap:7.5,shot:'slug',haunt:true,fly:true},
-  walker:{imgs:WALKERIMG,hp:7,dmg:4.2,drop:5,cd:1.6,range:88,spd:10,r:8,gap:9.5,shot:'plasma',armor:11},
-  cannon:{imgs:CANNONIMG,hp:5,dmg:5,drop:5,cd:3.6,range:140,spd:9,r:8,gap:9.5,shot:'shell',splash:18,any:true,armor:11},
-  // The lava fields. burns: the ground under whoever they hit catches fire
-  imp:{imgs:IMPIMG,hp:2.4,dmg:3,drop:2,cd:.8,range:11,spd:19,r:5,gap:6},
-  hexer:{imgs:HEXERIMG,hp:2.4,dmg:3.2,drop:3,cd:2.4,range:76,spd:14,r:5,gap:6.5,shot:'ember',splash:12,any:true,burns:true},
-  hound:{imgs:HOUNDIMG,hp:3,dmg:3.6,drop:3,cd:.9,range:12,spd:24,r:6,gap:7},
-  brute:{imgs:BRUTEIMG,hp:9.5,dmg:6.5,drop:5,cd:1.6,range:16,spd:9,r:9,gap:10,burns:true},
-  gargoyle:{imgs:GARGOYLEIMG,hp:3.2,dmg:3.2,drop:3,cd:1.1,range:12,spd:18,r:6,gap:8,haunt:true,fly:true},
-  // The void. guarded: comes with a shield, as a share of its health. The echoes are enemies of earlier stages, tougher than they were.
-  voidling:{imgs:VOIDLINGIMG,hp:3,dmg:3.2,drop:2,cd:.9,range:11,spd:17,r:5,gap:6.5},
-  voideye:{imgs:VOIDEYEIMG,hp:2.8,dmg:3.2,drop:3,cd:2,range:82,spd:15,r:6,gap:7.5,shot:'voidorb',any:true,fly:true},
-  fallen:{imgs:FALLENIMG,hp:5,dmg:4.6,drop:4,cd:1.2,range:13,spd:13,r:6,gap:7.5,guarded:.5},
-  voidmage:{imgs:VOIDMAGEIMG,hp:2.8,dmg:3.8,drop:4,cd:2.6,range:78,spd:12,r:5,gap:7,shot:'voidorb',splash:16,any:true},
-  echo:{imgs:ECHOIMG,hp:9,dmg:6.5,drop:5,cd:1.6,range:15,spd:9,r:8,gap:9.5,knock:10},
-  echoshot:{imgs:ECHO_SHOOTIMG,hp:3.4,dmg:3.2,drop:3,cd:1.8,range:80,spd:14,r:6,gap:7.5,shot:'arrow'},
-  // The volcano peak: at last, dragons
-  whelp:{imgs:WHELPIMG,hp:3,dmg:3.4,drop:2,cd:.9,range:12,spd:19,r:6,gap:7},
-  cultist:{imgs:CULTISTIMG,hp:3.6,dmg:4,drop:3,cd:.9,range:12,spd:15,r:5,gap:7},
-  cultmage:{imgs:CULTMAGEIMG,hp:2.8,dmg:3.8,drop:3,cd:2.4,range:80,spd:13,r:5,gap:7,shot:'ember',splash:14,any:true},
-  wyvern:{imgs:WYVERNIMG,hp:4,dmg:3.8,drop:4,cd:1.8,range:56,spd:18,r:7,gap:10,shot:'ember',haunt:true,fly:true},
-  drake:{imgs:DRAKEIMG,hp:10,dmg:5,drop:6,cd:2.2,range:32,spd:9,r:10,gap:11.5,breath:44,burns:true}};
-// Who comes from round 41 on: for each kind, how many in the first wave of its first round, and every how many rounds one more joins (another one each wave)
-const LATER=[
-  {from:41,kinds:{wolf:[9,3],winterwolf:[4,5],giant:[3,5],rockgiant:[2,5]}},
-  {from:51,kinds:{waterling:[8,3],golem:[4,5],sentinel:[3,5],fireling:[4,5],windling:[2,6]}},
-  {from:61,kinds:{trooper:[9,3],rifleman:[4,5],walker:[2,5],drone:[2,6],cannon:[1,6]}},
-  {from:71,kinds:{imp:[9,3],hexer:[4,5],hound:[3,5],brute:[2,5],gargoyle:[2,6]}},
-  {from:81,kinds:{voidling:[8,3],fallen:[3,5],voideye:[2,6],voidmage:[2,6],echo:[2,6],echoshot:[2,6]}},
-  {from:91,kinds:{whelp:[8,3],cultist:[4,4],cultmage:[4,6],wyvern:[2,6],drake:[2,5]}},
-];
-const TROLL_ROUND=11,ORC_ROUND=21,DEAD_ROUND=31; // goblins from round 1, trolls join at 11, orcs at 21. From 31 on every stage has its own enemies
+// ROUNDS holds one entry per round, worked out in game/difficulty.py: who comes in each wave (before ARMY), how strong they are, and the copper they pay
+const thisRound=()=>ROUNDS[round-1];
 const WHO=()=>MAPS[mapAt(round)].who;
-// How many of each kind come in wave w (1, 2, 3) of the current round, before ARMY
-function waveFoes(w){
-  const more=(from,every)=>Math.floor((round-from)/every)+w-1; // one more every few rounds, and one more each wave
-  const some=(kind,n,ranged)=>{const m=Math.max(1,Math.round(n*.3));return{[kind]:n-m,[ranged]:m}}; // about 3 in 10 of a kind fight from afar, in every wave of every round
-  const L=LATER.findLast(l=>round>=l.from);if(L)return Object.fromEntries(Object.entries(L.kinds).map(([kind,[n,every]])=>[kind,n+more(L.from,every)]));
-  if(round>=DEAD_ROUND)return{skeleton:9+more(DEAD_ROUND,3),skelarcher:4+more(DEAD_ROUND,5),ghoul:3+more(DEAD_ROUND,4),bonemage:3+more(DEAD_ROUND,5),ghost:2+Math.floor((round-DEAD_ROUND)/4)};
-  if(round>=ORC_ROUND)return{...some('goblin',7+w-1,'gobarcher'),...some('troll',2+more(ORC_ROUND,3),'trollspear'),...some('orc',4+more(ORC_ROUND,2),'orcarcher')};
-  if(round>=TROLL_ROUND)return{...some('goblin',6+more(TROLL_ROUND,3),'gobarcher'),...some('troll',3+more(TROLL_ROUND,3),'trollspear')};
-  return some('goblin',4+Math.floor((round-1)*.7)+w-1,'gobarcher');
-}
-// The rule for difficulty: eight heroes who average level 10 are enough for stage 1 (rounds 1 to 10), level 20 for stage 2, and so on, one level a round.
-// TOUGH is what makes it true: [round, how much stronger or weaker every enemy is than the +8% a round and its kind say], measured with mixed teams
-// of eight at that level, and blended for the rounds in between. It goes down because the later kinds and the bigger waves are already harder.
-const TOUGH=[[1,1],[5,1.6],[10,2.79],[15,1.3],[20,1.3],[25,1.07],[30,.88],[35,.7],[40,.55],[45,.66],[50,.53],[51,.66],[55,.74],[60,.66],[61,.7],[65,.7],[70,.61],[71,.7],[75,.65],[80,.58],[81,.65],[85,.86],[90,.95],[91,.88],[95,1.1],[100,.82]];
-const toughness=r=>{const i=TOUGH.findIndex(q=>q[0]>=r);if(i<0)return TOUGH[TOUGH.length-1][1];if(!i)return TOUGH[0][1];const[a,x]=TOUGH[i-1],[b,y]=TOUGH[i];return x*(y/x)**((r-a)/(b-a))};
-const foeStats=()=>{const m=1+.08*(round-1),k=m*toughness(round);return{hp:Math.round(20*k),dmg:Math.round(4*k),cd:1,range:10,spd:14}};
-// Copper follows the same rule. A level for eight heroes costs 40 copper times their level, so a round pays about that much (a boss comes on top),
-// and the first rounds pay more to recruit the eight. Every enemy gets its share of the round's copper by its drop number.
-const roundCopper=r=>Math.max(36*r,180+16*r);
-const dropShares=()=>{let n=0;for(let w=1;w<=WAVES_PER_ROUND;w++)for(const[kind,k]of Object.entries(waveFoes(w)))n+=k*FOES[kind].drop;return n};
-const dropValue=()=>roundCopper(round)/dropShares();
+const waveFoes=w=>thisRound().waves[w-1];
+const foeStats=()=>{const k=thisRound().strength;return{...GOBLIN,hp:Math.round(GOBLIN.hp*k),dmg:Math.round(GOBLIN.dmg*k)}};
+const easing=()=>thisRound().easing,dropValue=()=>thisRound().coin;
 let regroup=false; // between waves, surviving heroes walk back to their squares
 let phase='idle',round=1,wave=0,campHp=VMAX,units=[],foes=[],shots=[],zones=[],fx=[],spawnQ=0,queue=[],change=0,spawnT=0,waveT=0,banner=null,T=0;
 const STB={x:W-8-35,y:ZT-15,w:35,h:11},AUB={x:STB.x-4-39,y:STB.y,w:39,h:STB.h}; // START button, and the auto-battle switch left of it
@@ -1343,7 +1297,6 @@ const worthIt=(u,f)=>f.fought||u.goal===f||f.y+(u.y-f.y)*f.spd*FOE_PACE/(f.spd*F
 // until someone in front of them is on the way and past them, and walk up no further than BEHIND that hero. Whoever has nobody in front goes freely,
 // and an enemy that got through to someone's own height is always fair game. Leaps and teleports are not walking.
 const jobOf=u=>HEROES[u.hero].job,rankOf=u=>({tank:0,melee:1})[jobOf(u)]??2;
-const BEHIND={melee:8,ranged:14,caster:20,healer:26}; // pixels behind the foremost hero of the front
 function chase(u,t,dt){
   const r=rankOf(u),ahead=u.passives.shadowstep?[]:units.filter(a=>!a.dead&&rankOf(a)<r&&!a.passives.shadowstep);
   if(!ahead.length||t.y>u.y-12){u.out=wave;moveTo(u,t.x,t.y,dt,HERO_PACE);return}
@@ -1377,8 +1330,8 @@ function spawnRank(){const{rank}=queue[spawnQ-1];while(spawnQ>0&&queue[spawnQ-1]
 function spawnFoe(kind,x=16+Math.random()*(W-32)){const st=foeStats(),{imgs,...K}=FOES[kind];
   Object.assign(st,K,{hp:st.hp*K.hp*ARMY_HP,dmg:st.dmg*K.dmg*ARMY_DMG*easing()});if(K.guarded)st.shield=st.whole=st.hp*K.guarded; // whole: its shield before anyone hit it
   foes.push({kind,r:4,gap:5.5,...st,maxhp:st.hp,x:x+Math.random()*4-2,y:BAR-6-Math.random()*5,cdT:Math.random()*.5,hit:0,dead:false,img:imgs[Math.floor(Math.random()*imgs.length)]})}
+// ======== web/js/enemy-powers.js ========
 // ---- shooting enemies and the spells of the undead ----
-const FOE_SHOTS={arrow:150,spear:130,hex:95,frost:115,boulder:100,voidorb:110,slug:230,plasma:120,shell:85,ember:105,beam:260}; // how fast each kind flies
 const holdY=()=>meetY()-60; // enemies that shoot march on to here before they stop, so fights stay in the middle of the field
 const mayShoot=(f,d)=>!f.shot||f.fought||f.y>=holdY()||d<30;
 function foeShoot(f,t,liveU){
@@ -1389,12 +1342,11 @@ function foeShotLands(sh){
   hurt(sh.t,sh.dmg);if(sh.knock)shove(sh.t,sh.from,sh.knock);if(sh.burns)scorch(sh.t,sh.dmg*.25)}
 // A hit that knocks a hero back: they slide away from whoever hit them, tanks half as far, and then can't be pushed again for a moment, so an army of giants
 // doesn't carry them off. They never land behind the squares.
-const SLIDE=110,STEADY=2.2;
 function shove(u,from,far){if(u.dead||u.pet||u.hero==null||u.leap||u.holyT>0||noDamage||u.steadyT>T)return;
   const d=dist(u,from)||1,n=rankOf(u)?far:far/2;u.steadyT=T+STEADY;u.push={dx:(u.x-from.x)/d,dy:(u.y-from.y)/d,left:n};fx.push({type:'dust',x:u.x,y:u.y+5,life:.35,max:.35})}
 function slide(u,dt){const p=u.push,n=Math.min(p.left,SLIDE*dt);u.x=Math.max(5,Math.min(W-5,u.x+p.dx*n));u.y=Math.max(BAR+15,Math.min(VY-20,u.y+p.dy*n));u.moving=false;if((p.left-=n)<=0)u.push=null}
 // Burning ground: hurts whoever stands in it every half second (once, however many fires overlap) and goes out by itself.
-let fires=[];const MOST_FIRES=16,FIRE_LIFE=4,FIRE_TICK=.5;
+let fires=[];
 function scorch(at,dmg,r=11,pal=FIRE_PAL){const o=fires.find(o=>!o.hole&&dist(o,at)<9);if(o){o.life=o.max;o.dmg=Math.max(o.dmg,dmg);o.r=Math.max(o.r,r);return} // it was burning already
   if(fires.length>=MOST_FIRES)fires.shift();fires.push({x:at.x,y:at.y+4,r,dmg,pal,life:FIRE_LIFE,max:FIRE_LIFE})}
 let fireT=0;function burnGround(dt){
@@ -1408,7 +1360,7 @@ function drawFires(){for(const o of fires){const f=Math.min(1,o.life/.8,(o.max-o
   ctx.globalAlpha=.45*f;for(let j=-3;j<=3;j++){const w=Math.round(o.r*f*Math.sqrt(1-j*j/14));rect(x-w,y+j,w*2,1,o.pal[3])}ctx.globalAlpha=1;
   for(let i=0;i<n;i++){const p=(T*1.4+rnd2(i+x))%1,q=(rnd2(i*3+y)-.5)*2*o.r*f*.9;spot(x+q,y+(rnd2(i+7)-.5)*5-p*8*f,p<.4?3:2,o.pal[p<.3?1:p<.65?2:3])}}}
 // graves: heaps of bones left by the skeletons of this round, the newest last. Whoever is raised drops no copper and leaves no bones, so nobody rises twice.
-let graves=[];const MOST_GRAVES=40,MOST_RAISED=18;
+let graves=[];
 function raiseFoe(kind,x,y){spawnFoe(kind,x);Object.assign(foes[foes.length-1],{x:Math.max(8,Math.min(W-8,x)),y:Math.max(BAR+10,Math.min(VY-20,y)),drop:0,raised:true,bones:false,born:.8});nova({x,y},9,HEX,.4)}
 const raisedNow=()=>foes.filter(f=>f.raised&&!f.dead).length;
 // What the caster bosses do besides shooting. Returns false when there is nothing to do yet: it tries again a moment later.
@@ -1510,6 +1462,7 @@ const healUp=(a,v)=>{a.hp=Math.min(a.maxhp,a.hp+v)};
 // what the timed effects and passives do to a hero's damage and speed
 const power=u=>(u.passives.lastrage?1+.5*(1-u.hp/u.maxhp):1)*(u.darkT>0?1.2:1)*(u.songT>0?1.25:1)*boons(u);
 const haste=u=>(u.hasteT>0?1.5:1)*(u.heatT>0?2:1)*(u.rageT>0?1.3:1)*tempo(u);
+// ======== web/js/hero-effects.js ========
 const TIMERS=['regenT','rageT','darkT','songT','hasteT','heatT','guardT','havenT','holyT','undeadT']; // seconds left of each timed effect on a hero
 // ---- effects of the second set of jobs ----
 TIMERS.push('fateT','wakeT','wallT','forceT','clonesT','vividT','seraT'); // level 100
@@ -1521,17 +1474,18 @@ const critOf=u=>(u.passives.culling&&u.cullT<=0)||(u.passives.hawkeye&&u.hawkT<=
 const kitOf=(u,id)=>SPELLS[u.hero].find(S=>S.id===id);
 // ---- astrologian: the tarot cards ----
 // Three from TAROT READER, three more with DECK BUILDER, and the last three with LOADED DECK (level 90). james: who gets a card is random.
-// t: seconds a lasting card stays. The same card again starts the time over, it doesn't add up. use(target, base, u): base is the damage of the one who draws.
-const CARDS=[
-  {id:'death',name:'DEATH',c:'#e5484d',foe:true,part:.15,use(f,base,u){burning=true;hurt(f,f.maxhp*this.part,false,u);burning=false}},          // of its full health, armor or not. Never on a boss
-  {id:'lovers',name:'THE LOVERS',c:'#ff6f91',use(a,base){healUp(a,base*3)}},
-  {id:'chariot',name:'THE CHARIOT',c:C.gold,use(a,base){giveShield(a,base*3.5)}},
-  {id:'devil',name:'THE DEVIL',c:'#b77dff',foe:true,t:25,use(f){f.weak=f.weakT>0?Math.max(f.weak,1.25):1.25;f.weakT=Math.max(f.weakT||0,this.t)}}, // takes 25% more damage
-  {id:'tower',name:'THE TOWER',c:'#ff9d4d',foe:true,use(f,base,u){blast(u,f,26,base*7);nova(f,26,COMET,.5)}},
-  {id:'hanged',name:'THE HANGED MAN',c:'#73eff7',foe:true,use(f){stun(f,3)}},
-  {id:'strength',name:'STRENGTH',c:'#ff7a3d',t:30,use(a){a.cardT=this.t}},                                                                     // +25% damage
-  {id:'moon',name:'THE MOON',c:'#8fa3ff',foe:true,t:25,use(f){f.meek=f.meekT>0?Math.min(f.meek,.75):.75;f.meekT=Math.max(f.meekT||0,this.t)}},   // deals 25% less damage
-  {id:'wheel',name:'WHEEL OF FORTUNE',c:'#7ed957',t:30,cut:.25,use(a){a.fateT=this.t}}];                                                       // cooldowns 25% shorter
+// The cards and their numbers are in game/heroes/tarot.py. use(target, base, u): base is the damage of the one who draws, `this` is the card.
+const CARD_USE={
+  death(f,base,u){burning=true;hurt(f,f.maxhp*this.part,false,u);burning=false},
+  lovers(a,base){healUp(a,base*this.mult)},
+  chariot(a,base){giveShield(a,base*this.mult)},
+  devil(f){f.weak=f.weakT>0?Math.max(f.weak,this.more):this.more;f.weakT=Math.max(f.weakT||0,this.t)},
+  tower(f,base,u){blast(u,f,this.r,base*this.mult);nova(f,this.r,COMET,.5)},
+  hanged(f){stun(f,this.stun)},
+  strength(a){a.cardT=this.t},
+  moon(f){f.meek=f.meekT>0?Math.min(f.meek,this.less):this.less;f.meekT=Math.max(f.meekT||0,this.t)},
+  wheel(a){a.fateT=this.t}};
+for(const card of CARDS)card.use=CARD_USE[card.id];
 const deckOf=u=>u.passives.loadeddeck?9:u.passives.deck?6:3;
 function drawCard(u,base,deck,n=0){ // deck: how many cards there are. n: how many came before it in the same burst, so they don't cover each other
   const us=units.filter(a=>!a.dead),fs=foes.filter(f=>!f.dead&&f.y>BAR+4),bare=us.filter(a=>worthShield(a,base*3.5)),small=fs.filter(f=>!f.boss);
@@ -1642,6 +1596,7 @@ function tickHero(u,dt,song){
   if(u.passives.fairy&&(u.fairyT=(u.fairyT||0)-dt)<=0){ // the scholar's fairy looks after whoever needs it most
     const a=weakest(units.filter(a=>!a.dead),u);if(a.hp<a.maxhp*.95){healUp(a,u.dmg*.8);fx.push({type:'fairy',x:u.x+9,y:u.y-12,to:a,life:.5,max:.5});u.fairyT=2}else u.fairyT=.3}
 }
+// ======== web/js/hits.js ========
 // ---- the level 90 passives ----
 function tickNinety(u,dt){
   const P=u.passives;if(P.divine&&u.divT>0)u.divT-=dt;if(P.reread&&u.rereadT>0)u.rereadT-=dt;if(P.seamless&&u.seamT>0)u.seamT-=dt;
@@ -1693,7 +1648,7 @@ function hurt(t,d,crit,by){
 }
 // armor: hits smaller than this do only SMALL_HIT of their damage: normal attacks of light hitters bounce off, crits, heavy weapons and abilities get through.
 // It grows with the round like a hero's damage does with the level. Fire that keeps burning ignores it.
-const SMALL_HIT=.45,armorOf=t=>t.armor*(1+UP.dmg*(round-1));let burning=false,scorching=false;
+const armorOf=t=>t.armor*(1+UP.dmg*(round-1));let burning=false,scorching=false;
 // Passives that stop a hero from falling. Each works once a round; fighters are made new every round.
 function saved(u){
   if(u.pet)return false;
@@ -1712,7 +1667,6 @@ function blast(u,at,r,dmg,crit,t){for(const f of foes)if(!f.dead&&reaches(at,f,r
 const nova=(o,r,pal,life=.6)=>fx.push({type:'nova',x:o.x,y:o.y,r,pal,life,max:life,real:true});
 const soon=(t,run)=>zones.push({run,life:t}); // does something after t seconds of the fight; dropped when the wave ends
 function explode(f){const b=f.bomb;f.bomb=null;nova(f,b.r,FIRE_PAL,.35);blast(b.by,f,b.r,b.dmg+b.sum*b.part,b.crit,f)}
-const SHOT_SPD={arrow:170,bullet:240,ring:150,quarrel:220,duo:140,star:130,laser:260,paint:120};
 function calm(u){if(u.passives.hawkeye&&u.hawkT<=0)u.hawkT=kitOf(u,'hawkeye').wait} // HAWKEYE's sure crit is spent
 const FIFTH=()=>SPELLS[HEROES.findIndex(h=>h.id==='monk')].find(S=>S.id==='fifth'),PERFECT=()=>FIFTH().crit;
 const isFifth=(u,n)=>!!u.passives.fifth&&n%5===0; // PERFECT FORM: hit number n is a sure crit
@@ -1736,6 +1690,7 @@ function attack(u,t){ // a normal attack
     if(u.passives.overheat&&!(u.heatT>0)&&u.hits>=12){u.hits=0;u.heatT=3}
   }else{hurt(t,dmg,crit,u);if(u.passives.loaded&&u.hits%3===0){blast(u,t,20,u.dmg*power(u)*.8);fx.push({type:'boom',x:t.x,y:t.y,r:16,c:C.gold,life:.25,max:.25})}}
 }
+// ======== web/js/pop-ups.js ========
 // ---- pop-up words: ability names, coins and CRIT ----
 // Each one takes the free place nearest to where it belongs, so they never overlap. They all rise at the same speed, which keeps them apart.
 const RISE=7,POP_H=7,MOST_CRITS=3,COIN_REACH=60; // against an army: at most so many CRITs at once, and coins this close together share one pop-up
@@ -1770,6 +1725,7 @@ function drawPops(){
     if(f.v)gainCoins(f.v,f.x+1,y+1);else text(f.t,f.x+1,y+1,f.c)}
 }
 const reaches=(u,f,range)=>dist(u,f)<=range+(f.r||4)-4;
+// ======== web/js/casting.js ========
 // Casts one of u's abilities at t, unless it still rests from the last one. Casters and healers follow their PLAN. Everyone else uses the big
 // one first when it is ready, then the others in turn. What is not worth using right now is skipped. Returns true if something was cast.
 function cast(u,t,liveU,liveF){
@@ -1890,7 +1846,6 @@ PLAN.redmage=(u,t,us,fs)=>{ // the area spells for groups, fire for strong enemi
   return{at:boss||t,list}};
 const hurtBelow=S=>regroup?.95:S.below; // the share of health under which an ally gets healed: between waves there is time for smaller wounds
 // Between waves the healers go on healing on the way home, with their own spells. Mana and cooldowns recover REGROUP_REST times faster, whatever the game speed, so the speed doesn't change who wins. The next wave does not wait for it.
-const REGROUP_REST=5;
 function tend(u,dt){
   const more=dt*(REGROUP_REST-1);u.restT-=more;u.mp=Math.min(u.maxmp,u.mp+MP_REGEN*more);for(const k in u.ready)u.ready[k]-=more;
   cast(u,u,units,[])}
@@ -1901,9 +1856,10 @@ function leap(u,t,S,land){
   L.land=()=>{const p={x:t.x,y:t.y};land(p);u.hop={x:p.x,y:p.y,t:.35,max:.35};if(u.passives.dragonblood)u.hasteT=5};return true;
 }
 const line=(u,t,S,fs)=>{const d=dist(u,t)||1,dx=(t.x-u.x)/d,dy=(t.y-u.y)/d;return{dx,dy,hits:fs.filter(f=>{const x=f.x-u.x,y=f.y-u.y,along=x*dx+y*dy;return f===t||(along>=0&&along<=S.len+(f.r||4)&&Math.abs(x*dy-y*dx)<=S.wide+(f.r||4)-4)})}}; // enemies in a line from u through t
-const PATIENCE=16,isFull=u=>u.rageT>0||(u.maxmp?u.mp>=u.maxmp:T-u.castAt>PATIENCE),ring=(o,r,c)=>fx.push({type:'boom',x:o.x,y:o.y,r,c,life:.35,max:.35});
+const isFull=u=>u.rageT>0||(u.maxmp?u.mp>=u.maxmp:T-u.castAt>PATIENCE),ring=(o,r,c)=>fx.push({type:'boom',x:o.x,y:o.y,r,c,life:.35,max:.35});
 // area on the ground; with `on` it follows that hero
 function addZone(S,at,dmg,crit,by,on=null){zones.push({id:S.id,x:at.x,y:at.y,r:S.r,life:S.life,every:S.every,tick:0,slow:S.slow||0,dmg,on,by});if(crit)popup('CRIT',C.gold,at.x,at.y-12,{life:.4,by:at});return true}
+// ======== web/js/abilities.js ========
 // One function per ability id: does it and returns true, or returns false when it is not worth casting now. us and fs are the living heroes and enemies.
 // Group attacks wait for two or more enemies, or a boss, but not longer than PATIENCE seconds.
 const CAST={
@@ -2284,6 +2240,7 @@ Object.assign(CAST,{ // ---- the level 80 abilities ----
     u.leap={t:S.time,max:S.time,id:S.id,path,at:path[1],land(){}};b.lift=u;b.arm=false;
     stops.forEach((f,n)=>soon((n+1)*step,()=>{if(u.dead)return;const p=path[n+1],to=f.dead?nearest(p,foes):f;if(!to||dist(p,to)>40)return;blast(u,to,S.r,dmg,crit&&n===0,to);fx.push({type:'claw',on:{x:to.x,y:to.y},n:n%3,c:S.c,life:.35,max:.35,real:true})}));return true},
 });
+// ======== web/js/abilities-level-100.js ========
 // ---- the level 100 abilities ----
 let topAt=-99,stasisT=0;const TOP_GAP=3; // seconds between two of the team's level 100 abilities, so that each can be seen. Those that save lives don't wait
 const onField=()=>foes.filter(f=>!f.dead&&f.y>BAR-4),army=(t,fs)=>t.boss||fs.length>=6||fs.some(f=>f.boss);
@@ -2363,6 +2320,7 @@ for(const id of['carbuncle','garuda','titan','ifrit','bahamut']){const one=CAST[
   else one(u,t,S,dmg,crit,us,fs);
   return true}}
 const bestLine=(u,t,S,fs)=>{let at=t,n=-1;for(const f of fs)if(f===t||reaches(u,f,S.len)){const h=line(u,f,S,fs).hits,v=h.length+(h.some(o=>o.boss)?4:0);if(v>n){n=v;at=f}}return at}; // the enemy to aim at so that a line hits the most
+// ======== web/js/summons.js ========
 function starBurst(z){ // EARTHLY STAR goes off: heals the allies and hurts the enemies inside
   for(const a of units)if(!a.dead&&dist(a,z)<=z.r&&isHurt(a)){healUp(a,z.dmg);fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8})}
   blast(z.by,z,z.r,z.dmg);nova(z,z.r,STARRY,.9)}
@@ -2504,11 +2462,12 @@ function updateZones(dt){
     if(f.bomb&&(f.bomb.t-=dt)<=0)explode(f)}
 }
 function drop(f){
-  let v=f.boss?Math.round(f.drop*roundCopper(round)):f.drop*dropValue();if(!f.boss){change+=v;v=Math.floor(change/ARMY);change%=ARMY} // change: copper is whole, so what is left over goes into the next drop
+  let v=f.boss?Math.round(f.drop*thisRound().copper):f.drop*dropValue();if(!f.boss){change+=v;v=Math.floor(change/ARMY);change%=ARMY} // change: copper is whole, so what is left over goes into the next drop
   if(f.bones){graves.push({x:f.x,y:f.y,kind:f.kind});if(graves.length>MOST_GRAVES)graves.shift()}
   if(f.boss)banner={t:f.twin&&foes.some(o=>o.twin&&!o.dead)?'ONE DOWN':(f.down||f.boss.split(' ').pop())+' DOWN',life:1.2,win:true,low:true};if(v){copper+=v;coinPopup(v,f.x,f.y-8)}}
 function sep(list){for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const a=list[i],b=list[j];if(a.haunt!==b.haunt)continue; // ghosts float through the others
   const d=dist(a,b);  const m=(a.gap||a.r||4)+(b.gap||b.r||4);if(d<m&&d>0){const push=(m-d)/2,nx=(a.x-b.x)/d,ny=(a.y-b.y)/d;a.x+=nx*push;a.y+=ny*push;b.x-=nx*push;b.y-=ny*push}else if(d===0){a.x+=.5}}}
+// ======== web/js/battle.js ========
 function endRound(win){
   foes=[];shots=[];zones=[];fires=[];phase='return';{const u=units.find(u=>u.passives.lily);if(u)garden={bloom:u.bloom,lilies:u.lilies}}
   for(const u of units){if(u.dead){const h=home(u.k);u.dead=false;u.x=h.x;u.y=h.y}u.hp=u.maxhp;u.mp=u.maxmp;u.shield=0;u.anim=0;u.hit=0;u.face=null;u.leap=null;u.push=null;u.focus=null;u.bird=null;u.partner=null;u.foretold=false;u.canvas=null;for(const k of TIMERS)u[k]=0}
@@ -2581,6 +2540,7 @@ function update(dt){
     if(all&&!banner){phase='idle';units=[];campHp=VMAX;msg.textContent='Round '+round+' ready. Press START when you are.'}
   }else if(auto&&!drag&&grid.some(q=>q.hero!=null)){if((autoT+=dt)>1){autoT=0;startRound(true)}}
 }
+// ======== web/js/health-bars.js ========
 // Health bar over anyone who is hurt or shielded. Yellow is the shield, on top of the health; what is lost is dark red. Each part that is there shows at least one pixel.
 const isHurt=o=>o.hp<o.maxhp-.01;
 function hpBar(o,y,col){
@@ -2594,6 +2554,7 @@ function drawBars(){ // drawn last, so nobody standing in front and no ability t
   for(const u of units)if(!u.dead){const x=Math.round(u.x),y=Math.round(u.y);
     if(u.leap)continue;hpBar(u,y-(u.maxmp?16:14),'#38b764');if(u.maxmp){rect(x-6,y-12,12,2,C.ink);rect(x-5,y-12,Math.floor(10*u.mp/u.maxmp),1,'#41a6f6')}} // mana sits under health
 }
+// ======== web/js/ability-art.js ========
 const LV={rain:'#a7f070',holy:'#ffcd75',ice:'#73eff7'};
 // steady pseudo-random 0..1 for effect pixels
 const rnd2=n=>{const v=Math.sin(n*127.1)*43758.5453;return v-Math.floor(v)};
@@ -2842,6 +2803,7 @@ Object.assign(HERO_FX,{
     for(let i=6;i<n;i+=3){const w=Math.round((3+i/f.len*5)*fade+Math.sin(i*.6-k*60)*1.5);for(let q=-w;q<=w;q+=2){const e=Math.abs(q)/(w+1);spot(f.x+f.dx*i-f.dy*q,f.y+f.dy*i+f.dx*q,3,FIRE_PAL[Math.min(3,Math.floor(e*3+rnd2(i+q+Math.floor(k*20))))])}}
     ctx.globalAlpha=1},
 });
+// ======== web/js/ability-art-level-70.js ========
 // ---- pictures and effects of the level 70 abilities ----
 const FROGGY=[WH,'#c8ffb0','#7ed957','#2f7a3a'],STARRY=[WH,'#fff3c4','#ffcd75','#8fa3ff'];
 const FROG_IMG=dots({g:'#7ed957',d:'#3f9c4a',w:WH,e:C.ink,y:'#e8ffb0'},['.kkk...kkk.','kwek...kwek','kgggkkkgggk','kgggggggggk','kgkkkkkkkgk','kdgyyyyygdk','kdkgyyygkdk','kkgk...kgkk','kggkk.kkggk','.kkk...kkk.']);
@@ -3075,6 +3037,7 @@ Object.assign(HERO_FX,{ // ---- the level 80 abilities ----
     for(let i=0;i<8;i++){const a=i*.785,q=13+k*14;if(k>.55)spot(x+Math.cos(a)*q,y+Math.sin(a)*q,2,i%2?C.gold:WH)}ctx.globalAlpha=1},
 });
 const ringAt=(x,y,r,c)=>{for(let i=0;i<r*5;i++){const a=i/(r*5)*6.283+T*9;spot(x+Math.cos(a)*r,y+Math.sin(a)*r,1,i%4?c:WH)}};
+// ======== web/js/battle-art.js ========
 function drawFalcon(b){ // seen from the side; the wings beat faster on a mission
   const x=Math.round(b.x),y=Math.round(b.y),m=b.left?-1:1,up=Math.floor(T*(b.job?16:7))%2,R=(a,c,w,h,k)=>rect(m>0?x+a:x-a-w+1,y+c,w,h,k);if(y<BAR+7)return;
   R(-5,-2,12,5,C.ink);R(-2,up?-6:-2,6,up?6:8,C.ink);R(-4,-1,8,3,'#a87b50');R(-4,0,2,2,'#6b4d35');R(0,1,4,1,'#f4ead2');R(3,-1,2,2,'#f4ead2');R(4,-1,1,1,C.ink);R(5,0,1,1,C.gold);
@@ -3183,6 +3146,7 @@ function drawHaven(z,over){ // a dome of light: allies inside are safer
   if(!over){for(let a=0;a<48;a++)spot(x+Math.cos(a/48*6.283)*r,y+Math.sin(a/48*6.283)*r,a%4?1:2,a%4?'#41a6f6':'#c8fff0');for(let a=0;a<16;a++)spot(x+Math.cos(a/16*6.283+T*.4)*r*.6,y+Math.sin(a/16*6.283+T*.4)*r*.6,1,'#73eff7');return}
   for(let i=0;i<8;i++){const p=(T*.6+i/8)%1,a=rnd2(i+3)*6.283,q=rnd2(i+20)*r*.9;spot(x+Math.cos(a)*q,y+Math.sin(a)*q-p*14,1,'#c8fff0')}
 }
+// ======== web/js/draw-battle.js ========
 const HEAP=inkless(['..bb.....','.bbbb.b..','.bebe..bb','bbbb.bb..','.b.b....b']);
 function inkless(rows){return sprite({b:'#bdb49c',e:C.ink},rows)} // bones on the ground: no outline, so they don't look like someone standing there
 function drawBattle(){
@@ -3244,6 +3208,7 @@ function drawBattle(){
     else rect(Math.round(f.x)-2,f.y,4,2,'#e5484d')}
   drawPops();drawBars();
 }
+// ======== web/js/hud.js ========
 function drawHud(){
   rect(0,0,W,BAR,'#000');
   text('ROUND '+round+'/'+MAX_ROUND,6,6,C.mist);
@@ -3271,6 +3236,7 @@ function drawBanner(){
     rr(x-6,y-6,w+12,10*z+2,C.ink);rr(x-5,y-5,w+10,10*z,C.night);
     text(t,x,y,banner.win===false||banner.boss?'#e5484d':banner.win?'#a7f070':C.gold,z)}
 }
+// ======== web/js/saving.js ========
 // ---- saving ----
 // The save goes to this browser (localStorage) every few seconds. On the claude.ai page it is also kept in the page's own
 // database, private to each player, so it follows them to other devices. Under Flask there is only the browser copy.
@@ -3339,12 +3305,12 @@ function drawElsewhere(){
   ['PLAYING IN ANOTHER WINDOW','TAP TO PLAY HERE'].forEach((t,i)=>text(t,(W-tw(t))>>1,190+i*12,i?C.gold:C.mist));
 }
 function clockIn(){if(elsewhere)return;const now=Date.now(),gap=now-seen;seen=now;if(gap<1000)playedFor+=Math.max(0,gap);else if(gap>=AWAY_MIN)welcome(gap)}
+// ======== web/js/offline-pay.js ========
 // ---- offline earnings: copper for the time the game was closed or hidden. Placeholder numbers ----
 // Every AWAY_ROUND of time away pays what the enemies of the highest cleared round drop (bosses not counted), up to AWAY_MAX of time.
 // A full AWAY_MAX is worth about 3 levels for each of eight heroes who keep up with the rounds, at any stage: it pays 120 copper times the round, and a level for all eight costs 40 times their level.
-const AWAY_MIN=60e3,AWAY_ROUND=144*60e3,AWAY_MAX=8*3600e3;
 let gift=null; // the welcome-back summary on screen, until it is tapped
-function roundPay(r){return roundCopper(Math.max(1,r))}
+function roundPay(r){return ROUNDS[Math.max(1,r)-1].copper}
 function welcome(ms){
   if(!grid.some(q=>q.hero!=null))return; // nobody on the squares to earn anything
   const v=Math.floor(roundPay(best)*Math.min(ms,AWAY_MAX)/AWAY_ROUND);if(v<1)return;
@@ -3360,6 +3326,7 @@ function drawGift(){
   gainCoins(gift.v,(W-gainW(gift.v,2))>>1,b.y+35,2);
   mid('TAP TO CLOSE',b.y+51,C.stone);
 }
+// ======== web/js/main-loop.js ========
 // Who is this? Pointing at a hero shows its name, job and level, wherever it stands; on a touch screen, tapping it does for a few seconds.
 let aim=null; // {x,y} of the mouse, or {hero,until} after a tap
 const fighterAt=(p,far=11)=>phase==='idle'?null:nearest(p,units.filter(u=>!u.leap&&!u.hop&&dist(u,p)<far));
@@ -3382,6 +3349,7 @@ function frame(now=performance.now()){
   requestAnimationFrame(frame);
 }
 frame();
+// ======== web/js/input.js ========
 const pos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}};
 const hitAt=p=>spots.findIndex(s=>inR(p,{x:s.x-GAP/2,y:s.y-GAP/2,w:SIZE+GAP,h:SIZE+GAP})); // no dead gaps between squares
 const placeAt=p=>{const k=hitAt(p);return k>=0?k:benchAt(p)}; // the square or resting hero under p, or -1
@@ -3419,12 +3387,13 @@ cv.addEventListener('pointerup',e=>{
 });
 cv.addEventListener('pointercancel',()=>{drag=null});
 cv.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch'){tip=-1;aim=null}if(!drag)hover=-1});
+// ======== web/js/admin.js ========
 const $=id=>document.getElementById(id),say=t=>{msg.textContent=t},fighting=()=>phase==='battle'||(say('Press START first.'),false),resting=()=>phase==='idle'||(say('Finish the current round first.'),false);
 function setAuto(on){auto=on;autoT=0;$('aut')?.setAttribute('aria-pressed',on);say(on?'Auto is on: rounds start by themselves.':'Auto is off.')} // the switch in the game and the admin button are the same thing
 function openAdmin(){ // adds the admin menu to the page and makes its buttons work
   if($('adm'))return;msg.after($('admin').content.cloneNode(true));
   $('addM').onclick=()=>{const a=Math.max(1,Math.floor(+$('amt').value||0)),t=+$('cur').value;copper+=a*1000**t};
-  $('rst').onclick=()=>{reset();copper=30;shopOpen=false;sel=-1;phase='idle';regroup=false;round=1;best=0;units=[];foes=[];shots=[];zones=[];fx=[];banner=null;campHp=VMAX;setAuto(false);elsewhere=false;mark=seen=Date.now();playedFor=0;gift=null;save();pushOnline(true);info()};
+  $('rst').onclick=()=>{reset();copper=START_COPPER;shopOpen=false;sel=-1;phase='idle';regroup=false;round=1;best=0;units=[];foes=[];shots=[];zones=[];fx=[];banner=null;campHp=VMAX;setAuto(false);elsewhere=false;mark=seen=Date.now();playedFor=0;gift=null;save();pushOnline(true);info()};
   for(let r=1;r<=MAX_ROUND;r++)$('rnd').add(new Option('Round '+r,r));
   $('goR').onclick=()=>{if(phase!=='idle'){msg.textContent='Finish the current round first.';return}round=+$('rnd').value;msg.textContent='Jumped to round '+round+(BOSSES[round]?' ('+BOSSES[round].tag.toLowerCase()+': '+BOSSES[round].name.toLowerCase()+')':'')+'.'};
   const toggle=(id,f)=>{$(id).onclick=()=>$(id).setAttribute('aria-pressed',f())};
@@ -3448,6 +3417,7 @@ function openAdmin(){ // adds the admin menu to the page and makes its buttons w
   const menu=$('menu'),menuOpen=o=>{menu.hidden=!o;$('adm').setAttribute('aria-expanded',o);$('adm').textContent='Admin menu '+(o?'-':'+')};
   menuOpen(true);if(room()<H)menuOpen(false);fit();
 }
+// ======== web/js/start.js ========
 load(readLocal());
 const cannotSave=()=>{if(blocked&&!online)say('This browser blocks saving here.')};
 (async()=>{ // the claude.ai page only; anywhere else window.claude is missing
