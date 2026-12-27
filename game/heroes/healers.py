@@ -43,7 +43,7 @@ WHITE_MAGE = hero(
             80, "aquaveil", "AQUAVEIL", "ONE ALLY - 15% SHIELD AND 15% LESS DAMAGE", cost=15, wait=30,
             quick=0.5, part=0.15, less=0.85, time=15, c="#73c7ff",
         ),
-        passive(90, "phoenix", "PHOENIX DOWN", "ONCE A ROUND REVIVES A FALLEN TEAM", time=5, part=0.5),
+        passive(90, "phoenix", "PHOENIX DOWN", "ONCE A ROUND REVIVES A FALLEN TEAM", time=3, part=0.5),
         ultimate(
             100, "pulse", "PULSE OF LIFE", "HEALS ALL. REVIVES THE FALLEN", cost=30, save=True, heals=True,
             c="#ffb3c7",
