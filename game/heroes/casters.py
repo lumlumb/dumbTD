@@ -11,7 +11,7 @@ BLACK_MAGE = hero(
     stats=dict(role="ranged", hp=30, mp=50, dmg=6, cd=1.4, range=80, agi=26, shot="orb", splash=14, crit=0.1),
     kit=[
         ability(
-            1, "fire", "FIREBALL", "FOR BOSSES AND PAIRS", cost=20, wait=12, mult=7.5, splash=26,
+            1, "fire", "FIREBALL", "FOR BOSSES AND PAIRS", cost=20, wait=12, mult=7.5, splash=31,
             c="#ff9d4d",
         ),
         # a bit weaker each time
@@ -22,11 +22,11 @@ BLACK_MAGE = hero(
         passive(30, "manaflow", "MANA FLOW", "REGAINS MANA 50% FASTER"),
         # halves movement and attack speed
         ability(
-            40, "ice", "BLIZZARD", "SLOWS AND HURTS GROUPS OF 3+", cost=30, wait=28, mult=1.8, r=34, life=5,
+            40, "ice", "BLIZZARD", "SLOWS AND HURTS GROUPS OF 3+", cost=30, wait=28, mult=1.8, r=41, life=5,
             every=0.5, slow=0.5, c="#c9f0ff",
         ),
         big_ability(
-            50, "meteor", "METEOR", "FOR BOSSES AND BIG GROUPS", cost=45, wait=50, mult=22, r=46,
+            50, "meteor", "METEOR", "FOR BOSSES AND BIG GROUPS", cost=45, wait=50, mult=22, r=55,
             c="#ff9d4d",
         ),
         passive(60, "luck", "ARCANE LUCK", "1 IN 4 SPELLS COSTS NO MANA"),
@@ -44,7 +44,7 @@ BLACK_MAGE = hero(
             90, "swift", "SWIFTCAST", "EVERY 20S 3 FREE SPELLS. CRITS -1S", wait=20, free=3, cut=1, rest=2,
         ),
         ultimate(
-            100, "starfall", "STARFALL", "METEORS RAIN ON THE FIELD", cost=40, mult=8, r=30, hits=16,
+            100, "starfall", "STARFALL", "METEORS RAIN ON THE FIELD", cost=40, mult=8, r=36, hits=16,
             every=0.2, c="#ff7a3d",
         ),
     ],
@@ -110,27 +110,27 @@ RED_MAGE = hero(
         ),
         ability(
             20, "zslash", "Z SLASH", "A FLYING Z CUTS THROUGH A LINE", cost=31, wait=18, mult=7, len=115,
-            wide=10, c="#e5484d",
+            wide=12, c="#e5484d",
         ),
         # a random other one; the free one never sets off another
         passive(30, "twincast", "TWIN CAST", "EACH SPELL CASTS ANOTHER FREE"),
         ability(
             40, "verblizzard", "VERBLIZZARD", "HITS AND SLOWS A GROUP FOR 5S", cost=37, wait=26, mult=5.5,
-            r=30, slow=0.5, time=5, c="#c9f0ff",
+            r=36, slow=0.5, time=5, c="#c9f0ff",
         ),
         big_ability(
-            50, "engarde", "EN GARDE", "DASHES IN AND SLASHES ALL AROUND", cost=45, wait=50, mult=20, r=38,
+            50, "engarde", "EN GARDE", "DASHES IN AND SLASHES ALL AROUND", cost=45, wait=50, mult=20, r=46,
             time=0.7, high=7, c="#ff5a5f",
         ),
         passive(60, "jack", "JACK OF TRADES", "COPIES AN ALLY SPELL EVERY 10S", wait=10),
         big_ability(
-            70, "impact", "GRAND IMPACT", "INSTANT. NEXT 2 SPELLS ARE FREE", cost=30, wait=45, mult=8, r=28,
+            70, "impact", "GRAND IMPACT", "INSTANT. NEXT 2 SPELLS ARE FREE", cost=30, wait=45, mult=8, r=34,
             quick=0.5, free=2, c="#ff8f8f",
         ),
         # share: for those on the way
         big_ability(
             80, "deusvault", "DEUS VAULT", "DASHES THROUGH ENEMIES - HUGE BLAST - FLIPS BACK", cost=45,
-            wait=60, mult=24, share=0.5, r=40, wide=9, far=130, time=0.8, high=5, c="#ff5a7a",
+            wait=60, mult=24, share=0.5, r=48, wide=9, far=130, time=0.8, high=5, c="#ff5a7a",
         ),
         passive(90, "balance", "THE BALANCE", "SWORD CRIT - NEXT SPELL CRITS AND BACK"),
         ultimate(

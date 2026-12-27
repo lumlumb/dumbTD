@@ -27,7 +27,7 @@ function cast(u,t,liveU,liveF){
     u.casts++;if(S.heals)u.foretold=false;if(swift||dark){if(dark)u.arts=false;else if(!--u.swift)u.swiftT=kitOf(u,'swift').wait}else u.ready[S.id]=T+S.wait;u.castAt=T;u.restT=swift?kitOf(u,'swift').rest:S.quick?S.quick:u.rageT>0||regroup?1.5:S.heals?HEAL_REST:REST;
     if(u.passives.bookworm)for(const o of u.spells)if(o!==S)u.ready[o.id]-=SUMMONER('bookworm').cut;
     if(u.passives.grace)u.graced=true; // from the first cast on: it never adds up
-    if(u.passives.darkside)u.darkT=8;if(u.passives.enshroud&&u.casts%3===0&&!S.top)echo(u,S,t);if(u.passives.twincast)twinCast(u,S,t);
+    if(u.passives.darkside)u.darkT=8;if(u.passives.twincast)twinCast(u,S,t);
     popup(S.name,S.c,u.x,u.y-21,{life:S.top?1.6:1,by:u,name:true});return true};
   const last=u.spells.find(S=>S.top);if(last&&ready(last)&&u.mp>=costs(last)&&(!regroup||last.heals)&&go(last))return true; // the level 100 ability comes before everything else
   const plan=PLAN[HEROES[u.hero].id];

@@ -22,12 +22,14 @@ const CARD_USE={
   wheel(a){a.fateT=this.t}};
 for(const card of CARDS)card.use=CARD_USE[card.id];
 const deckOf=u=>u.passives.loadeddeck?9:u.passives.deck?6:3;
-function drawCard(u,base,deck,n=0){ // deck: how many cards there are. n: how many came before it in the same burst, so they don't cover each other
+function drawCard(u,base,deck,n=0,but=null){ // deck: how many cards there are. n: how many came before it in the same burst, so they don't cover each other. but: a card to leave out, unless it is the only one of use. Returns what is shown
   const us=units.filter(a=>!a.dead),fs=foes.filter(f=>!f.dead&&f.y>BAR+4),bare=us.filter(a=>worthShield(a,base*3.5)),small=fs.filter(f=>!f.boss);
-  const who=C=>C.id==='death'?small:C.id==='chariot'?bare:C.foe?fs:us,l=CARDS.slice(0,deck).filter(C=>who(C).length);if(!l.length)return; // a card that is of no use to anyone isn't drawn
+  const who=C=>C.id==='death'?small:C.id==='chariot'?bare:C.foe?fs:us,all=CARDS.slice(0,deck).filter(C=>who(C).length),rest=all.filter(C=>C!==but),l=rest.length?rest:all;if(!l.length)return null; // a card that is of no use to anyone isn't drawn
   const C=l[Math.floor(Math.random()*l.length)],to=who(C)[Math.floor(Math.random()*who(C).length)];C.use(to,base,u);
-  fx.push({type:'tarot',from:{x:u.x,y:u.y},to,card:C,n,life:1.3,max:1.3,real:true});popup(C.name,C.c,to.x,to.y-34,{life:1.2})}
-function tickTarot(u,dt){if(regroup||!foes.some(f=>!f.dead))return;if((u.tarotT=(u.tarotT??1)-dt)<=0){u.tarotT=kitOf(u,'tarot').wait;drawCard(u,u.dmg*power(u),deckOf(u))}}
+  const shown={type:'tarot',from:{x:u.x,y:u.y},to,card:C,n,life:1.3,max:1.3,real:true};fx.push(shown);popup(C.name,C.c,to.x,to.y-34,{life:1.2});return shown}
+function tickTarot(u,dt){if(regroup||!foes.some(f=>!f.dead))return;if((u.tarotT=(u.tarotT??1)-dt)<=0){
+  const S=kitOf(u,'tarot'),base=u.dmg*power(u);u.tarotT=S.wait;let last=null;
+  for(let i=0;i<S.cards;i++){const c=drawCard(u,base,deckOf(u),0,last&&last.card);if(c&&last&&c.to===last.to){last.dx=-9;c.dx=9}last=c}}} // different cards; side by side if both are for the same one
 // ---- pictomancer ----
 function drawn(u){const S=u.passives.paper&&kitOf(u,'paper');if(S)for(const k in u.ready)u.ready[k]-=S.cut} // PEN AND PAPER: a drawing is complete
 function coat(u,t){if(!u.passives.painter)return;const S=kitOf(u,'painter');if(u.canvas===t)u.coats=Math.min(S.most,u.coats+1);else{u.canvas=t;u.coats=0}} // THE PAINTER: every hit on the same enemy makes the next one stronger
@@ -96,11 +98,6 @@ function tickFalcon(u,dt){
   if(d>st+2){b.x+=dx/d*st;b.y+=dy/d*st;return}
   b.x=to.x;b.y=to.y;if(home)b.arm=true;if(J){b.job=null;J.done(J.t)}
 }
-// ENSHROUD: after every third ability a shadow of the reaper steps out and does the same one again, for free
-function echo(u,S,t){
-  const x=u.x-12,y=u.y;fx.push({type:'shade',x,y,life:.8,max:.8,real:true});
-  soon(.4,()=>{const fs=foes.filter(f=>!f.dead),to=t.dead?nearest(u,fs):t;if(u.dead||!to||!reaches(u,to,u.range+25))return;
-    const crit=!!S.mult&&Math.random()<critOf(u);u.echo=true;CAST[S.id](u,to,S,u.dmg*power(u)*(S.mult||0)*(crit?CRIT_MULT:1),crit,units.filter(a=>!a.dead),fs);u.echo=false})}
 const RELOAD=SPELLS[HEROES.findIndex(h=>h.id==='gunbreaker')].find(S=>S.id==='reload').cut;
 const SUMMONER=id=>SPELLS[HEROES.findIndex(h=>h.id==='summoner')].find(S=>S.id===id);
 const CULL=()=>SPELLS[HEROES.findIndex(h=>h.id==='reaper')][5].wait; // CULLING TIME: u.cullT counts down to the next sure crit

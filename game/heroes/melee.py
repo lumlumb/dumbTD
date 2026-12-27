@@ -103,7 +103,9 @@ REAPER = hero(
             20, "souldrain", "SOUL DRAIN", "HITS ONE AND HEALS FOR 40% OF IT", wait=22, mult=8.5, part=0.4,
             c="#3fd6a0",
         ),
-        passive(30, "enshroud", "ENSHROUD", "SHADOW REPEATS EVERY 3RD ABILITY"),
+        # james: this shield adds up, unlike all others. part: of max health, for each enemy that
+        # falls, whoever killed it. most: where it stops
+        passive(30, "enshroud", "ENSHROUD", "2% SHIELD PER FALLEN ENEMY. UP TO 50%", part=0.02, most=0.5),
         ability(
             40, "circle", "ARCANE CIRCLE", "NEARBY ALLIES DEAL +15% DAMAGE", wait=30, radius=60, time=18,
             c="#a9f0d6",

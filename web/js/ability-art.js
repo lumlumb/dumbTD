@@ -119,14 +119,12 @@ const SOUL=['#e8fff6','#a9f0d6','#3fd6a0','#1f7a5e'],SMOKE=[WH,'#c2c3c7','#8fa3f
 const tinted=(id,ink,light,dark,isLight)=>{ // a hero in a few shades of one color
   const c=document.createElement('canvas');c.width=c.height=18;const g=c.getContext('2d'),P=(x,y,w,h,k)=>{g.fillStyle=k===C.ink?ink:isLight.includes(k)?light:dark;g.fillRect(x+2,y+2,w,h)};
   HEROES.find(h=>h.id===id).draw(P,(x,y,w,h,k)=>{P(x-1,y-1,w+2,h+2,C.ink);P(x,y,w,h,k)});return c};
-const SHADE_IMG=tinted('reaper','#0b1a16','#8ff0cc','#1f5a48',['#e3edf2','#c9d6dd','#a9bcc8','#3fd6a0']);
 Object.assign(HERO_FX,{
   reap(f,k){ // the blade swings, all the way round when big, leaving a trail that fades
     const n=f.big?46:26,at=f.a+k*(f.big?7.5:4);ctx.globalAlpha=k>.75?(1-k)*4:1;for(let i=0;i<n;i++){const a=at-i*.09;if(a<f.a)break;const w=Math.max(1,Math.round((f.big?9:5)*(1-i/n)));for(let q=0;q<w;q+=2)spot(f.x+Math.cos(a)*(f.r-q),f.y+Math.sin(a)*(f.r-q),2,q<2?WH:i<n/3?'#a9f0d6':q<5?'#3fd6a0':'#1f7a5e')}
     if(f.big)for(let i=0;i<12;i++){const a=rnd2(i)*6.283,q=f.r*rnd2(i+20);spot(f.x+Math.cos(a)*q,f.y+Math.sin(a)*q-k*22,2,i%2?'#3fd6a0':'#c9ffe9')}ctx.globalAlpha=1},
   circle(f,k){ // two rings of runes turning against each other
     const o=f.on,r=f.r*Math.min(1,k*2.5);ctx.globalAlpha=k>.7?(1-k)/.3:1;for(let i=0;i<48;i++){const a=i/48*6.283+k;spot(o.x+Math.cos(a)*r,o.y+Math.sin(a)*r*.75,i%6?1:4,i%6?'#3fd6a0':'#c9ffe9');if(i%2)spot(o.x+Math.cos(-a*1.5)*r*.7,o.y+Math.sin(-a*1.5)*r*.52,i%5?1:3,'#a9f0d6')}ctx.globalAlpha=1},
-  shade(f,k){ctx.globalAlpha=Math.min(1,k*5,(1-k)*3);ctx.drawImage(SHADE_IMG,Math.round(f.x)-9,Math.round(f.y)-11);for(let i=0;i<5;i++)spot(f.x-6+i*3,f.y+5-((k*1.5+rnd2(i))%1)*18,2,i%2?'#3fd6a0':'#1f7a5e');ctx.globalAlpha=1},
   signs(f,k){ // three seals light up one after the other
     const o=f.on;if(o.dead)return;for(let i=0;i<3;i++){if(k<i*.2)continue;const x=Math.round(o.x)-13+i*10,y=Math.round(o.y)-20-(i===1?3:0),c=['#ff9d4d','#73eff7','#a7f070'][i];ctx.globalAlpha=k>.75?(1-k)*4:1;rect(x-1,y-1,8,8,C.ink);rect(x,y,6,6,c);rect(x+1+i,y+1,1,4,C.ink);rect(x+1,y+2+(i>>1),4,1,C.ink);ctx.globalAlpha=1}},
   fatal(f,k){ // two long red cuts cross
@@ -140,8 +138,9 @@ Object.assign(HERO_FX,{
     const a=f.on,b=f.to;ctx.globalAlpha=k>.6?(1-k)/.4:1;const n=Math.max(8,dist(a,b)/2);for(let i=0;i<=n*Math.min(1,k*3);i++){const q=i/n,w=Math.sin(q*9+k*12)*5*Math.sin(q*3.1416);spot(a.x+(b.x-a.x)*q,a.y-3+(b.y-a.y)*q+w,2,i%5?'#ff6f91':'#ffb3c6')}ctx.globalAlpha=1},
   screech(f,k){ // rings of sound
     for(let b=0;b<4;b++){const q=k*1.6-b*.18;if(q<=0||q>1)continue;const r=f.r*q;for(let i=0;i<r*2.2;i++){const a=i/(r*2.2)*6.283;if(i%4)spot(f.x+Math.cos(a)*r,f.y+Math.sin(a)*r,q<.7?2:1,b%2?WH:'#f4d58a')}}},
+  shroud(f,k){const o=f.on,q=k*k;if(!o.dead)for(let i=0;i<4;i++){const e=Math.max(0,q-i*.06);spot(f.from.x+(o.x-f.from.x)*e+Math.sin(k*9+i)*3*(1-e),f.from.y+(o.y-4-f.from.y)*e,i?2:3,i%2?'#a9f0d6':'#3fd6a0')}}, // ENSHROUD: a soul flies to the reaper
   tarot(f,k){ // a card flies over, turns around and shows what it is
-    const p=Math.min(1,k*4),e=p*(2-p),x=Math.round(f.from.x+(f.to.x-f.from.x)*e)+(f.n?(f.n%5-2)*7:0),y=Math.max(BAR+13,Math.round(f.from.y-10+(f.to.y-18-f.from.y)*e-Math.sin(p*3.1416)*16)),w=p<1?Math.max(1,Math.round(Math.abs(Math.cos(p*9))*7)):7,c=f.card.c;
+    const p=Math.min(1,k*4),e=p*(2-p),x=Math.round(f.from.x+(f.to.x-f.from.x)*e)+(f.n?(f.n%5-2)*7:0)+(f.dx||0),y=Math.max(BAR+13,Math.round(f.from.y-10+(f.to.y-18-f.from.y)*e-Math.sin(p*3.1416)*16)),w=p<1?Math.max(1,Math.round(Math.abs(Math.cos(p*9))*7)):7,c=f.card.c;
     ctx.globalAlpha=k>.85?(1-k)/.15:1;rect(x-w-1,y-11,w*2+3,22,C.ink);rect(x-w,y-10,w*2+1,20,p<.7?'#26306b':c);
     if(p<.7){if(w>3){rect(x-w+1,y-9,w*2-1,18,'#3b4f8f');rect(x-w+2,y-8,w*2-3,16,'#26306b');spot(x,y,5,C.gold);spot(x,y,2,WH)}}else if(w>5){rect(x-6,y-9,13,18,'#fff3c4');ctx.drawImage(TAROT_IMG[f.card.id],x-6,y-9)}
     ctx.globalAlpha=1;if(k>.25&&k<.5){const r=(k-.25)*80;for(let i=0;i<12;i++){const a=i/12*6.283;spot(f.to.x+Math.cos(a)*r,f.to.y-3+Math.sin(a)*r,2,c)}}},

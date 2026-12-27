@@ -10,6 +10,8 @@ function critBy(u,t){ // u has just hit t with a crit
   if(P.companion){const S=kitOf(u,'companion');if(pecking)u.zealT=S.time;else if(u.bird)u.bird.fast=S.time}
   if(P.swift&&!(u.swift>0))u.swiftT-=kitOf(u,'swift').cut}
 function tally(u,crit){if(u.passives.taijutsu)u.tai=crit?0:(u.tai||0)+kitOf(u,'taijutsu').gain} // TAIJUTSU
+function shroud(t){for(const u of units)if(!u.dead&&u.passives.enshroud){const S=kitOf(u,'enshroud'),v=Math.min(u.maxhp*S.most,u.shield+u.maxhp*S.part);if(v<=u.shield)continue; // ENSHROUD: every fallen enemy adds to the shield. A bigger one from elsewhere stays
+  u.shield=v;if(fx.filter(f=>f.type==='shroud').length<6)fx.push({type:'shroud',from:{x:t.x,y:t.y},on:u,life:.6,max:.6})}}
 function sow(t){for(const u of units)if(!u.dead&&u.passives.reapsow){const S=kitOf(u,'reapsow'),at={x:t.x,y:t.y}; // REAP AND SOW: a moment later, so that a chain can be seen
   soon(.25,()=>{if(u.dead)return;blast(u,at,S.r,u.dmg*power(u)*S.mult);if(fx.filter(f=>f.type==='corpse').length<8)fx.push({type:'corpse',...at,r:S.r,life:.45,max:.45})})}}
 function phoenix(){ // PHOENIX DOWN: the whole team is down, the white mage too
@@ -44,7 +46,7 @@ function hurt(t,d,crit,by){
   if(t.shield>0){const a=Math.min(t.shield,d);t.shield-=a;d-=a;if(t.shield<=0&&t.night){const u=t.night;t.night=null;if(!u.dead){u.arts=true;fx.push({type:'arts',from:{x:t.x,y:t.y},on:u,life:.7,max:.7,real:true})}}} // DARK ARTS
   const got=Math.min(d,t.hp);t.hp-=d;t.hit=.12;
   if(by&&!by.dead){if(by.passives.bloodthirst)healUp(by,got*.1);if(by.undeadT>0)healUp(by,got*.3);if(by.bloodT>0)healUp(by,got*by.blood);if(by.leech)healUp(by,got*by.leech);if(crit&&by.passives.reload)for(const k in by.ready)by.ready[k]-=RELOAD;if(crit)critBy(by,t)}
-  if(t.hp<=0){if(!t.img&&saved(t))return got;t.hp=0;t.dead=true;if(t.bomb)explode(t);if(t.img){drop(t);for(const u of units)if(u.cullT>0)u.cullT--;sow(t)}else phoenix()}
+  if(t.hp<=0){if(!t.img&&saved(t))return got;t.hp=0;t.dead=true;if(t.bomb)explode(t);if(t.img){drop(t);for(const u of units)if(u.cullT>0)u.cullT--;shroud(t);sow(t)}else phoenix()}
   return got;
 }
 // armor: hits smaller than this do only SMALL_HIT of their damage: normal attacks of light hitters bounce off, crits, heavy weapons and abilities get through.

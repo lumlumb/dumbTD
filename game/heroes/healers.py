@@ -104,8 +104,8 @@ ASTROLOGIAN = hero(
             20, "constellation", "CONSTELLATION", "THE NEXT HEAL IS A SURE CRIT", cost=8, wait=20, quick=0.5,
             c="#a89bff",
         ),
-        # see tarot.py
-        passive(30, "tarot", "TAROT READER", "A RANDOM CARD EVERY 5S", wait=5),
+        # see tarot.py. cards: how many at a time, always different ones
+        passive(30, "tarot", "TAROT READER", "2 RANDOM CARDS EVERY 5S", wait=5, cards=2),
         # part: of all the damage, for each ally in radius
         ability(
             40, "nocturnal", "NOCTURNAL STANCE", "HURTS A GROUP AND HEALS ALLIES", cost=28, wait=26, mult=7,
@@ -117,7 +117,7 @@ ASTROLOGIAN = hero(
         ),
         passive(60, "deck", "DECK BUILDER", "3 NEW CARDS THAT HARM ENEMIES"),
         big_ability(
-            70, "earthly", "EARTHLY STAR", "AFTER 10S IT HEALS AND HURTS", cost=35, wait=45, mult=8, r=52,
+            70, "earthly", "EARTHLY STAR", "AFTER 10S IT HEALS AND HURTS", cost=35, wait=45, mult=8, r=62,
             life=10, c="#ffcd75",
         ),
         # james: healers do little damage. mult: every tick. pull: how far away it still drags
