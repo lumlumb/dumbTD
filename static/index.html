@@ -466,7 +466,7 @@ function drawMoney(){ // one line in the top bar, highest tier first, ending jus
 const HERO_STEP=25,price=i=>HERO_STEP*owned.filter(Boolean).length; // 1st hero free, then 25, 50, 75... in any order
 // Heroes start at level 1; rebuying one raises its level for 5, 10, 15... copper. To raise the cap, change MAX_LEVEL and give SPELLS and UNLOCK more entries if it should unlock something.
 // ups[i] counts the levels bought, so level = ups + 1. Saves hold ups, which keeps the strength of heroes from before levels.
-const MAX_LEVEL=60,MAX_UPS=MAX_LEVEL-1,UP_STEP=5,upPrice=i=>UP_STEP*(ups[i]+1),level=i=>ups[i]+1;
+const MAX_LEVEL=100,MAX_UPS=MAX_LEVEL-1,UP_STEP=5,upPrice=i=>UP_STEP*(ups[i]+1),level=i=>ups[i]+1;
 const ZT=Math.min(...spots.map(c=>c.y))-8;
 const SB={x:W-6-31,y:5,w:31,h:17};
 const CW=43,CH=39,CG=3,PAD=5,LABELW=35; // one row per job: its name on the left, its heroes to the right
@@ -781,16 +781,16 @@ const unlocked=(i,n)=>SPELLS[i].filter((_,j)=>n+1>=UNLOCK[j]); // n = levels bou
 const abilities=(i,n=ups[i]||0)=>unlocked(i,n).filter(S=>!S.passive),passives=(i,n=ups[i]||0)=>Object.fromEntries(unlocked(i,n).filter(S=>S.passive).map(S=>[S.id,true]));
 const WAVES_PER_ROUND=3,VMAX=100,VY=H-VILL,FAST=10,MAX_ROUND=40; // rounds capped at 40 for testing. FAST: speed-up once one side is wiped out
 // boss every 10th round, mini boss on the middle rounds (5, 15, 25, 35). They join the last wave of their round.
-const BOSSES={
-  5:{name:'OGRE',tag:'MINI BOSS',img:sprite({k:C.ink,g:'#38b764',y:C.gold,o:'#7a8a4a',w:'#f4f4f4',b:'#73464c'},OGRE_MAP),hp:12,dmg:3,spd:9,range:12,r:8,drop:30},
-  10:{name:'GOBLIN KING',tag:'BOSS',img:sprite({k:C.ink,g:'#38b764',y:C.gold,w:'#f4f4f4',p:'#8a46b8',r:'#b13e53'},KING_MAP),hp:18,dmg:3,spd:10,range:12,r:8,drop:100},
-  15:{name:'TROLL GOBLIN',down:'TROLL GOBLIN',tag:'MINI BOSS',img:sprite({k:C.ink,g:'#38b764',b:'#b13e53',t:'#9a86b8',n:'#beadd6',y:C.gold,w:'#f4f4f4',l:'#73464c'},TROLL_GOBLIN_MAP),hp:40,dmg:6,spd:9,range:13,r:9,drop:40},
-  20:{name:'TROLL KING',down:'TROLL KING',tag:'BOSS',img:sprite({k:C.ink,g:'#7d9cc4',n:'#a9c1de',h:'#d9dde8',y:C.gold,e:'#e5484d',w:'#f4f4f4',p:'#8a46b8',r:'#b13e53'},TROLL_KING_MAP),hp:55,dmg:7,spd:9,range:14,r:11,drop:120},
-  25:{name:'ORC RIDER',down:'ORC RIDER',tag:'MINI BOSS',img:sprite({...ORC_COLORS,g:'#6f8f3a',h:'#b13e53',f:'#566c86',n:'#94b0c2',e:'#ff5a5f'},ORC_RIDER_MAP),hp:105,dmg:6,cd:.7,spd:20,range:14,r:11,drop:60}, // two axes: hits often, and the wolf is fast
-  30:{name:'ORC CHIEFTAIN',down:'CHIEFTAIN',tag:'BOSS',img:sprite({...ORC_COLORS,g:'#6f8f3a',h:'#c8793c',f:'#8a5a3c',r:'#b13e53',e:'#ff5a5f'},ORC_CHIEFTAIN_MAP),hp:180,dmg:14,cd:1.6,spd:10,range:17,r:13,drop:160}, // one big axe: slow, heavy hits
+const BOSSES={ // drop: how much copper on top, as a share of what the rest of the round pays
+  5:{name:'OGRE',tag:'MINI BOSS',img:sprite({k:C.ink,g:'#38b764',y:C.gold,o:'#7a8a4a',w:'#f4f4f4',b:'#73464c'},OGRE_MAP),hp:12,dmg:3,spd:9,range:12,r:8,drop:.5},
+  10:{name:'GOBLIN KING',tag:'BOSS',img:sprite({k:C.ink,g:'#38b764',y:C.gold,w:'#f4f4f4',p:'#8a46b8',r:'#b13e53'},KING_MAP),hp:18,dmg:3,spd:10,range:12,r:8,drop:1},
+  15:{name:'TROLL GOBLIN',down:'TROLL GOBLIN',tag:'MINI BOSS',img:sprite({k:C.ink,g:'#38b764',b:'#b13e53',t:'#9a86b8',n:'#beadd6',y:C.gold,w:'#f4f4f4',l:'#73464c'},TROLL_GOBLIN_MAP),hp:40,dmg:6,spd:9,range:13,r:9,drop:.5},
+  20:{name:'TROLL KING',down:'TROLL KING',tag:'BOSS',img:sprite({k:C.ink,g:'#7d9cc4',n:'#a9c1de',h:'#d9dde8',y:C.gold,e:'#e5484d',w:'#f4f4f4',p:'#8a46b8',r:'#b13e53'},TROLL_KING_MAP),hp:55,dmg:7,spd:9,range:14,r:11,drop:1},
+  25:{name:'ORC RIDER',down:'ORC RIDER',tag:'MINI BOSS',img:sprite({...ORC_COLORS,g:'#6f8f3a',h:'#b13e53',f:'#566c86',n:'#94b0c2',e:'#ff5a5f'},ORC_RIDER_MAP),hp:105,dmg:6,cd:.7,spd:20,range:14,r:11,drop:.5}, // two axes: hits often, and the wolf is fast
+  30:{name:'ORC CHIEFTAIN',down:'CHIEFTAIN',tag:'BOSS',img:sprite({...ORC_COLORS,g:'#6f8f3a',h:'#c8793c',f:'#8a5a3c',r:'#b13e53',e:'#ff5a5f'},ORC_CHIEFTAIN_MAP),hp:180,dmg:14,cd:1.6,spd:10,range:17,r:13,drop:1}, // one big axe: slow, heavy hits
   // the two spell casters. acts: what else they do, every so many seconds; see ACTS
-  35:{name:'ORC NECROMANCER',down:'NECROMANCER',tag:'MINI BOSS',img:sprite({...GEAR,b:BONE,e:GLOW,g:'#6f8f3a',w:'#f4f4f4',p:'#4a3a66',r:'#9c3434',y:'#a98a4a'},geared(ORC_NECRO_MAP,24,[SKULL_STAFF,17,1])),hp:215,dmg:8,cd:1.3,spd:11,range:72,r:11,drop:80,shot:'hex',splash:16,any:true,acts:{raise:8}},
-  40:{name:'UNDEAD LICH',down:'LICH',tag:'BOSS',img:sprite({...GEAR,b:BONE,e:COLD,c:COLD,y:'#d9b45a',p:'#3d4f8f',q:'#2a3563'},geared(LICH_MAP,26,[ICE_STAFF,20,0])),hp:340,dmg:8.5,cd:1.5,spd:10,range:78,r:13,drop:200,shot:'frost',volley:3,any:true,acts:{rise:9,chill:7}}};
+  35:{name:'ORC NECROMANCER',down:'NECROMANCER',tag:'MINI BOSS',img:sprite({...GEAR,b:BONE,e:GLOW,g:'#6f8f3a',w:'#f4f4f4',p:'#4a3a66',r:'#9c3434',y:'#a98a4a'},geared(ORC_NECRO_MAP,24,[SKULL_STAFF,17,1])),hp:215,dmg:8,cd:1.3,spd:11,range:72,r:11,drop:.5,shot:'hex',splash:16,any:true,acts:{raise:8}},
+  40:{name:'UNDEAD LICH',down:'LICH',tag:'BOSS',img:sprite({...GEAR,b:BONE,e:COLD,c:COLD,y:'#d9b45a',p:'#3d4f8f',q:'#2a3563'},geared(LICH_MAP,26,[ICE_STAFF,20,0])),hp:340,dmg:8.5,cd:1.5,spd:10,range:78,r:13,drop:1,shot:'frost',volley:3,any:true,acts:{rise:9,chill:7}}};
 let fastFwd=false;
 const HERO_PACE=.92; // walking speed of every hero towards the enemies, on top of agility; attack speed and the walk home are not affected
 const FOE_PACE=1.32; // walking speed of every enemy and boss, on top of its own spd; attacks are not affected
@@ -834,8 +834,17 @@ function waveFoes(w){
   if(round>=TROLL_ROUND)return{...some('goblin',6+more(TROLL_ROUND,3),'gobarcher'),...some('troll',3+more(TROLL_ROUND,3),'trollspear')};
   return some('goblin',4+Math.floor((round-1)*.7)+w-1,'gobarcher');
 }
-const foeStats=()=>{const m=1+.08*(round-1);return{hp:Math.round(20*m),dmg:Math.round(4*m),cd:1,range:10,spd:14}};
-const dropValue=()=>2+Math.floor((round-1)/2);
+// The rule for difficulty: eight heroes who average level 10 are enough for stage 1 (rounds 1 to 10), level 20 for stage 2, and so on, one level a round.
+// TOUGH is what makes it true: [round, how much stronger or weaker every enemy is than the +8% a round and its kind say], measured with mixed teams
+// of eight at that level, and blended for the rounds in between. It goes down because the later kinds and the bigger waves are already harder.
+const TOUGH=[[1,1],[5,1.6],[10,2.79],[15,1.3],[20,1.3],[25,1.07],[30,.88],[35,.7],[40,.55]];
+const toughness=r=>{const i=TOUGH.findIndex(q=>q[0]>=r);if(i<0)return TOUGH[TOUGH.length-1][1];if(!i)return TOUGH[0][1];const[a,x]=TOUGH[i-1],[b,y]=TOUGH[i];return x*(y/x)**((r-a)/(b-a))};
+const foeStats=()=>{const m=1+.08*(round-1),k=m*toughness(round);return{hp:Math.round(20*k),dmg:Math.round(4*k),cd:1,range:10,spd:14}};
+// Copper follows the same rule. A level for eight heroes costs 40 copper times their level, so a round pays about that much (a boss comes on top),
+// and the first rounds pay more to recruit the eight. Every enemy gets its share of the round's copper by its drop number.
+const roundCopper=r=>Math.max(36*r,180+16*r);
+const dropShares=()=>{let n=0;for(let w=1;w<=WAVES_PER_ROUND;w++)for(const[kind,k]of Object.entries(waveFoes(w)))n+=k*FOES[kind].drop;return n};
+const dropValue=()=>roundCopper(round)/dropShares();
 let regroup=false; // between waves, surviving heroes walk back to their squares
 let phase='idle',round=1,wave=0,campHp=VMAX,units=[],foes=[],shots=[],zones=[],fx=[],spawnQ=0,queue=[],change=0,spawnT=0,waveT=0,banner=null,T=0;
 const STB={x:W-8-35,y:ZT-15,w:35,h:11},AUB={x:STB.x-4-39,y:STB.y,w:39,h:STB.h}; // START button, and the auto-battle switch left of it
@@ -1565,7 +1574,7 @@ function updateZones(dt){
     if(f.bomb&&(f.bomb.t-=dt)<=0)explode(f)}
 }
 function drop(f){
-  let v=f.drop*dropValue();if(!f.boss){change+=v;v=Math.floor(change/ARMY);change%=ARMY} // change: copper is whole, so what is left over goes into the next drop
+  let v=f.boss?Math.round(f.drop*roundCopper(round)):f.drop*dropValue();if(!f.boss){change+=v;v=Math.floor(change/ARMY);change%=ARMY} // change: copper is whole, so what is left over goes into the next drop
   if(f.bones){graves.push({x:f.x,y:f.y,kind:f.kind});if(graves.length>MOST_GRAVES)graves.shift()}
   if(f.boss)banner={t:(f.down||f.boss.split(' ').pop())+' DOWN',life:1.2,win:true,low:true};if(v){copper+=v;coinPopup(v,f.x,f.y-8)}}
 function sep(list){for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const a=list[i],b=list[j];if(a.haunt!==b.haunt)continue; // ghosts float through the others
@@ -2070,7 +2079,7 @@ function clockIn(){if(elsewhere)return;const now=Date.now(),gap=now-seen;seen=no
 // Every AWAY_ROUND of time away pays what the enemies of the highest cleared round drop (bosses not counted), up to AWAY_MAX of time.
 const AWAY_MIN=60e3,AWAY_ROUND=15*60e3,AWAY_MAX=8*3600e3;
 let gift=null; // the welcome-back summary on screen, until it is tapped
-function roundPay(r){const now=round;round=Math.max(1,r);let v=0;for(let w=1;w<=WAVES_PER_ROUND;w++)for(const[kind,n]of Object.entries(waveFoes(w)))v+=n*FOES[kind].drop;v*=dropValue();round=now;return v}
+function roundPay(r){return roundCopper(Math.max(1,r))}
 function welcome(ms){
   if(!grid.some(q=>q.hero!=null))return; // nobody on the squares to earn anything
   const v=Math.floor(roundPay(best)*Math.min(ms,AWAY_MAX)/AWAY_ROUND);if(v<1)return;
