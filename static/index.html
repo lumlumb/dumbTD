@@ -1320,7 +1320,7 @@ function waveFoes(w){
 // The rule for difficulty: eight heroes who average level 10 are enough for stage 1 (rounds 1 to 10), level 20 for stage 2, and so on, one level a round.
 // TOUGH is what makes it true: [round, how much stronger or weaker every enemy is than the +8% a round and its kind say], measured with mixed teams
 // of eight at that level, and blended for the rounds in between. It goes down because the later kinds and the bigger waves are already harder.
-const TOUGH=[[1,1],[5,1.6],[10,2.79],[15,1.3],[20,1.3],[25,1.07],[30,.88],[35,.7],[40,.55],[45,.66],[50,.53],[51,.66],[55,.74],[60,.69],[61,.7],[65,.7],[70,.61],[71,.7],[75,.65],[80,.58],[81,.65],[85,.86],[90,.98],[91,.88],[95,1.15],[100,.66]];
+const TOUGH=[[1,1],[5,1.6],[10,2.79],[15,1.3],[20,1.3],[25,1.07],[30,.88],[35,.7],[40,.55],[45,.66],[50,.53],[51,.66],[55,.74],[60,.66],[61,.7],[65,.7],[70,.61],[71,.7],[75,.65],[80,.58],[81,.65],[85,.86],[90,.95],[91,.88],[95,1.1],[100,.82]];
 const toughness=r=>{const i=TOUGH.findIndex(q=>q[0]>=r);if(i<0)return TOUGH[TOUGH.length-1][1];if(!i)return TOUGH[0][1];const[a,x]=TOUGH[i-1],[b,y]=TOUGH[i];return x*(y/x)**((r-a)/(b-a))};
 const foeStats=()=>{const m=1+.08*(round-1),k=m*toughness(round);return{hp:Math.round(20*k),dmg:Math.round(4*k),cd:1,range:10,spd:14}};
 // Copper follows the same rule. A level for eight heroes costs 40 copper times their level, so a round pays about that much (a boss comes on top),
@@ -2519,6 +2519,7 @@ function endRound(win){
   else if(round>1){round--;msg.textContent='Fell back to round '+round+'. You keep everything.'} // no way to lose: only the round number moves
   else msg.textContent='Fell back. Round 1 again, nothing is lost.';
 }
+const walksHome=z=>z.pet&&!z.log&&!z.stays&&!z.by.dead; // summoned helpers go home with their hero between waves, everything else in zones stays behind
 function update(dt){
   // all heroes down: run the rest of the round at FAST speed so it ends quickly
   // FAST is the total speed, not a factor on top of the game speed
@@ -2531,7 +2532,8 @@ function update(dt){
   if(phase==='battle'&&regroup){
     let all=true;for(const u of units)if(!u.dead){u.anim=0;u.hit=0;u.face=null;u.leap=null;const h=home(u.k);if(!moveTo(u,h.x,h.y,dt,FAST))all=false}
     for(const u of units)if(!u.dead&&jobOf(u)==='healer')tend(u,dt);
-    for(const z of zones)if(z.pet){z.x=z.by.x+(z.side||0);z.y=z.by.y} // the summoned helpers walk along. What a healer casts now can leave a timer (soon), which has no place on the field
+    zones=zones.filter(walksHome); // heroes can still start something with a delay on the way: it is dropped, like at the end of the wave
+    for(const z of zones){z.x=z.by.x+z.side;z.y=z.by.y} // the summoned helpers walk along
     if(all&&(waveT+=dt)>.5)nextWave();
   }else if(phase==='battle'){
     if(spawnQ>0&&(spawnT-=dt)<=0){spawnRank();spawnT=RANK_GAP}
@@ -2573,7 +2575,7 @@ function update(dt){
         if(sh.splash){for(const f of foes)if(!f.dead&&dist(f,t)<=sh.splash+(f.r||4)-4&&f!==t)hurt(f,sh.dmg,false,sh.by);hurt(t,sh.dmg,sh.crit,sh.by);fx.push({type:'boom',x:t.x,y:t.y,r:sh.splash,c:sh.c||'',life:.25,max:.25})}else hurt(t,sh.dmg,sh.crit,sh.by);if(sh.then)sh.then(t);return false}
       sh.dx=(t.x-sh.x)/d;sh.dy=(t.y-sh.y)/d;sh.x+=sh.dx*st;sh.y+=sh.dy*st;return true});
     if(campHp<=0)endRound(false);
-    else if(spawnQ===0&&foes.every(f=>f.dead)){if(wave>=WAVES_PER_ROUND)endRound(true);else{regroup=true;waveT=0;fires=[];shots=[];zones.filter(z=>z.id==='earthly').forEach(starBurst);zones=zones.filter(z=>z.pet&&!z.log&&!z.stays&&!z.by.dead)}} // the ninja's log and the dancer's chakram stay behind
+    else if(spawnQ===0&&foes.every(f=>f.dead)){if(wave>=WAVES_PER_ROUND)endRound(true);else{regroup=true;waveT=0;fires=[];shots=[];zones.filter(z=>z.id==='earthly').forEach(starBurst);zones=zones.filter(walksHome)}} // the ninja's log and the dancer's chakram stay behind
   }else if(phase==='return'){
     let all=true;for(const u of units){const h=home(u.k);if(!moveTo(u,h.x,h.y,dt,FAST))all=false}
     if(all&&!banner){phase='idle';units=[];campHp=VMAX;msg.textContent='Round '+round+' ready. Press START when you are.'}
