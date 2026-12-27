@@ -1026,6 +1026,10 @@ for(const[id,S]of Object.entries({
   monk:{id:'innermantra',name:'MANTRA',wait:45,part:.25,below:.75,c:'#fff3c4',info:'HEALS 25% AND SHIELDS 25% OF HEALTH'},
   reaper:{id:'crest',name:'ARCANE CREST',wait:45,pay:.25,part:.35,above:.45,c:'#a9f0d6',info:'GIVES 25% HEALTH FOR A 35% SHIELD'},    // above: never with less health than this, so it can't kill
   ninja:{id:'blood',name:'BLOOD FOR BLOOD',wait:45,quick:.5,part:.2,below:.7,time:5,c:'#e5484d',info:'5S OF HEALING BY DEALING DAMAGE'},   // part: of the damage dealt
+  elf:{id:'tuningtime',name:'TUNING TIME',wait:90,quick:.5,c:'#ffcd75',info:'ALL OTHER ABILITIES ARE READY AGAIN'},
+  machinist:{id:'dismantle',name:'DISMANTLE',wait:45,quick:.5,time:15,more:1.1,c:'#ff9d4d',info:'ONE ENEMY TAKES +10% DAMAGE FOR 15S'},
+  dancer:{id:'stretch',name:'DEEP STRETCH',wait:60,quick:.5,time:20,more:1.1,cut:.1,c:'#ff8fb3',info:'20S FASTER ATTACKS AND COOLDOWNS'},     // more: attack speed. cut: how much shorter cooldowns are
+  falconer:{id:'flyby',name:'FLYBY',wait:60,mult:5,hits:8,r:12,time:4,far:150,c:'#f4d58a',info:'THE FALCON CARRIES HIM. 8 ATTACKS'},     // mult: each attack, on all within r. far: how far away he looks for enemies
 }))SPELLS[HEROES.findIndex(h=>h.id===id)].push({big:true,...S});
 const charged=(u,S)=>(!S.needs||S.needs.every(id=>u.did[id]))&&(!S.lilies||u.lilies>=S.lilies);
 const owed=u=>u.spells.flatMap(S=>S.needs||[]).filter(id=>!u.did[id]); // what is still missing for PERIDOT or MOG OF THE AGES
@@ -1285,10 +1289,10 @@ const power=u=>(u.passives.lastrage?1+.5*(1-u.hp/u.maxhp):1)*(u.darkT>0?1.2:1)*(
 const haste=u=>(u.hasteT>0?1.5:1)*(u.heatT>0?2:1)*(u.rageT>0?1.3:1)*tempo(u);
 const TIMERS=['regenT','rageT','darkT','songT','hasteT','heatT','guardT','havenT','holyT','undeadT']; // seconds left of each timed effect on a hero
 // ---- effects of the second set of jobs ----
-TIMERS.push('cryT','bloodT','passageT','armsT','lightT','agesT','danceT','channelT'); // the level 70 and 80 abilities
+TIMERS.push('cryT','bloodT','stretchT','passageT','armsT','lightT','agesT','danceT','channelT'); // the level 70 and 80 abilities
 TIMERS.push('keraT','holosT','cardT','circleT','partnerT','tangoT','treatT');
 const boons=u=>(u.circleT>0?1.15:1)*(u.cardT>0?1.25:1)*(u.partnerT>0?1.2:1)*(treat(u,'DAMAGE UP')?1.25:1)*(u.agesT>0?1.1:1)*(u.cryT>0?u.cry:1);
-const tempo=u=>(u.partnerT>0?1.2:1)*(treat(u,'SPEED UP')?1.25:1)*(1+(u.warm||0));
+const tempo=u=>(u.partnerT>0?1.2:1)*(treat(u,'SPEED UP')?1.25:1)*(1+(u.warm||0))*(u.stretchT>0?u.stretch:1);
 const critOf=u=>(u.passives.culling&&u.cullT<=0)||(u.passives.hawkeye&&u.hawkT<=0)?1:u.crit+(treat(u,'CRIT UP')?.25:0)+(u.agesT>0?.1:0);
 const kitOf=(u,id)=>SPELLS[u.hero].find(S=>S.id===id);
 // ---- astrologian: the tarot cards ----
@@ -1357,6 +1361,7 @@ function tickFalcon(u,dt){
   if(u.passives.whistle&&seen&&!b.job&&(u.whistleT=(u.whistleT??kitOf(u,'whistle').wait/3)-dt)<=0){ // WHISTLE: back to the arm for a treat
     const S=kitOf(u,'whistle');u.whistleT=S.wait;
     b.job={home:true,done(){b.rest=.8;u.treat=TREATS[Math.floor(Math.random()*TREATS.length)];u.treatT=S.time;popup(u.treat,C.gold,u.x,u.y-21,{life:1,by:u,name:true})}}}
+  if(b.lift){const c=b.lift;if(c.leap&&c.leap.id==='flyby'&&!c.dead){const q=flyPos(c);b.left=q.x<b.x;b.x=q.x;b.y=q.y-13;b.arm=false;return}b.lift=null} // FLYBY: it carries someone
   if(b.rest>0){b.rest-=dt;b.x=arm.x;b.y=arm.y;return}
   const J=b.job,home=J?J.home:!seen;
   const to=home?arm:J?J.t||J:{x:seen.x+Math.cos(T*2)*11,y:seen.y-12+Math.sin(T*4)*3},dx=to.x-b.x,dy=to.y-b.y,d=Math.hypot(dx,dy),st=(J&&!home?J.spd||190:120)*dt;
@@ -1392,6 +1397,7 @@ function tickHero(u,dt,song){
   for(const k of TIMERS)if(u[k]>0)u[k]-=dt;
   if(u.passageT>0)for(const a of units)if(!a.dead&&dist(a,u)<=u.wings.radius){a.arms=u.wings.less;a.armsT=.25}
   if(u.boost&&!(u.danceT>0)){u.maxhp/=u.boost;u.hp/=u.boost;u.boost=0} // DANCE OF THE AGES is over: the same share of health as before
+  if(u.stretchT>0)for(const k in u.ready)u.ready[k]-=dt*(1/(1-u.limber)-1); // DEEP STRETCH: cooldowns pass faster, so that they are that much shorter
   if(u.haima)tickHaima(u);
   if(u.hop&&(u.hop.t-=dt)<=0)u.hop=null;
   if(u.passives.fairy&&(u.fairyT=(u.fairyT||0)-dt)<=0){ // the scholar's fairy looks after whoever needs it most
@@ -1410,7 +1416,7 @@ function hurt(t,d,crit,by){
   if(t.dead||(noDamage&&!t.img)||t.leap||t.holyT>0)return 0;
   const dodge=(t.tangoT>0?.5:0)+(t.danceT>0?t.dodge:0);if(dodge&&Math.random()<dodge){popup('DODGE','#ff8fb3',t.x,t.y-12,{life:.4,by:t});return 0} // TANGO, DANCE OF THE AGES
   if(crit&&(t.boss||!t.img||fx.filter(f=>f.t==='CRIT').length<MOST_CRITS))popup('CRIT',C.gold,t.x,t.y-12,{life:.4,by:t});
-  if(t.weakT>0)d*=t.weak;if(t.preyT>0)d*=t.prey;if(by&&by.canvas===t&&by.passives.painter)d*=1+by.coats*kitOf(by,'painter').gain;
+  if(t.weakT>0)d*=t.weak;if(t.preyT>0)d*=t.prey;if(t.looseT>0)d*=t.loose;if(by&&by.canvas===t&&by.passives.painter)d*=1+by.coats*kitOf(by,'painter').gain;
   if(!t.img){if(t.guardT>0)d*=t.guard;if(t.havenT>0)d*=.75;if(t.partnerT>0)d*=.85;if(t.keraT>0)d*=t.kera;if(t.armsT>0)d*=t.arms;if(t.lightT>0)d*=t.light;if(t.passives.block&&Math.random()<1/3){d*=.5;fx.push({type:'block',x:t.x,y:t.y,life:.3,max:.3})}}
   if(crit&&by&&by.passives.culling&&by.cullT<=0)by.cullT=CULL();
   if(t.armor&&by&&!burning&&d<armorOf(t)){d*=SMALL_HIT;if(fx.filter(f=>f.type==='clink').length<6)fx.push({type:'clink',x:t.x,y:t.y,life:.25,max:.25})}
@@ -1956,11 +1962,26 @@ Object.assign(CAST,{ // ---- the level 80 abilities ----
     u.hp-=u.maxhp*S.pay;giveShield(u,u.maxhp*S.part);fx.push({type:'crest',on:u,life:1,max:1,real:true});return true},
   blood(u,t,S,dmg,crit,us,fs){
     if(low(u)>=S.below||!fs.length)return false;u.blood=S.part;u.bloodT=S.time;fx.push({type:'bloodmoon',on:u,life:.8,max:.8,real:true});return true},
-  fullreload(u,t,S,dmg,crit,us,fs){ // once everything big has been used. Its own cooldown stays, so it can't bring itself back
-    const o=u.spells.filter(A=>A!==S&&A.id!==S.id),used=o.filter(A=>u.ready[A.id]>T+4);
-    if(!crowd(t,fs)||used.length<2||(!u.copying&&o.some(A=>A.big&&!used.includes(A))))return false;
-    const own=u.ready[S.id];u.ready=own?{[S.id]:own}:{};fx.push({type:'reload',on:u,life:.9,max:.9,real:true});return true},
+  fullreload(u,t,S,dmg,crit,us,fs){if(!refresh(u,t,S,fs))return false;fx.push({type:'reload',on:u,life:.9,max:.9,real:true});return true},
+  tuningtime(u,t,S,dmg,crit,us,fs){if(!refresh(u,t,S,fs))return false;fx.push({type:'tuned',on:u,life:1,max:1,real:true});return true},
+  dismantle(u,t,S,dmg,crit,us,fs){
+    if(!crowd(t,fs))return false;t=inReach(u,fs).find(f=>f.boss)||toughest(u,t,fs);if(t.looseT>0)return false;
+    t.loose=S.more;t.looseT=S.time;u.face=t;fx.push({type:'dismantle',on:t,life:.9,max:.9,real:true});return true},
+  stretch(u,t,S,dmg,crit,us,fs){if(!crowd(t,fs))return false;u.stretch=S.more;u.limber=S.cut;u.stretchT=S.time;fx.push({type:'stretch',on:u,life:.9,max:.9,real:true});return true},
+  flyby(u,t,S,dmg,crit,us,fs){ // from enemy to enemy, and back to where he stood. Nothing can hit him in the air
+    const b=u.bird;if(!b||b.job||b.rest>0||b.lift||!crowd(t,fs))return false;
+    const pool=fs.filter(f=>f===t||reaches(u,f,S.far)),stops=[];let l=[...pool],at=u;
+    for(let n=0;n<S.hits;n++){if(!l.length){stops.push(stops[n%pool.length]);continue}at=nearest(at,l);l=l.filter(o=>o!==at);stops.push(at)} // everyone once, then the same round again
+    const path=[{x:u.x,y:u.y},...stops.map((f,n)=>({x:f.x+(n%2?5:-5),y:f.y})),{x:u.x,y:u.y}],step=S.time/(path.length-1);
+    u.leap={t:S.time,max:S.time,id:S.id,path,at:path[1],land(){}};b.lift=u;b.arm=false;
+    stops.forEach((f,n)=>soon((n+1)*step,()=>{if(u.dead)return;const p=path[n+1],to=f.dead?nearest(p,foes):f;if(!to||dist(p,to)>40)return;blast(u,to,S.r,dmg,crit&&n===0,to);fx.push({type:'claw',on:{x:to.x,y:to.y},n:n%3,c:S.c,life:.35,max:.35,real:true})}));return true},
 });
+// FULL RELOAD and TUNING TIME, once everything big has been used. The ability's own cooldown stays, so it can't bring itself back
+function refresh(u,t,S,fs){
+  const o=u.spells.filter(A=>A.id!==S.id),used=o.filter(A=>u.ready[A.id]>T+4);
+  if(!crowd(t,fs)||used.length<2||(!u.copying&&o.some(A=>A.big&&!used.includes(A))))return false;
+  const own=u.ready[S.id];u.ready=own?{[S.id]:own}:{};return true}
+function flyPos(u){const L=u.leap,P=L.path,q=(1-L.t/L.max)*(P.length-1),i=Math.max(0,Math.min(P.length-2,Math.floor(q))),e=Math.min(1,q-i),a=P[i],b=P[i+1];return{x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e-4-Math.sin(e*3.1416)*9}} // where FLYBY is right now: it dips down at each enemy
 const bestLine=(u,t,S,fs)=>{let at=t,n=-1;for(const f of fs)if(f===t||reaches(u,f,S.len)){const h=line(u,f,S,fs).hits,v=h.length+(h.some(o=>o.boss)?4:0);if(v>n){n=v;at=f}}return at}; // the enemy to aim at so that a line hits the most
 function starBurst(z){ // EARTHLY STAR goes off: heals the allies and hurts the enemies inside
   for(const a of units)if(!a.dead&&dist(a,z)<=z.r&&isHurt(a)){healUp(a,z.dmg);fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8})}
@@ -2057,6 +2078,7 @@ function updateZones(dt){
   zones=[...keep,...zones];
   for(const f of foes)if(!f.dead){
     if(f.preyT>0)f.preyT-=dt;
+    if(f.looseT>0)f.looseT-=dt;
     if(f.burnT>0){f.burnT-=dt;burning=true;hurt(f,f.burn*dt,false,f.burnBy);burning=false;f.hit=0;if(f.dead)continue}
     if(f.bomb&&(f.bomb.t-=dt)<=0)explode(f)}
 }
@@ -2478,6 +2500,17 @@ Object.assign(HERO_FX,{ // ---- the level 80 abilities ----
   bloodmoon(f,k){ // a red moon behind the Ninja, and two cuts across it
     const o=f.on;if(o.dead)return;const r=Math.round(17*Math.min(1,k*4)),x=Math.round(o.x),y=Math.round(o.y)-6;ctx.globalAlpha=(k>.6?(1-k)/.4:1)*.7;for(let j=-r;j<=r;j+=1){const w=Math.round(Math.sqrt(r*r-j*j));rect(x-w,y+j,w*2+1,1,j%5?'#b1202e':'#8a1c2b')}ctx.globalAlpha=k>.6?(1-k)/.4:1;drawHero(o.hero,x-7,Math.round(o.y)-9);
     for(const d of[-1,1])for(let i=-20;i<-20+40*Math.min(1,k*3);i++)spot(x+i*d,y+i*.7,Math.max(1,Math.round(3*(1-Math.abs(i)/20))),Math.abs(i)<9?WH:'#ff6b81');for(let i=0;i<8;i++){const p=(k*1.5+rnd2(i))%1;rect(x-14+i*4,Math.round(y+4+p*16),2,3,'#e5484d')}ctx.globalAlpha=1},
+  tuned(f,k){ // a tuning fork rings over the Bard
+    const o=f.on;if(o.dead)return;const x=Math.round(o.x)+(k<.7?Math.round(Math.sin(k*90)):0),y=Math.max(BAR+17,Math.round(o.y)-26);ctx.globalAlpha=k>.75?(1-k)*4:1;
+    for(const[g,c]of[[1,C.ink],[0,C.gold]]){rect(x-6-g,y-14-g,3+g*2,16+g*2,c);rect(x+4-g,y-14-g,3+g*2,16+g*2,c);rect(x-6-g,y+1-g,13+g*2,3+g*2,c);rect(x-1-g,y+3-g,3+g*2,9+g*2,c)}rect(x-6,y-14,1,16,'#fff3c4');rect(x+4,y-14,1,16,'#fff3c4');
+    for(let b=0;b<3;b++){const q=(k*2+b/3)%1,r=10+q*24;for(const d of[0,3.1416])for(let i=-5;i<=5;i++)spot(x+Math.cos(d+i*.13)*r,y-7+Math.sin(d+i*.13)*r,q<.5?2:1,b%2?'#a7f070':'#73eff7')}
+    for(let i=0;i<3;i++)note(x-16+i*15,Math.round(y+8-((k*1.3+i*.3)%1)*22),['#ff8fd8','#a7f070','#73eff7'][i]);ctx.globalAlpha=1},
+  dismantle(f,k){ // a wrench turns on the enemy, and bolts and plates fly off
+    const o=f.on,x=o.x,y=o.y-2,a=-1+Math.min(1,k*2.2)*2.6;ctx.globalAlpha=k>.7?(1-k)/.3:1;for(const[g,c]of[[2,C.ink],[0,'#c2c3c7']]){for(let q=4;q<25;q+=2)spot(x+Math.cos(a)*q,y+Math.sin(a)*q,4+g,c);for(const d of[-.75,-.35,.35,.75])spot(x+Math.cos(a+d)*6,y+Math.sin(a+d)*6,4+g,c)}for(let q=8;q<23;q+=3)spot(x+Math.cos(a)*q,y+Math.sin(a)*q,1,WH);
+    if(k>.2)for(let i=0;i<12;i++){const b=i*.524+.2,q=(k-.2)*40*(.6+rnd2(i)*.6),X=x+Math.cos(b)*q,Y=y+Math.sin(b)*q+(k-.2)**2*30;spot(X,Y,i%3?3:5,C.ink);spot(X,Y,i%3?2:3,i%2?'#ff9d4d':'#94b0c2')}ctx.globalAlpha=1},
+  stretch(f,k){ // ribbons bend from side to side around the Dancer
+    const o=f.on;if(o.dead)return;ctx.globalAlpha=k>.7?(1-k)/.3:1;const w=Math.sin(k*9)*12;for(const d of[-1,1])for(let i=0;i<24*Math.min(1,k*3);i++){const q=i/24;spot(o.x+d*(9+Math.sin(q*3.1416)*7)+w*q*q,o.y+8-q*36,i>19?3:2,i%5?(d>0?'#ff6f91':C.gold):WH)}
+    for(let i=0;i<10;i++){const p=(k*1.6+i/10)%1;rect(Math.round(o.x-16+i*3.4),Math.round(o.y+7-p*28),1,4,i%2?'#ffb3c6':'#73eff7')}ctx.globalAlpha=1},
   reload(f,k){ // a revolver drum spins over the Gunbreaker while cartridges drop into it
     const o=f.on;if(o.dead)return;const x=Math.round(o.x),y=Math.max(BAR+14,Math.round(o.y)-26),t=Math.min(1,k*1.4)*6;ctx.globalAlpha=k>.8?(1-k)*5:1;for(let j=-11;j<=11;j++){const w=Math.round(Math.sqrt(128-j*j));rect(x-w,y+j,w*2+1,1,C.ink)}for(let j=-10;j<=10;j++){const w=Math.round(Math.sqrt(104-j*j));rect(x-w,y+j,w*2+1,1,j<-4?'#c2c3c7':'#94b0c2')}
     for(let i=0;i<6;i++){const a=i*1.047+k*k*14,X=x+Math.cos(a)*6,Y=y+Math.sin(a)*6;spot(X,Y,5,C.ink);if(i<t){spot(X,Y,4,C.gold);spot(X,Y,2,'#fff3c4')}}spot(x,y,3,C.ink);
@@ -2513,6 +2546,8 @@ const SHOT_ART={ // how their shots look
 };
 function note(x,y,c){rect(x-1,y-6,5,8,C.ink);rect(x,y,2,2,c);rect(x+1,y-5,1,5,c);rect(x+2,y-5,2,2,c)}
 function drawLeap(u){ // in the air (leap), or skipping back afterwards (hop)
+  if(u.leap&&u.leap.id==='flyby'){const p=flyPos(u),x=Math.round(p.x),y=Math.round(p.y);rect(x-4,y+12,8,2,map().shade);
+    for(let i=7;i>0;i--){const L={...u.leap,t:Math.min(u.leap.max,u.leap.t+i*.09)},q=flyPos({leap:L});ctx.globalAlpha=1-i/8;spot(q.x,q.y,6-(i>>1),i%2?'#f4d58a':'#c8793c')}ctx.globalAlpha=1;drawHero(u.hero,x-7,y-7,true);return}
   const L=u.leap||u.hop,k=1-L.t/L.max;let x,y,h;
   if(u.leap){const s=Math.min(1,Math.max(0,(k-.3)/.45)),e=s*s*(3-2*s);x=u.x+(L.at.x-u.x)*e;y=u.y+(L.at.y-u.y)*e;h=L.high*Math.min(1,Math.sin(Math.min(1,k/.5)*1.571),(1-k)/.3)}
   else{x=L.x+(u.x-L.x)*k;y=L.y+(u.y-L.y)*k;h=Math.sin(k*3.1416)*16}
@@ -2538,6 +2573,7 @@ function drawAura(u,x,y,front){ // signs of a hero's timed effects, behind (fron
   if(u.lightT>0){rect(x-9,y+2,3,3,'#8fe3ff');rect(x-8,y+1,1,5,'#8fe3ff');rect(x-8,y+3,1,1,WH)}
   if(u.cryT>0){const b=y-14-Math.floor(T*4)%2;rect(x-11,b,5,5,C.ink);rect(x-10,b+1,3,3,'#ff5a5f');rect(x-9,b,1,1,C.gold)} // a small red mark: WAR CRY
   if(u.linked)for(let i=0;i<8;i++){const q=i*.785+T*5;spot(x+Math.cos(q)*10,y-2+Math.sin(q)*9,i%2?2:3,i%2?'#41a6f6':'#ff6b81')} // LIFELINK waits for the next ability
+  if(u.stretchT>0)for(const d of[-1,1])for(let i=0;i<6;i++)spot(x+d*(10+Math.sin(T*5+i*.8)*2),y+4-i*3,i%3?1:2,d>0?'#ff6f91':C.gold);
   if(u.bloodT>0)rise(5,['#e5484d','#8a1c2b','#ff6b81'],16,2);
   if(u.agesT>0)note(x-12,y-5+(Math.floor(T*4+1)%2),'#ff8fd8');
   if(u.danceT>0)for(let i=0;i<8;i++){const q=i/8*3.1416+T*4;spot(x+Math.cos(q)*9,y+5+Math.sin(q)*3,i%3?1:2,i%2?C.gold:'#ff8fb3')}
@@ -2579,6 +2615,7 @@ function drawBattle(){
     else ctx.drawImage(f.img,x-hw,y-hh);
     if(f.preyT>0){const a=y-hh-3;rect(x-3,a,7,1,'#c9f0ff');rect(x-1,a-1,3,3,'#c9f0ff');rect(x,a,1,1,C.ink)} // marked by the falcon: an eye
     if(f.stunT>0)for(let i=0;i<3;i++){const q=T*5+i*2.094;spot(x+Math.cos(q)*(hw-1),y-hh+Math.sin(q)*2,i?2:3,i?C.gold:WH)} // stunned: stars go round its head
+    if(f.looseT>0){const a=x+hw-1,b=y+hh-6;rect(a,b,5,5,C.ink);rect(a+1,b+1,3,3,'#ff9d4d');rect(a+(Math.floor(T*4)%2?1:2),b+2,2,1,C.ink)} // DISMANTLE: a loose bolt
     if(f.weakT>0){rect(x+hw,y-hh,3,1,'#b77dff');rect(x+hw+1,y-hh-2,1,4,'#b77dff')} // takes more damage: small purple arrow pointing down
     if(f.meekT>0){rect(x-hw-3,y-hh,3,1,'#ff9d4d');rect(x-hw-2,y-hh-2,1,4,'#ff9d4d')} // deals less: an orange one on the other side
     for(const u of units)if(u.canvas===f&&u.coats>0&&!u.dead)for(let i=0;i<u.coats;i++)spot(x-6+i*3,y+hh+3,2,PAINT[i%4]) // THE PAINTER: one dab of paint for each coat
