@@ -8,11 +8,16 @@ function petFight(z,dt,{spd,range,cd},hit,list=foes){ // walks to the nearest en
   z.anim=Math.max(0,z.anim-dt);z.cdT-=dt;const t=nearest(z,list);if(!t)return;
   if(reaches(z,t,range)){z.moving=false;z.face=t;if(z.cdT<=0){z.cdT=cd;z.anim=.16;z.hits++;hit(t)}}else moveTo(Object.assign(z,{spd}),t.x,t.y,dt);
 }
+const SHADOW_AHEAD=6; // how many pixels the Dark Knight's shadow may stand before the foremost hero of the front line
 const PETS={
   shadow:{ // the Dark Knight's double: heavy cuts, and a dark slash every third
-    update(z,dt){const u=z.by,d=u.dmg*power(u);petFight(z,dt,{spd:u.spd*1.4,range:13,cd:.9},t=>{
+    update(z,dt){const u=z.by,d=u.dmg*power(u);
+      // james: it stays with the front line, wherever that is, and doesn't run ahead of it. With nobody to hit there it waits at her side
+      const top=Math.min(...units.filter(a=>!a.dead&&(a===u||(rankOf(a)<2&&!a.passives.shadowstep))).map(a=>a.y))-SHADOW_AHEAD,near=foes.filter(f=>!f.dead&&f.y>top-13-(f.r||4));
+      if(!near.length){z.anim=Math.max(0,z.anim-dt);z.cdT-=dt;moveTo(Object.assign(z,{spd:u.spd*1.4}),u.x+z.side,Math.max(top,u.y),dt);return}
+      petFight(z,dt,{spd:u.spd*1.4,range:13,cd:.9},t=>{
       if(z.hits%3)hurt(t,d,false,u);
-      else{const{dx,dy,hits}=line(z,t,{len:70,wide:7},foes.filter(f=>!f.dead));hits.forEach(f=>hurt(f,d*2,false,u));fx.push({type:'dark',x:z.x,y:z.y,dx,dy,len:70,life:.4,max:.4})}})},
+      else{const{dx,dy,hits}=line(z,t,{len:70,wide:7},foes.filter(f=>!f.dead));hits.forEach(f=>hurt(f,d*2,false,u));fx.push({type:'dark',x:z.x,y:z.y,dx,dy,len:70,life:.4,max:.4})}},near);z.y=Math.max(z.y,Math.min(top,z.y+u.spd*1.4*dt))},
     draw(z){const o=z.anim>0&&z.face?Math.sign(z.face.x-z.x)*2:0,x=Math.round(z.x)+o,y=Math.round(z.y)+(z.moving&&Math.floor(T*8)%2?-1:0);
       for(let i=0;i<6;i++){const p=(T*1.3+i/6)%1;rect(x-7+i*3,Math.round(y+5-p*16),2,2,i%2?'#5b2a8c':'#8a1c2b')}
       ctx.globalAlpha=Math.min(1,z.life);ctx.drawImage(SHADOW_IMG,x-9,y-11);ctx.globalAlpha=1}},
@@ -128,7 +133,7 @@ function updateZones(dt){
       return(z.life-=dt)>0}
     if(z.id==='earthly'){if((z.life-=dt)>0)return true;starBurst(z);return false}
     if(z.on){if(z.on.dead)return false;z.x=z.on.x;z.y=z.on.y}
-    if(z.pull)for(const f of foes){const d=dist(f,z);if(!f.dead&&d<z.pull&&d>7){const st=Math.min(d-7,(f.boss?z.id==='graviga'?0:8:38)*dt);f.x+=(z.x-f.x)/d*st;f.y+=(z.y-f.y)/d*st}} // SALT AND EARTH drags everyone to its middle, bosses only a little. GRAVIGA leaves them where they are
+    if(z.pull)for(const f of foes){const d=dist(f,z);if(!f.dead&&d<z.pull&&d>7){const st=Math.min(d-7,(f.boss?z.id==='graviga'?0:8:38)*dt);f.x+=(z.x-f.x)/d*st;f.y+=(z.y-f.y)/d*st}} // SALTED EARTH drags everyone to its middle, bosses only a little. GRAVIGA leaves them where they are
     const over=foes.filter(f=>!f.dead&&reaches(z,f,z.r));
     if(z.slow)over.forEach(f=>{f.slow=z.slow;f.slowT=Math.max(f.slowT||0,.25)});
     for(z.tick-=dt;z.tick<=0&&z.life>1e-6;z.tick+=z.every,z.life-=z.every)over.forEach(f=>hurt(f,z.dmg,false,z.by));

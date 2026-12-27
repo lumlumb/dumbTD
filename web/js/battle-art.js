@@ -54,7 +54,12 @@ function drawAura(u,x,y,front){ // signs of a hero's timed effects, behind (fron
     for(const[g,c]of[[1,C.ink],[0,WH]])for(const d of[-1,1])for(let i=9;i>=0;i--){const X=x+d*Math.round((4+i*2.2)*s),Y=y-3-Math.round((Math.sqrt(i)*5.5+(i>5?b:0))*s),l=Math.round((i<8?9+i*1.5:26-i*2)*s); // feathers hang from a rising arm, the longest near the tip
       rect(X-1-g,Y-g,3+g*2,l+g*2,g?c:i%2?WH:'#cfdcf7');if(!g){rect(X-1,Y,3,3,'#fff3c4');rect(X-1,Y,3,1,C.gold)}}
     for(let i=0;i<40;i++){const q=i/40*6.283+T*.2;spot(x+Math.cos(q)*u.wings.radius,y+Math.sin(q)*u.wings.radius,1,i%2?C.gold:'#fff3c4')}}
-  if(!front){if(u.rageT>0)rise(8,['#ff5a5f','#ff9d4d','#b13e53'],20,2);if(u.undeadT>0)rise(8,['#5b2a8c','#8a1c2b','#b77dff'],20,2);else if(u.darkT>0)rise(4,['#5b2a8c','#7a3fb8'],15);if(u.hasteT>0)rise(4,['#41a6f6','#73eff7'],16,2);return}
+  if(!front&&u.wingT>0){ // ONE WINGED ANGEL: a single black wing, on her right shoulder
+    const s=Math.min(1,(kitOf(u,'onewinged').time-u.wingT)*2+.15,u.wingT*2),b=Math.round(Math.sin(T*2.4)*2);
+    for(const g of[1,0])for(let i=10;i>=0;i--){const X=x+Math.round((3+i*2.3)*s),Y=y-3-Math.round((Math.sqrt(i)*6+(i>4?b:0))*s),l=Math.round((i<8?9+i*1.7:30-i*2)*s);
+      rect(X-1-g,Y-g,3+g*2,l+g*2,g?C.ink:i%2?'#2a2140':'#43356b');if(!g){rect(X-1,Y,3,2,'#7a5fc0');rect(X,Y+l-2,1,2,'#b77dff')}}
+    for(let i=0;i<5;i++){const p=(T*.4+i/5)%1;rect(Math.round(x+6+rnd2(i)*22+Math.sin(T*2+i)*3),Math.round(y-14+p*28),1,3,i%2?'#7a5fc0':'#43356b')}} // feathers drift down
+  if(!front){if(u.rageT>0)rise(8,['#ff5a5f','#ff9d4d','#b13e53'],20,2);if(u.undeadT>0)rise(9,['#8fbf6a','#4a6b34','#c6e58a'],20,1.2);else if(u.darkT>0)rise(4,['#5b2a8c','#7a3fb8'],15);if(u.hasteT>0)rise(4,['#41a6f6','#73eff7'],16,2);return}
   if(u.partnerT>0){const b=Math.floor(T*3)%2;rect(x+7,y-11-b,5,4,C.ink);rect(x+8,y-12-b,1,1,C.ink);rect(x+8,y-10-b,3,1,'#ff6f91');rect(x+8,y-11-b,1,1,'#ff8fb3');rect(x+10,y-11-b,1,1,'#ff8fb3');rect(x+9,y-9-b,1,1,'#ff6f91')} // a small heart: the dance partner
   if(u.armsT>0&&!(u.passageT>0))for(const d of[-1,1])rect(x+d*8-(d>0?0:2),y-9,3,1,'#fff3c4'),rect(x+d*8,y-8,1,2,WH); // little wings: under PASSAGE OF ARMS
   if(u.lightT>0){rect(x-9,y+2,3,3,'#8fe3ff');rect(x-8,y+1,1,5,'#8fe3ff');rect(x-8,y+3,1,1,WH)}
@@ -62,7 +67,6 @@ function drawAura(u,x,y,front){ // signs of a hero's timed effects, behind (fron
   if(u.linked)for(let i=0;i<8;i++){const q=i*.785+T*5;spot(x+Math.cos(q)*10,y-2+Math.sin(q)*9,i%2?2:3,i%2?'#41a6f6':'#ff6b81')} // LIFELINK waits for the next ability
   if(u.stretchT>0)for(const d of[-1,1])for(let i=0;i<6;i++)spot(x+d*(10+Math.sin(T*5+i*.8)*2),y+4-i*3,i%3?1:2,d>0?'#ff6f91':C.gold);
   if(u.wakeT>0)for(let i=0;i<10;i++){const p=(T*1.2+rnd2(i))%1;spot(x-9+i*2,y+7-p*(i%2?18:8),p<.5?3:2,i%2?'#ff9d4d':'#d9a066')} // LAND WAKER
-  if(u.forceT>0){rise(9,['#e5484d','#5b2a8c','#ff5a7a'],26,1.8);for(let i=0;i<16;i++){const q=i*.3927+T*3;spot(x+Math.cos(q)*13,y-2+Math.sin(q)*13,2,i%2?'#e5484d':'#5b2a8c')}} // DARK FORCE
   if(u.fateT>0)for(let i=0;i<4;i++){const q=T*4+i*1.571;spot(x-9+Math.cos(q)*3,y+6+Math.sin(q)*3,2,i%2?'#7ed957':C.gold)} // WHEEL OF FORTUNE
   if(u.vividT>0)for(let i=0;i<6;i++){const q=T*2.5+i*1.047;spot(x+Math.cos(q)*11,y+6+Math.sin(q)*4,2,PAINT[i%4])} // PAINTED WORLD
   if(u.seraT>0)for(const d of[-1,1])for(let i=0;i<4;i++)rect(x+d*(8+i)-(d<0?1:0),y-7+i*2,2,2,i%2?'#c8fff0':WH);

@@ -72,7 +72,7 @@ SCHOLAR = hero(
         # james: the fairy queen. Every 2 seconds she shields the most allies with the highest health and heals
         # the most with the lowest. mult: the shield. heal: how much of that it heals
         big_ability(
-            50, "twintania", "TWINTANIA", "SHIELDS TOP 4 HP. HEALS LOWEST 4", cost=40, wait=50, mult=1.76,
+            50, "twintania", "TITANIA", "SHIELDS TOP 4 HP. HEALS LOWEST 4", cost=40, wait=50, mult=1.76,
             heal=0.9, most=4, time=15, heals=True, c="#c8fff0",
         ),
         passive(60, "bulwark", "STRONG WARDS", "OWN SHIELDS ARE 25% STRONGER", amp=1.25),

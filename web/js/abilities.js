@@ -43,14 +43,14 @@ const CAST={
   ice(u,t,S,dmg,crit){return addZone(S,t,dmg,crit,u)},
   blackest(u,t,S,dmg,crit,us,fs){ // for the ally with the least health among those with an enemy close by, herself included
     const near=a=>Math.min(...fs.map(f=>dist(a,f))),l=us.filter(a=>near(a)<45);if(!l.length)return false;
-    const a=l.sort((a,b)=>a.hp-b.hp||near(a)-near(b))[0],v=a.maxhp*S.part;if(!worthShield(a,v))return false;
+    const a=l.sort((a,b)=>a.hp-b.hp||near(a)-near(b))[0],v=a.maxhp*S.part*winged(u);if(!worthShield(a,v))return false;
     giveShield(a,v);if(u.passives.darkarts)a.night=u;fx.push({type:'blackest',on:a,life:.9,max:.9,real:true});return true},
   drain(u,t,S,dmg,crit){ // saved for when she is hurt, but not for too long
     if(u.hp>=u.maxhp*.9&&!isFull(u))return false;
     const got=Math.min(dmg,t.hp);hurt(t,dmg,crit,u);u.hp=Math.min(u.maxhp,u.hp+got*S.part);fx.push({type:'drain',x:t.x,y:t.y,to:u,life:.6,max:.6});return true},
-  oblation(u,t,S,dmg,crit,us,fs){ // for whoever is in most danger, herself included: the least health among those with an enemy close by
-    const l=us.filter(a=>!(a.oblT>0)&&fs.some(f=>dist(a,f)<45));if(!l.length)return false;
-    const near=a=>Math.min(...fs.map(f=>dist(a,f))),a=l.sort((a,b)=>a.hp-b.hp||near(a)-near(b))[0];a.obl=S.less;a.oblT=S.time;fx.push({type:'oblation',from:{x:u.x,y:u.y},on:a,life:.9,max:.9,real:true});return true},
+  oblation(u,t,S,dmg,crit,us,fs){ // for those in most danger, herself included: the least health among those with an enemy close by
+    const near=a=>Math.min(...fs.map(f=>dist(a,f))),l=us.filter(a=>!(a.oblT>0)&&near(a)<45).sort((a,b)=>a.hp-b.hp||near(a)-near(b)).slice(0,S.most);if(!l.length)return false;
+    for(const a of l){a.obl=S.less;a.oblT=S.time;fx.push({type:'oblation',from:{x:u.x,y:u.y},on:a,life:.9,max:.9,real:true})}return true},
   // ---- the big level 50 abilities ----
   beast(u,t,S,dmg,crit,us,fs){
     if(!crowd(t,fs))return false;
@@ -287,7 +287,7 @@ Object.assign(CAST,{ // ---- the level 70 abilities ----
     u.face=t;hurt(t,at(t),crit,u);fx.push({type:'execute',x:t.x,y:t.y,life:.8,max:.8,real:true});return true},
   toad(u,t,S,dmg,crit,us,fs){
     const near=fs.filter(f=>reaches(u,f,S.r)&&!(f.frogT>0));if(!near.length||(near.length<3&&!near.some(f=>f.boss)&&!u.weaving&&!u.copying))return false;
-    for(const f of near)f.frogT=f.boss?S.time/3:S.time;nova(u,S.r,FROGGY,.6);return true},
+    for(const f of near){hurt(f,dmg,crit&&f===t,u);if(!f.dead)f.frogT=f.boss?S.time/3:S.time}nova(u,S.r,FROGGY,.6);return true},
   agesong(u,t,S,dmg,crit,us,fs){if(!crowd(t,fs))return false;for(const a of us)a.agesT=S.time;fx.push({type:'ages',on:u,life:1.1,max:1.1,real:true});return true},
   chainsaw(u,t,S,dmg,crit,us,fs){
     if(!crowd(t,fs))return false;t=toughest(u,t,fs);zones.push({id:'chainsaw',pet:true,stays:true,by:u,S,dmg,x:u.x,y:u.y-4,t,left:S.targets,n:S.hits,tick:0,seen:[t],life:30});return true},
@@ -339,7 +339,7 @@ Object.assign(CAST,{ // ---- the level 80 abilities ----
     if(!worthShield(u,u.maxhp*S.part)||!fs.some(f=>dist(u,f)<45))return false;
     giveShield(u,u.maxhp*S.part);fx.push({type:'crest',on:u,life:1,max:1,real:true});return true},
   blood(u,t,S,dmg,crit,us,fs){
-    if(low(u)>=S.below||!fs.length)return false;u.blood=S.part;u.rush=S.more;u.bloodT=S.time;fx.push({type:'bloodmoon',on:u,life:.8,max:.8,real:true});return true},
+    if(low(u)>S.below||!crowd(t,fs))return false;u.blood=S.part;u.rush=S.more;u.bloodT=S.time;fx.push({type:'bloodmoon',on:u,life:.8,max:.8,real:true});return true},
   graviga(u,t,S,dmg,crit,us,fs){ // where it gathers the most enemies
     const n=f=>fs.filter(o=>!o.boss&&dist(o,f)<S.pull).length;t=inReach(u,fs).reduce((m,f)=>n(f)>n(m)?f:m,t);if(n(t)<4)return false;
     zones.push({id:'graviga',x:t.x,y:t.y,r:S.r,pull:S.pull,life:S.life,max:S.life,every:S.every,tick:S.every,slow:0,dmg,on:null,by:u});return true},

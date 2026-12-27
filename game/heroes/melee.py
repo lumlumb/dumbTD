@@ -50,7 +50,7 @@ DRAGOON = hero(
 MONK = hero(
     id="monk", name="Monk", job="melee",
     # very fast fists
-    stats=dict(role="melee", hp=75, dmg=10.35, cd=0.6, range=11, agi=36, crit=0.15),
+    stats=dict(role="melee", hp=75, dmg=11.4, cd=0.6, range=11, agi=36, crit=0.15),
     kit=[
         ability(1, "palm", "PALM STRIKE", "ONE STRONG HIT AT CLOSE RANGE", wait=14, mult=8, c="#73eff7"),
         # mult: each punch
@@ -70,10 +70,10 @@ MONK = hero(
             50, "dragonkick", "DRAGON KICK", "A HUGE KICK THAT KNOCKS ENEMIES BACK", wait=50, mult=19,
             rest=0.5, r=30, push=45, c="#ff9d4d",
         ),
-        passive(60, "chakra", "CHAKRA", "EVERY 3 HITS -2S ON ONE COOLDOWN", cut=2),
+        passive(60, "chakra", "CHAKRA", "EVERY 3 HITS -3S ON ONE COOLDOWN", cut=3),
         # mult: each clone
         big_ability(
-            70, "meditate", "MEDITATE", "SENDS OUT 7 CLONES THAT DASH", wait=60, mult=5, hits=7, every=0.7,
+            70, "meditate", "MEDITATE", "SENDS OUT 7 CLONES THAT DASH", wait=45, mult=6, hits=7, every=0.7,
             far=110, c="#73eff7",
         ),
         big_ability(
@@ -115,13 +115,13 @@ REAPER = hero(
         passive(60, "culling", "CULLING TIME", "SURE CRIT EVERY 10S. KILLS -1S", wait=10),
         # more: added share of the damage when the target is almost dead
         big_ability(
-            70, "execute", "EXECUTE", "UP TO X3 DAMAGE ON LOW HEALTH", wait=60, mult=16, more=2, far=30,
+            70, "execute", "EXECUTE", "UP TO X3 DAMAGE ON LOW HEALTH", wait=40, mult=16, more=2, far=30,
             c="#3fd6a0",
         ),
         big_ability(
             80, "crest", "ARCANE CREST", "A SHIELD OF 35% OF HIS HEALTH", wait=45, part=0.35, c="#a9f0d6",
         ),
-        passive(90, "reapsow", "REAP AND SOW", "FALLEN ENEMIES EXPLODE", mult=1.5, r=20),
+        passive(90, "reapsow", "REAP AND SOW", "FALLEN ENEMIES EXPLODE", mult=1.8, r=20),
         # mult: the sweep that comes before it. Bosses are only hit by that
         ultimate(100, "theend", "THE END", "REAPS ALL UNDER 30% HEALTH", mult=10, below=0.3, c="#3fd6a0"),
     ],
@@ -151,17 +151,17 @@ NINJA = hero(
         passive(60, "shadowstep", "SHADOW STEP", "HUNTS THE WEAKEST ENEMY"),
         # bosses: a third of the time, like a stun
         big_ability(
-            70, "toad", "TOAD JUTSU", "TURNS NEARBY ENEMIES INTO FROGS", wait=45, r=44, time=3, c="#7ed957",
+            70, "toad", "TOAD JUTSU", "HURTS ALL NEARBY - TURNS THEM TO FROGS", wait=35, mult=14, r=44, time=3, c="#7ed957",
         ),
         # part: of the damage dealt
         big_ability(
-            80, "blood", "BLOOD FOR BLOOD", "10S +25% DAMAGE THAT ALSO HEALS", wait=45, quick=0.5, part=0.2,
-            more=1.25, below=0.7, time=10, c="#e5484d",
+            80, "blood", "BLOOD FOR BLOOD", "10S +50% DAMAGE THAT ALSO HEALS", wait=45, quick=0.5, part=0.2,
+            more=1.5, below=1, time=10, c="#e5484d",
         ),
-        passive(90, "taijutsu", "TAIJUTSU", "+4% CRIT AFTER EACH MISS UNTIL IT CRITS", gain=0.04),
+        passive(90, "taijutsu", "TAIJUTSU", "+8% CRIT AFTER EACH MISS UNTIL IT CRITS", gain=0.08),
         # share: of his damage, each
         ultimate(
-            100, "chimatsuri", "CHIMATSURI", "3 CLONES COPY HIM FOR 10S", time=10, share=0.5, clones=3,
+            100, "chimatsuri", "CHIMATSURI", "3 CLONES COPY HIM FOR 10S", time=10, share=1, clones=3,
             c="#8fa3ff",
         ),
     ],

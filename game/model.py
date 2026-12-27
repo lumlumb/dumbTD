@@ -7,6 +7,7 @@ card   the name on the shop card, when it needs a hyphen to fit.
 
 stats
   hp, dmg   at level 1. How they grow is in game/rules.py (UP).
+  late      share of the usual damage each level above LATE (game/rules.py) adds, for heroes who fade late. 1 when left out.
   agi       agility: the walking speed, and it also scales attack speed.
   cd        seconds between attacks at the starting agility, so twice the agility means twice the attacks.
   crit      chance of a hit that does CRIT_MULT times the damage.

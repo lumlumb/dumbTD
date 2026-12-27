@@ -42,7 +42,7 @@ const dots=(p,m)=>sprite({k:C.ink,...p},m);
 const ROBOT_IMG=dots({b:'#c79a6b',d:'#8d5a3b',s:STEEL,g:C.gold,e:'#73eff7',w:WH},['......kgk......','......kkk......','....kkkkkkk....','...kbbbbbbbk...','...kbekbekbk...','...kbbbbbbbk...','.kkkkkkkkkkkkk.','kssskbbbbbksssk','kssskbgggbkssk.','kwsk.bgegb.kswk','kssk.bgggb.kssk','kssk.kdddk.kssk','kkkk.kdddk.kkkk','....kkkkkkk....','...kssk.kssk...','...kssk.kssk...','..ksssk.ksssk..','..kkkkk.kkkkk..']);
 const ANGEL_IMG=[['..k..............k..','.kwk............kwk.','.kwwk...kkkk...kwwk.','kwwwwk.kyyyyk.kwwwwk','kwwwwwkykffkykwwwwwk','.kwwwwwkfffk.wwwwwk.','..kwwwwkkkkkkwwwwk..','...kkwkgggggkkwkk...','.....kkgwwggkk......','......kgwwggk.......','.....kgggwgggk......','.....kggggggggk.....','......kkgggkkk......','........kkk.........'],
   ['....................','....................','.kkk....kkkk....kkk.','kwwwkk.kyyyyk.kkwwwk','kwwwwwkykffkykwwwwwk','.kwwwwwkfffk.wwwwwk.','.kwwwwwkkkkkkwwwwwk.','..kwwwkgggggkkwwwk..','..kwkkkgwwggkkkwk...','...k..kgwwggk..k....','.....kgggwgggk......','.....kggggggggk.....','......kkgggkkk......','........kkk.........']].map(m=>dots({w:'#eafff8',y:C.gold,f:SK,g:'#4fc3a8'},m));
-// TWINTANIA: a crown, long silver hair, a violet gown and four butterfly wings. up: the wings are raised, or half closed
+// TITANIA: a crown, long silver hair, a violet gown and four butterfly wings. up: the wings are raised, or half closed
 const QUEEN_IMG=[true,false].map(up=>painted(31,29,({R,M,O})=>{const w='#c8fff0',p='#ff9be0',d='#8a5fd6',h='#e6ecff';
   const wing=(x,y,a,b)=>{M(x+1,y,a-2,1,w);M(x,y+1,a,b-2,w);M(x+1,y+b-1,a-2,1,w);M(x+2,y+2,a-4,b-4,p);M(x+3,y+3,Math.max(1,a-6),Math.max(1,b-6),WH)};
   if(up){wing(1,3,11,9);wing(4,13,8,8)}else{wing(5,5,8,9);wing(6,15,6,7)}
@@ -55,6 +55,10 @@ const LONG_IMG=dots({g:C.gold,o:'#ff9d4d',r:'#b13e53',w:WH,e:'#ff5a5f'},['.kk...
 const SHADOW_IMG=(()=>{ // the Dark Knight as a silhouette: ink and violet, with a wine red glow in her long hair and burning eyes
   const c=document.createElement('canvas');c.width=c.height=18;const g=c.getContext('2d'),P=(x,y,w,h,k)=>{g.fillStyle=k===HAIR||k===SHINE?(k===SHINE?'#7a1f4e':'#3d1238'):k==='#ff5a5f'?k:k===C.ink?'#0b0716':k==='#c2c3c7'?'#8d5fd6':k==='#8a8f9e'?'#5b2a8c':'#2a1747';g.fillRect(x+2,y+2,w,h)};
   HEROES.find(h=>h.id==='darkknight').draw(P,(x,y,w,h,k)=>{P(x-1,y-1,w+2,h+2,C.ink);P(x,y,w,h,k)});return c})();
+const ZOMBIE_IMG=(()=>{ // LIVING DEAD: green skin, pale hair, rotten armor
+  const T1={[SK]:'#8fbf6a',[HAIR]:'#4d4a3a',[SHINE]:'#7d7a58','#ff5a5f':'#fff27a','#3a3f5c':'#3b4a38','#566c86':'#5d7350','#8a1c2b':'#5a2a2f','#2a2f45':'#2c3a2c'};
+  const c=document.createElement('canvas');c.width=c.height=18;const g=c.getContext('2d'),P=(x,y,w,h,k)=>{g.fillStyle=T1[k]||k;g.fillRect(x+2,y+2,w,h)};
+  HEROES.find(h=>h.id==='darkknight').draw(P,(x,y,w,h,k)=>{P(x-1,y-1,w+2,h+2,C.ink);P(x,y,w,h,k)});P(5,5,1,1,'#4a6b34');P(4,8,2,1,'#8fbf6a');P(2,11,1,2,'#8fbf6a');return c})(); // a hole in the cheek, torn plates
 // palettes of an explosion: core, body, edge, sparks
 const FIRE_PAL=['#fff3c4','#ffcd75','#ff7a3d','#b13e53'],COMET=[WH,'#c9f0ff','#41a6f6','#3b5dc9'],DARK=['#f0e2ff','#b77dff','#5b2a8c','#8a1c2b'],GUN=[WH,'#ffcd75','#ff9d4d',STEEL],RAGE=['#ffcd75','#ff5a5f','#b13e53','#7a1f2e'];
 const spot=(x,y,s,c)=>rect(Math.round(x)-(s>>1),Math.round(y)-(s>>1),s,s,c);
@@ -166,6 +170,10 @@ Object.assign(HERO_FX,{
     const o=f.on;if(o.dead)return;const g=Math.min(1,k*4,(1-k)*4);for(let i=0;i<3;i++){const r=(13+i*8)*g;for(let q=0;q<30;q++){const a=q/30*6.283;spot(o.x+Math.cos(a)*r,o.y+Math.sin(a)*r*.55,1,'#5f86ea')}for(let q=0;q<2+i;q++){const a=q/(2+i)*6.283+k*(9-i*2);spot(o.x+Math.cos(a)*r,o.y+Math.sin(a)*r*.55,q%2?3:4,[C.gold,'#bfe3ff','#a89bff'][(q+i)%3])}}},
   kardion(f,k){ // six small blades of light turn around the ally and close into the shield
     const o=f.on;if(o.dead)return;ctx.globalAlpha=k>.7?(1-k)/.3:1;const r=22-12*Math.min(1,k*2);for(let i=0;i<6;i++){const a=i*1.047+k*5,x=o.x+Math.cos(a)*r,y=o.y-2+Math.sin(a)*r;for(let q=-3;q<4;q++)spot(x+Math.cos(a+1.57)*q,y+Math.sin(a+1.57)*q,q%3?2:3,q>1?WH:'#7fe3f5')}ctx.globalAlpha=1},
+  onewinged(f,k){ // black feathers burst from her back and drift down
+    const o=f.on;if(o.dead)return;ctx.globalAlpha=k>.6?(1-k)/.4:1;const q=1-(1-Math.min(1,k*1.6))**2;
+    for(let i=0;i<26;i++){const a=rnd2(i)*6.283,r=q*(14+rnd2(i+40)*26),x=Math.round(o.x+Math.cos(a)*r),y=Math.round(o.y-6+Math.sin(a)*r*.8+k*k*14),w=i%2;rect(x-1,y-1,w?5:3,w?3:5,C.ink);rect(x,y,w?3:1,w?1:3,i%4?'#3a2a5c':'#b77dff')}
+    for(let i=0;i<30;i++){const a=i/30*6.283;spot(o.x+Math.cos(a)*q*24,o.y-2+Math.sin(a)*q*24,i%3?1:2,i%3?'#b77dff':'#e5484d')}ctx.globalAlpha=1},
   blackest(f,k){ // night closes around the ally: a dark dome with a red rim and falling sparks
     const o=f.on;if(o.dead)return;const g=Math.min(1,k*3),r=20-9*g,a0=k>.7?(1-k)/.3:1;ctx.globalAlpha=a0*.45;for(let j=-11;j<=9;j+=2){const w=Math.sqrt(Math.max(0,121-j*j))*g;rect(Math.round(o.x-w),Math.round(o.y-2+j),Math.round(w*2),2,'#2a1140')}
     ctx.globalAlpha=a0;for(let i=0;i<24;i++){const a=i/24*6.283-k*5;spot(o.x+Math.cos(a)*r,o.y-2+Math.sin(a)*r,i%4?1:3,i%4?'#b77dff':'#e5484d')}

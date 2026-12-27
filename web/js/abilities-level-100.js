@@ -20,7 +20,8 @@ const ridePos=(u,q)=>{ // DRAGONSONG DIVE: up to the top, down the field in wide
 Object.assign(CAST,{
   landwaker(u,t,S,dmg,crit,us,fs){if(!trouble(us,fs))return false;for(const a of us)a.wakeT=S.time;fx.push({type:'landwaker',on:u,life:1.2,max:1.2,real:true});return true},
   bastion(u,t,S,dmg,crit,us,fs){if(!trouble(us,fs))return false;for(const a of us){a.wall=S.less;a.wallT=S.time}fx.push({type:'bastion',on:us,life:S.time,max:S.time});return true},
-  darkforce(u,t,S,dmg,crit,us,fs){if(low(u)>=S.below||u.wakeT>0||!fs.some(f=>dist(u,f)<50))return false;u.forceT=S.time;nova(u,30,DARK,.8);return true},
+  onewinged(u,t,S,dmg,crit,us,fs){ // hers alone
+    if(!army(t,fs))return false;u.wing=S.more;u.wingT=S.time;fx.push({type:'onewinged',on:u,life:1,max:1,real:true});return true},
   gunmetal(u,t,S,dmg,crit,us,fs){ // row by row from the camp to the top; everyone is hit once
     if(!army(t,fs))return false;const met=new Set(),step=(VY-BAR)/S.rows;
     for(let n=0;n<S.rows;n++)soon(.2+n*S.every,()=>{const y=VY-step*(n+.5);fx.push({type:'march',y,n,life:.5,max:.5});for(const f of onField())if(!met.has(f)&&f.y>=y-step/2){met.add(f);hurt(f,dmg,crit&&f===t,u)}});return true},

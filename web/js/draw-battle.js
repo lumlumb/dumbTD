@@ -27,7 +27,7 @@ function drawBattle(){
     if(u.anim>0&&u.face){const d=dist(u,u.face)||1;ox=Math.round((u.face.x-u.x)/d*2);oy+=Math.round((u.face.y-u.y)/d*2)} // attack lunge
     const x=Math.round(u.x),y=Math.round(u.y);rect(x-5,y+5,10,2,map().shade);
     if(u.clonesT>0){ctx.globalAlpha=.7;for(let n=0;n<3;n++){const c=cloneAt(u,n);ctx.drawImage(NINJA_SHADE,Math.round(c.x)-9+ox,Math.round(c.y)-11+oy)}ctx.globalAlpha=1} // CHIMATSURI
-    drawAura(u,x,y,false);if(!(u.hit>0&&Math.floor(T*40)%2))drawHero(u.hero,x-7+ox,y-9+oy,!!u.bird&&!u.bird.arm);          // blink when hit
+    drawAura(u,x,y,false);if(!(u.hit>0&&Math.floor(T*40)%2)){if(u.undeadT>0)ctx.drawImage(ZOMBIE_IMG,x-9+ox,y-11+oy);else drawHero(u.hero,x-7+ox,y-9+oy,!!u.bird&&!u.bird.arm)}          // blink when hit
     if(u.shield>0)for(let a=0;a<16;a++)rect(Math.round(u.x+Math.cos(a/8*Math.PI)*10),Math.round(u.y-2+Math.sin(a/8*Math.PI)*10),1,1,C.gold); // shield bubble
     drawAura(u,x,y,true);
   }

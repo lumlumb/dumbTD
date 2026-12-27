@@ -10,12 +10,12 @@ from ..model import ability, big_ability, hero, passive, ultimate
 WARRIOR = hero(
     id="axe", name="Warrior", job="tank",
     # the most health of the tanks (james)
-    stats=dict(role="melee", hp=120, dmg=13, cd=0.9, range=11, agi=30, crit=0.1),
+    stats=dict(role="melee", hp=120, dmg=13, cd=0.9, range=11, agi=30, crit=0.1, late=0.2),
     kit=[
         # james: for the lowest ally. less: only for them. steal: share of damage dealt, for both
         ability(
-            1, "bloodwhetting", "BLOODWHETTING", "20% LIFESTEAL. ALLY TAKES 20% LESS", wait=20, quick=0.5,
-            less=0.8, steal=0.2, time=10, c="#e5484d",
+            1, "bloodwhetting", "BLOODWHETTING", "12% LIFESTEAL. ALLY TAKES 20% LESS", wait=20, quick=0.5,
+            less=0.8, steal=0.12, time=10, c="#e5484d",
         ),
         ability(
             20, "cleave", "CLEAVE", "HITS IN FRONT. THEY DEAL 30% LESS", wait=16, mult=4, reach=22, meek=0.7,
@@ -30,9 +30,9 @@ WARRIOR = hero(
             50, "beast", "INNER BEAST", "SURE CRITS FOR 6S. RESETS COOLDOWNS", wait=50, mult=6, r=36, time=6,
             c="#ff5a5f",
         ),
-        passive(60, "lastrage", "LAST RAGE", "UP TO +50% DAMAGE WHEN HURT"),
+        passive(60, "lastrage", "LAST RAGE", "UP TO +50% DAMAGE WHEN HURT", gain=0.5),
         big_ability(
-            70, "fell", "FELL CLEAVE", "FLIPS IN - SLAMS AND STUNS A GROUP", wait=60, mult=20, r=36, stun=3,
+            70, "fell", "FELL CLEAVE", "FLIPS IN - SLAMS AND STUNS A GROUP", wait=60, mult=10, r=30, stun=3,
             time=0.9, high=46, c="#ff5a5f",
         ),
         big_ability(
@@ -88,7 +88,7 @@ PALADIN = hero(
 DARK_KNIGHT = hero(
     id="darkknight", name="Dark Knight", job="tank",
     # heavy hits
-    stats=dict(role="melee", hp=100, dmg=18, cd=1.2, range=12, agi=26, crit=0.15),
+    stats=dict(role="melee", hp=100, dmg=18, cd=1.2, range=12, agi=26, crit=0.15, late=0.2),
     kit=[
         ability(
             1, "blackest", "THE BLACKEST NIGHT", "SHIELDS THE LOWEST ALLY", wait=10, part=0.25, c="#b77dff",
@@ -99,27 +99,28 @@ DARK_KNIGHT = hero(
         ),
         passive(30, "darkside", "DARKSIDE", "+20% DAMAGE AFTER EACH ABILITY"),
         ability(
-            40, "oblation", "OBLATION", "ONE ALLY TAKES 10% LESS DAMAGE FOR 10S", wait=15, quick=0.5,
-            less=0.9, time=10, c="#c58cff",
+            40, "oblation", "OBLATION", "2 ALLIES TAKE 20% LESS DAMAGE", wait=15, quick=0.5, most=2,
+            less=0.8, time=10, c="#c58cff",
         ),
         # mult, r: the burst of darkness it rises from
         big_ability(
-            50, "shadow", "SHADOW SELF", "HER SHADOW RISES AND FIGHTS FOR 18S", wait=50, mult=6, r=34,
+            50, "shadow", "CASTED SHADOW", "HER SHADOW RISES AND FIGHTS FOR 18S", wait=50, mult=6, r=34,
             time=18, c="#b77dff",
         ),
-        passive(60, "undying", "UNDYING", "ONCE A ROUND REFUSES TO FALL"),
+        # james: a zombie that can't fall. steal: share of her damage that heals her meanwhile
+        passive(60, "undying", "LIVING DEAD", "FALLS - RISES AS A ZOMBIE FOR 10S", time=10, steal=1),
         # pull: how far away it still grabs them
         big_ability(
-            70, "salted", "SALT AND EARTH", "DARK GROUND PULLS ENEMIES IN", wait=60, mult=1.3, r=36, life=8,
-            every=0.5, pull=62, c="#b77dff",
+            70, "salted", "SALTED EARTH", "DARK GROUND PULLS ENEMIES IN", wait=60, mult=0.3, r=30, life=8,
+            every=0.5, pull=50, c="#b77dff",
         ),
         big_ability(
-            80, "shadowbringer", "SHADOWBRINGER", "A WAVE OF DARKNESS CUTS A LONG LINE", wait=60, mult=22,
-            len=150, wide=12, c="#e5484d",
+            80, "shadowbringer", "SHADOWBRINGER", "A WAVE OF DARKNESS CUTS A LONG LINE", wait=60, mult=8,
+            len=110, wide=9, c="#e5484d",
         ),
         passive(90, "darkarts", "DARK ARTS", "BLACKEST NIGHT BREAKS - FREE SHADOWBRINGER"),
         ultimate(
-            100, "darkforce", "DARK FORCE", "8S DAMAGE HEALS HER INSTEAD", save=True, time=8, below=0.5,
+            100, "onewinged", "ONE WINGED ANGEL", "+50% DAMAGE - HEALING - SHIELDS 20S", time=20, more=1.5,
             c="#e5484d",
         ),
     ],
