@@ -773,7 +773,7 @@ const MP_REGEN=2,REST=6,HEAL_REST=5,UNLOCK=[1,20,30,40,50,60,70,80],PASSIVE=C.go
   [{id:'palm',name:'PALM STRIKE',wait:14,mult:8,c:'#73eff7',info:'ONE STRONG HIT AT CLOSE RANGE'},
    {id:'flurry',name:'FLURRY OF BLOWS',wait:20,mult:2.2,hits:5,c:'#ffcd75',info:'FIVE QUICK PUNCHES ON ONE ENEMY'},   // mult: each punch
    {id:'fifth',name:'PERFECT FORM',passive:true,crit:3,part:.06,c:PASSIVE,info:'EVERY 5TH HIT CRITS X3 AND HEALS'},      // punches and abilities both count. crit: replaces CRIT_MULT for that hit. part: of max HP, healed by it
-   {id:'mantra',name:'MANTRA',wait:28,mult:5.6,r:30,c:'#fff3c4',info:'A SHOCKWAVE HITS EVERYONE AROUND'},
+   {id:'mantra',name:'THUNDER CLAP',wait:28,mult:5.6,r:30,c:'#fff3c4',info:'A SHOCKWAVE HITS EVERYONE AROUND'},
    {id:'dragonkick',name:'DRAGON KICK',big:true,wait:50,mult:19,rest:.5,r:30,push:45,c:'#ff9d4d',info:'A HUGE KICK THAT KNOCKS ENEMIES BACK'}, // rest: share of the damage for those near the target
    {id:'chakra',name:'CHAKRA',passive:true,cut:2,c:PASSIVE,info:'EVERY 3 HITS -2S ON ONE COOLDOWN'}]];
 // ---- stats and kits of the second set of jobs, in the order of HEROES ----
@@ -872,6 +872,10 @@ for(const[id,S]of Object.entries({
   paladin:{id:'judgment',name:'JUDGMENT',wait:60,mult:36,c:'#ffcd75',info:'A GIANT HAMMER FALLS ON ONE ENEMY'},
   darkknight:{id:'shadowbringer',name:'SHADOWBRINGER',wait:60,mult:22,len:150,wide:12,c:'#e5484d',info:'A WAVE OF DARKNESS CUTS A LONG LINE'},
   gunbreaker:{id:'fullreload',name:'FULL RELOAD',wait:90,quick:.5,c:'#ffcd75',info:'ALL OTHER ABILITIES ARE READY AGAIN'},
+  dragoon:{id:'lifelink',name:'LIFELINK',wait:45,quick:.3,amp:1.5,part:.1,c:'#ff6b81',info:'NEXT ABILITY +50% AND HEALS HIM'},          // part: of the damage that ability deals
+  monk:{id:'innermantra',name:'MANTRA',wait:45,part:.25,below:.75,c:'#fff3c4',info:'HEALS 25% AND SHIELDS 25% OF HEALTH'},
+  reaper:{id:'crest',name:'ARCANE CREST',wait:45,pay:.25,part:.35,above:.45,c:'#a9f0d6',info:'GIVES 25% HEALTH FOR A 35% SHIELD'},    // above: never with less health than this, so it can't kill
+  ninja:{id:'blood',name:'BLOOD FOR BLOOD',wait:45,quick:.5,part:.2,below:.7,time:5,c:'#e5484d',info:'5S OF HEALING BY DEALING DAMAGE'},   // part: of the damage dealt
 }))SPELLS[HEROES.findIndex(h=>h.id===id)].push({big:true,...S});
 const charged=(u,S)=>(!S.needs||S.needs.every(id=>u.did[id]))&&(!S.lilies||u.lilies>=S.lilies);
 const owed=u=>u.spells.flatMap(S=>S.needs||[]).filter(id=>!u.did[id]); // what is still missing for PERIDOT or MOG OF THE AGES
@@ -1067,7 +1071,7 @@ const power=u=>(u.passives.lastrage?1+.5*(1-u.hp/u.maxhp):1)*(u.darkT>0?1.2:1)*(
 const haste=u=>(u.hasteT>0?1.5:1)*(u.heatT>0?2:1)*(u.rageT>0?1.3:1)*tempo(u);
 const TIMERS=['regenT','rageT','darkT','songT','hasteT','heatT','guardT','havenT','holyT','undeadT']; // seconds left of each timed effect on a hero
 // ---- effects of the second set of jobs ----
-TIMERS.push('cryT','passageT','armsT','lightT','agesT','danceT','channelT'); // the level 70 and 80 abilities
+TIMERS.push('cryT','bloodT','passageT','armsT','lightT','agesT','danceT','channelT'); // the level 70 and 80 abilities
 TIMERS.push('keraT','holosT','cardT','circleT','partnerT','tangoT','treatT');
 const boons=u=>(u.circleT>0?1.15:1)*(u.cardT>0?1.25:1)*(u.partnerT>0?1.2:1)*(treat(u,'DAMAGE UP')?1.25:1)*(u.agesT>0?1.1:1)*(u.cryT>0?u.cry:1);
 const tempo=u=>(u.partnerT>0?1.2:1)*(treat(u,'SPEED UP')?1.25:1)*(1+(u.warm||0));
@@ -1093,7 +1097,7 @@ function drawn(u){const S=u.passives.paper&&kitOf(u,'paper');if(S)for(const k in
 function coat(u,t){if(!u.passives.painter)return;const S=kitOf(u,'painter');if(u.canvas===t)u.coats=Math.min(S.most,u.coats+1);else{u.canvas=t;u.coats=0}} // THE PAINTER: every hit on the same enemy makes the next one stronger
 // ---- red mage ----
 // Casts S for free: no mana, no cooldown, and nothing that reacts to casting. from = the ally it is copied from, whose damage it uses.
-const FROM_AFAR=['warcry','judgment','shadowbringer','fullreload','fell','passage','light','salted','geirskogul','meditate','jump','dive','star','finale','heal','iron','circle','blackest'],NO_COPY=['signs']; // signs picks among the ninja's own abilities
+const FROM_AFAR=['lifelink','innermantra','crest','blood','warcry','judgment','shadowbringer','fullreload','fell','passage','light','salted','geirskogul','meditate','jump','dive','star','finale','heal','iron','circle','blackest'],NO_COPY=['signs']; // signs picks among the ninja's own abilities
 function freeCast(u,S,t,from=u){
   const fs=foes.filter(f=>!f.dead),us=units.filter(a=>!a.dead);if(u.dead||u.leap||!fs.length)return false;
   if(!charged(from,S))return false;
@@ -1198,7 +1202,7 @@ function hurt(t,d,crit,by){
   if(t.bomb)t.bomb.sum+=d;
   if(t.shield>0){const a=Math.min(t.shield,d);t.shield-=a;d-=a}
   const got=Math.min(d,t.hp);t.hp-=d;t.hit=.12;
-  if(by&&!by.dead){if(by.passives.bloodthirst)healUp(by,got*.1);if(by.undeadT>0)healUp(by,got*.3);if(crit&&by.passives.reload)for(const k in by.ready)by.ready[k]-=RELOAD}
+  if(by&&!by.dead){if(by.passives.bloodthirst)healUp(by,got*.1);if(by.undeadT>0)healUp(by,got*.3);if(by.bloodT>0)healUp(by,got*by.blood);if(by.leech)healUp(by,got*by.leech);if(crit&&by.passives.reload)for(const k in by.ready)by.ready[k]-=RELOAD}
   if(t.hp<=0){if(!t.img&&saved(t))return got;t.hp=0;t.dead=true;if(t.bomb)explode(t);if(t.img){drop(t);for(const u of units)if(u.cullT>0)u.cullT--}}
   return got;
 }
@@ -1282,8 +1286,10 @@ function cast(u,t,liveU,liveF){
   const go=S=>{
     const sure=!!S.mult&&!S.hits&&isFifth(u,u.hits+1); // PERFECT FORM. An ability with several hits counts them itself
     const crit=!!S.mult&&(sure||u.rageT>0||(S.heals&&!!u.foretold)||(u.passives.tuning&&u.casts%3===2)||Math.random()<critOf(u)),cost=costs(S),gift=u.gratis>0&&price(S)>0,lily=S.heals&&u.passives.lily&&u.heals%3===2;
-    if(!CAST[S.id](u,t,S,u.dmg*power(u)*(S.mult||0)*(sure?PERFECT():crit?CRIT_MULT:1),crit,us,fs))return false;
-    if(u.passives.fifth&&!S.hits)countHit(u);
+    const link=S.mult&&u.linked;if(link)u.leech=link.part; // LIFELINK: this ability hits harder and heals, also when it only lands after a leap
+    const done=CAST[S.id](u,t,S,u.dmg*power(u)*(S.mult||0)*(link?link.amp:1)*(sure?PERFECT():crit?CRIT_MULT:1),crit,us,fs);u.leech=0;if(!done)return false;
+    if(link){u.linked=null;const L=u.leap;if(L){const land=L.land;L.land=()=>{u.leech=link.part;land();u.leech=0}}}
+    if(u.passives.fifth&&S.mult&&!S.hits)countHit(u);
     if(crit)calm(u);
     if(!(u.passives.luck&&Math.random()<.25))u.mp-=cost;
     if(gift&&!S.free)u.gratis--;if(lily)u.lilies++;if(S.lilies)u.lilies=0;if(S.needs)u.did={};else u.did[S.id]=true;
@@ -1721,6 +1727,17 @@ Object.assign(CAST,{ // ---- the level 80 abilities ----
   shadowbringer(u,t,S,dmg,crit,us,fs){
     t=bestLine(u,t,S,fs);const{dx,dy,hits}=line(u,t,S,fs);if(hits.length<3&&!hits.some(f=>f.boss))return false;
     u.face=t;hits.forEach(f=>hurt(f,dmg,crit&&f===t,u));fx.push({type:'shadowbringer',x:u.x,y:u.y-2,dx,dy,len:S.len,wide:S.wide,life:.9,max:.9,real:true});return true},
+  lifelink(u,t,S,dmg,crit,us,fs){ // kept for a big ability that is ready right after it
+    if(u.linked||!crowd(t,fs)||(!u.copying&&!u.spells.some(A=>A.big&&A.id!==S.id&&!(u.ready[A.id]>T))))return false;
+    u.linked=S;fx.push({type:'lifelink',on:u,life:.8,max:.8,real:true});return true},
+  innermantra(u,t,S){
+    if(low(u)>=S.below)return false;healUp(u,u.maxhp*S.part);giveShield(u,u.maxhp*S.part);
+    fx.push({type:'lotus',on:u,life:1,max:1,real:true},{type:'heal',x:u.x,y:u.y,life:.8,max:.8});return true},
+  crest(u,t,S,dmg,crit,us,fs){
+    if(low(u)<=S.above||!worthShield(u,u.maxhp*S.part)||!fs.some(f=>dist(u,f)<45))return false;
+    u.hp-=u.maxhp*S.pay;giveShield(u,u.maxhp*S.part);fx.push({type:'crest',on:u,life:1,max:1,real:true});return true},
+  blood(u,t,S,dmg,crit,us,fs){
+    if(low(u)>=S.below||!fs.length)return false;u.blood=S.part;u.bloodT=S.time;fx.push({type:'bloodmoon',on:u,life:.8,max:.8,real:true});return true},
   fullreload(u,t,S,dmg,crit,us,fs){ // once everything big has been used. Its own cooldown stays, so it can't bring itself back
     const o=u.spells.filter(A=>A!==S&&A.id!==S.id),used=o.filter(A=>u.ready[A.id]>T+4);
     if(!crowd(t,fs)||used.length<2||(!u.copying&&o.some(A=>A.big&&!used.includes(A))))return false;
@@ -2225,6 +2242,18 @@ Object.assign(HERO_FX,{ // ---- the level 80 abilities ----
   shadowbringer(f,k){ // darkness with a burning red heart races down the line, blades of shadow rising along it
     const n=laser(f,k,[[2,'#0b0716'],[1.6,'#3a1a63'],[1.05,'#7a3fb8'],[.6,'#e5484d'],[.25,'#ffd9d9']],20);ctx.globalAlpha=k>.55?(1-k)/.45:1;
     for(let i=14;i<n;i+=9){const d=i%2?1:-1,h=(9+rnd2(i)*9)*Math.min(1,k*3),bx=f.x+f.dx*i-f.dy*d*f.wide*.8,by=f.y+f.dy*i+f.dx*d*f.wide*.8;for(let q=0;q<h;q+=2){const X=bx-f.dy*d*q+f.dx*q*.7,Y=by+f.dx*d*q+f.dy*q*.7;if(Y>BAR+4)spot(X,Y,Math.max(1,Math.round(5*(1-q/h))),q<h*.4?'#3a1a63':q<h*.75?'#8a1c2b':'#e5484d')}}ctx.globalAlpha=1},
+  lifelink(f,k){ // a red and a blue stream wind up around the Dragoon and join into a dragon's eye
+    const o=f.on;if(o.dead)return;ctx.globalAlpha=k>.75?(1-k)*4:1;for(let b=0;b<2;b++)for(let i=0;i<26;i++){const p=Math.min(1,k*1.8)-i*.025;if(p<0)continue;const a=p*11+b*3.1416,r=15*(1-p*.6);spot(o.x+Math.cos(a)*r,o.y+8-p*34+Math.sin(a)*r*.35,i<5?4:2,b?(i<5?'#c9f0ff':'#41a6f6'):(i<5?'#ffb3b3':'#e5484d'))}
+    if(k>.4){const y=Math.max(BAR+8,Math.round(o.y)-28),w=Math.round(9*Math.min(1,(k-.4)*6)),x=Math.round(o.x);for(let j=-5;j<=5;j++){const m=Math.round(w*(1-Math.abs(j)/6));rect(x-m-1,y+j,m*2+3,1,C.ink)}for(let j=-4;j<=4;j++){const m=Math.round(w*(1-Math.abs(j)/5));rect(x-m,y+j,m*2+1,1,j<0?'#ff6b81':'#e5484d')}rect(x-1,y-4,3,9,C.gold);rect(x,y-3,1,7,C.ink)}ctx.globalAlpha=1},
+  lotus(f,k){ // a golden lotus opens under the Monk, with signs of light rising
+    const o=f.on;if(o.dead)return;const g=Math.min(1,k*3);ctx.globalAlpha=k>.7?(1-k)/.3:1;for(let b=0;b<10;b++){const a=b*.628;for(let q=5;q<21*g;q+=2){const m=Math.round(Math.sin(q/21*3.1416)*3);for(let e=-m;e<=m;e+=2)spot(o.x+Math.cos(a)*q-Math.sin(a)*e,o.y+5+Math.sin(a)*q*.5+Math.cos(a)*e*.5,2,Math.abs(e)===m?C.gold:b%2?'#fff3c4':'#ffb3c7')}}
+    for(let i=0;i<8;i++){const p=(k*1.4+i/8)%1,x=Math.round(o.x+Math.sin(i*2.4)*15),y=Math.round(o.y+4-p*32);rect(x-1,y,3,1,C.gold);rect(x,y-1,1,4,'#fff3c4')}ctx.globalAlpha=1},
+  crest(f,k){ // blood leaves the Reaper and closes into a crest of soul light
+    const o=f.on;if(o.dead)return;const x=Math.round(o.x),y=Math.round(o.y)-2;ctx.globalAlpha=k>.75?(1-k)*4:1;if(k<.45)for(let i=0;i<16;i++){const a=i*.393+k*4,r=5+Math.sin(k/.45*3.1416)*20;spot(x+Math.cos(a)*r,y+Math.sin(a)*r,3,i%2?'#e5484d':'#8a1c2b')}
+    if(k>.3){const s=Math.min(1,(k-.3)*4);for(let i=0;i<=30;i++){const a=-1.571+(i/30-.5)*6*s;spot(x+Math.cos(a)*15,y+Math.sin(a)*15,i%5?2:4,i%5?'#3fd6a0':'#e8fff6');spot(x+Math.cos(a)*12,y+Math.sin(a)*12,1,'#a9f0d6')}const b=y-22;rect(x-6,b-4,13,9,C.ink);rect(x-5,b-3,11,3,'#e8fff6');rect(x-4,b,9,2,'#a9f0d6');rect(x-2,b+2,5,2,'#3fd6a0');rect(x-3,b-2,2,2,C.ink);rect(x+2,b-2,2,2,C.ink)}ctx.globalAlpha=1},
+  bloodmoon(f,k){ // a red moon behind the Ninja, and two cuts across it
+    const o=f.on;if(o.dead)return;const r=Math.round(17*Math.min(1,k*4)),x=Math.round(o.x),y=Math.round(o.y)-6;ctx.globalAlpha=(k>.6?(1-k)/.4:1)*.7;for(let j=-r;j<=r;j+=1){const w=Math.round(Math.sqrt(r*r-j*j));rect(x-w,y+j,w*2+1,1,j%5?'#b1202e':'#8a1c2b')}ctx.globalAlpha=k>.6?(1-k)/.4:1;drawHero(o.hero,x-7,Math.round(o.y)-9);
+    for(const d of[-1,1])for(let i=-20;i<-20+40*Math.min(1,k*3);i++)spot(x+i*d,y+i*.7,Math.max(1,Math.round(3*(1-Math.abs(i)/20))),Math.abs(i)<9?WH:'#ff6b81');for(let i=0;i<8;i++){const p=(k*1.5+rnd2(i))%1;rect(x-14+i*4,Math.round(y+4+p*16),2,3,'#e5484d')}ctx.globalAlpha=1},
   reload(f,k){ // a revolver drum spins over the Gunbreaker while cartridges drop into it
     const o=f.on;if(o.dead)return;const x=Math.round(o.x),y=Math.max(BAR+14,Math.round(o.y)-26),t=Math.min(1,k*1.4)*6;ctx.globalAlpha=k>.8?(1-k)*5:1;for(let j=-11;j<=11;j++){const w=Math.round(Math.sqrt(128-j*j));rect(x-w,y+j,w*2+1,1,C.ink)}for(let j=-10;j<=10;j++){const w=Math.round(Math.sqrt(104-j*j));rect(x-w,y+j,w*2+1,1,j<-4?'#c2c3c7':'#94b0c2')}
     for(let i=0;i<6;i++){const a=i*1.047+k*k*14,X=x+Math.cos(a)*6,Y=y+Math.sin(a)*6;spot(X,Y,5,C.ink);if(i<t){spot(X,Y,4,C.gold);spot(X,Y,2,'#fff3c4')}}spot(x,y,3,C.ink);
@@ -2279,6 +2308,8 @@ function drawAura(u,x,y,front){ // signs of a hero's timed effects, behind (fron
   if(u.armsT>0&&!(u.passageT>0))for(const d of[-1,1])rect(x+d*8-(d>0?0:2),y-9,3,1,'#fff3c4'),rect(x+d*8,y-8,1,2,WH); // little wings: under PASSAGE OF ARMS
   if(u.lightT>0){rect(x-9,y+2,3,3,'#8fe3ff');rect(x-8,y+1,1,5,'#8fe3ff');rect(x-8,y+3,1,1,WH)}
   if(u.cryT>0){const b=y-14-Math.floor(T*4)%2;rect(x-11,b,5,5,C.ink);rect(x-10,b+1,3,3,'#ff5a5f');rect(x-9,b,1,1,C.gold)} // a small red mark: WAR CRY
+  if(u.linked)for(let i=0;i<8;i++){const q=i*.785+T*5;spot(x+Math.cos(q)*10,y-2+Math.sin(q)*9,i%2?2:3,i%2?'#41a6f6':'#ff6b81')} // LIFELINK waits for the next ability
+  if(u.bloodT>0)rise(5,['#e5484d','#8a1c2b','#ff6b81'],16,2);
   if(u.agesT>0)note(x-12,y-5+(Math.floor(T*4+1)%2),'#ff8fd8');
   if(u.danceT>0)for(let i=0;i<8;i++){const q=i/8*3.1416+T*4;spot(x+Math.cos(q)*9,y+5+Math.sin(q)*3,i%3?1:2,i%2?C.gold:'#ff8fb3')}
   if(u.channelT>0)for(let i=0;i<7;i++){const q=T*3+i*.8976;spot(x+Math.cos(q)*13,y-3+Math.sin(q)*8,4,C.ink);spot(x+Math.cos(q)*13,y-3+Math.sin(q)*8,2,i%2?'#73eff7':C.gold)}
