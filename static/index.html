@@ -388,6 +388,12 @@ let copper=30,shopOpen=false; // all money is stored as copper; 1000 of a tier =
 const TIERS=[{n:'Copper',c:'#c8793c',h:'#e8a46a'},{n:'Silver',c:'#a9b3c1',h:'#f4f4f4'},{n:'Gold',c:'#ffcd75',h:'#fff2c2'},{n:'Platinum',c:'#73eff7',h:'#e6fdff'},{n:'Diamond',c:'#b77dff',h:'#f0e2ff'}];
 function coin(t,x,y){const T=TIERS[t];rect(x+1,y,3,5,C.ink);rect(x,y+1,5,3,C.ink);rect(x+1,y+1,3,3,T.c);rect(x+1,y+1,1,1,T.h)}
 function split(v){const out=[];for(let t=0;t<TIERS.length;t++){const d=t<TIERS.length-1?v%1000:v;out.push(d);v=Math.floor(v/1000)}return out}
+// Amounts in tiers, such as 2 silver 100 copper for 2100: the highest three that aren't zero. Use these wherever an amount can pass 999.
+const tiersOf=v=>{const parts=split(v),out=[];for(let t=TIERS.length-1;t>=0;t--)if(parts[t])out.push([t,parts[t]]);return out.length?out.slice(0,3):[[0,0]]};
+const moneyWords=v=>tiersOf(v).map(([t,n])=>n+' '+TIERS[t].n.toLowerCase()).join(' ');
+function gainCoins(v,x,y,z=1,draw=true){ // coins and numbers in one line, with a + in front; returns the width
+  const x0=x;tiersOf(v).forEach(([t,n],i)=>{const s=(i?'':'+')+n;if(i)x+=2+z*2;if(draw){coin(t,x,y+(z-1)*2);text(s,x+3+z*3,y,TIERS[t].h,z)}x+=3+z*3+tw(s)*z});return x-x0}
+const gainW=(v,z=1)=>gainCoins(v,0,0,z,false);
 function drawMoney(){ // one line in the top bar, highest tier first, ending just left of the SHOP button
   const parts=split(copper),wide=t=>6+tw(String(parts[t])),gap=5,room=SB.x-6-163; // 163: clear of the round and wave text in the middle
   let tiers=[];for(let t=TIERS.length-1;t>=0;t--)if(parts[t])tiers.push(t);if(!tiers.length)tiers=[0];
@@ -971,7 +977,7 @@ function attack(u,t){ // a normal attack
 // ---- pop-up words: ability names, coins and CRIT ----
 // Each one takes the free place nearest to where it belongs, so they never overlap. They all rise at the same speed, which keeps them apart.
 const RISE=7,POP_H=7,MOST_CRITS=3,COIN_REACH=60; // against an army: at most so many CRITs at once, and coins this close together share one pop-up
-const popW=f=>tw(f.t)+(f.v?6:0)+2,apart=(a,b)=>a.x+popW(a)<b.x||b.x+popW(b)<a.x||a.y+POP_H<b.y||b.y+POP_H<a.y;
+const popW=f=>(f.v?gainW(f.v):tw(f.t))+2,apart=(a,b)=>a.x+popW(a)<b.x||b.x+popW(b)<a.x||a.y+POP_H<b.y||b.y+POP_H<a.y;
 const popY=f=>f.y0-RISE*(f.max-f.life);
 // name: an ability name, which matters more than CRIT and takes its place. by: whoever it belongs to; a new one replaces their old one, but a name stays up for at least .7 seconds
 function popup(t,c,x,y,{life,by=null,name=false,v=0}){
@@ -999,7 +1005,7 @@ function coinPopup(v,x,y){ // coins dropped close together at about the same tim
 }
 function drawPops(){
   for(const f of fx)if(f.type==='pop'){const y=Math.round(popY(f));ctx.globalAlpha=.7;rect(f.x,y,popW(f),POP_H,C.ink);ctx.globalAlpha=1; // dark backing: readable on any ground
-    if(f.v)coin(0,f.x+1,y+1);text(f.t,f.x+(f.v?7:1),y+1,f.c)}
+    if(f.v)gainCoins(f.v,f.x+1,y+1);else text(f.t,f.x+1,y+1,f.c)}
 }
 const reaches=(u,f,range)=>dist(u,f)<=range+(f.r||4)-4;
 // Casts one of u's abilities at t, unless it still rests from the last one. Casters and healers follow their PLAN. Everyone else uses the big
@@ -1860,7 +1866,7 @@ const state=()=>({v:SAVE_V,sid:SID,at:seen,cols:COLS,cap:MAX_ROUND,copper,round,
   squares:[...grid,...bench].map((q,k)=>({k,who:q.hero==null?null:HEROES[q.hero].id,paid:q.paid||0,...(k>=MAX&&{seat:seatOf(q)})}))}); // k from MAX up: resting at the camp, at SEATS[seat]
 const whole=(v,min,max=Infinity)=>Number.isFinite(v)?Math.min(max,Math.max(min,Math.floor(v))):min;
 let paidBack=0; // copper the last load() gave back for squares and units that are no longer in the game
-const PAID_BACK=()=>'The game changed: '+paidBack+' copper refunded.';
+const PAID_BACK=()=>'The game changed: '+moneyWords(paidBack)+' back.';
 function load(d){ // puts a save into the game; anything missing or unknown falls back to something harmless
   if(!d||!Array.isArray(d.squares))return false;
   grid=noOne();bench=[];pick=-1;owned=HEROES.map(()=>false);copper=whole(d.copper,0);
@@ -1924,7 +1930,7 @@ function roundPay(r){const now=round;round=Math.max(1,r);let v=0;for(let w=1;w<=
 function welcome(ms){
   if(!grid.some(q=>q.hero!=null))return; // nobody on the squares to earn anything
   const v=Math.floor(roundPay(best)*Math.min(ms,AWAY_MAX)/AWAY_ROUND);if(v<1)return;
-  copper+=v;gift={v,ms};say(paidBack?PAID_BACK():'Welcome back. Your team earned '+v+' copper.');save();
+  copper+=v;gift={v,ms};say(paidBack?PAID_BACK():'You earned '+moneyWords(v)+'.');save();
 }
 const GIFT={x:(W-150)>>1,y:166,w:150,h:62};
 function drawGift(){
@@ -1933,7 +1939,7 @@ function drawGift(){
   rr(b.x,b.y,b.w,b.h,C.ink);rr(b.x+1,b.y+1,b.w-2,b.h-2,C.gold);rr(b.x+2,b.y+2,b.w-4,b.h-4,C.night);
   mid('WELCOME BACK',b.y+8,C.gold,2);
   mid('AWAY '+(d?d+'D ':'')+(h?h+'H ':'')+m%60+'M'+(gift.ms>AWAY_MAX?' - PAID FOR '+AWAY_MAX/3600e3+'H':''),b.y+25,C.mist);
-  const t='+'+gift.v,x=(W-tw(t)*2-12)>>1;coin(0,x,b.y+37);text(t,x+9,b.y+35,TIERS[0].h,2);
+  gainCoins(gift.v,(W-gainW(gift.v,2))>>1,b.y+35,2);
   mid('TAP TO CLOSE',b.y+51,C.stone);
 }
 // Who is this? Pointing at a hero shows its name, job and level, wherever it stands; on a touch screen, tapping it does for a few seconds.
