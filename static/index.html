@@ -57,7 +57,7 @@ const at=k=>k<MAX?grid[k]:bench[k-MAX],placeOf=i=>{const k=grid.findIndex(q=>q.h
 const dest=()=>isEmpty(pick)?pick:ranked.find(isEmpty)??MAX+bench.length; // where the next hero goes: the camp once all squares are taken
 function settle(q,k=dest()){if(k<MAX)grid[k]=q;else{k=MAX+bench.length;bench.push(q)}return k} // puts a new hero in its place and returns that place
 let owned=[],ups=[],boughtAny=false; // filled by reset(), one entry per hero. // ups[i]: levels bought for hero i; boughtAny: prices only apply after the first hero is bought
-let garden={}; // the White Mage's heals and unspent WHITE LILIES carry over to the next round: one round rarely has the nine heals AFFLATUS MISERY takes
+let garden={}; // the White Mage's count of spells and unspent WHITE LILIES carry over to the next round: one round rarely has the nine spells AFFLATUS MISERY takes
 function reset(){garden={};pick=-1;grid=noOne();bench=[];owned=HEROES.map(()=>false);ups=HEROES.map(()=>0);boughtAny=false}
 const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
 const rr=(x,y,w,h,c)=>{rect(x+1,y,w-2,h,c);rect(x,y+1,w,h-2,c)}; // rounded corners: cut the 4 corner pixels
@@ -996,12 +996,12 @@ const MP_REGEN=2,REST=6,HEAL_REST=5,UNLOCK=[1,20,30,40,50,60,70,80],PASSIVE=C.go
   [{id:'blackest',name:'THE BLACKEST NIGHT',wait:10,part:.25,c:'#b77dff',info:'SHIELDS THE LOWEST ALLY'},
    {id:'drain',name:'LIFE DRAIN',wait:22,mult:7.5,part:.5,c:'#ff6b81',info:'HITS AND HEALS HER FOR HALF OF IT'},
    {id:'darkside',name:'DARKSIDE',passive:true,c:PASSIVE,info:'+20% DAMAGE AFTER EACH ABILITY'},
-   {id:'dark',name:'DARK SLASH',wait:30,mult:7.5,len:80,wide:7,c:'#b77dff',info:'CUTS EVERYTHING IN A LINE'},
+   {id:'oblation',name:'OBLATION',wait:30,quick:.5,less:.9,time:15,c:'#c58cff',info:'ONE ALLY TAKES 10% LESS DAMAGE FOR 15S'},
    {id:'shadow',name:'SHADOW SELF',big:true,wait:50,mult:6,r:34,time:18,c:'#b77dff',info:'HER SHADOW RISES AND FIGHTS FOR 18S'}, // mult, r: the burst of darkness it rises from
    {id:'undying',name:'UNDYING',passive:true,c:PASSIVE,info:'ONCE A ROUND REFUSES TO FALL'}],
   [{id:'cure',name:'CURE',cost:20,wait:8,mult:7,below:.75,heals:true,c:'#a7f070',info:'HEALS ONE BADLY HURT ALLY'},       // mult times the White Mage's damage
    {id:'regen',name:'REGEN',cost:25,wait:20,mult:1.4,below:.85,time:10,heals:true,c:'#73eff7',info:'HEALS ONE ALLY FOR 10S'},              // mult: every second
-   {id:'lily',name:'WHITE LILY',passive:true,c:PASSIVE,info:'EVERY THIRD HEAL COSTS NO MANA'},
+   {id:'lily',name:'WHITE LILY',passive:true,c:PASSIVE,info:'EVERY THIRD SPELL COSTS NO MANA'},
    {id:'cure2',name:'CURE II',cost:35,wait:22,mult:9,below:.8,heals:true,c:'#c8ffb0',info:'HEALS THE TWO LOWEST ALLIES'},                 // mult: each of the two
    {id:'bless',name:'BLESSING',cost:45,big:true,wait:50,below:.45,part:.5,heals:true,c:'#ffb3c7',info:'EMERGENCY HEAL FOR EVERYONE'},
    {id:'raise',name:'RAISE',passive:true,c:PASSIVE,info:'ONCE A ROUND REVIVES A HERO'}],
@@ -1102,14 +1102,14 @@ SPELLS.push(
    {id:'golem',name:'CLAY SCULPTOR',cost:42,big:true,wait:50,mult:1,time:25,hp:5,taunt:95,c:'#d9a066',info:'A CLAY GOLEM TAUNTS ENEMIES'}, // hp: times the pictomancer's own. mult: its hits, times 2.5
    {id:'painter',name:'THE PAINTER',passive:true,gain:.1,most:5,c:PASSIVE,info:'SAME TARGET - +10% A HIT TO +50%'}]);
 // ---- the level 70 abilities, james's design ----
-// needs: the hero must have cast each of these since the last time. lilies: free heals of WHITE LILY it takes. free: how many of the next spells cost no mana.
+// needs: the hero must have cast each of these since the last time. lilies: free spells of WHITE LILY it takes. free: how many of the next spells cost no mana.
 for(const[id,S]of Object.entries({
   axe:{id:'fell',name:'FELL CLEAVE',wait:60,mult:20,r:36,stun:3,time:.9,high:46,c:'#ff5a5f',info:'FLIPS IN - SLAMS AND STUNS A GROUP'},
   paladin:{id:'passage',name:'PASSAGE OF ARMS',wait:60,radius:60,less:.85,time:15,c:'#fff3c4',info:'WINGS. ALLIES TAKE 15% LESS DAMAGE'}, // for allies who stay near while the wings are out
   elf:{id:'agesong',name:'SONG OF THE AGES',wait:60,time:20,c:'#ff8fd8',info:'TEAM GETS +10% CRIT AND DAMAGE'},
   mage:{id:'peridot',name:'PERIDOT',cost:40,wait:30,mult:42,needs:['fire','chain','ice'],c:'#a7f070',info:'HUGE HIT AFTER THE 3 OTHERS'},
   darkknight:{id:'salted',name:'SALT AND EARTH',wait:60,mult:1.3,r:36,life:8,every:.5,pull:62,c:'#b77dff',info:'DARK GROUND PULLS ENEMIES IN'},  // pull: how far away it still grabs them
-  whitemage:{id:'misery',name:'AFFLATUS MISERY',wait:20,mult:26,share:.5,r:36,quick:2,lilies:3,c:'#ffb3c7',info:'A BIG BLAST AFTER 3 FREE HEALS'}, // share: for those near the target
+  whitemage:{id:'misery',name:'AFFLATUS MISERY',wait:20,mult:26,share:.5,r:36,quick:2,lilies:3,c:'#ffb3c7',info:'A BIG BLAST AFTER 3 FREE SPELLS'}, // share: for those near the target
   dragoon:{id:'geirskogul',name:'GEIRSKOGUL',wait:60,mult:22,len:170,wide:11,c:'#73eff7',info:'A DRAGON BEAM THROUGH A LINE'},
   gunbreaker:{id:'light',name:'HEART OF LIGHT',wait:60,radius:60,less:.85,part:.15,time:15,c:'#8fe3ff',info:'15% SHIELD AND 15% LESS DAMAGE'},  // part: of each ally's own max HP
   machinist:{id:'chainsaw',name:'CHAINSAW',wait:60,mult:1.9,hits:6,every:.4,targets:3,c:'#ff9d4d',info:'SAWS THREE ENEMIES IN A ROW'},      // mult: each of its hits
@@ -1143,6 +1143,10 @@ for(const[id,S]of Object.entries({
   summoner:{id:'binge',name:'BINGE READ',cost:40,wait:90,mult:1,picks:3,c:'#ffcd75',info:'3 RANDOM SUMMONS AT ONCE'},                    // james: regardless of their cooldowns. They don't use them up and cost nothing extra
   redmage:{id:'deusvault',name:'DEUS VAULT',cost:45,wait:60,mult:24,share:.5,r:40,wide:9,far:130,time:.8,high:5,c:'#ff5a7a',info:'DASHES THROUGH ENEMIES - HUGE BLAST - FLIPS BACK'}, // share: for those on the way
   pictomancer:{id:'pictoperfect',name:'PICTO PERFECT',cost:15,wait:45,quick:.5,free:3,c:'#ffd76e',info:'THE NEXT 3 SPELLS ARE SURE CRITS'},
+  whitemage:{id:'aquaveil',name:'AQUAVEIL',cost:15,wait:30,quick:.5,part:.15,less:.85,time:15,c:'#73c7ff',info:'ONE ALLY - 15% SHIELD AND 15% LESS DAMAGE'},
+  scholar:{id:'bookfair',name:'BOOK FAIR',cost:20,wait:45,quick:.5,cut:5,c:'#ffcd75',info:'ALL COOLDOWNS OF ALL ALLIES -5S'},                   // not its own
+  sage:{id:'panhaima',name:'PANHAIMA',cost:20,wait:30,quick:.5,part:.05,c:'#7fe3f5',info:'A 5% SHIELD FOR ALL ALLIES'},                         // of each ally's own health
+  astrologian:{id:'graviga',name:'GRAVIGA',cost:28,wait:45,mult:.6,r:26,pull:75,life:4,every:.5,c:'#a89bff',info:'PULLS A GROUP TOGETHER AND CRUSHES IT'},       // james: healers do little damage. mult: every tick. pull: how far away it still drags enemies, never bosses
 }))SPELLS[HEROES.findIndex(h=>h.id===id)].push({big:true,...S});
 const charged=(u,S)=>(!S.needs||S.needs.every(id=>u.did[id]))&&(!S.lilies||u.lilies>=S.lilies);
 const owed=u=>u.spells.flatMap(S=>S.needs||[]).filter(id=>!u.did[id]); // what is still missing for PERIDOT or MOG OF THE AGES
@@ -1301,7 +1305,7 @@ function chase(u,t,dt){
   u.out=wave;moveTo(u,t.x,y,dt,HERO_PACE);if(lead.moving)u.moving=true}
 function moveTo(o,tx,ty,dt,mul=1){const dx=tx-o.x,dy=ty-o.y,d=Math.hypot(dx,dy);if(d<.6){o.x=tx;o.y=ty;o.moving=false;return true}
   const st=Math.min(d,o.spd*mul*dt);o.x+=dx/d*st;o.y+=dy/d*st;o.moving=true;return false}
-const fighter=k=>{const i=grid[k].hero,st=heroStats(i),h=home(k);return{k,hero:i,...st,maxhp:st.hp,maxmp:st.mp,spells:abilities(i),passives:passives(i),next:Math.floor(Math.random()*3),casts:0,heals:0,hits:0,did:{},lilies:0,gratis:0,ready:{},restT:Math.random()*4,castAt:T,shield:0,x:h.x,y:h.y,cdT:0,anim:0,hit:0,moving:false,dead:false,face:null,...(passives(i).lily?garden:{})}};
+const fighter=k=>{const i=grid[k].hero,st=heroStats(i),h=home(k);return{k,hero:i,...st,maxhp:st.hp,maxmp:st.mp,spells:abilities(i),passives:passives(i),next:Math.floor(Math.random()*3),casts:0,bloom:0,hits:0,did:{},lilies:0,gratis:0,ready:{},restT:Math.random()*4,castAt:T,shield:0,x:h.x,y:h.y,cdT:0,anim:0,hit:0,moving:false,dead:false,face:null,...(passives(i).lily?garden:{})}};
 // Shopping works during a round too: a new hero walks out from its square at once, and an upgrade counts at once.
 function joinFight(k){if(phase!=='battle'||units.length>=MAX)return false;units.push(fighter(k));return true}
 function strengthen(i){for(const u of units)if(u.hero===i){const st=heroStats(i);st.hp*=u.boost||1;Object.assign(u,st,{maxhp:st.hp,maxmp:st.mp,hp:st.hp*u.hp/u.maxhp,mp:u.maxmp?st.mp*u.mp/u.maxmp:0,spells:abilities(i),passives:passives(i)})}} // keeps the share of health and mana it had: no free heal, no revival
@@ -1460,7 +1464,7 @@ const power=u=>(u.passives.lastrage?1+.5*(1-u.hp/u.maxhp):1)*(u.darkT>0?1.2:1)*(
 const haste=u=>(u.hasteT>0?1.5:1)*(u.heatT>0?2:1)*(u.rageT>0?1.3:1)*tempo(u);
 const TIMERS=['regenT','rageT','darkT','songT','hasteT','heatT','guardT','havenT','holyT','undeadT']; // seconds left of each timed effect on a hero
 // ---- effects of the second set of jobs ----
-TIMERS.push('cryT','bloodT','stretchT','passageT','armsT','lightT','agesT','danceT','channelT'); // the level 70 and 80 abilities
+TIMERS.push('oblT','veilT','cryT','bloodT','stretchT','passageT','armsT','lightT','agesT','danceT','channelT'); // the level 70 and 80 abilities
 TIMERS.push('keraT','holosT','cardT','circleT','partnerT','tangoT','treatT');
 const boons=u=>(u.circleT>0?1.15:1)*(u.cardT>0?1.25:1)*(u.partnerT>0?1.2:1)*(treat(u,'DAMAGE UP')?1.25:1)*(u.agesT>0?1.1:1)*(u.cryT>0?u.cry:1);
 const tempo=u=>(u.partnerT>0?1.2:1)*(treat(u,'SPEED UP')?1.25:1)*(1+(u.warm||0))*(u.stretchT>0?u.stretch:1);
@@ -1486,7 +1490,7 @@ function drawn(u){const S=u.passives.paper&&kitOf(u,'paper');if(S)for(const k in
 function coat(u,t){if(!u.passives.painter)return;const S=kitOf(u,'painter');if(u.canvas===t)u.coats=Math.min(S.most,u.coats+1);else{u.canvas=t;u.coats=0}} // THE PAINTER: every hit on the same enemy makes the next one stronger
 // ---- red mage ----
 // Casts S for free: no mana, no cooldown, and nothing that reacts to casting. from = the ally it is copied from, whose damage it uses.
-const FROM_AFAR=['lifelink','innermantra','crest','blood','warcry','judgment','shadowbringer','fullreload','fell','passage','light','salted','geirskogul','meditate','jump','dive','star','finale','heal','iron','circle','blackest'],NO_COPY=['signs']; // signs picks among the ninja's own abilities
+const FROM_AFAR=['oblation','lifelink','innermantra','crest','blood','warcry','judgment','shadowbringer','fullreload','fell','passage','light','salted','geirskogul','meditate','jump','dive','star','finale','heal','iron','circle','blackest'],NO_COPY=['signs']; // signs picks among the ninja's own abilities
 function freeCast(u,S,t,from=u){
   const fs=foes.filter(f=>!f.dead),us=units.filter(a=>!a.dead);if(u.dead||u.leap||!fs.length)return false;
   if(!charged(from,S))return false;
@@ -1576,7 +1580,7 @@ function tickHero(u,dt,song){
 }
 // HAIMA: as soon as the ally's shield is gone it jumps to another one, up to S.bounces times and never to the same ally twice
 function haimaTo(u,H,list){
-  const l=list.filter(a=>!a.dead&&!H.seen.has(a)&&worthShield(a,a.maxhp*H.S.part)),near=a=>Math.min(...foes.filter(f=>!f.dead).map(f=>dist(a,f)));if(!l.length)return false;
+  const l=list.filter(a=>!a.dead&&!H.seen.has(a)&&a.shield<a.maxhp*H.S.part*.8),near=a=>Math.min(...foes.filter(f=>!f.dead).map(f=>dist(a,f)));if(!l.length)return false;
   const risk=l.filter(a=>near(a)<45),a=weakest(risk.length?risk:l,(risk.length?risk:l)[0]),from=H.on||u;
   H.on=a;H.seen.add(a);giveShield(a,a.maxhp*H.S.part*holos(u));fx.push({type:'haima',from:{x:from.x,y:from.y},on:a,life:.7,max:.7,real:true});return true}
 function tickHaima(u){const H=u.haima;if(H.on.shield>0&&!H.on.dead)return;if(H.left<=0||!units.some(a=>!a.dead&&!H.seen.has(a))){u.haima=null;return}if(haimaTo(u,H,units))H.left--}
@@ -1588,7 +1592,7 @@ function hurt(t,d,crit,by){
   const dodge=(t.tangoT>0?.5:0)+(t.danceT>0?t.dodge:0);if(dodge&&Math.random()<dodge){popup('DODGE','#ff8fb3',t.x,t.y-12,{life:.4,by:t});return 0} // TANGO, DANCE OF THE AGES
   if(crit&&(t.boss||!t.img||fx.filter(f=>f.t==='CRIT').length<MOST_CRITS))popup('CRIT',C.gold,t.x,t.y-12,{life:.4,by:t});
   if(t.weakT>0)d*=t.weak;if(t.preyT>0)d*=t.prey;if(t.looseT>0)d*=t.loose;if(by&&by.canvas===t&&by.passives.painter)d*=1+by.coats*kitOf(by,'painter').gain;
-  if(!t.img){if(t.guardT>0)d*=t.guard;if(t.havenT>0)d*=.75;if(t.partnerT>0)d*=.85;if(t.keraT>0)d*=t.kera;if(t.armsT>0)d*=t.arms;if(t.lightT>0)d*=t.light;if(t.passives.block&&Math.random()<1/3){d*=.5;fx.push({type:'block',x:t.x,y:t.y,life:.3,max:.3})}}
+  if(!t.img){if(t.guardT>0)d*=t.guard;if(t.havenT>0)d*=.75;if(t.partnerT>0)d*=.85;if(t.keraT>0)d*=t.kera;if(t.veilT>0)d*=t.veil;if(t.oblT>0)d*=t.obl;if(t.armsT>0)d*=t.arms;if(t.lightT>0)d*=t.light;if(t.passives.block&&Math.random()<1/3){d*=.5;fx.push({type:'block',x:t.x,y:t.y,life:.3,max:.3})}}
   if(crit&&by&&by.passives.culling&&by.cullT<=0)by.cullT=CULL();
   if(t.armor&&by&&!burning&&d<armorOf(t)){d*=SMALL_HIT;if(fx.filter(f=>f.type==='clink').length<6)fx.push({type:'clink',x:t.x,y:t.y,life:.25,max:.25})}
   if(t.bomb)t.bomb.sum+=d;
@@ -1677,19 +1681,20 @@ const reaches=(u,f,range)=>dist(u,f)<=range+(f.r||4)-4;
 // one first when it is ready, then the others in turn. What is not worth using right now is skipped. Returns true if something was cast.
 function cast(u,t,liveU,liveF){
   const us=liveU.filter(a=>!a.dead),fs=liveF.filter(f=>!f.dead);if(t.dead||u.restT>0)return false;
-  const price=S=>(S.heals&&u.passives.lily&&u.heals%3===2)||(S.id==='kardion'&&u.passives.rock&&u.kardions%2===1)?0:(S.cost||0)*(u.graced?1-SUMMONER('grace').cut:1),costs=S=>u.gratis>0?0:price(S),ready=S=>!(u.ready[S.id]>T)&&charged(u,S);
+  const lily=S=>u.passives.lily&&!S.lilies&&u.bloom%3===2; // WHITE LILY: this spell is free
+  const price=S=>lily(S)||(S.id==='kardion'&&u.passives.rock&&u.kardions%2===1)?0:(S.cost||0)*(u.graced?1-SUMMONER('grace').cut:1),costs=S=>u.gratis>0?0:price(S),ready=S=>!(u.ready[S.id]>T)&&charged(u,S);
   const go=S=>{
     const sure=!!S.mult&&!S.hits&&isFifth(u,u.hits+1); // PERFECT FORM. An ability with several hits counts them itself
     const perfect=!!S.mult&&u.perfect>0; // PICTO PERFECT
-    const crit=!!S.mult&&(sure||perfect||u.rageT>0||(S.heals&&!!u.foretold)||(u.passives.tuning&&u.casts%3===2)||Math.random()<critOf(u)),cost=costs(S),gift=u.gratis>0&&price(S)>0,lily=S.heals&&u.passives.lily&&u.heals%3===2;
+    const crit=!!S.mult&&(sure||perfect||u.rageT>0||(S.heals&&!!u.foretold)||(u.passives.tuning&&u.casts%3===2)||Math.random()<critOf(u)),cost=costs(S),gift=u.gratis>0&&price(S)>0,flower=lily(S);
     const link=S.mult&&u.linked;if(link)u.leech=link.part; // LIFELINK: this ability hits harder and heals, also when it only lands after a leap
     const done=CAST[S.id](u,t,S,u.dmg*power(u)*(S.mult||0)*(link?link.amp:1)*(sure?PERFECT():crit?CRIT_MULT:1),crit,us,fs);u.leech=0;if(!done)return false;
     if(link){u.linked=null;const L=u.leap;if(L){const land=L.land;L.land=()=>{u.leech=link.part;land();u.leech=0}}}
     if(u.passives.fifth&&S.mult&&!S.hits)countHit(u);
     if(crit)calm(u);
     if(!(u.passives.luck&&Math.random()<.25))u.mp-=cost;
-    if(perfect)u.perfect--;if(gift&&!S.free)u.gratis--;if(lily)u.lilies++;if(S.lilies)u.lilies=0;if(S.needs)u.did={};else u.did[S.id]=true;
-    u.casts++;if(S.heals){u.heals++;u.foretold=false}u.ready[S.id]=T+S.wait;u.castAt=T;u.restT=S.quick?S.quick:u.rageT>0||regroup?1.5:S.heals?HEAL_REST:REST;
+    if(perfect)u.perfect--;if(gift&&!S.free)u.gratis--;if(flower)u.lilies++;if(S.lilies)u.lilies=0;else u.bloom++;if(S.needs)u.did={};else u.did[S.id]=true;
+    u.casts++;if(S.heals)u.foretold=false;u.ready[S.id]=T+S.wait;u.castAt=T;u.restT=S.quick?S.quick:u.rageT>0||regroup?1.5:S.heals?HEAL_REST:REST;
     if(u.passives.bookworm)for(const o of u.spells)if(o!==S)u.ready[o.id]-=SUMMONER('bookworm').cut;
     if(u.passives.grace)u.graced=true; // from the first cast on: it never adds up
     if(u.passives.darkside)u.darkT=8;if(u.passives.enshroud&&u.casts%3===0)echo(u,S,t);if(u.passives.twincast)twinCast(u,S,t);
@@ -1733,7 +1738,7 @@ const PLAN={
   whitemage(u,t,us){ // real trouble: Blessing. Two hurt: Cure II. One badly hurt: Cure. One hurt less, or still losing health after that: Regen
     const near=us.filter(a=>dist(u,a)<=u.range).sort((a,b)=>low(a)-low(b)),q=near.length?low(near[0]):1,list=[];
     if(us.some(a=>low(a)<.35)||us.filter(a=>low(a)<.5).length>2)list.push('bless');
-    if(q>.35)list.push('misery');
+    if(q>.35)list.push('misery');if(q>.5&&(u.mp>=u.maxmp*.4||u.bloom%3===2))list.push('aquaveil'); // before it hurts, with mana left to heal
     if(near.length>1&&low(near[1])<.65)list.push('cure2');
     list.push(...q<.5?['cure','regen']:['regen','cure'],'cure2');
     return{list}},
@@ -1742,6 +1747,7 @@ const PLAN={
     if(!u.gratis&&u.mp<u.maxmp*.7)list.push('nerd');
     if(us.some(a=>low(a)<.4)||us.filter(a=>low(a)<.8).length>2)list.push('angel');
     if(q<.5)list.push('ward');
+    if(q>.4&&(u.gratis||u.mp>=u.maxmp*.4))list.push('bookfair');
     list.push('twinward','haven');if(q<hurtBelow({below:.75}))list.push('ward');
     return{list}},
 };
@@ -1749,6 +1755,7 @@ PLAN.astrologian=(u,t,us,fs)=>{ // reads the stars first when someone is badly h
   const near=us.filter(a=>dist(u,a)<=u.range),q=low(weakest(near,u)),S=u.spells[0],list=[];
   if(u.mp>=42&&(t.boss||us.some(a=>low(a)<.6)||fs.length>5))list.push('cosmo');
   if(q<.55&&!u.foretold&&!(u.ready.signal>T+1)&&u.mp>=S.cost+8)list.push('constellation');
+  if(q>.4&&u.mp>=u.maxmp*.5)list.push('graviga');
   if(q>.4)list.push('earthly');
   list.push('signal');
   if(q<.9||u.mp>=u.maxmp*.6)list.push('nocturnal');
@@ -1757,7 +1764,7 @@ const holos=u=>u.holosT>0?u.holos:1; // what HOLOS does to the caster's own heal
 PLAN.sage=(u,t,us,fs)=>{ // shields before it hurts; the beam when it hits several or heals someone
   const list=[],rich=u.mp>=u.maxmp*.5;
   if(rich&&(t.boss||fs.length>3))list.push('holos');
-  list.push('haima','kardion');
+  list.push('haima');if(rich)list.push('panhaima');list.push('kardion');
   if(rich)list.push('prognosis','kera');else if(us.some(a=>low(a)<.6))list.push('prognosis');
   return{list}};
 PLAN.pictomancer=(u,t,us,fs)=>{ // the golem for crowds and bosses, Draft for strong enemies, Water Colors when there is a group or someone to heal
@@ -1844,10 +1851,9 @@ const CAST={
   drain(u,t,S,dmg,crit){ // saved for when she is hurt, but not for too long
     if(u.hp>=u.maxhp*.9&&!isFull(u))return false;
     const got=Math.min(dmg,t.hp);hurt(t,dmg,crit,u);u.hp=Math.min(u.maxhp,u.hp+got*S.part);fx.push({type:'drain',x:t.x,y:t.y,to:u,life:.6,max:.6});return true},
-  dark(u,t,S,dmg,crit,us,fs){
-    const d=dist(u,t)||1,dx=(t.x-u.x)/d,dy=(t.y-u.y)/d,hits=fs.filter(f=>{const x=f.x-u.x,y=f.y-u.y,along=x*dx+y*dy;return f===t||(along>=0&&along<=S.len+(f.r||4)&&Math.abs(x*dy-y*dx)<=S.wide+(f.r||4)-4)});
-    if(hits.length<2&&!t.boss&&!isFull(u))return false;
-    hits.forEach(f=>hurt(f,dmg,crit&&f===t,u));fx.push({type:'dark',x:u.x,y:u.y,dx,dy,len:S.len,life:.4,max:.4});return true},
+  oblation(u,t,S,dmg,crit,us,fs){ // for whoever is in most danger, herself included: the lowest share of health among those with an enemy close by
+    const l=us.filter(a=>!(a.oblT>0)&&fs.some(f=>dist(a,f)<45));if(!l.length)return false;
+    const near=a=>Math.min(...fs.map(f=>dist(a,f))),a=l.sort((a,b)=>low(a)-low(b)||near(a)-near(b))[0];a.obl=S.less;a.oblT=S.time;fx.push({type:'oblation',from:{x:u.x,y:u.y},on:a,life:.9,max:.9,real:true});return true},
   // ---- the big level 50 abilities ----
   beast(u,t,S,dmg,crit,us,fs){
     if(!crowd(t,fs))return false;
@@ -2136,6 +2142,19 @@ Object.assign(CAST,{ // ---- the level 80 abilities ----
     u.hp-=u.maxhp*S.pay;giveShield(u,u.maxhp*S.part);fx.push({type:'crest',on:u,life:1,max:1,real:true});return true},
   blood(u,t,S,dmg,crit,us,fs){
     if(low(u)>=S.below||!fs.length)return false;u.blood=S.part;u.bloodT=S.time;fx.push({type:'bloodmoon',on:u,life:.8,max:.8,real:true});return true},
+  graviga(u,t,S,dmg,crit,us,fs){ // where it gathers the most enemies
+    const n=f=>fs.filter(o=>!o.boss&&dist(o,f)<S.pull).length;t=inReach(u,fs).reduce((m,f)=>n(f)>n(m)?f:m,t);if(n(t)<4)return false;
+    zones.push({id:'graviga',x:t.x,y:t.y,r:S.r,pull:S.pull,life:S.life,max:S.life,every:S.every,tick:S.every,slow:0,dmg,on:null,by:u});return true},
+  aquaveil(u,t,S,dmg,crit,us,fs){ // for the most wounded of those in the fight who have neither the veil nor a good shield
+    const l=us.filter(a=>dist(u,a)<=u.range+20&&!(a.veilT>0)&&worthShield(a,a.maxhp*S.part)&&fs.some(f=>dist(a,f)<45));if(!l.length)return false;
+    const a=weakest(l,l.reduce((m,o)=>rankOf(o)<rankOf(m)?o:m));giveShield(a,a.maxhp*S.part);a.veil=S.less;a.veilT=S.time;fx.push({type:'aquaveil',on:a,life:1,max:1,real:true});return true},
+  bookfair(u,t,S,dmg,crit,us,fs){ // once the team has enough to wait for
+    let n=0;for(const a of us)for(const k in a.ready)if(k!==S.id&&a.ready[k]>T+S.cut)n++;if(!crowd(t,fs)||n<us.length)return false;
+    for(const a of us)for(const k in a.ready)if(k!==S.id)a.ready[k]-=S.cut;
+    fx.push({type:'bookfair',on:u,to:us.filter(a=>a!==u),life:1.2,max:1.2,real:true});return true},
+  panhaima(u,t,S,dmg,crit,us,fs){ // tops up, so it is for when most have little or no shield left
+    const v=a=>a.maxhp*S.part*holos(u);if(!fs.some(f=>us.some(a=>dist(a,f)<45))||us.filter(a=>worthShield(a,v(a))).length*2<us.length)return false;
+    for(const a of us){giveShield(a,v(a));fx.push({type:'panhaima',from:{x:u.x,y:u.y},on:a,life:.9,max:.9,real:true})}return true},
   leylines(u,t,S,dmg,crit,us,fs){if(!crowd(t,fs)||zones.some(z=>z.id==='leylines'&&z.by===u))return false;zones.push({id:'leylines',by:u,S,x:u.x,y:u.y,r:S.r,life:S.time});return true},
   binge(u,t,S,dmg,crit,us,fs){ // three different ones, whatever their own cooldowns say. Each rolls its own crit
     if(!crowd(t,fs))return false;const l=shuffled(SPELLS[HEROES.findIndex(h=>h.id==='summoner')].filter(A=>A.name.startsWith('SUMMON ')&&!A.passive)).slice(0,S.picks),base=dmg/(crit?CRIT_MULT:1);
@@ -2260,7 +2279,7 @@ function updateZones(dt){
       return(z.life-=dt)>0}
     if(z.id==='earthly'){if((z.life-=dt)>0)return true;starBurst(z);return false}
     if(z.on){if(z.on.dead)return false;z.x=z.on.x;z.y=z.on.y}
-    if(z.pull)for(const f of foes){const d=dist(f,z);if(!f.dead&&d<z.pull&&d>7){const st=Math.min(d-7,(f.boss?8:38)*dt);f.x+=(z.x-f.x)/d*st;f.y+=(z.y-f.y)/d*st}} // SALT AND EARTH drags everyone to its middle, bosses only a little
+    if(z.pull)for(const f of foes){const d=dist(f,z);if(!f.dead&&d<z.pull&&d>7){const st=Math.min(d-7,(f.boss?z.id==='graviga'?0:8:38)*dt);f.x+=(z.x-f.x)/d*st;f.y+=(z.y-f.y)/d*st}} // SALT AND EARTH drags everyone to its middle, bosses only a little. GRAVIGA leaves them where they are
     const over=foes.filter(f=>!f.dead&&reaches(z,f,z.r));
     if(z.slow)over.forEach(f=>{f.slow=z.slow;f.slowT=Math.max(f.slowT||0,.25)});
     for(z.tick-=dt;z.tick<=0&&z.life>1e-6;z.tick+=z.every,z.life-=z.every)over.forEach(f=>hurt(f,z.dmg,false,z.by));
@@ -2279,7 +2298,7 @@ function drop(f){
 function sep(list){for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const a=list[i],b=list[j];if(a.haunt!==b.haunt)continue; // ghosts float through the others
   const d=dist(a,b);  const m=(a.gap||a.r||4)+(b.gap||b.r||4);if(d<m&&d>0){const push=(m-d)/2,nx=(a.x-b.x)/d,ny=(a.y-b.y)/d;a.x+=nx*push;a.y+=ny*push;b.x-=nx*push;b.y-=ny*push}else if(d===0){a.x+=.5}}}
 function endRound(win){
-  foes=[];shots=[];zones=[];fires=[];phase='return';{const u=units.find(u=>u.passives.lily);if(u)garden={heals:u.heals,lilies:u.lilies}}
+  foes=[];shots=[];zones=[];fires=[];phase='return';{const u=units.find(u=>u.passives.lily);if(u)garden={bloom:u.bloom,lilies:u.lilies}}
   for(const u of units){if(u.dead){const h=home(u.k);u.dead=false;u.x=h.x;u.y=h.y}u.hp=u.maxhp;u.mp=u.maxmp;u.shield=0;u.anim=0;u.hit=0;u.face=null;u.leap=null;u.push=null;u.focus=null;u.bird=null;u.partner=null;u.foretold=false;u.canvas=null;for(const k of TIMERS)u[k]=0}
   banner=win?{t:'ROUND CLEAR',life:1.8,win}:{t:'REGROUP',life:1.8};
   if(win)best=Math.max(best,round);
@@ -2363,6 +2382,13 @@ function drawBars(){ // drawn last, so nobody standing in front and no ability t
 const LV={rain:'#a7f070',holy:'#ffcd75',ice:'#73eff7'};
 // steady pseudo-random 0..1 for effect pixels
 const rnd2=n=>{const v=Math.sin(n*127.1)*43758.5453;return v-Math.floor(v)};
+function drawGraviga(z,over){ // a black sphere with a violet rim; streaks of light fall into it from as far as it pulls
+  const g=Math.min(1,(z.max-z.life)*3,z.life*3),R=9*g+Math.sin(T*9)*.6,x=z.x,y=z.y-3;
+  if(!over){for(let i=0;i<44;i++){const a=i/44*6.283-T*.7;spot(x+Math.cos(a)*z.r*g,y+Math.sin(a)*z.r*g,i%4?1:2,i%4?'#5b4aa8':'#a89bff')}
+    for(let i=0;i<30;i++){const p=(T*.9+rnd2(i))%1,q=(1-p*p)*z.pull*.85*g,a=rnd2(i+60)*6.283+p*1.6;for(let j=0;j<4;j++){const e=q+j*2.5;spot(x+Math.cos(a-j*.05)*e,y+Math.sin(a-j*.05)*e,p>.6?2:1,j?'#5b4aa8':i%3?'#a89bff':WH)}}return}
+  for(let j=-Math.round(R)-2;j<=R+2;j++)for(const[k,c]of[[2,'#a89bff'],[1,'#5b2a8c'],[-1,'#0b0716']]){const w=(R+k)**2-j*j;if(w>0)rect(Math.round(x-Math.sqrt(w)),Math.round(y+j),Math.round(Math.sqrt(w)*2),1,c)}
+  for(let b=0;b<2;b++)for(let i=0;i<16;i++){const a=T*7+b*3.1416-i*.13;spot(x+Math.cos(a)*(R+7),y+Math.sin(a)*(R+7)*.4,i<3?4:i<9?3:2,i<3?WH:i<9?'#c9b8ff':'#7a5fd6')} // a ring turns around it
+}
 function drawLeylines(z,over){ // a violet circle with a turning star of six points; light runs along the lines and rises from them
   const age=z.S.time-z.life,g=Math.min(1,age*1.2),r=z.r*g,a0=T*.35,P=i=>[z.x+Math.cos(a0+i*1.0472)*r,z.y+Math.sin(a0+i*1.0472)*r];if(z.life<2&&Math.floor(T*6)%2)return;
   if(!over){for(let i=0;i<44;i++){const a=i/44*6.283;spot(z.x+Math.cos(a)*(r+3),z.y+Math.sin(a)*(r+3),3,'#2a1747')}for(let i=0;i<44;i++){const a=i/44*6.283-T*.5;spot(z.x+Math.cos(a)*(r+3),z.y+Math.sin(a)*(r+3),i%11?1:3,i%11?'#b77dff':'#f0e2ff')}
@@ -2380,6 +2406,7 @@ function drawZone(z,over){ // ground part under the fighters, falling part over 
   if(z.id==='salted'){drawSalt(z,over);return}
   if(z.id==='earthly'){drawStar(z,over);return}
   if(z.id==='leylines'){drawLeylines(z,over);return}
+  if(z.id==='graviga'){drawGraviga(z,over);return}
   const n=Math.round(z.r*.9);
   if(z.id==='whirl'){if(over)for(let b=0;b<2;b++)for(let i=0;i<9;i++){const a=T*16+b*Math.PI-i*.13,q=z.r-(i>>2);rect(Math.round(z.x+Math.cos(a)*q),Math.round(z.y+Math.sin(a)*q),i<5?2:1,2,i<4?WH:STEEL)}return}
   if(!over){if(map().light)for(let a=0;a<40;a++)rect(Math.round(z.x+Math.cos(a/20*Math.PI)*z.r),Math.round(z.y+Math.sin(a/20*Math.PI)*z.r),2,2,'#4a3626'); // pale ground: a dark shadow behind each dot
@@ -2511,6 +2538,12 @@ Object.assign(HERO_FX,{
     const o=f.on;if(o.dead)return;const g=Math.min(1,k*3),r=20-9*g,a0=k>.7?(1-k)/.3:1;ctx.globalAlpha=a0*.45;for(let j=-11;j<=9;j+=2){const w=Math.sqrt(Math.max(0,121-j*j))*g;rect(Math.round(o.x-w),Math.round(o.y-2+j),Math.round(w*2),2,'#2a1140')}
     ctx.globalAlpha=a0;for(let i=0;i<24;i++){const a=i/24*6.283-k*5;spot(o.x+Math.cos(a)*r,o.y-2+Math.sin(a)*r,i%4?1:3,i%4?'#b77dff':'#e5484d')}
     for(let i=0;i<8;i++){const p=(k*1.6+rnd2(i))%1;rect(Math.round(o.x-9+rnd2(i+30)*18),Math.round(o.y-16+p*22),1,3,i%2?'#b77dff':'#8a1c2b')}ctx.globalAlpha=1},
+  oblation(f,k){ // a red spark goes to the ally, and a kite shield of darkness grows in front of them
+    const o=f.on;if(o.dead)return;if(k<.25){const q=k/.25;for(let i=0;i<7;i++){const e=Math.max(0,q-i*.05);spot(f.from.x+(o.x-f.from.x)*e,f.from.y-4+(o.y-f.from.y)*e-Math.sin(e*3.1416)*8,5-(i>>1),i%2?'#5b2a8c':'#e5484d')}return}
+    const q=(k-.25)/.75,g=Math.min(1,q*4),x=Math.round(o.x),y=Math.round(o.y)-3;ctx.globalAlpha=q>.5?(1-q)/.5*.75:.75;
+    for(const[m,c]of[[2,C.ink],[1,'#b77dff'],[0,'#2a1747']])for(let j=-13-m;j<=15+m;j++){const w=Math.round((j<0?11+m:(11+m)*Math.sqrt(Math.max(0,1-(j/(15.5+m))**2)))*g);if(w>0)rect(x-w,y+Math.round(j*g),w*2+1,1,c)}
+    rect(x-1,y-Math.round(9*g),3,Math.round(19*g),'#e5484d');rect(x-Math.round(7*g),y-4,Math.round(14*g)+1,3,'#e5484d');rect(x,y-Math.round(8*g),1,Math.round(16*g),'#ffb3c6');
+    for(let i=0;i<10;i++){const p=(k*1.8+rnd2(i))%1;rect(Math.round(x-14+rnd2(i+20)*28),Math.round(y+14-p*30),1,3,i%2?'#b77dff':'#8a1c2b')}ctx.globalAlpha=1},
   crystals(f,k){ // shards burst out of the cut and hang in the air for a moment
     const q=1-(1-k)**3;ctx.globalAlpha=k>.6?(1-k)/.4:1;for(let i=0;i<12;i++){const a=i/12*6.283+rnd2(i)*.4,r=f.r*q*(.65+rnd2(i+12)*.4),x=Math.round(f.x+Math.cos(a)*r),y=Math.round(f.y+Math.sin(a)*r);rect(x-1,y-3,3,6,C.ink);rect(x,y-3,1,6,'#8fe3ff');rect(x-1,y-1,3,2,i%3?'#4fb4e8':C.gold);rect(x,y-1,1,1,WH)}ctx.globalAlpha=1},
   kera(f,k){ // a green ring rises along the body
@@ -2702,6 +2735,23 @@ Object.assign(HERO_FX,{ // ---- the level 80 abilities ----
   bloodmoon(f,k){ // a red moon behind the Ninja, and two cuts across it
     const o=f.on;if(o.dead)return;const r=Math.round(17*Math.min(1,k*4)),x=Math.round(o.x),y=Math.round(o.y)-6;ctx.globalAlpha=(k>.6?(1-k)/.4:1)*.7;for(let j=-r;j<=r;j+=1){const w=Math.round(Math.sqrt(r*r-j*j));rect(x-w,y+j,w*2+1,1,j%5?'#b1202e':'#8a1c2b')}ctx.globalAlpha=k>.6?(1-k)/.4:1;drawHero(o.hero,x-7,Math.round(o.y)-9);
     for(const d of[-1,1])for(let i=-20;i<-20+40*Math.min(1,k*3);i++)spot(x+i*d,y+i*.7,Math.max(1,Math.round(3*(1-Math.abs(i)/20))),Math.abs(i)<9?WH:'#ff6b81');for(let i=0;i<8;i++){const p=(k*1.5+rnd2(i))%1;rect(x-14+i*4,Math.round(y+4+p*16),2,3,'#e5484d')}ctx.globalAlpha=1},
+  aquaveil(f,k){ // water shoots up around the ally in two streams and closes over their head as a dome
+    const o=f.on;if(o.dead)return;const x=o.x,y=o.y-2;ctx.globalAlpha=k>.75?(1-k)*4:1;const n=Math.round(44*Math.min(1,k*2.2));
+    for(const d of[0,3.1416])for(let i=0;i<n;i++){const q=i/44,a=d+q*8+k*4,r=15*Math.cos(q*1.45);spot(x+Math.cos(a)*r,y+11-q*30+Math.sin(a)*r*.35,i>n-3?4:3,i>n-3?WH:i%3?'#3a7fd5':'#73c7ff')}
+    if(k>.4){const g=Math.min(1,(k-.4)*4);for(let i=0;i<36;i++){const a=-3.1416*(i/35);spot(x+Math.cos(a)*15,y+8+Math.sin(a)*24*g,2,i%5?'#73c7ff':WH)}for(let i=0;i<4;i++)spot(x-7+i,y-6-i*2,2,WH)}
+    for(let i=0;i<14;i++){const a=i*.449,q=k*1.5;if(q<1)spot(x+Math.cos(a)*(8+q*18),y+9-Math.sin(q*3.1416)*(8+rnd2(i)*10),q<.6?3:2,i%2?'#c9f0ff':'#41a6f6')}ctx.globalAlpha=1},
+  bookfair(f,k){ // a striped stall opens over the Scholar, and a book flies from it to every ally
+    const o=f.on;if(o.dead)return;const g=Math.min(1,k*6),x=Math.round(o.x),y=Math.max(BAR+24,Math.round(o.y)-15),w=Math.round(18*g);ctx.globalAlpha=k>.8?(1-k)*5:1;
+    rect(x-w-1,y-15,w*2+3,11,C.ink);for(let i=-w;i<=w;i++){const c=Math.floor((i+20)/5)%2?'#e5484d':'#fff3dc';rect(x+i,y-14,1,7+(Math.abs((i+20)%5-2)<2?2:0),c)}rect(x-w,y-5,2,12,'#8d5a3b');rect(x+w-1,y-5,2,12,'#8d5a3b');rect(x-w-1,y+5,w*2+3,5,C.ink);rect(x-w,y+6,w*2+1,3,'#b57b58');
+    if(g===1)for(let i=0;i<8;i++){const h=5+(i*3)%4;rect(x-14+i*4,y+5-h,3,h,['#41a6f6','#e5484d',C.gold,'#38b764'][i%4]);rect(x-14+i*4,y+7-h,3,1,WH)}
+    f.to.forEach((a,i)=>{const q=Math.min(1,Math.max(0,(k-.15-i*.03)*2.2));if(q<=0||a.dead)return;const X=Math.round(x+(a.x-x)*q),Y=Math.max(BAR+5,Math.round(y+(a.y-16-y)*q-Math.sin(q*3.1416)*20)),v=q<1&&Math.floor(k*26+i)%2?2:4;
+      rect(X-v-1,Y-3,v*2+3,7,C.ink);rect(X-v,Y-2,v*2+1,5,['#41a6f6','#e5484d',C.gold,'#38b764'][i%4]);rect(X-v+1,Y-2,v*2-1,4,'#fff3dc');rect(X,Y-2,1,5,'#c8a878');
+      if(q===1)for(let j=0;j<8;j++){const e=j*.785-k*9;spot(a.x+Math.cos(e)*11,a.y-3+Math.sin(e)*11,j?1:3,j%2?C.gold:'#c8fff0')}});ctx.globalAlpha=1}, // a clock hand runs backwards around everyone it reaches
+  panhaima(f,k){ // light flies to every ally at once and stands around them as a shield of six sides
+    const o=f.on;if(o.dead)return;if(k<.3){const q=k/.3;for(let i=0;i<6;i++){const e=Math.max(0,q-i*.06);spot(f.from.x+(o.x-f.from.x)*e,f.from.y-6+(o.y-f.from.y)*e-Math.sin(e*3.1416)*16,5-(i>>1),i<2?WH:'#7fe3f5')}return}
+    const q=(k-.3)/.7,r=13+Math.max(0,.25-q)*30;ctx.globalAlpha=q>.6?(1-q)/.4:1;const P=i=>[o.x+Math.sin(i*1.0472)*r,o.y-3-Math.cos(i*1.0472)*r];
+    for(let i=0;i<6;i++){const[x,y]=P(i),[X,Y]=P(i+1);for(let e=0;e<1;e+=.07)spot(x+(X-x)*e,y+(Y-y)*e,3,C.ink);for(let e=0;e<1;e+=.07)spot(x+(X-x)*e,y+(Y-y)*e,2,Math.abs(e+i-q*9)<.5?WH:'#7fe3f5');spot(x,y,4,'#c8fff0')}
+    for(let i=0;i<5;i++)spot(o.x-6+i*2.5,o.y+2-i*3,2,WH);ctx.globalAlpha=1},
   binge(f,k){ // three books shoot up out of the Summoner's hands, open, and a page of light flies off each
     const o=f.on;if(o.dead)return;ctx.globalAlpha=k>.8?(1-k)*5:1;f.c.forEach((c,i)=>{const q=Math.min(1,Math.max(0,k*4-i*.5)),a=-1.57+(i-1)*.85,x=Math.round(o.x+Math.cos(a)*23*q),y=Math.max(BAR+9,Math.round(o.y-4+Math.sin(a)*25*q-Math.sin(k*9+i))),w=k>.2+i*.12?8:3;if(!q)return;
       rect(x-w-1,y-5,w*2+3,11,C.ink);rect(x-w,y-4,w*2+1,9,c);rect(x-w+1,y-5,w*2-1,8,'#fff3dc');rect(x,y-5,1,9,'#c8a878');if(w>3)for(let l=0;l<3;l++){rect(x-w+2,y-3+l*2,4,1,'#a08a78');rect(x+3,y-3+l*2,4,1,'#a08a78')}
@@ -2794,6 +2844,8 @@ function drawAura(u,x,y,front){ // signs of a hero's timed effects, behind (fron
   if(u.cryT>0){const b=y-14-Math.floor(T*4)%2;rect(x-11,b,5,5,C.ink);rect(x-10,b+1,3,3,'#ff5a5f');rect(x-9,b,1,1,C.gold)} // a small red mark: WAR CRY
   if(u.linked)for(let i=0;i<8;i++){const q=i*.785+T*5;spot(x+Math.cos(q)*10,y-2+Math.sin(q)*9,i%2?2:3,i%2?'#41a6f6':'#ff6b81')} // LIFELINK waits for the next ability
   if(u.stretchT>0)for(const d of[-1,1])for(let i=0;i<6;i++)spot(x+d*(10+Math.sin(T*5+i*.8)*2),y+4-i*3,i%3?1:2,d>0?'#ff6f91':C.gold);
+  if(u.oblT>0){const b=y-1+Math.floor(T*2)%2;rect(x-12,b,5,5,C.ink);rect(x-11,b+4,3,2,C.ink);rect(x-11,b+1,3,3,'#8d5fd6');rect(x-10,b+4,1,1,'#8d5fd6');rect(x-10,b+1,1,3,'#e5484d')} // a small dark shield: OBLATION
+  if(u.veilT>0)for(let i=0;i<14;i++){const q=i/14*6.283+T*1.6;spot(x+Math.cos(q)*11,y-3+Math.sin(q)*11+Math.sin(T*4+i)*1.2,i%4?1:2,i%3?'#73c7ff':WH)} // AQUAVEIL: a thin film of water
   if(u.perfect>0)for(let i=0;i<u.perfect;i++){const q=T*1.8+i*6.283/u.perfect,X=Math.round(x+Math.cos(q)*12),Y=Math.round(y-7+Math.sin(q)*4);rect(X-2,Y-1,5,3,C.ink);rect(X-1,Y-2,3,5,C.ink);rect(X-1,Y,3,1,C.gold);rect(X,Y-1,1,3,C.gold)} // PICTO PERFECT: a star for each spell left
   if(u.bloodT>0)rise(5,['#e5484d','#8a1c2b','#ff6b81'],16,2);
   if(u.agesT>0)note(x-12,y-5+(Math.floor(T*4+1)%2),'#ff8fd8');
