@@ -1790,7 +1790,7 @@ function cast(u,t,liveU,liveF){
     if(u.passives.high)u.high=Math.min(kitOf(u,'high').most,(u.high||0)+1);
     if(was&&!regroup&&!(u.rereadT>0)&&S.id!=='nerd'&&!S.top)reread(u,S,t,us.filter((a,i)=>was[i]!==a.hp+a.shield*1e3+(a.regenT||0)));
     if(S.top){if(!S.save)topAt=T;fx.push({type:'limit',on:u,c:S.c,life:.5,max:.5,real:true})}
-    else{if(u.encore===true)again(u,S,t);if(u.clonesT>0)shadows(u,S,t)}
+    else if(!regroup){if(u.encore===true)again(u,S,t);if(u.clonesT>0)shadows(u,S,t)}
     if(link){u.linked=null;const L=u.leap;if(L){const land=L.land;L.land=()=>{u.leech=link.part;land();u.leech=0}}}
     if(u.passives.fifth&&S.mult&&!S.hits)countHit(u);
     if(crit)calm(u);
@@ -2531,7 +2531,7 @@ function update(dt){
   if(phase==='battle'&&regroup){
     let all=true;for(const u of units)if(!u.dead){u.anim=0;u.hit=0;u.face=null;u.leap=null;const h=home(u.k);if(!moveTo(u,h.x,h.y,dt,FAST))all=false}
     for(const u of units)if(!u.dead&&jobOf(u)==='healer')tend(u,dt);
-    for(const z of zones){z.x=z.by.x+z.side;z.y=z.by.y} // only summoned helpers are left: they walk along
+    for(const z of zones)if(z.pet){z.x=z.by.x+(z.side||0);z.y=z.by.y} // the summoned helpers walk along. What a healer casts now can leave a timer (soon), which has no place on the field
     if(all&&(waveT+=dt)>.5)nextWave();
   }else if(phase==='battle'){
     if(spawnQ>0&&(spawnT-=dt)<=0){spawnRank();spawnT=RANK_GAP}
