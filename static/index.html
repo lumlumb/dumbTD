@@ -1320,7 +1320,7 @@ function waveFoes(w){
 // The rule for difficulty: eight heroes who average level 10 are enough for stage 1 (rounds 1 to 10), level 20 for stage 2, and so on, one level a round.
 // TOUGH is what makes it true: [round, how much stronger or weaker every enemy is than the +8% a round and its kind say], measured with mixed teams
 // of eight at that level, and blended for the rounds in between. It goes down because the later kinds and the bigger waves are already harder.
-const TOUGH=[[1,1],[5,1.6],[10,2.79],[15,1.3],[20,1.3],[25,1.07],[30,.88],[35,.7],[40,.55],[45,.66],[50,.53],[51,.66],[55,.74],[60,.69],[61,.7],[65,.7],[70,.61],[71,.7],[75,.65],[80,.58],[81,.65],[85,.8],[90,.66],[91,.6],[95,.76],[100,.5]];
+const TOUGH=[[1,1],[5,1.6],[10,2.79],[15,1.3],[20,1.3],[25,1.07],[30,.88],[35,.7],[40,.55],[45,.66],[50,.53],[51,.66],[55,.74],[60,.69],[61,.7],[65,.7],[70,.61],[71,.7],[75,.65],[80,.58],[81,.65],[85,.86],[90,.98],[91,.88],[95,1.15],[100,.66]];
 const toughness=r=>{const i=TOUGH.findIndex(q=>q[0]>=r);if(i<0)return TOUGH[TOUGH.length-1][1];if(!i)return TOUGH[0][1];const[a,x]=TOUGH[i-1],[b,y]=TOUGH[i];return x*(y/x)**((r-a)/(b-a))};
 const foeStats=()=>{const m=1+.08*(round-1),k=m*toughness(round);return{hp:Math.round(20*k),dmg:Math.round(4*k),cd:1,range:10,spd:14}};
 // Copper follows the same rule. A level for eight heroes costs 40 copper times their level, so a round pays about that much (a boss comes on top),
