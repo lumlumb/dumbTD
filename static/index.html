@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Pixel Defense</title>
-<meta name="claude:search" content="A minimal pixel-art idle tower defense game in portrait view. Recruit pixel heroes from a shop sorted by job (tanks, melee, ranged, casters, healers), raise their level by buying them again to unlock new abilities and passives, send up to eight of them out from squares above a camp with a campfire, a tent, a wagon and two big yellow riding birds while the others rest at the campfire, swap them at any time, then press Start: heroes march up the field to fight waves of goblins, joined later by trolls, orcs, the undead, giants with their wolves, golems and elementals, some of them archers and spell casters, that drop copper coins. There is no way to lose: when the camp is overrun the heroes fall back one round, and nothing is taken away. An auto switch starts the rounds by itself, progress is saved, and the team earns copper while the game is closed.">
+<meta name="claude:search" content="A minimal pixel-art idle tower defense game in portrait view. Recruit pixel heroes from a shop sorted by job (tanks, melee, ranged, casters, healers), raise their level by buying them again to unlock new abilities and passives, send up to eight of them out from squares above a camp with a campfire, a tent, a wagon and two big yellow riding birds while the others rest at the campfire, swap them at any time, then press Start: heroes march up the field to fight waves of goblins, joined later by trolls, orcs, the undead, giants with their wolves, golems and elementals, soldiers and war machines, some of them archers and spell casters, that drop copper coins. There is no way to lose: when the camp is overrun the heroes fall back one round, and nothing is taken away. An auto switch starts the rounds by itself, progress is saved, and the team earns copper while the game is closed.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#e8eaf0;--fg:#1a1c2c;--mut:#566c86;--btn:#fff;--bd:#566c86;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -32,7 +32,7 @@ button:disabled{opacity:.4;cursor:default}
 <div class="bar" aria-label="Add money (testing)"><input id="amt" type="number" min="1" value="100" aria-label="Amount"><select id="cur"><option value="0">Copper</option><option value="1">Silver</option><option value="2">Gold</option><option value="3">Platinum</option><option value="4">Diamond</option></select><button id="addM">+ Money</button></div>
 <div class="bar" aria-label="Game speed (testing)"><button id="pau" aria-pressed="false">Pause</button><select id="spd" aria-label="Game speed" autocomplete="off"><option value="1">1x</option><option value="2">2x</option><option value="5">5x</option><option value="10">10x</option></select><button id="aut" aria-pressed="false">Auto</button><button id="god" aria-pressed="false">No damage</button></div>
 <div class="bar" aria-label="Round shortcuts (testing)"><button id="winR">Win</button><button id="losR">Lose</button><button id="killW">Kill wave</button><button id="team">All heroes</button><button id="delH">- Hero</button></div>
-<div class="bar" aria-label="Spawn an enemy, raise hero levels (testing)"><select id="foe" aria-label="Enemy"><option value="goblin">Goblin</option><option value="5">Ogre</option><option value="10">Goblin King</option><option value="troll">Troll</option><option value="15">Troll Goblin</option><option value="20">Troll King</option><option value="orc">Orc</option><option value="25">Orc Rider</option><option value="30">Orc Chieftain</option><option value="gobarcher">Goblin Archer</option><option value="trollspear">Troll Spear Thrower</option><option value="orcarcher">Orc Archer</option><option value="skeleton">Skeleton</option><option value="skelarcher">Skeleton Archer</option><option value="ghoul">Ghoul</option><option value="bonemage">Bone Mage</option><option value="ghost">Ghost</option><option value="35">Orc Necromancer</option><option value="40">Undead Lich</option><option value="wolf">Wolf</option><option value="winterwolf">Winter Wolf</option><option value="giant">Giant</option><option value="rockgiant">Rock Giant</option><option value="45">Two-Headed Giant</option><option value="50">Frost Giant King</option><option value="golem">Golem</option><option value="sentinel">Sentinel</option><option value="fireling">Fire Elemental</option><option value="waterling">Water Elemental</option><option value="windling">Wind Elemental</option><option value="55">Crystal Golem</option><option value="60">Elemental Lord</option></select><button id="spn">Spawn</button><button id="up5">+5 levels</button><select id="lvl" aria-label="Hero level"></select><button id="setL">Set level</button></div>
+<div class="bar" aria-label="Spawn an enemy, raise hero levels (testing)"><select id="foe" aria-label="Enemy"><option value="goblin">Goblin</option><option value="5">Ogre</option><option value="10">Goblin King</option><option value="troll">Troll</option><option value="15">Troll Goblin</option><option value="20">Troll King</option><option value="orc">Orc</option><option value="25">Orc Rider</option><option value="30">Orc Chieftain</option><option value="gobarcher">Goblin Archer</option><option value="trollspear">Troll Spear Thrower</option><option value="orcarcher">Orc Archer</option><option value="skeleton">Skeleton</option><option value="skelarcher">Skeleton Archer</option><option value="ghoul">Ghoul</option><option value="bonemage">Bone Mage</option><option value="ghost">Ghost</option><option value="35">Orc Necromancer</option><option value="40">Undead Lich</option><option value="wolf">Wolf</option><option value="winterwolf">Winter Wolf</option><option value="giant">Giant</option><option value="rockgiant">Rock Giant</option><option value="45">Two-Headed Giant</option><option value="50">Frost Giant King</option><option value="golem">Golem</option><option value="sentinel">Sentinel</option><option value="fireling">Fire Elemental</option><option value="waterling">Water Elemental</option><option value="windling">Wind Elemental</option><option value="55">Crystal Golem</option><option value="60">Elemental Lord</option><option value="trooper">Trooper</option><option value="rifleman">Rifleman</option><option value="walker">Walker</option><option value="drone">Drone</option><option value="cannon">Cannon</option><option value="65">Armored Mech</option><option value="70">Mad Emperor</option></select><button id="spn">Spawn</button><button id="up5">+5 levels</button><select id="lvl" aria-label="Hero level"></select><button id="setL">Set level</button></div>
 </div>
 </template>
 <script>
@@ -79,6 +79,8 @@ const MAPS=[
     sq:{ring:'#2c3c58',away:'#7590b0',face:'#465d80',rim:'#c4d9ec',hi:'#58719a',crack:'#374c6c',plus:'#9db8d6'}},
   {id:'ruins',who:'golems and elementals',from:51,air:{n:34,c:['#ffe38a','#8ff0dc'],vx:3,vy:-7,sway:10,alpha:.7},ground:'#35504f',shade:'#1c302f',soil:'#4c4a40',soil2:'#413f37',road:'#6a6554',road2:'#7d7763',tree:'#4a7a48',
     sq:{ring:'#162827',away:'#2d4645',face:'#46605c',rim:'#86a394',hi:'#58746d',crack:'#364d4a',plus:'#8fb0a0'}},
+  {id:'city',who:'soldiers and war machines',from:61,air:{n:46,c:['#ff9d4d',C.gold,'#ff5a3d','#8a7f86'],vx:6,vy:-20,sway:8,alpha:.8},ground:'#3b343c',shade:'#1d181f',soil:'#40353a',soil2:'#352b30',road:'#5d4c4c',road2:'#725d58',tree:'#6b7488',
+    sq:{ring:'#17131a',away:'#332c34',face:'#4c444e',rim:'#8a7a78',hi:'#5f5560',crack:'#383139',plus:'#a08a80'}},
 ];
 const mapAt=r=>MAPS.reduce((a,m,i)=>r>=m.from?i:a,0);
 const FIRE={x:W/2,y:H-9}; // where the campfire's flames stand
@@ -206,6 +208,24 @@ MAPS.forEach(M=>{
       arch(-9,36);face(334,40);bush(327,82);pillar(10,112,20);fallen(318,116,4);rune(36,150);bush(4,160);pillar(342,160,30);rune(322,190,'#ffb13d');fallen(-10,196,3);pillar(-3,232,28);bush(20,268);face(338,232);rune(318,284);
       rune(196,62);rune(112,96,'#ffb13d');rune(250,150);rune(144,222);bush(2,318);pillar(349,318,16);bush(354,366);fallen(-6,354,1);
     },
+    city(){ // the emperor's factory city on fire: iron plates, rails, chimneys, burning windows, barrels, gears and scrap. The sparks are drawn live, by drawAir
+      worn('#372f36');
+      for(let y=fieldTop+1;y<zoneTop-6;y+=22)for(let x=(y%44?-14:-30);x<W;x+=34){if(rnd()<.25)continue;const c=['#403841','#3e363f','#443b44'][int(3)];R(x,y,33,21,c);R(x,y,33,1,'#4e444e');R(x,y+20,33,1,'#2a242b');R(x+32,y,1,21,'#2a242b');for(const[a,b]of[[2,2],[29,2],[2,17],[29,17]])R(x+a,y+b,2,2,'#584c55')}
+      scatter(170,(x,y)=>R(x,y,3+int(4),1,['#4f4148','#332c33','#5a4238'][int(3)]));scatter(26,(x,y)=>{oval(x,y,5+int(5),2,'#2a232a');R(x-1,y,3,1,'#4a4050')}); // rust and oil
+      const rail=y=>{for(let x=0;x<W;x+=9)R(x,y-1,4,8,'#4a3a38');R(0,y,W,1,'#8a8f9c');R(0,y+1,W,1,'#2a242b');R(0,y+4,W,1,'#8a8f9c');R(0,y+5,W,1,'#2a242b')};rail(112);rail(236);
+      scatter(16,(x,y)=>{R(x,y,2,1,'#ff7a3d');R(x+1,y-1,1,1,C.gold)}); // glowing cinders
+      const flame=(x,y,h)=>{for(let j=0;j<h;j++){const w=Math.max(1,Math.round((h-j)*.55+Math.sin(j*1.7)));R(x-(w>>1),y-j,w,1,j<h*.35?'#ff9d4d':j<h*.7?'#ef5d3d':'#b13e3e')}R(x-1,y-Math.round(h*.4),2,Math.round(h*.4),C.gold)};
+      const plant=(x,y,w,h,n)=>{R(x-2,y+h,w+4,3,M.shade);for(let i=0;i<n;i++){const q=x+5+i*13;ob(q,y-24+i*5,6,26,'#6e4a44');R(q,y-24+i*5,2,26,'#8d6155');R(q-1,y-24+i*5,8,2,'#4a3a3e');for(let k=0;k<4;k++)oval(q+3+k*2,y-29+i*5-k*5,2+k,2,['#5a4f58','#544a54','#4b424c','#443b45'][k])}
+        ob(x,y,w,h,'#5a4348');for(let j=3;j<h;j+=4)for(let i=(j%8?0:4);i<w;i+=8)R(x+i,y+j,5,1,'#4a363c');R(x,y,w,2,'#7d5c58');for(let i=4;i<w-6;i+=11){ob(x+i,y+8,6,7,'#ff9d4d');R(x+i,y+8,6,2,'#ffd27a');R(x+i+2,y+8,1,7,C.ink);if((i/11|0)%2)flame(x+i+3,y+7,8)}ob(x+(w>>1)-5,y+h-11,10,11,'#2a2028');R(x+(w>>1)-3,y+h-9,6,9,'#ef5d3d');R(x+(w>>1)-2,y+h-6,4,6,C.gold)};
+      const gear=(x,y,r,c='#8a7f86')=>{for(let i=0;i<8;i++){const a=i/8*6.283+.2;ob(Math.round(x+Math.cos(a)*r)-1,Math.round(y+Math.sin(a)*r)-1,3,3,c)}oval(x,y,r,r,C.ink);oval(x,y,r-1,r-1,c);oval(x-1,y-1,r-3,r-3,'#a99ca2');oval(x,y,2,2,C.ink)};
+      const barrels=(x,y)=>{R(x-1,y+13,22,2,M.shade);for(const[a,b,c]of[[0,3,'#b13e53'],[11,3,'#5a6f58'],[5,0,'#c8793c']]){ob(x+a,y+b,8,10,c);R(x+a,y+b,2,10,'#ffffff33');R(x+a,y+b+3,8,1,C.ink);R(x+a,y+b+7,8,1,C.ink)}};
+      const scrap=(x,y)=>{oval(x+9,y+11,14,3,M.shade);for(let i=0;i<9;i++)ob(x+int(17),y+2+int(8),3+int(5),2+int(3),['#6b7488','#8a4a3c','#566070','#a08a80'][int(4)]);gear(x+13,y+3,4)};
+      const lamp=(x,y)=>{R(x-3,y+27,9,2,M.shade);ob(x,y+4,2,24,'#4a4552');ob(x-3,y,8,5,'#ffcd75');R(x-2,y+1,3,2,'#fff3c4')};
+      const wreck=(x,y)=>{oval(x+13,y+17,17,3,M.shade);ob(x,y+6,26,9,'#5a5f6e');R(x,y+6,26,2,'#7d8494');ob(x+6,y,12,6,'#5a5f6e');R(x+8,y+2,8,2,C.ink);ob(x+17,y+1,14,2,'#7d8494');for(let i=0;i<5;i++)oval(x+3+i*5,y+15,2,2,'#2a242b');flame(x+9,y,12)};
+      plant(-12,58,40,30,2);plant(324,62,46,32,2);barrels(30,78);scrap(306,98);lamp(8,124);gear(348,136,7);wreck(-6,152);barrels(334,162);lamp(346,186);scrap(4,196);plant(-16,262,32,26,1);plant(336,262,36,26,2);gear(26,272,6,'#c8793c');
+      gear(206,70,4);gear(120,160,4,'#a8623c');gear(250,196,4);
+      lamp(3,322);barrels(340,322);scrap(-4,362);gear(354,364,6);
+    },
   };
   R(0,0,W,H,M.ground);GROUND[M.id]();
   // the camp we are protecting: the same on every map, with ground and plants that match. The fire and the chocobos are drawn live, by drawFire and drawFlock
@@ -237,6 +257,7 @@ MAPS.forEach(M=>{
     graveyard:x=>{shadow(x-5,13);ob(x-1,yb-14,3,14,M.tree);for(const[a,b]of[[-4,-15],[-6,-18],[4,-16],[6,-20],[0,-19]]){ob(x+a,yb+b,2,4,M.tree)}ob(x-3,yb-12,2,2,M.tree);ob(x+2,yb-13,2,2,M.tree);R(x-1,yb-14,1,14,'#6d6078')}, // bare bush
     mountains:x=>{shadow(x-5,13);ob(x-1,yb-4,3,4,WOOD);for(const[v,q]of[[-9,7],[-14,5],[-19,3]]){for(let j=0;j<6;j++){const e=Math.round(j/5*q);R(x-e-1,yb+v+j,e*2+3,1,C.ink)}for(let j=0;j<5;j++){const e=Math.round(j/5*q);R(x-e,yb+v+j,e*2+1,1,j<2?WHITE:M.tree)}}}, // snowy fir
     ruins:x=>{shadow(x-6,15);ob(x-3,yb-12,7,12,'#8c998f');R(x-3,yb-12,2,12,'#b8c4b4');R(x+1,yb-12,1,12,'#626f68');ob(x-5,yb-2,11,2,'#8c998f');R(x-4,yb-14,4,3,M.tree);R(x+1,yb-9,2,6,'#6da85f');R(x-3,yb-5,3,2,M.tree)}, // broken pillar
+    city:x=>{shadow(x-5,13);ob(x-1,yb-16,3,16,M.tree);R(x-1,yb-16,1,16,'#a7b1c4');ob(x-4,yb-20,9,5,'#ffcd75');R(x-3,yb-19,4,2,'#fff3c4');ob(x-3,yb-2,7,2,M.tree)}, // street lamp
   }[M.id];
   PLANT(6);tent(11);PLANT(W-3);wagon(W-45);
   for(const x of[-8,-5,5,8])ob(FIRE.x+x-1,yb-2,2,2,C.stone); // ring of stones
@@ -530,6 +551,36 @@ const ELEMENT_LORD=painted(48,46,({R,M,O})=>{const s='#7f8c96',l='#b9c4cb',d='#5
   R(3,19,9,7,'#73c8ee');R(3,19,9,2,WH);R(2,27,8,9,'#73c8ee');R(2,27,2,9,WH);R(8,27,2,9,'#41a6f6');for(const x of[3,6,9])R(x,14,2,5,COLD);R(2,36,2,3,COLD);R(5,36,2,4,COLD);R(8,36,2,2,COLD); // ice
   R(37,19,8,7,'#8a6a4a');R(37,19,8,2,'#b08f66');R(38,27,8,9,'#8a6a4a');R(44,27,2,9,'#64492f');R(38,27,8,1,'#b08f66');R(38,19,4,2,'#5f9a4f');R(39,36,7,2,'#64492f');R(40,30,2,2,'#ffb13d'); // rock
   O(24,33,10,2,'#4f9fe8');O(24,36,8,2,'#8fdccb');O(24,39,6,1,'#4f9fe8');O(24,42,4,1,'#8fdccb');R(23,43,3,2,'#4f9fe8');R(16,32,9,1,'#bfe8ff');R(22,36,8,1,WH);R(20,39,5,1,'#bfe8ff')});
+// ---- the burning city: a=armor l=lit edge d=shade u=uniform v=dark cloth g=glow ----
+const SOLDIERS=[{a:'#9aa3b5',l:'#d3d9e4',d:'#626b80',u:'#b13e53',v:'#6e2338',g:'#ffb13d'},{a:'#7d7488',l:'#aaa1b8',d:'#524a60',u:'#3f5f9c',v:'#28396a',g:'#8fe3ff'}];
+const soldierBody=({R,M},p)=>{
+  R(5,2,7,5,p.a);R(5,2,7,1,p.l);R(8,1,1,3,p.u);R(6,4,5,1);R(7,4,1,1,p.g);R(9,4,1,1,p.g);R(6,6,5,1,p.d); // helmet with a glowing visor
+  R(5,8,7,6,p.u);R(8,8,1,6,p.v);R(5,12,7,1,p.v);M(3,8,3,2,p.a);M(3,8,3,1,p.l);M(3,10,2,4,p.v);M(5,15,3,3,p.v);M(5,18,3,1,p.d);M(7,14,1,1,p.g)};
+const TROOPERIMG=SOLDIERS.map(p=>painted(21,21,P=>{const{R}=P;soldierBody(P,p);R(0,8,6,9,p.a);R(0,8,6,1,p.l);R(0,8,1,9,p.l);R(2,10,2,5,p.u);R(1,11,4,2,p.u);R(1,17,4,1,p.d);R(15,2,2,11,'#dfe3ea');R(15,2,1,11,WH);R(14,12,4,1,p.d);R(15,13,2,3,'#73464c')},17));
+const RIFLEMANIMG=SOLDIERS.map(p=>painted(22,20,P=>{const{R}=P;soldierBody(P,{...p,u:p.v,v:p.u});R(5,1,7,2,p.v);R(4,3,9,1,p.v);R(8,10,12,2,'#566c86');R(8,10,12,1,'#94b0c2');R(18,9,3,1,'#566c86');R(6,10,3,4,'#73464c');R(12,12,2,2,'#73464c');R(20,10,1,1,p.g)},17));
+const WALKERIMG=SOLDIERS.map(p=>painted(29,28,({R,M,O})=>{ // two legs, a cabin, two guns
+  R(9,2,11,4,p.d);R(10,2,9,1,p.l);O(14,8,7,5,p.a);O(13,7,5,3,p.l);R(8,9,13,3,p.a);R(10,6,9,4);R(11,7,7,2,p.g);R(12,7,2,1,WH);R(9,12,11,3,p.d);R(12,13,5,1,p.u); // cabin with a wide window
+  M(2,7,5,5,p.a);M(2,7,5,1,p.l);M(3,12,3,6,'#566c86');M(3,12,1,6,'#94b0c2');M(3,18,3,1,p.g);M(7,8,1,3);
+  M(8,16,3,5,p.d);M(7,20,3,4,p.a);M(6,24,6,2,p.a);M(6,24,6,1,p.l);M(8,16,1,4,p.a);R(11,16,7,2,p.u)}));
+const CANNONIMG=SOLDIERS.map(p=>painted(29,24,({R,M,O})=>{
+  R(3,15,23,7,'#3a3340');for(let i=0;i<5;i++){O(6+i*4,18,2,2,p.d);R(6+i*4,18,1,1,p.l)}R(4,14,21,1,p.d);R(4,21,21,1,'#566c86'); // tracks
+  R(6,9,17,6,p.a);R(6,9,17,1,p.l);R(6,13,17,1,p.u);O(14,8,6,4,p.a);O(13,7,4,2,p.l);R(12,1,6,9,'#566c86');R(12,1,2,9,'#94b0c2');R(11,1,8,3,'#626b80');R(12,1,6,1);R(13,2,4,1,'#ff7a3d');R(8,11,2,1,p.g);R(19,11,2,1,p.g)})); // the barrel points up: it fires over everyone
+const DRONEIMG=SOLDIERS.map(p=>painted(23,16,({R,M,O})=>{
+  M(1,2,8,1,'#c2c3c7');M(4,3,2,3,p.d);M(4,6,4,2,p.a);O(11,8,4,4,p.a);O(10,7,2,2,p.l);R(9,8,5,3);R(10,8,3,2,p.g);R(11,8,1,1,WH);R(10,13,3,2,p.u);M(7,11,1,3,p.d)}));
+const MECH=painted(53,46,({R,M,O})=>{const a='#8a4a4f',l='#c27a72',d='#5a2c38',s='#6b7488',q='#a7b1c4',g='#ffb13d';
+  R(12,1,3,8,s);R(12,1,1,8,q);R(38,1,3,8,s);R(38,1,1,8,q);R(12,1,3,1,'#ff7a3d');R(38,1,3,1,'#ff7a3d'); // smokestacks
+  R(18,4,17,8,a);R(18,4,17,1,l);R(20,7,13,3);R(21,8,11,1,g);R(25,8,3,1,WH);M(17,2,2,5,s); // head
+  R(12,12,29,16,a);R(12,12,29,2,l);R(12,26,29,2,d);R(20,15,13,10,d);O(26,20,5,4);O(26,20,4,3,g);O(26,20,2,1,'#fff3c4');for(const x of[14,16,35,37])R(x,16,1,8,d);M(13,24,5,1,l); // the furnace in its chest
+  M(2,10,11,9,a);M(2,10,11,2,l);M(4,14,3,3);M(8,14,3,3);M(5,15,1,1,'#ff5a5f');M(9,15,1,1,'#ff5a5f');M(3,19,8,4,d); // rocket pods on the shoulders
+  R(2,23,9,12,s);R(2,23,2,12,q);R(1,35,11,3,s);R(3,38,2,3,q);R(6,38,2,3,q);R(9,38,2,3,q);R(42,23,9,8,s);R(42,23,2,8,q);R(43,31,2,11,'#566c86');R(46,31,2,11,'#94b0c2');R(49,31,1,11,'#566c86');R(42,34,9,1,g); // a claw, a rotary gun
+  R(17,28,19,3,s);M(15,31,8,6,a);M(15,31,2,6,l);M(14,37,9,4,s);M(13,41,11,3,a);M(13,41,11,1,l)});
+const EMPEROR=painted(49,50,({R,M,O})=>{const r='#a8243f',h='#d8455a',d='#661528',y='#e8b84a',yl='#fff0a8',s='#6b7488',q='#a7b1c4';
+  M(4,8,4,26,s);M(4,8,1,26,q);M(3,5,6,4,y);M(3,5,6,1,yl);M(5,2,2,3,'#ff7a3d');R(10,6,29,26,d);R(10,6,29,2,y);R(12,9,25,22,'#4a1020');for(let i=0;i<4;i++)for(let j=0;j<3;j++)R(14+i*7,11+j*7,1,1,y); // the throne
+  for(const x of[18,21,24,27,30])R(x,2,2,5,y),R(x,2,1,2,yl);R(18,6,14,3,y);R(18,6,14,1,yl);R(24,7,2,1,'#73eff7'); // crown
+  R(18,9,14,9,'#f0d9c8');R(16,9,3,8,'#e8e8f0');R(31,9,3,8,'#e8e8f0');R(20,11,4,1);R(26,11,4,1);R(21,12,2,2,WH);R(22,12,1,2,'#8a46b8');R(26,11,5,4,y);R(27,12,3,2,'#ff5a5f');R(28,12,1,1,WH);R(24,13,2,2,'#d6b3a0');R(20,16,10,2);R(21,16,1,1,WH);R(23,16,1,1,WH);R(25,16,1,1,WH);R(27,16,1,1,WH);R(20,18,10,2,'#e8e8f0');R(23,20,4,2,'#e8e8f0'); // a wide grin, one glass eye
+  R(13,19,7,12,r);R(30,19,7,12,r);R(18,22,14,10,r);R(13,19,6,2,h);R(31,19,6,2,h);R(24,22,2,10,y);R(20,24,3,1,y);R(27,24,3,1,y);R(20,27,3,1,y);R(27,27,3,1,y);M(11,18,5,3,y);M(11,18,5,1,yl);
+  R(8,22,5,9,r);R(8,30,5,3,'#f0d9c8');R(36,22,6,9,s);R(36,22,2,9,q);R(36,31,6,3,q);R(41,14,2,24,y);R(39,10,6,5,y);O(42,12,2,2,'#73eff7'); // the machine arm holds the scepter
+  R(12,32,25,5,d);R(12,32,25,1,y);R(16,33,17,4,r);R(9,37,31,4,s);R(9,37,31,1,q);O(24,39,2,1,'#ff7a3d');for(const x of[9,18,28,37]){R(x,41,3,5,'#566c86');R(x-2,45,6,3,s);R(x-2,45,6,1,q)}}); // it walks on iron legs
 let hover=-1,sel=-1,drag=null;
 function drawSquare(x,y,edge,on,hero,out){
   const s=SIZE,cx=x+s/2,cy=y+s/2,Q=map().sq;
@@ -924,7 +975,7 @@ const charged=(u,S)=>(!S.needs||S.needs.every(id=>u.did[id]))&&(!S.lilies||u.lil
 const owed=u=>u.spells.flatMap(S=>S.needs||[]).filter(id=>!u.did[id]); // what is still missing for PERIDOT or MOG OF THE AGES
 const unlocked=(i,n)=>SPELLS[i].filter((_,j)=>n+1>=UNLOCK[j]); // n = levels bought
 const abilities=(i,n=ups[i]||0)=>unlocked(i,n).filter(S=>!S.passive),passives=(i,n=ups[i]||0)=>Object.fromEntries(unlocked(i,n).filter(S=>S.passive).map(S=>[S.id,true]));
-const WAVES_PER_ROUND=3,VMAX=100,VY=H-VILL,FAST=10,MAX_ROUND=60; // rounds capped at 40 for testing. FAST: speed-up once one side is wiped out
+const WAVES_PER_ROUND=3,VMAX=100,VY=H-VILL,FAST=10,MAX_ROUND=70; // rounds capped at 40 for testing. FAST: speed-up once one side is wiped out
 // boss every 10th round, mini boss on the middle rounds (5, 15, 25 and so on). They join the last wave of their round.
 const BOSSES={ // drop: how much copper on top, as a share of what the rest of the round pays
   5:{name:'OGRE',tag:'MINI BOSS',img:sprite({k:C.ink,g:'#38b764',y:C.gold,o:'#7a8a4a',w:'#f4f4f4',b:'#73464c'},OGRE_MAP),hp:12,dmg:3,spd:9,range:12,r:8,drop:.5},
@@ -941,7 +992,9 @@ const BOSSES={ // drop: how much copper on top, as a share of what the rest of t
   50:{name:'FROST GIANT KING',down:'GIANT KING',tag:'BOSS',img:FROST_KING,hp:560,dmg:17,cd:1.6,spd:10,range:22,r:17,drop:1,knock:18,acts:{avalanche:7,howl:11}},
   // stone shrugs off small hits (armor, see hurt)
   55:{name:'CRYSTAL GOLEM',down:'CRYSTAL GOLEM',tag:'MINI BOSS',img:CRYSTAL_GOLEM,hp:330,dmg:13,cd:1.4,spd:9,range:20,r:16,drop:.5,knock:10,armor:11,acts:{shards:6,skin:13}},
-  60:{name:'ELEMENTAL LORD',down:'ELEMENTAL LORD',tag:'BOSS',img:ELEMENT_LORD,hp:560,dmg:9,cd:1.5,spd:10,range:82,r:17,drop:1,shot:'ember',splash:14,volley:3,any:true,acts:{elements:5}}};
+  60:{name:'ELEMENTAL LORD',down:'ELEMENTAL LORD',tag:'BOSS',img:ELEMENT_LORD,hp:560,dmg:9,cd:1.5,spd:10,range:82,r:17,drop:1,shot:'ember',splash:14,volley:3,any:true,acts:{elements:5}},
+  65:{name:'ARMORED MECH',down:'ARMORED MECH',tag:'MINI BOSS',img:MECH,hp:330,dmg:7,cd:.8,spd:9,range:92,r:18,drop:.5,shot:'slug',volley:2,any:true,armor:11,acts:{rockets:6}},
+  70:{name:'MAD EMPEROR',down:'EMPEROR',tag:'BOSS',img:EMPEROR,hp:600,dmg:10,cd:1.4,spd:9,range:96,r:18,drop:1,shot:'plasma',splash:14,volley:2,any:true,acts:{lightning:6,arms:10,barrier:15}}};
 let fastFwd=false;
 const HERO_PACE=.92; // walking speed of every hero towards the enemies, on top of agility; attack speed and the walk home are not affected
 const FOE_PACE=1.32; // walking speed of every enemy and boss, on top of its own spd; attacks are not affected
@@ -984,11 +1037,18 @@ const FOES={
   sentinel:{imgs:SENTINELIMG,hp:4,dmg:3.6,drop:4,cd:2.4,range:90,spd:10,r:6,gap:7.5,shot:'beam',armor:11},
   fireling:{imgs:FIRELINGIMG,hp:2.6,dmg:3.2,drop:3,cd:2.3,range:72,spd:14,r:5,gap:6.5,shot:'ember',splash:14,any:true},
   waterling:{imgs:WATERLINGIMG,hp:3.4,dmg:3,drop:2,cd:1.1,range:11,spd:14,r:5,gap:6.5},
-  windling:{imgs:WINDLINGIMG,hp:2.2,dmg:2.6,drop:3,cd:1,range:11,spd:20,r:5,gap:6.5,haunt:true}};
+  windling:{imgs:WINDLINGIMG,hp:2.2,dmg:2.6,drop:3,cd:1,range:11,spd:20,r:5,gap:6.5,haunt:true},
+  // The burning city. Its machines are steel (armor) and shoot from far away. fly: over everyone's heads, like the ghosts but solid.
+  trooper:{imgs:TROOPERIMG,hp:3.4,dmg:3.4,drop:3,range:12,spd:14,r:5,gap:7},
+  rifleman:{imgs:RIFLEMANIMG,hp:2.2,dmg:2.8,drop:3,cd:1.9,range:95,spd:14,r:5,gap:7,shot:'slug'},
+  drone:{imgs:DRONEIMG,hp:2,dmg:2.2,drop:3,cd:1.5,range:34,spd:21,r:5,gap:7.5,shot:'slug',haunt:true,fly:true},
+  walker:{imgs:WALKERIMG,hp:7,dmg:4.2,drop:5,cd:1.6,range:88,spd:10,r:8,gap:9.5,shot:'plasma',armor:11},
+  cannon:{imgs:CANNONIMG,hp:5,dmg:5,drop:5,cd:3.6,range:140,spd:9,r:8,gap:9.5,shot:'shell',splash:18,any:true,armor:11}};
 // Who comes from round 41 on: for each kind, how many in the first wave of its first round, and every how many rounds one more joins (another one each wave)
 const LATER=[
   {from:41,kinds:{wolf:[9,3],winterwolf:[4,5],giant:[3,5],rockgiant:[2,5]}},
   {from:51,kinds:{waterling:[8,3],golem:[4,5],sentinel:[3,5],fireling:[4,5],windling:[2,6]}},
+  {from:61,kinds:{trooper:[9,3],rifleman:[4,5],walker:[2,5],drone:[2,6],cannon:[1,6]}},
 ];
 const TROLL_ROUND=11,ORC_ROUND=21,DEAD_ROUND=31; // goblins from round 1, trolls join at 11, orcs at 21. From 31 on every stage has its own enemies
 const WHO=()=>MAPS[mapAt(round)].who;
@@ -1005,7 +1065,7 @@ function waveFoes(w){
 // The rule for difficulty: eight heroes who average level 10 are enough for stage 1 (rounds 1 to 10), level 20 for stage 2, and so on, one level a round.
 // TOUGH is what makes it true: [round, how much stronger or weaker every enemy is than the +8% a round and its kind say], measured with mixed teams
 // of eight at that level, and blended for the rounds in between. It goes down because the later kinds and the bigger waves are already harder.
-const TOUGH=[[1,1],[5,1.6],[10,2.79],[15,1.3],[20,1.3],[25,1.07],[30,.88],[35,.7],[40,.55],[45,.66],[50,.53],[51,.66],[55,.74],[60,.69]];
+const TOUGH=[[1,1],[5,1.6],[10,2.79],[15,1.3],[20,1.3],[25,1.07],[30,.88],[35,.7],[40,.55],[45,.66],[50,.53],[51,.66],[55,.74],[60,.69],[61,.7],[65,.7],[70,.65]];
 const toughness=r=>{const i=TOUGH.findIndex(q=>q[0]>=r);if(i<0)return TOUGH[TOUGH.length-1][1];if(!i)return TOUGH[0][1];const[a,x]=TOUGH[i-1],[b,y]=TOUGH[i];return x*(y/x)**((r-a)/(b-a))};
 const foeStats=()=>{const m=1+.08*(round-1),k=m*toughness(round);return{hp:Math.round(20*k),dmg:Math.round(4*k),cd:1,range:10,spd:14}};
 // Copper follows the same rule. A level for eight heroes costs 40 copper times their level, so a round pays about that much (a boss comes on top),
@@ -1062,7 +1122,7 @@ function spawnFoe(kind,x=16+Math.random()*(W-32)){const st=foeStats(),{imgs,...K
   Object.assign(st,K,{hp:st.hp*K.hp*ARMY_HP,dmg:st.dmg*K.dmg*ARMY_DMG*easing()});
   foes.push({kind,r:4,gap:5.5,...st,maxhp:st.hp,x:x+Math.random()*4-2,y:BAR-6-Math.random()*5,cdT:Math.random()*.5,hit:0,dead:false,img:imgs[Math.floor(Math.random()*imgs.length)]})}
 // ---- shooting enemies and the spells of the undead ----
-const FOE_SHOTS={arrow:150,spear:130,hex:95,frost:115,boulder:100,ember:105,beam:260}; // how fast each kind flies
+const FOE_SHOTS={arrow:150,spear:130,hex:95,frost:115,boulder:100,slug:230,plasma:120,shell:85,ember:105,beam:260}; // how fast each kind flies
 const holdY=()=>meetY()-60; // enemies that shoot march on to here before they stop, so fights stay in the middle of the field
 const mayShoot=(f,d)=>!f.shot||f.fought||f.y>=holdY()||d<30;
 function foeShoot(f,t,liveU){
@@ -1111,6 +1171,13 @@ const ACTS={
       ()=>ACTS.chill(f,liveU),
       ()=>{giveShield(f,f.maxhp*.06);nova(f,28,CLAY,.6);shout(f,'EARTH','#d9a066');return true}][n%4]();
     if(done)f.turn=n+1;return done},
+  rockets(f,liveU){return bombard(f,liveU,{n:6,r:20,mult:1.4,wait:1.1,knock:8,c:['#ff5a5f',C.gold],pal:FIRE_PAL,name:'ROCKET BARRAGE'})}, // the mech
+  lightning(f,liveU){ // the emperor: a bolt that jumps from hero to hero
+    const l=shuffled(liveU.filter(u=>!u.dead&&reaches(f,u,120))).slice(0,5);if(!l.length)return false;
+    fx.push({type:'bolt',pts:[{x:f.x+18,y:f.y-14},...l.map(u=>({x:u.x,y:u.y}))],c:'#e08aff',life:.45,max:.45,real:true});
+    for(const u of l)hurt(u,hitOf(f)*1.5);shout(f,'THUNDER LAW','#e08aff');return true},
+  arms(f){return call(f,['trooper','rifleman'],6,'TO ARMS',C.gold)},
+  barrier(f){if(!worthShield(f,f.maxhp*.07))return false;giveShield(f,f.maxhp*.07);nova(f,30,['#ffe0ff','#e08aff','#8a46b8','#4a4168'],.6);shout(f,'BARRIER','#e08aff');return true},
 };
 const shout=(f,t,c)=>popup(t,c,f.x,f.y-(f.img.height>>1)-8,{life:1,by:f,name:true});
 function call(f,kinds,n,name,c){ // helpers climb out of the ground around the boss
@@ -2314,6 +2381,9 @@ const FOE_ART={
   hex(s,x,y){spot(x,y,6,C.ink);spot(x,y,4,HEX[2]);spot(x,y,2,HEX[0]);for(let i=1;i<4;i++)spot(s.x-s.dx*i*4+Math.sin(T*20+i),s.y-s.dy*i*4,2,HEX[i%2+1])},
   ember(s,x,y){spot(x,y,7,C.ink);spot(x,y,5,'#c2362b');spot(x,y,3,'#ff9d4d');for(let i=1;i<5;i++)spot(s.x-s.dx*i*3+Math.sin(T*25+i)*1.5,s.y-s.dy*i*3,3-(i>>1),i%2?'#ff7a3d':C.gold)},
   beam(s){for(let i=0;i<11;i++)spot(s.x-s.dx*i,s.y-s.dy*i,4,C.ink);for(let i=0;i<11;i++)spot(s.x-s.dx*i,s.y-s.dy*i,i<8?2:1,i<4?WH:'#5ff0d8')},
+  slug(s){for(let i=0;i<8;i++)spot(s.x-s.dx*i,s.y-s.dy*i,3,C.ink);for(let i=0;i<8;i++)spot(s.x-s.dx*i,s.y-s.dy*i,1,i<3?WH:'#ff7a3d')},
+  plasma(s,x,y){spot(x,y,7,C.ink);spot(x,y,5,'#8a46b8');spot(x,y,3,'#e08aff');spot(x,y,1,WH);for(let i=1;i<4;i++)spot(s.x-s.dx*i*4,s.y-s.dy*i*4+Math.sin(T*30+i)*2,2,'#e08aff')},
+  shell(s,x,y){const h=Math.min(46,dist(s,s.t)*.5);rect(x-2,y+1,5,2,map().shade);spot(x,y-h,7,C.ink);spot(x,y-h,5,'#6b7488');rect(x-2,Math.round(y-h)-2,2,2,'#c2c3c7');for(let i=1;i<4;i++)spot(x-s.dx*i*3,y-h+i*3,3,i%2?'#8a7f86':'#ff9d4d')},
   boulder(s,x,y){spot(x,y,9,C.ink);spot(x,y,7,'#7d8794');rect(x-3,y-3,4,3,'#a9b3c1');rect(x+1,y+1,2,2,'#5b6472');spot(x,y+9,3,'#5f7a9c')},
   frost(s){for(let i=0;i<8;i++)spot(s.x-s.dx*i,s.y-s.dy*i,i<5?4:3,C.ink);for(let i=0;i<8;i++)spot(s.x-s.dx*i,s.y-s.dy*i,i<5?2:1,i<2?WH:i<5?COLD:'#41a6f6')},
 };
@@ -2388,7 +2458,7 @@ function drawBattle(){
   for(const f of foes.filter(f=>!f.dead).sort((a,b)=>a.y-b.y)){const x=Math.round(f.x),y=Math.round(f.y),w=f.img.width,h=f.img.height,hw=w>>1,hh=h>>1;rect(x-hw+2,y+hh-1,w-4,2,map().shade);
     if(f.frogT>0){const m=f.boss?2:1,j=Math.round(Math.abs(Math.sin(T*5+f.x))*4)*m,I=FROG_IMG;ctx.drawImage(I,x-Math.round(I.width*m/2),y+hh-I.height*m-j,I.width*m,I.height*m)}
     else if(f.born>0){const up=Math.max(1,Math.round(h*(1-f.born/.8)));ctx.drawImage(f.img,0,0,w,up,x-hw,y+hh-up,w,up)}
-    else if(f.haunt){ctx.globalAlpha=.8;ctx.drawImage(f.img,x-hw,y-hh+Math.round(Math.sin(T*3+f.maxhp+x*.05)*1.5));ctx.globalAlpha=1}
+    else if(f.haunt){ctx.globalAlpha=f.fly?1:.8;ctx.drawImage(f.img,x-hw,y-hh+Math.round(Math.sin(T*3+f.maxhp+x*.05)*1.5));ctx.globalAlpha=1}
     else ctx.drawImage(f.img,x-hw,y-hh);
     if(f.preyT>0){const a=y-hh-3;rect(x-3,a,7,1,'#c9f0ff');rect(x-1,a-1,3,3,'#c9f0ff');rect(x,a,1,1,C.ink)} // marked by the falcon: an eye
     if(f.stunT>0)for(let i=0;i<3;i++){const q=T*5+i*2.094;spot(x+Math.cos(q)*(hw-1),y-hh+Math.sin(q)*2,i?2:3,i?C.gold:WH)} // stunned: stars go round its head
