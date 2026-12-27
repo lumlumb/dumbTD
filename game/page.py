@@ -46,8 +46,11 @@ SCRIPTS = [
 ]
 
 
+PYTHON_ONLY = {"MINUTE", "STAGE", "STAGE_HOURS", "ROUND_SECONDS", "BOSS_EXTRA", "LEAST_COPPER", "AWAY_SPEED", "PER_TIER", "FULL_TEAM"}
+
+
 def constants(module):
-    return {name: value for name, value in vars(module).items() if name.isupper() and name != "MINUTE"}
+    return {name: value for name, value in vars(module).items() if name.isupper() and name not in PYTHON_ONLY}
 
 
 def game_data():

@@ -11,7 +11,7 @@ cv.addEventListener('pointerdown',e=>{
   if(elsewhere){resume();return}
   if(gift){gift=null;return}
   const p=pos(e),card=cardAt(p),peek=e.pointerType==='touch'&&card>=0&&card!==tip;tip=card;
-  if(peek){msg.textContent=HEROES[card].name+(owned[card]?(ups[card]<MAX_UPS?': tap again for the next level, '+upPrice(card)+' copper.':' is at the top level.'):': tap again to recruit for '+(price(card)?price(card)+' copper.':'free.'));return} // no hover on touch: first tap shows stats
+  if(peek){msg.textContent=HEROES[card].name+(owned[card]?(ups[card]<MAX_UPS?': tap again for the next level, '+moneyWords(upPrice(card))+'.':' is at the top level.'):': tap again to recruit for '+(price(card)?moneyWords(price(card))+'.':'free.'));return} // no hover on touch: first tap shows stats
   const who=heroAt(p);aim=e.pointerType!=='touch'?p:who==null?null:{hero:who,until:performance.now()+4000};
   if(uiClick(p))return;const k=placeAt(p);
   if(sel>=MAX&&k>=0&&k<MAX){movePlace(sel,k);return} // a hero at the camp was tapped before: it goes to this square

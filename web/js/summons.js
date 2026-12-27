@@ -139,7 +139,9 @@ function updateZones(dt){
     if(f.bomb&&(f.bomb.t-=dt)<=0)explode(f)}
 }
 function drop(f){
-  let v=f.boss?Math.round(f.drop*thisRound().copper):f.drop*dropValue();if(!f.boss){change+=v;v=Math.floor(change/ARMY);change%=ARMY} // change: copper is whole, so what is left over goes into the next drop
+  const unit=thisRound().unit;let v; // the coin of this round: only whole ones drop
+  if(f.boss)v=Math.round(f.drop*thisRound().copper/unit)*unit;
+  else{change+=f.drop*dropValue()/ARMY/unit;const n=Math.floor(change+1e-6);change-=n;v=n*unit} // change: the part of a coin that is left over goes into the next drop
   if(f.bones){graves.push({x:f.x,y:f.y,kind:f.kind});if(graves.length>MOST_GRAVES)graves.shift()}
   if(f.boss)banner={t:f.twin&&foes.some(o=>o.twin&&!o.dead)?'ONE DOWN':(f.down||f.boss.split(' ').pop())+' DOWN',life:1.2,win:true,low:true};if(v){copper+=v;coinPopup(v,f.x,f.y-8)}}
 function sep(list){for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const a=list[i],b=list[j];if(a.haunt!==b.haunt)continue; // ghosts float through the others

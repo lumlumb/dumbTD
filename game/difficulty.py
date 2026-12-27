@@ -3,7 +3,7 @@
 import math
 from itertools import pairwise
 
-from .economy import round_copper
+from .economy import round_coin, round_copper
 from .enemies import FOES
 from .rules import MAX_ROUND, WAVES_PER_ROUND
 
@@ -89,8 +89,8 @@ def plan_round(r):
     waves = [wave_foes(r, wave) for wave in range(1, WAVES_PER_ROUND + 1)]
     shares = sum(n * FOES[kind]["drop"] for wave in waves for kind, n in wave.items())
     copper = round_copper(r)
-    # coin: the copper of an enemy with drop=1
-    return dict(waves=waves, strength=strength(r), easing=easing(r), copper=copper, coin=copper / shares)
+    # coin: the copper of an enemy with drop=1. unit: the kind of coin that drops, always whole ones
+    return dict(waves=waves, strength=strength(r), easing=easing(r), copper=copper, coin=copper / shares, unit=round_coin(r))
 
 
 ROUNDS = [plan_round(r) for r in range(1, MAX_ROUND + 1)]

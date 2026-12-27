@@ -3,9 +3,10 @@
 Every name in capitals here is available to the page's JavaScript under the same name.
 """
 
+from .rules import MAX_LEVEL
+
 START_COPPER = 30
-HERO_STEP = 25  # the first hero is free, then 25, 50, 75... in any order
-UP_STEP = 5  # a level costs 5, 10, 15... copper
+HERO_STEP = 25  # the first hero is free, then 25, 50, 75... copper in any order
 
 # All money is stored as copper; 1000 of a tier = 1 of the next. n = name, c = color, h = light color.
 TIERS = [
@@ -16,20 +17,53 @@ TIERS = [
     dict(n="Diamond", c="#b77dff", h="#f0e2ff"),
 ]
 
-# Offline pay, in milliseconds: every AWAY_ROUND of time away pays what the enemies of the highest cleared round drop
-# (bosses not counted), up to AWAY_MAX of time and only after AWAY_MIN.
-# A full AWAY_MAX is worth about 3 levels for each of eight heroes who keep up with the rounds, at any stage: it pays
-# 120 copper times the round, and a level for all eight costs 40 times their level.
+# Each tier belongs to two stages and to the 20 levels a team gains there (james): rounds 1 to 20 drop copper, which pays
+# for levels up to 20, rounds 21 to 40 drop silver for levels 21 to 40, and so on up to diamond.
+PER_TIER = 20
+FULL_TEAM = 8
+STAGE = 10  # rounds in a stage, and the levels a team gains there
+
+# THE PACE (james): hours of play at the normal speed that it takes to earn the ten levels of each stage for a full team.
+# Drops follow from this. It is the one place to make the game faster or slower.
+STAGE_HOURS = [16, 12, 24, 24, 24, 24, 24, 24, 24, 24]  # stage 1 needs only its first levels and is over in a few hours
+ROUND_SECONDS = 44  # how long a round takes on average, with the walk home and the pause; measured
+BOSS_EXTRA = 1.15  # how much the bosses add to what the rounds pay (see drop in bosses.py)
+LEAST_COPPER = 25  # no round pays less, so that a new team soon has its next heroes
+
+# Offline pay, in milliseconds: time away earns AWAY_SPEED times as much as playing (james: about half), up to AWAY_MAX.
+# One round is paid for every AWAY_ROUND, without bosses. Less than AWAY_MIN pays nothing.
 MINUTE = 60_000
 AWAY_MIN = 1 * MINUTE
-AWAY_ROUND = 144 * MINUTE
 AWAY_MAX = 8 * 60 * MINUTE
+AWAY_SPEED = 0.5
+AWAY_ROUND = round(ROUND_SECONDS * 1000 / AWAY_SPEED)
+
+
+def in_tier(n):
+    """The coin of level or round n, in copper, and how far into its tier n is, from 1 to PER_TIER."""
+    tier, step = divmod(n - 1, PER_TIER)
+    return 1000**tier, step + 1
+
+
+def level_price(level):
+    """What it costs to reach this level from the one before: always less than 1000, so it stays one kind of coin."""
+    unit, step = in_tier(level)
+    if unit == 1:
+        return 40 * step  # copper starts small, for new teams: 80 for level 2, 800 for level 20
+    return (475 + 25 * step) * unit  # 500 for the first level of a tier, 975 for the last
+
+
+def round_coin(r):
+    """The coin that round r drops, in copper: 1 for copper, 1000 for silver, and so on."""
+    return in_tier(r)[0]
 
 
 def round_copper(r):
-    """What the enemies of round r pay together. A boss comes on top.
+    """What the enemies of round r pay together, in copper. A boss comes on top."""
+    unit, _ = in_tier(r)
+    rounds = STAGE_HOURS[(r - 1) // STAGE] * 3600 / ROUND_SECONDS * BOSS_EXTRA
+    pay = level_price(r) * FULL_TEAM * STAGE / rounds
+    return max(round(pay / unit) * unit, LEAST_COPPER)
 
-    A level for eight heroes costs 40 copper times their level, so a round pays about that much, and the first rounds
-    pay more to recruit the eight.
-    """
-    return max(36 * r, 180 + 16 * r)
+
+LEVEL_PRICES = [level_price(level) for level in range(2, MAX_LEVEL + 1)]  # the first entry is level 2

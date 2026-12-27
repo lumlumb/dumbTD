@@ -22,9 +22,9 @@ function drawShop(){
     cardName(h.tag,r,ok?WH:dim);
     const y=r.y+33;
     if(full)text('MAX',r.x+((r.w-11)>>1),y-1,C.gold);
-    else{const n=pr?String(pr):'FREE',k=own?'UP':pr?'NEW':'',kw=k?tw(k)+3:0,w=kw+(pr?6+tw(n):tw(n)),x=r.x+((r.w-w)>>1); // says what the price is for: recruiting a NEW hero, or the next level (UP) of one you have
+    else{const k=own?'UP':pr?'NEW':'',kw=k?tw(k)+3:0,w=kw+(pr?priceTagW(pr):tw('FREE')),x=r.x+((r.w-w)>>1); // says what the price is for: recruiting a NEW hero, or the next level (UP) of one you have
       if(k)text(k,x,y-1,!ok?dim:own?'#a7f070':C.mist);
-      if(pr){coin(0,x+kw,y-1);text(n,x+kw+6,y-1,ok?C.gold:dim)}else text(n,x,y-1,C.gold)}
+      if(pr)priceTag(pr,x+kw,y-1,ok?C.gold:dim);else text('FREE',x,y-1,C.gold)}
   });
 }
 // stat popup for the hero card being pointed at (mouse) or tapped once (touch)
@@ -41,7 +41,7 @@ function drawTip(){ // the stats, then the whole kit with the level that unlocks
   const{stats,kit,top,gap,h}=tipLayout(tip),{x,y,w}=TIP,lv=owned[tip]?n+1:0;
   rr(x,y,w,h,C.ink);rr(x+1,y+1,w-2,h-2,C.gold);rr(x+2,y+2,w-4,h-4,C.night);
   text(HEROES[tip].name.toUpperCase()+(lv?' LEVEL '+lv+'/'+MAX_LEVEL:''),x+6,y+6,C.gold);
-  const pr=lv?upPrice(tip):price(tip),buy=!lv?(pr?'RECRUIT FOR '+pr:'RECRUIT FOR FREE'):up?'NEXT LEVEL FOR '+pr:'TOP LEVEL';text(buy,x+6,y+14,lv?'#a7f070':C.mist);rect(x+6,y+21,w-12,1,C.slate);
+  const pr=lv?upPrice(tip):price(tip),buy=!lv?(pr?'RECRUIT FOR '+moneyWords(pr).toUpperCase():'RECRUIT FOR FREE'):up?'NEXT LEVEL FOR '+moneyWords(pr).toUpperCase():'TOP LEVEL';text(buy,x+6,y+14,lv?'#a7f070':C.mist);rect(x+6,y+21,w-12,1,C.slate);
   const num=(v,d=1)=>String(+v.toFixed(d));
   stats.forEach(([k,f,d,unit=''],j)=>{const ty=y+25+j*7,t=num(f(st),d)+unit;text(k,x+6,ty,C.mist);text(t,x+w-36-tw(t),ty,WH);
     if(up){const g='+'+num(f(up)-f(st),d);text(g,x+w-6-tw(g),ty,'#a7f070')}});

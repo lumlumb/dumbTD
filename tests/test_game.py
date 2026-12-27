@@ -6,10 +6,19 @@ import unittest
 from game import page
 from game.bosses import BOSSES
 from game.difficulty import ROUNDS, wave_foes
-from game.economy import round_copper
+from game.economy import (
+    FULL_TEAM,
+    LEVEL_PRICES,
+    ROUND_SECONDS,
+    STAGE_HOURS,
+    TIERS,
+    level_price,
+    round_coin,
+    round_copper,
+)
 from game.enemies import FOE_SHOTS, FOES
 from game.heroes import HEROES, JOBS
-from game.rules import ARMY, MAX_ROUND, SHOT_SPD, UNLOCK, WAVES_PER_ROUND
+from game.rules import ARMY, MAX_LEVEL, MAX_ROUND, SHOT_SPD, UNLOCK, WAVES_PER_ROUND
 from game.stages import MAPS
 
 ART = (page.WEB / "js" / "hero-art.js").read_text(encoding="utf-8")
@@ -59,7 +68,7 @@ class Rounds(unittest.TestCase):
     def test_a_round_pays_what_it_should(self):
         for r, plan in enumerate(ROUNDS, 1):
             paid = sum(n * FOES[kind]["drop"] * plan["coin"] for wave in plan["waves"] for kind, n in wave.items())
-            self.assertAlmostEqual(paid, round_copper(r))
+            self.assertAlmostEqual(paid / round_copper(r), 1)
 
     def test_first_wave(self):
         self.assertEqual(wave_foes(1, 1), {"goblin": 3, "gobarcher": 1})
@@ -73,6 +82,27 @@ class Rounds(unittest.TestCase):
 
     def test_a_stage_every_ten_rounds(self):
         self.assertEqual([m["from_"] for m in MAPS], list(range(1, MAX_ROUND, 10)))
+
+
+class Money(unittest.TestCase):
+    def test_two_stages_and_twenty_levels_share_a_coin(self):
+        for n in range(1, 101):
+            self.assertEqual(round_coin(n), 1000 ** ((n - 1) // 20))
+        self.assertEqual(round_coin(MAX_ROUND), 1000 ** (len(TIERS) - 1))
+        self.assertEqual(len(LEVEL_PRICES), MAX_LEVEL - 1)
+
+    def test_a_price_is_whole_coins_of_one_kind(self):  # the shop cards have room for one number
+        for level, price in enumerate(LEVEL_PRICES, 2):
+            self.assertEqual(price % round_coin(level), 0)
+            self.assertLess(price, 1000 * round_coin(level))
+
+    def test_the_levels_of_a_stage_take_its_hours(self):
+        for stage, hours in enumerate(STAGE_HOURS):
+            rounds = range(stage * 10 + 1, stage * 10 + 11)
+            clear = sum(round_copper(r) * (1 + (BOSSES[r]["drop"] if r in BOSSES else 0)) for r in rounds)
+            levels = FULL_TEAM * sum(level_price(n) for n in rounds)
+            if stage:  # rounds 1 to 10 pay extra at the start
+                self.assertAlmostEqual(levels / clear * 10 * ROUND_SECONDS / 3600 / hours, 1, delta=0.1)
 
 
 class Page(unittest.TestCase):

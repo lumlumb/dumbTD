@@ -1,11 +1,11 @@
-// ---- offline earnings: copper for the time the game was closed or hidden. Placeholder numbers ----
-// Every AWAY_ROUND of time away pays what the enemies of the highest cleared round drop (bosses not counted), up to AWAY_MAX of time.
-// A full AWAY_MAX is worth about 3 levels for each of eight heroes who keep up with the rounds, at any stage: it pays 120 copper times the round, and a level for all eight costs 40 times their level.
+// ---- offline earnings: money for the time the game was closed or hidden. ----
+// Every AWAY_ROUND of time away pays what the enemies of the round after the highest cleared one drop (bosses not counted), up to
+// AWAY_MAX of time. That is the round the team is working on, so its coins are the ones the next levels cost.
 let gift=null; // the welcome-back summary on screen, until it is tapped
-function roundPay(r){return ROUNDS[Math.max(1,r)-1].copper}
+const awayRound=()=>ROUNDS[Math.min(best,MAX_ROUND-1)];
 function welcome(ms){
   if(!grid.some(q=>q.hero!=null))return; // nobody on the squares to earn anything
-  const v=Math.floor(roundPay(best)*Math.min(ms,AWAY_MAX)/AWAY_ROUND);if(v<1)return;
+  const{copper:pay,unit}=awayRound(),v=Math.floor(pay/unit*Math.min(ms,AWAY_MAX)/AWAY_ROUND)*unit;if(v<1)return;
   copper+=v;gift={v,ms};say(paidBack?PAID_BACK():'You earned '+moneyWords(v)+'.');save();
 }
 const GIFT={x:(W-150)>>1,y:166,w:150,h:62};

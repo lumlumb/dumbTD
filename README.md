@@ -16,7 +16,7 @@ game runs in a web page.
 | Enemies and bosses | `game/enemies.py`, `game/bosses.py` |
 | Who comes in each round, difficulty | `game/difficulty.py` |
 | Stages and their colors | `game/stages.py` |
-| Prices, copper, pay while away | `game/economy.py` |
+| Prices, money, how long a stage lasts, pay while away | `game/economy.py` |
 | Speeds, levels, armies and other general rules | `game/rules.py` |
 | What an ability does, how fights work, drawing, saving | `web/js/` (the order is in `game/page.py`) |
 | The page around the game, admin menu | `web/page.html`, `web/style.css` |
