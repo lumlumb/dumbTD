@@ -23,10 +23,11 @@ TOUGH = {
 # bosses in between (5, 15, 25...) are a bit easier on purpose, so that the last one of a stage is what a team has to grow
 # for. From round 80 on levels add little, so who is in the team decides more, and teams land further apart.
 # Careful with 20, 40, 60, 80 and 100: levels past them cost coins that only the next stage drops, so a weak team can't
-# grow out of a boss there that is too strong.
+# grow out of a boss there that is too strong. 60 and 80 are set so that nearly every mixed team at that level wins at
+# least 1 try in 100.
 BOSS_POWER = {
-    5: 3, 10: 1.6, 15: 1.5, 20: 1.4, 25: 1.5, 30: 1.2, 35: 2, 40: 1.35, 45: 1.5, 50: 1.65, 55: 1.6, 60: 1.55,
-    65: 1.9, 70: 1.85, 75: 1.7, 80: 1.8, 85: 1.9, 90: 1.5, 95: 1.9, 100: 1.65,
+    5: 3, 10: 1.6, 15: 1.5, 20: 1.4, 25: 1.5, 30: 1.2, 35: 2, 40: 1.35, 45: 1.5, 50: 1.65, 55: 1.6, 60: 1.35,
+    65: 1.9, 70: 1.85, 75: 1.7, 80: 1.4, 85: 1.9, 90: 1.5, 95: 1.9, 100: 1.55,
 }  # fmt: skip
 
 TROLL_ROUND, ORC_ROUND, DEAD_ROUND = 11, 21, 31  # goblins from round 1. From 31 on every stage has its own enemies
