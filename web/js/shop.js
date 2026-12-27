@@ -32,7 +32,7 @@ let tip=-1; // HEROES index
 const TIP={x:2,y:PANEL.y,w:PANEL.x-4,end:Math.min(...spots.map(s=>s.y))}; // left of the shop, so that it never covers the squares and their buttons
 function wrap(t,w){const l=[''];for(const q of t.split(' ')){const n=l[l.length-1],m=n?n+' '+q:q;if(tw(m)<=w)l[l.length-1]=m;else l.push(q)}return l} // t in lines of at most w pixels
 function tipLayout(i){ // what the popup shows, and how tall that makes it
-  const stats=[['HP',s=>s.hp],['MP',s=>s.mp||0],['DAMAGE',s=>s.dmg],['AGILITY',s=>s.agi],['ATK SPEED',s=>1/s.cd,2,'/S'],['CRIT',s=>s.crit*100,1,'%']].filter(([k])=>k!=='MP'||STATS[i].mp);
+  const stats=[['HP',s=>s.hp],['MP',s=>s.mp||0],['DAMAGE',s=>s.dmg*(s.deals||1)],['AGILITY',s=>s.agi],['ATK SPEED',s=>1/s.cd,2,'/S'],['CRIT',s=>s.crit*100,1,'%']].filter(([k])=>k!=='MP'||STATS[i].mp);
   const kit=SPELLS[i].map(S=>({S,lines:wrap(S.info,TIP.w-12)})),tall=(g,r)=>30+stats.length*r+kit.reduce((n,k)=>n+g+k.lines.length*r,0)+3,[gap,row]=[[8,7],[7,7],[7,6],[6,6]].find(([g,r])=>TIP.y+tall(g,r)<=TIP.end)||[6,6]; // closer together when a long kit would reach the squares
   return{stats,kit,top:30+stats.length*row,gap,row,h:tall(gap,row)}}
 function drawTip(){ // the stats, then the whole kit with the level that unlocks each part

@@ -5,9 +5,13 @@ How a hero is written down is explained in game/model.py.
 
 from ..model import ability, big_ability, hero, passive, ultimate
 
+# james: healers deal 10%, then another 10% less damage. Their heals and shields go by dmg and stay as they are
+HEALER_DAMAGE = 0.9 * 0.9
+
+
 WHITE_MAGE = hero(
     id="whitemage", name="White Mage", job="healer",
-    stats=dict(role="healer", hp=32, mp=50, dmg=5, cd=1.3, range=75, agi=26, shot="light", crit=0.05),
+    stats=dict(role="healer", hp=32, mp=50, dmg=5, cd=1.3, range=75, agi=26, shot="light", crit=0.05, deals=HEALER_DAMAGE),
     kit=[
         # mult times the White Mage's damage
         ability(
@@ -54,7 +58,7 @@ WHITE_MAGE = hero(
 SCHOLAR = hero(
     id="scholar", name="Scholar", job="healer",
     # shields and a fairy
-    stats=dict(role="healer", hp=34, mp=50, dmg=5, cd=1.3, range=75, agi=26, shot="rune", crit=0.05),
+    stats=dict(role="healer", hp=34, mp=50, dmg=5, cd=1.3, range=75, agi=26, shot="rune", crit=0.05, deals=HEALER_DAMAGE),
     kit=[
         # mult: the shield. heal: how much of that it heals
         ability(
@@ -104,7 +108,7 @@ SCHOLAR = hero(
 ASTROLOGIAN = hero(
     id="astrologian", name="Astrologian", job="healer", card="ASTRO- LOGIAN",
     # heals by the stars, and draws cards
-    stats=dict(role="healer", hp=33, mp=50, dmg=5, cd=1.3, range=75, agi=26, shot="star", crit=0.05),
+    stats=dict(role="healer", hp=33, mp=50, dmg=5, cd=1.3, range=75, agi=26, shot="star", crit=0.05, deals=HEALER_DAMAGE),
     kit=[
         # the astrologian's kit is james's design
         ability(
@@ -150,7 +154,7 @@ ASTROLOGIAN = hero(
 SAGE = hero(
     id="sage", name="Sage", job="healer",
     # shields, so that less has to be healed
-    stats=dict(role="healer", hp=34, mp=50, dmg=5, cd=1, range=80, agi=26, shot="laser", crit=0.05),
+    stats=dict(role="healer", hp=34, mp=50, dmg=5, cd=1, range=80, agi=26, shot="laser", crit=0.05, deals=HEALER_DAMAGE),
     kit=[
         # the sage's kit is james's design
         ability(

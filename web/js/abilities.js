@@ -47,7 +47,7 @@ const CAST={
     giveShield(a,v);if(u.passives.darkarts)a.night=u;fx.push({type:'blackest',on:a,life:.9,max:.9,real:true});return true},
   drain(u,t,S,dmg,crit){ // saved for when she is hurt, but not for too long
     if(u.hp>=u.maxhp*.9&&!isFull(u))return false;
-    const got=Math.min(dmg,t.hp);hurt(t,dmg,crit,u);healUp(u,got*S.part);fx.push({type:'drain',x:t.x,y:t.y,to:u,life:.6,max:.6});return true},
+    const got=Math.min(dmg*(u.deals||1),t.hp);hurt(t,dmg,crit,u);healUp(u,got*S.part);fx.push({type:'drain',x:t.x,y:t.y,to:u,life:.6,max:.6});return true},
   oblation(u,t,S,dmg,crit,us,fs){ // for those in most danger, herself included: the least health among those with an enemy close by
     const near=a=>Math.min(...fs.map(f=>dist(a,f))),l=us.filter(a=>!(a.oblT>0)&&near(a)<45).sort((a,b)=>a.hp-b.hp||near(a)-near(b)).slice(0,S.most);if(!l.length)return false;
     for(const a of l){a.obl=S.less;a.oblT=S.time;fx.push({type:'oblation',from:{x:u.x,y:u.y},on:a,life:.9,max:.9,real:true})}return true},
@@ -215,7 +215,7 @@ Object.assign(CAST,{
   nocturnal(u,t,S,dmg,crit,us,fs){
     if(!fs.length)return false;t=inReach(u,fs).reduce((m,f)=>around(f,fs,S.r)>around(m,fs,S.r)?f:m,t);if(around(t,fs,S.r)<2&&!t.boss&&!isFull(u))return false;
     let sum=0;for(const f of fs)if(reaches(t,f,S.r))sum+=hurt(f,dmg,crit&&f===t,u);
-    for(const a of us)if(dist(a,u)<=S.radius&&isHurt(a)){healUp(a,sum*S.part);fx.push({type:'moonlight',x:t.x,y:t.y,to:a,life:.7,max:.7,real:true})}
+    for(const a of us)if(dist(a,u)<=S.radius&&isHurt(a)){healUp(a,sum/(u.deals||1)*S.part);fx.push({type:'moonlight',x:t.x,y:t.y,to:a,life:.7,max:.7,real:true})}
     fx.push({type:'night',x:t.x,y:t.y,r:S.r,life:.9,max:.9,real:true});return true},
   cosmo(u,t,S,dmg,crit,us,fs){
     if(!crowd(t,fs))return false;const deck=deckOf(u.copying?u.partner:u); // a copy uses the deck it is copied from

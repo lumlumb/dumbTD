@@ -7,10 +7,14 @@ How a hero is written down is explained in game/model.py.
 
 from ..model import ability, big_ability, hero, passive, ultimate
 
+# james: tanks deal 15%, then 10%, then another 10% less damage than their numbers say, whatever they do it with
+TANK_DAMAGE = 0.85 * 0.9 * 0.9
+
+
 WARRIOR = hero(
     id="axe", name="Warrior", job="tank",
     # the most health of the tanks (james)
-    stats=dict(role="melee", hp=120, dmg=13, cd=0.9, range=11, agi=30, crit=0.1, late=0.2),
+    stats=dict(role="melee", hp=120, dmg=13, cd=0.9, range=11, agi=30, crit=0.1, late=0.2, deals=TANK_DAMAGE),
     kit=[
         # james: for the lowest ally. less: only for them. steal: share of damage dealt, for both
         ability(
@@ -53,7 +57,7 @@ WARRIOR = hero(
 PALADIN = hero(
     id="paladin", name="Paladin", job="tank",
     # shields and heals
-    stats=dict(role="melee", hp=110, dmg=6, cd=0.8, range=11, agi=24, crit=0.05),
+    stats=dict(role="melee", hp=110, dmg=6, cd=0.8, range=11, agi=24, crit=0.05, deals=TANK_DAMAGE),
     kit=[
         # absorbs part of the paladin's max HP
         ability(
@@ -98,7 +102,7 @@ PALADIN = hero(
 DARK_KNIGHT = hero(
     id="darkknight", name="Dark Knight", job="tank",
     # heavy hits
-    stats=dict(role="melee", hp=100, dmg=18, cd=1.2, range=12, agi=26, crit=0.15, late=0.2),
+    stats=dict(role="melee", hp=100, dmg=18, cd=1.2, range=12, agi=26, crit=0.15, late=0.2, deals=TANK_DAMAGE),
     kit=[
         ability(
             1, "blackest", "THE BLACKEST NIGHT", "SHIELDS THE LOWEST ALLY", wait=10, part=0.25, c="#b77dff",
@@ -144,7 +148,7 @@ DARK_KNIGHT = hero(
 GUNBREAKER = hero(
     id="gunbreaker", name="Gunbreaker", job="tank",
     # the most damage of the tanks (james)
-    stats=dict(role="melee", hp=100, dmg=17.84, cd=0.95, range=12, agi=28, crit=0.15),
+    stats=dict(role="melee", hp=100, dmg=17.84, cd=0.95, range=12, agi=28, crit=0.15, deals=TANK_DAMAGE),
     kit=[
         # part: of his own max HP, for allies in the blast
         ability(
