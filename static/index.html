@@ -1095,11 +1095,11 @@ SPELLS.push(
    {id:'prognosis',name:'PROGNOSIS',cost:28,wait:20,mult:8,heal:.7,len:150,wide:11,heals:true,c:'#73eff7',info:'A BEAM THAT HURTS AND HEALS'}, // heal: share of the damage of one hit
    {id:'holos',name:'HOLOS',cost:25,big:true,wait:50,time:15,amp:1.5,c:'#fff3c4',info:'OWN HEALS AND SHIELDS +50%'},     // the sage's own only (james)
    {id:'rock',name:'KARDI ROCK',passive:true,c:PASSIVE,info:'EVERY OTHER KARDION IS FREE'}],
-  [{id:'doodle',name:'DOODLE',cost:20,wait:11,mult:9,area:.6,r:26,c:'#ff6f91',info:'A SKETCH FALLS ON ONE OR SEVERAL'},          // the pictomancer's kit is james's design. area: how much of mult a sketch for several deals; see DOODLES
-   {id:'draft',name:'DRAFT',cost:30,wait:22,mult:5,steps:[1,1.6,2.6],c:'#a89bff',info:'3 DRAWINGS AND EACH IS STRONGER'},         // steps: times mult, for each version
+  [{id:'doodle',name:'DOODLE',cost:20,wait:11,mult:9.45,area:.6,r:26,c:'#ff6f91',info:'A SKETCH FALLS ON ONE OR SEVERAL'},          // the pictomancer's kit is james's design. area: how much of mult a sketch for several deals; see DOODLES
+   {id:'draft',name:'DRAFT',cost:30,wait:22,mult:5.25,steps:[1,1.6,2.6],c:'#a89bff',info:'3 DRAWINGS AND EACH IS STRONGER'},         // steps: times mult, for each version
    {id:'paper',name:'PEN AND PAPER',passive:true,cut:.5,c:PASSIVE,info:'EACH DRAWING CUTS WAITS BY 0.5S'},
-   {id:'colors',name:'WATER COLORS',cost:32,wait:26,mult:6,burn:.9,time:6,heal:1,len:120,wide:11,c:'#41c7e8',info:'3 PAINTS. BURN - HEAL - LINE'}, // red burns one, blue heals an ally, yellow hits a line
-   {id:'golem',name:'CLAY SCULPTOR',cost:42,big:true,wait:50,mult:1,time:25,hp:5,taunt:95,c:'#d9a066',info:'A CLAY GOLEM TAUNTS ENEMIES'}, // hp: times the pictomancer's own. mult: its hits, times 2.5
+   {id:'colors',name:'WATER COLORS',cost:32,wait:26,mult:6.3,burn:.945,time:6,heal:1,len:120,wide:11,c:'#41c7e8',info:'3 PAINTS. BURN - HEAL - LINE'}, // red burns one, blue heals an ally, yellow hits a line
+   {id:'golem',name:'CLAY SCULPTOR',cost:42,big:true,wait:50,mult:1.05,time:25,hp:5.25,taunt:95,c:'#d9a066',info:'A CLAY GOLEM TAUNTS ENEMIES'}, // hp: times the pictomancer's own. mult: its hits, times 2.5
    {id:'painter',name:'THE PAINTER',passive:true,gain:.1,most:5,c:PASSIVE,info:'SAME TARGET - +10% A HIT TO +50%'}]);
 // ---- the level 70 abilities, james's design ----
 // needs: the hero must have cast each of these since the last time. lilies: free spells of WHITE LILY it takes. free: how many of the next spells cost no mana.
@@ -1123,7 +1123,7 @@ for(const[id,S]of Object.entries({
   redmage:{id:'impact',name:'GRAND IMPACT',cost:30,wait:45,mult:8,r:28,quick:.5,free:2,c:'#ff8f8f',info:'INSTANT. NEXT 2 SPELLS ARE FREE'},
   astrologian:{id:'earthly',name:'EARTHLY STAR',cost:35,wait:45,mult:8,r:52,life:10,c:'#ffcd75',info:'AFTER 10S IT HEALS AND HURTS'},
   sage:{id:'haima',name:'HAIMA',cost:25,wait:40,part:.15,bounces:3,c:'#7fe3f5',info:'15% SHIELD. BREAKS - MOVES ON'},              // never the same ally twice
-  pictomancer:{id:'agemog',name:'MOG OF THE AGES',cost:40,wait:30,mult:30,len:220,wide:13,needs:['doodle','draft','colors'],c:'#ffb3c6',info:'A LASER AFTER THE 3 OTHERS'},
+  pictomancer:{id:'agemog',name:'MOG OF THE AGES',cost:40,wait:30,mult:31.5,len:220,wide:13,needs:['doodle','draft','colors'],c:'#ffb3c6',info:'A LASER AFTER THE 3 OTHERS'},
 }))SPELLS[HEROES.findIndex(h=>h.id===id)].push({big:true,...S});
 // ---- level 80, james's design. Heroes who are not in this list have nothing there yet ----
 for(const[id,S]of Object.entries({
@@ -1189,7 +1189,7 @@ for(const[id,S]of Object.entries({
   mage:{id:'starfall',name:'STARFALL',cost:40,mult:8,r:30,hits:16,every:.2,c:'#ff7a3d',info:'METEORS RAIN ON THE FIELD'},
   summoner:{id:'firebird',name:'SUMMON PHOENIX',cost:40,mult:5,burn:.8,part:.07,every:2,time:10,c:'#ff9d4d',info:'BURNS ENEMIES. HEALS ALLIES'}, // part: of each ally's health, every time it beats its wings
   redmage:{id:'scourge',name:'VERMILION STORM',cost:40,mult:3.2,burn:.6,slow:.5,every:.5,time:5,c:'#ff5a7a',info:'A STORM OF FIRE AND ICE'},
-  pictomancer:{id:'chromatic',name:'PAINTED WORLD',cost:40,stun:4,more:1.2,time:12,c:'#ffd76e',info:'STUNS ALL. ALLIES +20% DAMAGE'},
+  pictomancer:{id:'chromatic',name:'PAINTED WORLD',cost:40,stun:4,more:1.21,time:12,c:'#ffd76e',info:'STUNS ALL. ALLIES +21% DAMAGE'},
   whitemage:{id:'pulse',name:'PULSE OF LIFE',cost:30,save:true,heals:true,c:'#ffb3c7',info:'HEALS ALL. REVIVES THE FALLEN'},
   scholar:{id:'seraph',name:'ANGEL FEATHERS',cost:30,part:.2,less:.7,heal:.02,time:10,c:'#c8fff0',info:'A GIANT FAIRY GUARDS ALL 10S'},      // heal: share of each ally's health a second
   astrologian:{id:'stasis',name:'ASTRAL STASIS',cost:30,time:5,c:'#a89bff',info:'STOPS TIME FOR ENEMIES 5S'},
