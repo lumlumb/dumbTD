@@ -20,8 +20,8 @@ function drawMoney(){ // one line in the top bar, highest tier first, ending jus
 const MAX_UPS=MAX_LEVEL-1,price=i=>HERO_STEP*owned.filter(Boolean).length,upPrice=i=>UP_STEP*(ups[i]+1),level=i=>ups[i]+1; // the first hero is free, see game/economy.py
 const ZT=Math.min(...spots.map(c=>c.y))-8;
 const SB={x:W-6-31,y:5,w:31,h:17};
-const CW=43,CH=39,CG=3,PAD=5,LABELW=35; // one row per job: its name on the left, its heroes to the right
-const inJob=j=>HEROES.flatMap((h,i)=>h.job===JOBS[j].id?[i]:[]),SHOP_COLS=Math.max(...JOBS.map((_,j)=>inJob(j).length));
+const CW=43,CH=39,CG=3,PAD=5,LABELW=35; // one row per job: its name on the left, its heroes to the right, A to Z (the order of HEROES itself never matters here)
+const inJob=j=>HEROES.flatMap((h,i)=>h.job===JOBS[j].id?[i]:[]).sort((a,b)=>HEROES[a].name.localeCompare(HEROES[b].name)),SHOP_COLS=Math.max(...JOBS.map((_,j)=>inJob(j).length));
 const PANEL={y:BAR+4,w:LABELW+SHOP_COLS*(CW+CG)-CG+PAD*2,h:JOBS.length*(CH+CG)-CG+PAD*2};PANEL.x=W-6-PANEL.w;
 const slotRect=(row,col)=>({x:PANEL.x+PAD+LABELW+col*(CW+CG),y:PANEL.y+PAD+row*(CH+CG),w:CW,h:CH});
 const cardRect=i=>{const row=JOBS.findIndex(j=>j.id===HEROES[i].job);return slotRect(row,inJob(row).indexOf(i))}; // i is a HEROES index
