@@ -35,6 +35,7 @@ SCRIPTS = [
     "ability-art",
     "ability-art-level-70",
     "battle-art",
+    "motion",
     "draw-battle",
     "hud",
     "saving",

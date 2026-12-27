@@ -3,7 +3,7 @@ function drawSquare(x,y,edge,on,hero,out){
   const s=SIZE,cx=x+s/2,cy=y+s/2,Q=map().sq;
   rr(x-1,y-1,s+2,s+3,C.ink);rr(x,y,s,s,edge);rr(x+1,y+1,s-2,s-2,Q.face);   // stone tile: shadow, rim, face
   rect(x+2,y+1,s-4,1,Q.hi);rect(x+s-5,y+s-6,2,1,Q.crack);rect(x+s-4,y+s-5,1,2,Q.crack);rect(x+4,y+5,1,1,Q.crack); // highlight + little cracks
-  if(out)return;if(hero!=null)drawHero(hero,x+INSET,y+INSET);else{const k=on?C.gold:Q.plus;rect(cx-2,cy-1,4,2,k);rect(cx-1,cy-2,2,4,k)}
+  if(out)return;if(hero!=null)lively?drawResting(hero,x+INSET,y+INSET,hero):drawHero(hero,x+INSET,y+INSET);else{const k=on?C.gold:Q.plus;rect(cx-2,cy-1,4,2,k);rect(cx-1,cy-2,2,4,k)}
 }
 function ghost(i,x,y,a=.4){ctx.globalAlpha=a;drawHero(i,x+INSET,y+INSET);ctx.globalAlpha=1} // a faint hero: it belongs here, or would land here
 const shopping=()=>shopOpen&&tip>=0&&!(drag&&drag.moved)?tip:-1; // the shop card being looked at, or -1

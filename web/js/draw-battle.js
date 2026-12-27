@@ -5,10 +5,12 @@ function drawBattle(){
   if(phase==='battle')drawFires();
   {const l=fx.find(f=>f.type==='limit');const dark=l?.4*Math.sin(Math.min(1,(1-l.life/l.max)*1.4)*Math.PI):0;if(dark>.01){ctx.globalAlpha=dark;rect(0,BAR,W,VY-BAR,C.ink);ctx.globalAlpha=1}} // a level 100 ability: the field goes dark for a moment. A globalAlpha below 0 would be ignored and paint it solid
   for(const z of zones)drawZone(z,false);
+  if(lively)drawFallen();
   for(const f of foes.filter(f=>!f.dead).sort((a,b)=>a.y-b.y)){const x=Math.round(f.x),y=Math.round(f.y),w=f.img.width,h=f.img.height,hw=w>>1,hh=h>>1;rect(x-hw+2,y+hh-1,w-4,2,map().shade);
     if(f.frogT>0){const m=f.boss?2:1,j=Math.round(Math.abs(Math.sin(T*5+f.x))*4)*m,I=FROG_IMG;ctx.drawImage(I,x-Math.round(I.width*m/2),y+hh-I.height*m-j,I.width*m,I.height*m)}
     else if(f.born>0){const up=Math.max(1,Math.round(h*(1-f.born/.8)));ctx.drawImage(f.img,0,0,w,up,x-hw,y+hh-up,w,up)}
     else if(f.haunt){ctx.globalAlpha=f.fly?1:.8;ctx.drawImage(f.img,x-hw,y-hh+Math.round(Math.sin(T*3+f.maxhp+x*.05)*1.5));ctx.globalAlpha=1}
+    else if(lively)drawFoe(f,x,y,w,h);
     else ctx.drawImage(f.img,x-hw,y-hh+(f.fly?Math.round(Math.sin(T*3+f.maxhp+x*.05)*1.5):0));
     if(f.preyT>0){const a=y-hh-3;rect(x-3,a,7,1,'#c9f0ff');rect(x-1,a-1,3,3,'#c9f0ff');rect(x,a,1,1,C.ink)} // marked by the falcon: an eye
     if(f.stunT>0)for(let i=0;i<3;i++){const q=T*5+i*2.094;spot(x+Math.cos(q)*(hw-1),y-hh+Math.sin(q)*2,i?2:3,i?C.gold:WH)} // stunned: stars go round its head
@@ -27,7 +29,7 @@ function drawBattle(){
     if(u.anim>0&&u.face){const d=dist(u,u.face)||1;ox=Math.round((u.face.x-u.x)/d*2);oy+=Math.round((u.face.y-u.y)/d*2)} // attack lunge
     const x=Math.round(u.x),y=Math.round(u.y);rect(x-5,y+5,10,2,map().shade);
     if(u.clonesT>0){ctx.globalAlpha=.7;for(let n=0;n<3;n++){const c=cloneAt(u,n);ctx.drawImage(NINJA_SHADE,Math.round(c.x)-9+ox,Math.round(c.y)-11+oy)}ctx.globalAlpha=1} // CHIMATSURI
-    drawAura(u,x,y,false);if(!(u.hit>0&&Math.floor(T*40)%2)){if(u.undeadT>0)ctx.drawImage(ZOMBIE_IMG,x-9+ox,y-11+oy);else drawHero(u.hero,x-7+ox,y-9+oy,!!u.bird&&!u.bird.arm)}          // blink when hit
+    drawAura(u,x,y,false);if(lively&&!(u.undeadT>0))drawFighter(u,x-7,y-9,!!u.bird&&!u.bird.arm);else if(!(u.hit>0&&Math.floor(T*40)%2)){if(u.undeadT>0)ctx.drawImage(ZOMBIE_IMG,x-9+ox,y-11+oy);else drawHero(u.hero,x-7+ox,y-9+oy,!!u.bird&&!u.bird.arm)}          // blink when hit
     if(u.shield>0)for(let a=0;a<16;a++)rect(Math.round(u.x+Math.cos(a/8*Math.PI)*10),Math.round(u.y-2+Math.sin(a/8*Math.PI)*10),1,1,C.gold); // shield bubble
     drawAura(u,x,y,true);
   }
