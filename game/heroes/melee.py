@@ -96,7 +96,7 @@ REAPER = hero(
     stats=dict(role="melee", hp=56, dmg=11.5, cd=1.1, range=15, agi=28, crit=0.1),
     kit=[
         ability(
-            1, "slice", "REAPING SLICE", "A WIDE SWING HITS ALL IN FRONT", wait=16, mult=5, reach=25,
+            1, "slice", "REAPING SLICE", "A WIDE SWING HITS ALL IN FRONT", wait=16, mult=5, reach=30,
             c="#c9d6dd",
         ),
         ability(
@@ -107,10 +107,10 @@ REAPER = hero(
         # falls, whoever killed it. most: where it stops
         passive(30, "enshroud", "ENSHROUD", "2% SHIELD PER FALLEN ENEMY. UP TO 50%", part=0.02, most=0.5),
         ability(
-            40, "circle", "ARCANE CIRCLE", "NEARBY ALLIES DEAL +15% DAMAGE", wait=30, radius=60, time=18,
+            40, "circle", "ARCANE CIRCLE", "NEARBY ALLIES DEAL +15% DAMAGE", wait=20, radius=60, time=10,
             c="#a9f0d6",
         ),
-        big_ability(50, "communio", "COMMUNIO", "A HUGE BLAST OF SOULS", wait=50, mult=16, r=46, c="#3fd6a0"),
+        big_ability(50, "communio", "COMMUNIO", "A HUGE BLAST OF SOULS", wait=30, mult=16, r=46, c="#3fd6a0"),
         # wait: seconds until the next sure crit; every enemy that falls takes one off
         passive(60, "culling", "CULLING TIME", "SURE CRIT EVERY 10S. KILLS -1S", wait=10),
         # more: added share of the damage when the target is almost dead

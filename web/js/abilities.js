@@ -139,7 +139,7 @@ Object.assign(CAST,{
     healUp(u,hurt(t,dmg,crit,u)*S.part);fx.push({type:'drain',x:t.x,y:t.y,to:u,pal:['#3fd6a0','#c9ffe9'],life:.6,max:.6});return true},
   circle(u,t,S,dmg,crit,us){
     const near=us.filter(a=>dist(a,u)<=S.radius);if(!u.echo&&(near.length<2||u.circleT>0))return false;
-    near.forEach(a=>{a.circleT=Math.max(0,a.circleT||0)+S.time});fx.push({type:'circle',on:u,r:S.radius,life:.9,max:.9,real:true});return true}, // the shadow makes it last twice as long
+    near.forEach(a=>{a.circleT=Math.max(0,a.circleT||0)+S.time});fx.push({type:'circle',on:u,r:S.radius,life:.9,max:.9,real:true});return true}, // a second time (CRIMSON LOTUS) makes it last twice as long
   communio(u,t,S,dmg,crit,us,fs){
     if(!u.echo&&!t.boss&&fs.filter(f=>reaches(t,f,S.r)).length<3)return false;
     blast(u,t,S.r,dmg,crit,t);nova(t,S.r,SOUL,.8);fx.push({type:'reap',x:t.x,y:t.y,r:S.r,a:0,big:true,life:.8,max:.8,real:true});return true},
