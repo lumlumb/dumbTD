@@ -93,7 +93,7 @@ function nextWave(){regroup=false;for(const u of units){u.warm=0;if(u.encore)u.e
   spawnT=.6;banner={t:'WAVE '+wave,life:1.1};
   const B=BOSSES[round];if(B&&wave===WAVES_PER_ROUND){spawnBoss(B);banner={t:B.tag,life:1.6,boss:true,low:true}}}
 function spawnBoss(B){if(B.twin){const{twin,...A}=B;spawnBoss(A);spawnBoss({...A,...twin});foes.slice(-2).forEach((f,i)=>{f.twin=true;f.x=W/2+(i?55:-55)});return}
-  const st=foeStats(),hp=st.hp*B.hp;foes.push({hp,maxhp:hp,dmg:st.dmg*B.dmg,cd:B.cd||1.3,range:B.range,spd:B.spd,r:B.r,x:W/2,y:BAR-12,cdT:1,hit:0,dead:false,img:B.img,boss:B.name,down:B.down,drop:B.drop,shot:B.shot,splash:B.splash,volley:B.volley,any:B.any,knock:B.knock,armor:B.armor,burns:B.burns,breath:B.breath,fly:B.fly,shield:hp*(B.guarded||0),acts:B.acts,actT:{...B.acts}})}
+  const st=foeStats(),more=thisRound().boss||1,hp=st.hp*B.hp*more;foes.push({hp,maxhp:hp,dmg:st.dmg*B.dmg*more,cd:B.cd||1.3,range:B.range,spd:B.spd,r:B.r,x:W/2,y:BAR-12,cdT:1,hit:0,dead:false,img:B.img,boss:B.name,down:B.down,drop:B.drop,shot:B.shot,splash:B.splash,volley:B.volley,any:B.any,knock:B.knock,armor:B.armor,burns:B.burns,breath:B.breath,fly:B.fly,shield:hp*(B.guarded||0),acts:B.acts,actT:{...B.acts}})}
 function spawnRank(){const{rank}=queue[spawnQ-1];while(spawnQ>0&&queue[spawnQ-1].rank===rank){const q=queue[--spawnQ];spawnFoe(q.kind,q.x)}}
 function spawnFoe(kind,x=16+Math.random()*(W-32)){const st=foeStats(),{imgs,...K}=FOES[kind];
   Object.assign(st,K,{hp:st.hp*K.hp*ARMY_HP,dmg:st.dmg*K.dmg*ARMY_DMG*easing()});if(K.guarded)st.shield=st.whole=st.hp*K.guarded; // whole: its shield before anyone hit it

@@ -25,9 +25,9 @@ STAGE = 10  # rounds in a stage, and the levels a team gains there
 
 # THE PACE (james): hours of play at the normal speed that it takes to earn the ten levels of each stage for a full team.
 # Drops follow from this. It is the one place to make the game faster or slower.
-STAGE_HOURS = [16, 12, 24, 24, 24, 24, 24, 24, 24, 24]  # stage 1 needs only its first levels and is over in a few hours
+STAGE_HOURS = [16, 14, 24, 24, 24, 24, 24, 24, 24, 24]  # stage 1 needs only its first levels and is over in a few hours
 ROUND_SECONDS = 44  # how long a round takes on average, with the walk home and the pause; measured
-BOSS_EXTRA = 1.15  # how much the bosses add to what the rounds pay (see drop in bosses.py)
+BOSS_EXTRA = 0.95  # what a round really earns, on average, of what it pays: bosses pay more, but most tries at them are lost; measured
 LEAST_COPPER = 25  # no round pays less, so that a new team soon has its next heroes
 
 # Offline pay, in milliseconds: time away earns AWAY_SPEED times as much as playing (james: about half), up to AWAY_MAX.

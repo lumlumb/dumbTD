@@ -5,8 +5,9 @@ import unittest
 
 from game import page
 from game.bosses import BOSSES
-from game.difficulty import ROUNDS, wave_foes
+from game.difficulty import BOSS_POWER, ROUNDS, wave_foes
 from game.economy import (
+    BOSS_EXTRA,
     FULL_TEAM,
     LEVEL_PRICES,
     ROUND_SECONDS,
@@ -64,6 +65,7 @@ class Rounds(unittest.TestCase):
                     self.assertLessEqual(set(wave), set(FOES))
                     self.assertTrue(all(n > 0 for n in wave.values()))
                 self.assertEqual(r % 5 == 0, r in BOSSES)
+        self.assertEqual(set(BOSS_POWER), set(BOSSES))
 
     def test_a_round_pays_what_it_should(self):
         for r, plan in enumerate(ROUNDS, 1):
@@ -99,7 +101,7 @@ class Money(unittest.TestCase):
     def test_the_levels_of_a_stage_take_its_hours(self):
         for stage, hours in enumerate(STAGE_HOURS):
             rounds = range(stage * 10 + 1, stage * 10 + 11)
-            clear = sum(round_copper(r) * (1 + (BOSSES[r]["drop"] if r in BOSSES else 0)) for r in rounds)
+            clear = sum(round_copper(r) for r in rounds) * BOSS_EXTRA
             levels = FULL_TEAM * sum(level_price(n) for n in rounds)
             if stage:  # rounds 1 to 10 pay extra at the start
                 self.assertAlmostEqual(levels / clear * 10 * ROUND_SECONDS / 3600 / hours, 1, delta=0.1)

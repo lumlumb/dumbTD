@@ -17,6 +17,18 @@ TOUGH = {
     90: 0.95, 91: 0.88, 95: 1.1, 100: 0.82,
 }  # fmt: skip
 
+# How many times stronger (health and damage) the boss itself is on top of that, not its army. The goal (james): an average
+# team of eight beats the boss of round 10 at about level 10, round 20 at 20, and so on up to 100. A team on AUTO tries a
+# boss hundreds of times, so luck counts: a single try at the level of the round is won far less than 1 time in 50. The
+# bosses in between (5, 15, 25...) are a bit easier on purpose, so that the last one of a stage is what a team has to grow
+# for. From round 80 on levels add little, so who is in the team decides more, and teams land further apart.
+# Careful with 20, 40, 60, 80 and 100: levels past them cost coins that only the next stage drops, so a weak team can't
+# grow out of a boss there that is too strong.
+BOSS_POWER = {
+    5: 3, 10: 1.6, 15: 1.5, 20: 1.4, 25: 1.5, 30: 1.2, 35: 2, 40: 1.35, 45: 1.5, 50: 1.65, 55: 1.6, 60: 1.55,
+    65: 1.9, 70: 1.85, 75: 1.7, 80: 1.8, 85: 1.9, 90: 1.5, 95: 1.9, 100: 1.65,
+}  # fmt: skip
+
 TROLL_ROUND, ORC_ROUND, DEAD_ROUND = 11, 21, 31  # goblins from round 1. From 31 on every stage has its own enemies
 
 # Who comes from round 41 on, by the first round of the stage. For each kind: how many in the first wave of that round,
@@ -90,7 +102,8 @@ def plan_round(r):
     shares = sum(n * FOES[kind]["drop"] for wave in waves for kind, n in wave.items())
     copper = round_copper(r)
     # coin: the copper of an enemy with drop=1. unit: the kind of coin that drops, always whole ones
-    return dict(waves=waves, strength=strength(r), easing=easing(r), copper=copper, coin=copper / shares, unit=round_coin(r))
+    plan = dict(waves=waves, strength=strength(r), easing=easing(r), copper=copper, coin=copper / shares, unit=round_coin(r))
+    return {**plan, "boss": BOSS_POWER[r]} if r in BOSS_POWER else plan
 
 
 ROUNDS = [plan_round(r) for r in range(1, MAX_ROUND + 1)]
