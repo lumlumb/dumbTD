@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Pixel Defense</title>
-<meta name="claude:search" content="A minimal pixel-art idle tower defense game in portrait view. Recruit pixel heroes from a shop sorted by job (tanks, melee, ranged, casters, healers), raise their level by buying them again to unlock new abilities and passives, send up to eight of them out from squares above a camp with a campfire, a tent, a wagon and two big yellow riding birds while the others rest at the campfire, swap them at any time, then press Start: heroes march up the field to fight waves of goblins, joined later by trolls and orcs, that drop copper coins. There is no way to lose: when the camp is overrun the heroes fall back one round, and nothing is taken away. An auto switch starts the rounds by itself, progress is saved, and the team earns copper while the game is closed.">
+<meta name="claude:search" content="A minimal pixel-art idle tower defense game in portrait view. Recruit pixel heroes from a shop sorted by job (tanks, melee, ranged, casters, healers), raise their level by buying them again to unlock new abilities and passives, send up to eight of them out from squares above a camp with a campfire, a tent, a wagon and two big yellow riding birds while the others rest at the campfire, swap them at any time, then press Start: heroes march up the field to fight waves of goblins, joined later by trolls, orcs and the undead, some of them archers and spell casters, that drop copper coins. There is no way to lose: when the camp is overrun the heroes fall back one round, and nothing is taken away. An auto switch starts the rounds by itself, progress is saved, and the team earns copper while the game is closed.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#e8eaf0;--fg:#1a1c2c;--mut:#566c86;--btn:#fff;--bd:#566c86;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -31,7 +31,7 @@ button:disabled{opacity:.4;cursor:default}
 <div class="bar" aria-label="Add money (testing)"><input id="amt" type="number" min="1" value="100" aria-label="Amount"><select id="cur"><option value="0">Copper</option><option value="1">Silver</option><option value="2">Gold</option><option value="3">Platinum</option><option value="4">Diamond</option></select><button id="addM">+ Money</button></div>
 <div class="bar" aria-label="Game speed (testing)"><button id="pau" aria-pressed="false">Pause</button><select id="spd" aria-label="Game speed" autocomplete="off"><option value="1">1x</option><option value="2">2x</option><option value="5">5x</option><option value="10">10x</option></select><button id="aut" aria-pressed="false">Auto</button><button id="god" aria-pressed="false">No damage</button></div>
 <div class="bar" aria-label="Round shortcuts (testing)"><button id="winR">Win</button><button id="losR">Lose</button><button id="killW">Kill wave</button><button id="team">All heroes</button><button id="delH">- Hero</button></div>
-<div class="bar" aria-label="Spawn an enemy, raise hero levels (testing)"><select id="foe" aria-label="Enemy"><option value="goblin">Goblin</option><option value="5">Ogre</option><option value="10">Goblin King</option><option value="troll">Troll</option><option value="15">Troll Goblin</option><option value="20">Troll King</option><option value="orc">Orc</option><option value="25">Orc Rider</option><option value="30">Orc Chieftain</option></select><button id="spn">Spawn</button><button id="up5">+5 levels</button><select id="lvl" aria-label="Hero level"></select><button id="setL">Set level</button></div>
+<div class="bar" aria-label="Spawn an enemy, raise hero levels (testing)"><select id="foe" aria-label="Enemy"><option value="goblin">Goblin</option><option value="5">Ogre</option><option value="10">Goblin King</option><option value="troll">Troll</option><option value="15">Troll Goblin</option><option value="20">Troll King</option><option value="orc">Orc</option><option value="25">Orc Rider</option><option value="30">Orc Chieftain</option><option value="gobarcher">Goblin Archer</option><option value="trollspear">Troll Spear Thrower</option><option value="orcarcher">Orc Archer</option><option value="skeleton">Skeleton</option><option value="skelarcher">Skeleton Archer</option><option value="ghoul">Ghoul</option><option value="bonemage">Bone Mage</option><option value="ghost">Ghost</option><option value="35">Orc Necromancer</option><option value="40">Undead Lich</option></select><button id="spn">Spawn</button><button id="up5">+5 levels</button><select id="lvl" aria-label="Hero level"></select><button id="setL">Set level</button></div>
 </div>
 <script>
 const W=360,H=424,cv=document.getElementById('c'),ctx=cv.getContext('2d'),msg=document.getElementById('msg');
@@ -69,6 +69,8 @@ const MAPS=[
     sq:{ring:'#101f19',away:'#1b2f27',face:'#2b4038',rim:'#4a6b52',hi:'#38534a',crack:'#22342d',plus:'#5d8268'}},
   {id:'barrens',from:21,light:true,ground:'#b08a56',shade:'#7d5d38',soil:'#8f6d45',soil2:'#80603b',road:'#a58253',road2:'#b89463',tree:'#7f8038',
     sq:{ring:'#3b2a20',away:'#8f6e45',face:'#54402f',rim:'#cfa873',hi:'#665040',crack:'#443325',plus:'#9c7c58'}},
+  {id:'graveyard',from:31,fog:true,ground:'#2f2b3b',shade:'#17141f',soil:'#3d3640',soil2:'#322c36',road:'#575060',road2:'#6a6273',tree:'#4a4152',
+    sq:{ring:'#17141f',away:'#292534',face:'#3b3848',rim:'#666079',hi:'#4a465a',crack:'#2d2a38',plus:'#7d7693'}},
 ];
 const mapAt=r=>MAPS.reduce((a,m,i)=>r>=m.from?i:a,0);
 const FIRE={x:W/2,y:H-9}; // where the campfire's flames stand
@@ -138,6 +140,30 @@ MAPS.forEach(M=>{
       rock(205,60,7,4);rock(104,118,6,4);rock(256,206,7,4);rock(142,262,6,4);
       rock(3,318,8,5);rock(348,330,9,6);rock(2,362,9,6);rock(349,368,8,5);
     },
+    graveyard(){ // an old burial ground: sick grass, leaning tombstones, bare trees, a crypt and a broken fence. The fog is drawn live, by drawFog
+      for(let i=0;i<24;i++)oval(int(W),fieldTop+int(vy-fieldTop),14+int(22),5+int(7),i%2?'#35313f':'#2a2635');
+      worn('#38323c');
+      scatter(520,(x,y)=>R(x,y,2,1,'#3b3747'));
+      scatter(190,(x,y)=>{R(x,y,1,3,'#4f5a48');R(x+2,y,1,3,'#4f5a48');R(x+1,y+1,1,2,'#3f4a3d')}); // pale grass
+      scatter(40,(x,y)=>R(x,y,3,1,['#4b4554','#5a5263'][int(2)]));
+      const G='#7d7a8c',GH='#a09db0',GD='#5b586b';
+      const mound=(x,y)=>{oval(x+4,y+17,7,4,'#241f2b');oval(x+4,y+16,6,3,'#463c3f')};
+      const stone=(x,y,t=0)=>{mound(x,y);R(x-2,y+12,14,2,M.shade); // t 0 round, 1 cross, 2 broken
+        if(t===1){ob(x+3,y-3,3,15,G);ob(x-1,y+1,11,3,G);R(x+3,y-3,3,15,G);R(x+3,y-3,1,15,GH);R(x-1,y+1,11,1,GH);return}
+        if(t===2){ob(x,y+6,9,6,G);R(x,y+4,4,3,C.ink);R(x,y+5,3,2,G);R(x,y+6,1,6,GH);R(x+4,y+8,3,1,GD);ob(x+12,y+10,5,3,GD);return}
+        R(x,y-1,9,13,C.ink);R(x-1,y+1,11,11,C.ink);R(x+1,y,7,12,G);R(x,y+2,9,10,G);R(x,y+2,1,10,GH);R(x+1,y,6,1,GH);R(x+8,y+3,1,9,GD);R(x+3,y+4,3,1,GD);R(x+4,y+3,1,5,GD);R(x+2,y+10,5,1,GD)};
+      const dead=(x,y,d=1)=>{oval(x+2,y+33,10,2,M.shade);const L=(a,b,c,e,w)=>{const n=Math.max(Math.abs(c-a),Math.abs(e-b));for(let i=0;i<=n;i++){const q=Math.round(a+(c-a)*i/n),v=Math.round(b+(e-b)*i/n);branch.push([q,v,w])}},branch=[];
+        L(x,y+32,x,y+12,4);L(x-2,y+32,x+3,y+33,3);L(x,y+14,x-9*d,y+3,2);L(x-5*d,y+8,x-12*d,y+9,1);L(x-9*d,y+3,x-8*d,y-4,1);L(x,y+12,x+7*d,y+1,2);L(x+4*d,y+6,x+12*d,y+5,1);L(x+7*d,y+1,x+5*d,y-7,1);L(x+7*d,y+1,x+12*d,y-3,1);L(x,y+13,x-1*d,y-3,1);
+        for(const[a,b,w]of branch)R(a-1,b-1,w+2,3,C.ink);for(const[a,b,w]of branch)R(a,b,w,1,'#6a5a62');for(const[a,b,w]of branch)if(w>1)R(a,b,1,1,'#857380')};
+      const crypt=(x,y)=>{R(x-2,y+34,46,3,M.shade);for(let j=0;j<11;j++)R(x+20-j*2-1,y+j-1,j*4+4,2,C.ink);for(let j=0;j<11;j++)R(x+20-j*2,y+j,j*4+2,1,j<2?GH:GD);
+        ob(x+1,y+12,40,22,G);R(x+1,y+12,40,2,GH);for(const i of[3,11,27,35]){R(x+i,y+14,4,20,GH);R(x+i+3,y+14,1,20,GD)}
+        R(x+16,y+18,10,16,C.ink);R(x+17,y+17,8,1,C.ink);R(x+18,y+20,2,2,'#7be0a0');R(x+22,y+20,2,2,'#7be0a0');ob(x-1,y+34,44,2,GD)}; // someone is in there
+      const fence=(x,y,n)=>{R(x,y+13,n*5,2,M.shade);R(x,y+4,n*5-2,1,C.ink);R(x,y+9,n*5-2,1,C.ink);for(let i=0;i<n;i++)if(i%4!==2){R(x+i*5,y,2,13,C.ink);R(x+i*5,y+1,1,11,'#6b6a80');R(x+i*5-1,y+1,1,1,C.ink)}};
+      const skull=(x,y)=>{ob(x,y,5,4,'#d8d0b8');R(x+1,y+1,1,2,C.ink);R(x+3,y+1,1,2,C.ink);R(x+1,y+4,3,1,'#b5ab93');R(x+7,y+3,6,1,'#d8d0b8');R(x+8,y+5,5,1,'#b5ab93')};
+      crypt(-14,38);dead(338,42,-1);fence(38,48,5);stone(306,60);stone(322,92,1);dead(20,96);stone(36,110,2);stone(344,124);
+      stone(6,150);stone(28,168,1);skull(320,154);dead(346,168,1);stone(318,196,2);fence(-3,210,5);stone(12,238);stone(342,232,1);dead(8,268);stone(322,268);skull(30,274);
+      stone(3,322,2);stone(348,326);skull(6,364);stone(346,360,1);
+    },
   };
   R(0,0,W,H,M.ground);GROUND[M.id]();
   // the camp we are protecting: the same on every map, with ground and plants that match. The fire and the chocobos are drawn live, by drawFire and drawFlock
@@ -166,6 +192,7 @@ MAPS.forEach(M=>{
     night:x=>{R(x,yb-4,2,4,WOOD);ob(x-5,yb-9,12,4,M.tree);ob(x-3,yb-13,8,4,M.tree);ob(x-1,yb-17,4,4,M.tree)},
     forest:x=>{shadow(x-5,13);ob(x-1,yb-7,4,7,'#4a3529');oval(x,yb-14,9,8,'#0f1d18');oval(x,yb-14,8,7,'#174132');oval(x-1,yb-15,6,5,M.tree);oval(x-3,yb-17,3,2,'#2b7051')},
     barrens:x=>{shadow(x-5,13);ob(x-1,yb-18,4,18,M.tree);ob(x-6,yb-13,2,6,M.tree);ob(x+6,yb-15,2,6,M.tree);R(x-6,yb-8,6,2,M.tree);R(x+2,yb-10,6,2,M.tree);R(x-1,yb-18,1,18,'#a3a451')}, // cactus
+    graveyard:x=>{shadow(x-5,13);ob(x-1,yb-14,3,14,M.tree);for(const[a,b]of[[-4,-15],[-6,-18],[4,-16],[6,-20],[0,-19]]){ob(x+a,yb+b,2,4,M.tree)}ob(x-3,yb-12,2,2,M.tree);ob(x+2,yb-13,2,2,M.tree);R(x-1,yb-14,1,14,'#6d6078')}, // bare bush
   }[M.id];
   PLANT(6);tent(11);PLANT(W-3);wagon(W-45);
   for(const x of[-8,-5,5,8])ob(FIRE.x+x-1,yb-2,2,2,C.stone); // ring of stones
@@ -179,7 +206,16 @@ function drawMap(dt){
   mapT=Math.min(1,mapT+dt/MAP_FADE);
   ctx.drawImage(MAPS[mapT<1?mapOld:mapNow].img,0,0);
   if(mapT<1){ctx.globalAlpha=mapT;ctx.drawImage(MAPS[mapNow].img,0,0);ctx.globalAlpha=1}
-  drawFlock();drawFire();
+  drawFog(dt);drawFlock();drawFire();
+}
+// Fog over the graveyard: two layers of soft banks drifting past each other on the ground, under everyone's feet. In real time, like the fire.
+let fogIn=0;const FOG=[11,29].map(seed=>{const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');let s=seed;const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647};g.fillStyle='#b9b4d0';
+  for(let i=0;i<9;i++){const x=rnd()*W,y=fieldTop+30+rnd()*(H-VILL-fieldTop-70),rx=45+rnd()*45,ry=6+rnd()*7;for(let q=0;q<4;q++){g.globalAlpha=.035;for(let j=-Math.round(ry);j<=ry;j++){const w=Math.round((rx-q*9)*Math.sqrt(Math.max(0,1-j*j/((ry-q)*(ry-q)+.1))));for(const o of[-W,0,W])g.fillRect(Math.round(x-w+o),Math.round(y+j),w*2,1)}}}
+  return c});
+function drawFog(dt){
+  fogIn=Math.max(0,Math.min(1,fogIn+(MAPS[mapNow].fog?dt:-dt)/MAP_FADE));if(!fogIn)return;
+  const t=stillFire.matches?0:performance.now()/1000;ctx.globalAlpha=fogIn;
+  FOG.forEach((c,n)=>{const x=Math.round(((n?-5:8)*t%W+W)%W);ctx.drawImage(c,x,0);ctx.drawImage(c,x-W,0)});ctx.globalAlpha=1;
 }
 // The campfire: three flame shapes taking turns in real time, at any game speed. Each row is [left, width] from the bottom up.
 const FLAMES=[
@@ -356,6 +392,30 @@ const GOBIMG=[{g:'#38b764',b:'#73464c'},{g:'#a7f070',b:'#b13e53'},{g:'#257179',b
 const TROLLIMG=[{g:'#7d9cc4',n:'#a9c1de',h:'#b13e53',b:'#73464c'},{g:'#9a86b8',n:'#beadd6',h:'#38b764',b:'#566c86'},{g:'#8d9a78',n:'#b4bf9d',h:'#e08a3c',b:'#73464c'}].map(p=>sprite({k:C.ink,y:C.gold,w:'#f4f4f4',...p},TROLL_MAP));
 const ORC_COLORS={k:C.ink,y:C.gold,w:'#f4f4f4',a:'#c2c3c7',i:'#ffffff',d:'#8d5a3b',s:'#566c86',b:'#73464c'};
 const ORCIMG=[{g:'#6f8f3a',h:'#b13e53'},{g:'#a86b3c',h:'#94b0c2'},{g:'#8a8f5a',h:'#e08a3c'}].map(p=>sprite({...ORC_COLORS,...p},ORC_MAP));
+// ---- ranged enemies: the same peoples with other gear ----
+// geared() lays a piece of gear over a sprite map; x, y = its top left corner, w = the new width. s=bowstring d=wood i, a=metal
+const geared=(map,w,...gear)=>{const o=map.map(r=>[...r.padEnd(w,'.')]);for(const[g,x,y]of gear)g.forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch!=='.'){while(!o[y+j])o.push([...'.'.repeat(w)]);o[y+j][x+i]=ch}}));return o.map(r=>r.join(''))};
+const BOW=['kkk...','sddk..','s.kdk.','s..kdk','s..kdk','s..kdk','s.kdk.','sddk..','kkk...'],BIG_BOW=['kkk....','sddk...','s.kdk..','s..kdk.','s...kdk','s...kdk','s...kdk','s...kdk','s..kdk.','s.kdk..','sddk...','kkk....'];
+const HOOD=['..kkk..','.khhhk.','khhhhhk'],SPEAR=['.k.','kik','kik','kak',...Array(14).fill('kdk'),'.k.'],SWORD=['..k..','.kik.','.kak.','.kak.','.kak.','kkdkk','.kdk.','..k..'];
+const GEAR={k:C.ink,s:'#dfe3ea',d:'#a9744a',i:'#ffffff',a:'#c2c3c7'};
+const GOB_ARCHERIMG=[{g:'#38b764',b:'#5d4a7a',h:'#8a46b8'},{g:'#a7f070',b:'#7a3340',h:'#b13e53'},{g:'#257179',b:'#7a5a2c',h:'#d08a3c'}].map(p=>sprite({...GEAR,y:C.gold,...p},geared(GOB,18,[HOOD,3,0],[BOW,12,3])));
+const TROLL_SPEARIMG=[{g:'#7d9cc4',n:'#a9c1de',h:'#e08a3c',b:'#8f5d46'},{g:'#9a86b8',n:'#beadd6',h:'#b13e53',b:'#4b6b4f'}].map(p=>sprite({...GEAR,y:C.gold,w:'#f4f4f4',...p},geared(TROLL_MAP,18,[SPEAR,15,0])));
+const ORC_BARE=['......kkk......','.....khhhk.....','....kkkhkkk....','...kgggggggk...','...kgggggggk...','..kgkkkgkkkgk..','..kgkykgkykgk..','...kgggggggk...','...kwgggggwk...','...kwkkkkkwk...','.kkkkgggggkkkk.','kssskkkkkkkgggk','ksssgggggggkggk','kggkgggggggkggk','kggkbbbbbbbkggk','kggkbbbbbbbkggk','.kkkbbbkbbbkkk.','...kggk.kggk...','....kk...kk....'];
+const ORC_ARCHERIMG=[{g:'#6f8f3a',h:'#f4f4f4',b:'#8f5d46'},{g:'#a86b3c',h:'#b13e53',b:'#4a5a3a'}].map(p=>sprite({...GEAR,y:C.gold,w:'#f4f4f4',...p,s:'#dfe3ea'},geared(ORC_BARE,20,[BIG_BOW,13,6])));
+// ---- the undead: b=bone e=glow in the eyes p=robe q=darker robe m=light on a staff c=ice ----
+const BONE='#e6dfc8',GLOW='#7be0a0',COLD='#8fe3ff';
+const SKEL_MAP=['....kkkkk....','...kbbbbbk...','..kbbbbbbbk..','..kbkkbkkbk..','..kbkebekbk..','..kbbbkbbbk..','...kbkbkbk...','....kkkkk....','...kkbbbkk...','..kbkkbkkbk..','.kbkkbbbkkbk.','.kbk.kbk.kbk.','..k.kbbbk.k..','...kbk.kbk...','...kbk.kbk...','....k...k....'];
+const GHOUL_MAP=['.....kkkkkkk.....','....kgggggggk....','...kggggggrggk...','...kgkkkgkkkgk...','...kgkykgkykgk...','....kggkkkggk....','..kkkgwkwkwgkkk..','.kggkkkkkkkkkggk.','kgggkgggggggkgggk','kggkkgdgdgdgkkggk','kggk.kgdgdgk.kggk','kggk.krrrrrk.kggk','kwwk.krrrrrk.kwwk','.kk..krrkrrk..kk.','....kggk.kggk....','....kkkk.kkkk....'];
+const BONEMAGE_MAP=['.....kkk.....','....kpppk....','...kpppppk...','..kppkkkppk..','..kpkbbbkpk..','..kpbebebpk..','..kpkbbbkpk..','...kpkbkpk...','..kkppkppkk..','.kppkpppkppk.','.kpppkpkpppk.','.kbkpppppkbk.','..kkpppppkk..','...kpppppk...','..kpppppppk..','..kkkkkkkkk..'];
+const GHOST_MAP=['....kkkkk....','...kgggggk...','..kgggggggk..','..kgeegeegk..','..kgeegeegk..','..kgggggggk..','.kkgggegggkk.','kggggeeeggggk','kgkgggegggkgk','.k.kgggggk.k.','...kgggggk...','...kggggk....','....kgggk....','.....kggk....','......kk.....'];
+const STAFF=['.kkk.','kmmmk','kmimk','kmmmk','.kkk.',...Array(10).fill('.kdk.'),'..k..'],SKULL_STAFF=['.kkkkk.','kbbbbbk','kbebebk','kbbbbbk','.kbkbk.','..kkk..',...Array(16).fill('..kdk..'),'...k...'],ICE_STAFF=['..k..','.kck.','kcick','kcick','kcick','.kck.','kkdkk',...Array(16).fill('.kdk.'),'..k..'];
+const ORC_NECRO_MAP=['.......kkkkkkk.......','......kpppppppk......','.....kpppppppppk.....','....kpppkkkkkpppk....','....kppkgggggkppk....','...kppkgggggggkppk...','...kppkgkkgkkgkppk...','...kppkgkegekgkppk...','...kppkgggggggkppk...','....kpkwgggggwkpk....','....kpkwkkkkkwkpk....','..kkkppkgggggkppkkk..','.kbbbkppkkkkkppkbbbk.','kbkbkbkpppppppkbkbkbk','kppkkkppprprpppkkkppk','kpppkpppprrrppppkpppk','kpppkpppprprppppkpppk','kpppkpppppppppppkpppk','kggkkyyyyyyyyyyykkggk','kggk.kpppppppppk.kggk','.kk..kppppkppppk..kk.','....kpppppkpppppk....','....kpppppppppppk....','....kkkkkkkkkkkkk....'];
+const LICH_MAP=['......k.k.k.k.k.k......','......kykykykykyk......','......kyycyyycyyk......','......kyyyyyyyyyk......','.....kkkkkkkkkkkkk.....','.....kbbbbbbbbbbbk.....','.....kbkkkbbbkkkbk.....','.....kbkekbbbkekbk.....','.....kbbkkbkbkkbbk.....','......kbbbbkbbbbk......','...kk.kbkbkbkbkbk.kk...','..kppkkkkkkkkkkkkkppk..','.kppppkqqqqqqqqqkppppk.','kppppkpqbqbqbqbqpkppppk','kpppk.kpqqbbbqqpk.kpppk','kpppk.kpqbqbqbqpk.kpppk','kbbk..kpqqbbbqqpk..kbbk','kbbbk.kyyyyyyyyyk.kbbbk','.kkk..kpppppppppk..kkk.','.....kpppqpppqpppk.....','.....kppqppqppqppk.....','....kpppqppqppqpppk....','....kppkpppkpppkppk....','.....kk.kpk.kpk.kk.....','.........k...k.........'];
+const SKELIMG=[{b:BONE,e:'#ff7a5a'},{b:'#cfd3c4',e:'#ff7a5a'},{b:'#d9c9a6',e:C.gold}].map(p=>sprite({...GEAR,a:'#a3adba',...p},geared(SKEL_MAP,14,[SWORD,9,4])));
+const SKEL_ARCHERIMG=[{b:BONE,e:C.gold,h:'#7a3340'},{b:'#cfd3c4',e:C.gold,h:'#4d5f86'}].map(p=>sprite({...GEAR,...p},geared(SKEL_MAP,18,[HOOD,3,0],[BOW,12,5])));
+const GHOULIMG=[{g:'#8aa07c',d:'#5f7358',r:'#7a3340'},{g:'#9a93ac',d:'#6d6782',r:'#5a4a3a'}].map(p=>sprite({k:C.ink,y:'#ff5a5f',w:'#f4f4f4',...p},GHOUL_MAP));
+const BONEMAGEIMG=[{p:'#4f7a5a',m:GLOW},{p:'#7a4aa0',m:'#c58aff'}].map(p=>sprite({...GEAR,b:BONE,e:p.m==='#c58aff'?'#b13e9a':'#1f8a55',...p},geared(BONEMAGE_MAP,15,[STAFF,10,0])));
+const GHOSTIMG=[sprite({k:'#5f87a0',g:'#cdeef0',e:'#24405a'},GHOST_MAP)];
 let hover=-1,sel=-1,drag=null;
 function drawSquare(x,y,edge,on,hero,out){
   const s=SIZE,cx=x+s/2,cy=y+s/2,Q=map().sq;
@@ -710,15 +770,18 @@ SPELLS.push(
    {id:'painter',name:'THE PAINTER',passive:true,gain:.1,most:5,c:PASSIVE,info:'SAME TARGET - +10% A HIT TO +50%'}]);
 const unlocked=(i,n)=>SPELLS[i].filter((_,j)=>n+1>=UNLOCK[j]); // n = levels bought
 const abilities=(i,n=ups[i]||0)=>unlocked(i,n).filter(S=>!S.passive),passives=(i,n=ups[i]||0)=>Object.fromEntries(unlocked(i,n).filter(S=>S.passive).map(S=>[S.id,true]));
-const WAVES_PER_ROUND=3,VMAX=100,VY=H-VILL,FAST=10,MAX_ROUND=30; // rounds capped at 30 for testing. FAST: speed-up once one side is wiped out
-// boss every 10th round, mini boss on the middle rounds (5, 15, 25). They join the last wave of their round.
+const WAVES_PER_ROUND=3,VMAX=100,VY=H-VILL,FAST=10,MAX_ROUND=40; // rounds capped at 40 for testing. FAST: speed-up once one side is wiped out
+// boss every 10th round, mini boss on the middle rounds (5, 15, 25, 35). They join the last wave of their round.
 const BOSSES={
   5:{name:'OGRE',tag:'MINI BOSS',img:sprite({k:C.ink,g:'#38b764',y:C.gold,o:'#7a8a4a',w:'#f4f4f4',b:'#73464c'},OGRE_MAP),hp:12,dmg:3,spd:9,range:12,r:8,drop:30},
   10:{name:'GOBLIN KING',tag:'BOSS',img:sprite({k:C.ink,g:'#38b764',y:C.gold,w:'#f4f4f4',p:'#8a46b8',r:'#b13e53'},KING_MAP),hp:18,dmg:3,spd:10,range:12,r:8,drop:100},
   15:{name:'TROLL GOBLIN',down:'TROLL GOBLIN',tag:'MINI BOSS',img:sprite({k:C.ink,g:'#38b764',b:'#b13e53',t:'#9a86b8',n:'#beadd6',y:C.gold,w:'#f4f4f4',l:'#73464c'},TROLL_GOBLIN_MAP),hp:40,dmg:6,spd:9,range:13,r:9,drop:40},
   20:{name:'TROLL KING',down:'TROLL KING',tag:'BOSS',img:sprite({k:C.ink,g:'#7d9cc4',n:'#a9c1de',h:'#d9dde8',y:C.gold,e:'#e5484d',w:'#f4f4f4',p:'#8a46b8',r:'#b13e53'},TROLL_KING_MAP),hp:55,dmg:7,spd:9,range:14,r:11,drop:120},
   25:{name:'ORC RIDER',down:'ORC RIDER',tag:'MINI BOSS',img:sprite({...ORC_COLORS,g:'#6f8f3a',h:'#b13e53',f:'#566c86',n:'#94b0c2',e:'#ff5a5f'},ORC_RIDER_MAP),hp:105,dmg:6,cd:.7,spd:20,range:14,r:11,drop:60}, // two axes: hits often, and the wolf is fast
-  30:{name:'ORC CHIEFTAIN',down:'CHIEFTAIN',tag:'BOSS',img:sprite({...ORC_COLORS,g:'#6f8f3a',h:'#c8793c',f:'#8a5a3c',r:'#b13e53',e:'#ff5a5f'},ORC_CHIEFTAIN_MAP),hp:180,dmg:14,cd:1.6,spd:10,range:17,r:13,drop:160}}; // one big axe: slow, heavy hits
+  30:{name:'ORC CHIEFTAIN',down:'CHIEFTAIN',tag:'BOSS',img:sprite({...ORC_COLORS,g:'#6f8f3a',h:'#c8793c',f:'#8a5a3c',r:'#b13e53',e:'#ff5a5f'},ORC_CHIEFTAIN_MAP),hp:180,dmg:14,cd:1.6,spd:10,range:17,r:13,drop:160}, // one big axe: slow, heavy hits
+  // the two spell casters. acts: what else they do, every so many seconds; see ACTS
+  35:{name:'ORC NECROMANCER',down:'NECROMANCER',tag:'MINI BOSS',img:sprite({...GEAR,b:BONE,e:GLOW,g:'#6f8f3a',w:'#f4f4f4',p:'#4a3a66',r:'#9c3434',y:'#a98a4a'},geared(ORC_NECRO_MAP,24,[SKULL_STAFF,17,1])),hp:215,dmg:8,cd:1.3,spd:11,range:72,r:11,drop:80,shot:'hex',splash:16,any:true,acts:{raise:8}},
+  40:{name:'UNDEAD LICH',down:'LICH',tag:'BOSS',img:sprite({...GEAR,b:BONE,e:COLD,c:COLD,y:'#d9b45a',p:'#3d4f8f',q:'#2a3563'},geared(LICH_MAP,26,[ICE_STAFF,20,0])),hp:340,dmg:8.5,cd:1.5,spd:10,range:78,r:13,drop:200,shot:'frost',volley:3,any:true,acts:{rise:9,chill:7}}};
 let fastFwd=false;
 const HERO_PACE=.92; // walking speed of every hero towards the enemies, on top of agility; attack speed and the walk home are not affected
 const FOE_PACE=1.32; // walking speed of every enemy and boss, on top of its own spd; attacks are not affected
@@ -739,14 +802,28 @@ const CHARGE=60; // an enemy marches straight down until a hero is this close, t
 const FOES={
   goblin:{imgs:GOBIMG,hp:1,dmg:1,drop:1},
   troll:{imgs:TROLLIMG,hp:4,dmg:3,drop:3,cd:1.3,range:12,spd:11,r:6,gap:7.5},
-  orc:{imgs:ORCIMG,hp:3,dmg:3.5,drop:3,cd:1.1,range:12,spd:16,r:6,gap:7.5}};
-const TROLL_ROUND=11,ORC_ROUND=21; // goblins from round 1, trolls join at 11, orcs at 21
+  orc:{imgs:ORCIMG,hp:3,dmg:3.5,drop:3,cd:1.1,range:12,spd:16,r:6,gap:7.5},
+  // Ranged ones stop range pixels away and shoot (shot: what flies, see FOE_SHOTS). They hurt less than their brothers with blades, but all of them can reach.
+  // splash: also hits everyone that close to the target. any: aims at anyone in reach, not only at the nearest hero.
+  gobarcher:{imgs:GOB_ARCHERIMG,hp:.8,dmg:.55,drop:1,cd:1.7,range:60,spd:14,shot:'arrow'},
+  trollspear:{imgs:TROLL_SPEARIMG,hp:3,dmg:1.7,drop:3,cd:2.2,range:55,spd:11,r:6,gap:7.5,shot:'spear'},
+  orcarcher:{imgs:ORC_ARCHERIMG,hp:2.2,dmg:1.8,drop:3,cd:1.8,range:66,spd:15,r:6,gap:7.5,shot:'arrow'},
+  // The undead. bones: leaves a heap of bones that the lich can raise. haunt: floats through the ranks to whoever stands behind the tanks.
+  skeleton:{imgs:SKELIMG,hp:2,dmg:2.2,drop:2,range:11,spd:15,r:5,gap:6,bones:true},
+  skelarcher:{imgs:SKEL_ARCHERIMG,hp:1.6,dmg:2,drop:2,cd:1.7,range:66,spd:14,r:5,gap:6,shot:'arrow',bones:true},
+  ghoul:{imgs:GHOULIMG,hp:5.5,dmg:4,drop:4,cd:1.3,range:12,spd:10,r:6,gap:7.5},
+  bonemage:{imgs:BONEMAGEIMG,hp:1.8,dmg:2.6,drop:3,cd:2.4,range:74,spd:13,r:5,gap:6.5,shot:'hex',splash:14,any:true,bones:true},
+  ghost:{imgs:GHOSTIMG,hp:1.8,dmg:2.4,drop:3,cd:1.2,range:11,spd:17,r:5,gap:6,haunt:true}};
+const TROLL_ROUND=11,ORC_ROUND=21,DEAD_ROUND=31; // goblins from round 1, trolls join at 11, orcs at 21. From 31 on only the undead
+const WHO=()=>round>=DEAD_ROUND?'undead':round>=ORC_ROUND?'orcs, trolls and goblins':round>=TROLL_ROUND?'trolls and goblins':'goblins';
 // How many of each kind come in wave w (1, 2, 3) of the current round, before ARMY
 function waveFoes(w){
   const more=(from,every)=>Math.floor((round-from)/every)+w-1; // one more every few rounds, and one more each wave
-  if(round>=ORC_ROUND)return{goblin:7+w-1,troll:2+more(ORC_ROUND,3),orc:4+more(ORC_ROUND,2)};
-  if(round>=TROLL_ROUND)return{goblin:6+more(TROLL_ROUND,3),troll:3+more(TROLL_ROUND,3)};
-  return{goblin:4+Math.floor((round-1)*.7)+w-1};
+  const some=(kind,n,ranged)=>{const m=Math.max(1,Math.round(n*.3));return{[kind]:n-m,[ranged]:m}}; // about 3 in 10 of a kind fight from afar, in every wave of every round
+  if(round>=DEAD_ROUND)return{skeleton:9+more(DEAD_ROUND,3),skelarcher:4+more(DEAD_ROUND,5),ghoul:3+more(DEAD_ROUND,4),bonemage:3+more(DEAD_ROUND,5),ghost:2+Math.floor((round-DEAD_ROUND)/4)};
+  if(round>=ORC_ROUND)return{...some('goblin',7+w-1,'gobarcher'),...some('troll',2+more(ORC_ROUND,3),'trollspear'),...some('orc',4+more(ORC_ROUND,2),'orcarcher')};
+  if(round>=TROLL_ROUND)return{...some('goblin',6+more(TROLL_ROUND,3),'gobarcher'),...some('troll',3+more(TROLL_ROUND,3),'trollspear')};
+  return some('goblin',4+Math.floor((round-1)*.7)+w-1,'gobarcher');
 }
 const foeStats=()=>{const m=1+.08*(round-1);return{hp:Math.round(20*m),dmg:Math.round(4*m),cd:1,range:10,spd:14}};
 const dropValue=()=>2+Math.floor((round-1)/2);
@@ -782,21 +859,53 @@ function strengthen(i){for(const u of units)if(u.hero===i){const st=heroStats(i)
 function startRound(byAuto=false){
   if(phase!=='idle')return;
   units=[];grid.forEach((sq,k)=>{if(sq.hero!=null)units.push(fighter(k))});
-  foes=[];shots=[];zones=[];fx=[];wave=0;change=0;campHp=VMAX;phase='battle';regroup=false;if(!byAuto)shopOpen=false;if(sel<MAX)sel=-1;drag=null;nextWave();
-  msg.textContent=units.length?'Round '+round+': defend the camp!':'No heroes placed. The '+(round>=ORC_ROUND?'orcs, trolls and goblins':round>=TROLL_ROUND?'trolls and goblins':'goblins')+' head straight for the camp!';
+  foes=[];shots=[];zones=[];fx=[];graves=[];wave=0;change=0;campHp=VMAX;phase='battle';regroup=false;if(!byAuto)shopOpen=false;if(sel<MAX)sel=-1;drag=null;nextWave();
+  msg.textContent=units.length?'Round '+round+': defend the camp!':'No heroes placed. The '+WHO()+' head straight for the camp!';
 }
 function nextWave(){regroup=false;for(const u of units)u.warm=0;wave++;waveT=0;
   foes=foes.filter(f=>!f.dead);
   // the army lines up in ranks of one kind, in random order; the last rank of a kind can be a short one, and stands in the middle
   const ranks=shuffled(Object.entries(waveFoes(wave)).flatMap(([kind,n])=>{n*=ARMY;const rows=Math.ceil(n/FRONT);return Array.from({length:rows},(_,i)=>({kind,n:Math.floor((n+i)/rows)}))}));
+  const lead=ranks.findLastIndex(q=>!FOES[q.kind].shot);ranks.push(...ranks.splice(lead,1)); // the last one comes first: never a rank that shoots
   queue=ranks.flatMap(({kind,n},rank)=>Array.from({length:n},(_,i)=>({kind,rank,x:W/2+(i-(n-1)/2)*Math.min(30,(W-30)/n)})));spawnQ=queue.length; // spawnQ: how many are still to come
   spawnT=.6;banner={t:'WAVE '+wave,life:1.1};
   const B=BOSSES[round];if(B&&wave===WAVES_PER_ROUND){spawnBoss(B);banner={t:B.tag,life:1.6,boss:true,low:true}}}
-function spawnBoss(B){const st=foeStats(),hp=st.hp*B.hp;foes.push({hp,maxhp:hp,dmg:st.dmg*B.dmg,cd:B.cd||1.3,range:B.range,spd:B.spd,r:B.r,x:W/2,y:BAR-12,cdT:1,hit:0,dead:false,img:B.img,boss:B.name,down:B.down,drop:B.drop})}
+function spawnBoss(B){const st=foeStats(),hp=st.hp*B.hp;foes.push({hp,maxhp:hp,dmg:st.dmg*B.dmg,cd:B.cd||1.3,range:B.range,spd:B.spd,r:B.r,x:W/2,y:BAR-12,cdT:1,hit:0,dead:false,img:B.img,boss:B.name,down:B.down,drop:B.drop,shot:B.shot,splash:B.splash,volley:B.volley,any:B.any,acts:B.acts,actT:{...B.acts}})}
 function spawnRank(){const{rank}=queue[spawnQ-1];while(spawnQ>0&&queue[spawnQ-1].rank===rank){const q=queue[--spawnQ];spawnFoe(q.kind,q.x)}}
 function spawnFoe(kind,x=16+Math.random()*(W-32)){const st=foeStats(),{imgs,...K}=FOES[kind];
   Object.assign(st,K,{hp:st.hp*K.hp*ARMY_HP,dmg:st.dmg*K.dmg*ARMY_DMG*easing()});
-  foes.push({r:4,gap:5.5,...st,maxhp:st.hp,x:x+Math.random()*4-2,y:BAR-6-Math.random()*5,cdT:Math.random()*.5,hit:0,dead:false,img:imgs[Math.floor(Math.random()*imgs.length)]})}
+  foes.push({kind,r:4,gap:5.5,...st,maxhp:st.hp,x:x+Math.random()*4-2,y:BAR-6-Math.random()*5,cdT:Math.random()*.5,hit:0,dead:false,img:imgs[Math.floor(Math.random()*imgs.length)]})}
+// ---- shooting enemies and the spells of the undead ----
+const FOE_SHOTS={arrow:150,spear:130,hex:95,frost:115}; // how fast each kind flies
+const holdY=()=>meetY()-60; // enemies that shoot march on to here before they stop, so fights stay in the middle of the field
+const mayShoot=(f,d)=>!f.shot||f.fought||f.y>=holdY()||d<30;
+function foeShoot(f,t,liveU){
+  const near=liveU.filter(u=>!u.dead&&reaches(f,u,f.range)),pool=f.any&&near.length&&!t.pet?shuffled(near):[t];
+  for(const u of pool.slice(0,f.volley||1))shots.push({foe:true,x:f.x,y:f.y-4,t:u,dmg:f.dmg,kind:f.shot,splash:f.splash||0,spd:FOE_SHOTS[f.shot],dx:0,dy:1})}
+function foeShotLands(sh){
+  if(sh.splash){for(const u of units)if(u!==sh.t&&!u.dead&&dist(u,sh.t)<=sh.splash)hurt(u,sh.dmg*.5);fx.push({type:'boom',x:sh.t.x,y:sh.t.y,r:sh.splash,c:HEX[1],life:.25,max:.25})}
+  hurt(sh.t,sh.dmg)}
+// graves: heaps of bones left by the skeletons of this round, the newest last. Whoever is raised drops no copper and leaves no bones, so nobody rises twice.
+let graves=[];const MOST_GRAVES=40,MOST_RAISED=18;
+function raiseFoe(kind,x,y){spawnFoe(kind,x);Object.assign(foes[foes.length-1],{x:Math.max(8,Math.min(W-8,x)),y:Math.max(BAR+10,Math.min(VY-20,y)),drop:0,raised:true,bones:false,born:.8});nova({x,y},9,HEX,.4)}
+const raisedNow=()=>foes.filter(f=>f.raised&&!f.dead).length;
+// What the caster bosses do besides shooting. Returns false when there is nothing to do yet: it tries again a moment later.
+const ACTS={
+  raise(f){ // the necromancer calls skeletons out of the ground around him
+    const n=Math.min(6,MOST_RAISED-raisedNow());if(n<=0)return false;
+    for(let i=0;i<n;i++){const a=(i+.5)/n*Math.PI*2;raiseFoe('skeleton',f.x+Math.cos(a)*34,f.y+Math.sin(a)*22)}
+    popup('RAISE DEAD',GLOW,f.x,f.y-22,{life:1,by:f,name:true});return true},
+  rise(f){ // the lich wakes the skeletons that fell in this round, right where they lie
+    const n=Math.min(8,MOST_RAISED-raisedNow(),graves.length);if(n<=0)return false;
+    for(const g of graves.splice(-n))raiseFoe(g.kind,g.x,g.y);
+    popup('RISE AGAIN',GLOW,f.x,f.y-22,{life:1,by:f,name:true});return true},
+  chill(f,liveU){ // the lich: ice gathers under a hero and bursts a moment later
+    const l=liveU.filter(u=>!u.dead&&reaches(f,u,f.range+20));if(!l.length)return false;
+    const u=l[Math.floor(Math.random()*l.length)],at={x:u.x,y:u.y},R=30;fx.push({type:'chill',...at,r:R,life:1.2,max:1.2});
+    soon(1.2,()=>{nova(at,R,COMET,.5);for(const a of units)if(!a.dead&&dist(a,at)<=R)hurt(a,f.dmg*1.6)});
+    popup('GRAVE FROST',COLD,f.x,f.y-22,{life:1,by:f,name:true});return true},
+};
+function act(f,dt,liveU){if(f.y<BAR+40)return;for(const k in f.acts)if((f.actT[k]-=dt)<=0)f.actT[k]=ACTS[k](f,liveU)?f.acts[k]:.5}
 // A shield takes damage before health does. It has no timer: it stays until it is broken or the round ends. A new one tops up the old one
 // instead of adding to it, so the bigger of the two counts. worthShield: enough of it is gone for a new shield of size v.
 const giveShield=(a,v)=>{a.shield=Math.max(a.shield,v)},worthShield=(a,v)=>a.shield<v*.5;
@@ -1440,9 +1549,10 @@ function updateZones(dt){
 }
 function drop(f){
   let v=f.drop*dropValue();if(!f.boss){change+=v;v=Math.floor(change/ARMY);change%=ARMY} // change: copper is whole, so what is left over goes into the next drop
+  if(f.bones){graves.push({x:f.x,y:f.y,kind:f.kind});if(graves.length>MOST_GRAVES)graves.shift()}
   if(f.boss)banner={t:(f.down||f.boss.split(' ').pop())+' DOWN',life:1.2,win:true,low:true};if(v){copper+=v;coinPopup(v,f.x,f.y-8)}}
-function sep(list){for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const a=list[i],b=list[j],d=dist(a,b);
-  const m=(a.gap||a.r||4)+(b.gap||b.r||4);if(d<m&&d>0){const push=(m-d)/2,nx=(a.x-b.x)/d,ny=(a.y-b.y)/d;a.x+=nx*push;a.y+=ny*push;b.x-=nx*push;b.y-=ny*push}else if(d===0){a.x+=.5}}}
+function sep(list){for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const a=list[i],b=list[j];if(a.haunt!==b.haunt)continue; // ghosts float through the others
+  const d=dist(a,b);  const m=(a.gap||a.r||4)+(b.gap||b.r||4);if(d<m&&d>0){const push=(m-d)/2,nx=(a.x-b.x)/d,ny=(a.y-b.y)/d;a.x+=nx*push;a.y+=ny*push;b.x-=nx*push;b.y-=ny*push}else if(d===0){a.x+=.5}}}
 function endRound(win){
   foes=[];shots=[];zones=[];phase='return';
   for(const u of units){if(u.dead){const h=home(u.k);u.dead=false;u.x=h.x;u.y=h.y}u.hp=u.maxhp;u.mp=u.maxmp;u.shield=0;u.anim=0;u.hit=0;u.face=null;u.leap=null;u.focus=null;u.bird=null;u.partner=null;u.foretold=false;u.canvas=null;for(const k of TIMERS)u[k]=0}
@@ -1484,8 +1594,10 @@ function update(dt){
       f.weakT=Math.max(0,(f.weakT||0)-dt);f.slowT=Math.max(0,(f.slowT||0)-dt);const fdt=f.slowT>0?dt*f.slow:dt; // slowed enemies move and attack slower
       f.cdT-=fdt;f.hit=Math.max(0,f.hit-dt);
       if(f.stunT>0){f.stunT-=dt;f.cdT+=fdt;continue}
-      const t=lured(f)||nearest(f,liveU);
-      if(t){if(dist(f,t)<=f.range+(f.r||4)-4){if(f.cdT<=0){f.cdT=f.cd;f.fought=true;hurt(t,f.dmg)}}else moveTo(f,dist(f,t)<CHARGE||f.y>t.y-20?t.x:f.x,t.y,fdt,FOE_PACE)}
+      if(f.born>0){f.born-=fdt;continue} // still climbing out of the ground
+      if(f.acts)act(f,fdt,liveU);
+      const t=lured(f)||(f.haunt&&nearest(f,liveU.filter(u=>rankOf(u))))||nearest(f,liveU);
+      if(t){const d=dist(f,t);if(d<=f.range+(f.r||4)-4&&mayShoot(f,d)){if(f.cdT<=0){f.cdT=f.cd;f.fought=true;if(f.shot)foeShoot(f,t,liveU);else hurt(t,f.dmg)}}else moveTo(f,d<CHARGE||f.y>t.y-20?t.x:f.x,t.y,fdt,FOE_PACE)}
       else if(f.y<VY-3)moveTo(f,f.x,VY-3,fdt,FOE_PACE);
       else if(f.cdT<=0){f.cdT=f.cd;if(!noDamage)campHp=Math.max(0,campHp-f.dmg);fx.push({type:'hit',x:f.x,y:VY+2,life:.2,max:.2})}
     }
@@ -1493,7 +1605,8 @@ function update(dt){
     shots=shots.filter(sh=>{
       if(sh.free){const st=sh.spd*dt;sh.x+=sh.dx*st;sh.y+=sh.dy*st;const f=foes.find(f=>!f.dead&&dist(sh,f)<=(f.r||4)+2);if(f){hurt(f,sh.dmg,sh.crit,sh.by);return false}return(sh.free-=st)>0} // scatter arrows fly straight
       const t=sh.t;if(t.dead)return false;const d=dist(sh,t),st=sh.spd*dt;
-      if(d<=st+1.5){if(sh.splash){for(const f of foes)if(!f.dead&&dist(f,t)<=sh.splash+(f.r||4)-4&&f!==t)hurt(f,sh.dmg,false,sh.by);hurt(t,sh.dmg,sh.crit,sh.by);fx.push({type:'boom',x:t.x,y:t.y,r:sh.splash,c:sh.c||'',life:.25,max:.25})}else hurt(t,sh.dmg,sh.crit,sh.by);if(sh.then)sh.then(t);return false}
+      if(d<=st+1.5){if(sh.foe){foeShotLands(sh);return false}
+        if(sh.splash){for(const f of foes)if(!f.dead&&dist(f,t)<=sh.splash+(f.r||4)-4&&f!==t)hurt(f,sh.dmg,false,sh.by);hurt(t,sh.dmg,sh.crit,sh.by);fx.push({type:'boom',x:t.x,y:t.y,r:sh.splash,c:sh.c||'',life:.25,max:.25})}else hurt(t,sh.dmg,sh.crit,sh.by);if(sh.then)sh.then(t);return false}
       sh.dx=(t.x-sh.x)/d;sh.dy=(t.y-sh.y)/d;sh.x+=sh.dx*st;sh.y+=sh.dy*st;return true});
     if(campHp<=0)endRound(false);
     else if(spawnQ===0&&foes.every(f=>f.dead)){if(wave>=WAVES_PER_ROUND)endRound(true);else{regroup=true;waveT=0;shots=[];zones=zones.filter(z=>z.pet&&!z.log&&!z.stays&&!z.by.dead)}} // the ninja's log and the dancer's chakram stay behind
@@ -1547,7 +1660,9 @@ const SHADOW_IMG=(()=>{ // the Dark Knight as a silhouette: ink and violet, with
 // palettes of an explosion: core, body, edge, sparks
 const FIRE_PAL=['#fff3c4','#ffcd75','#ff7a3d','#b13e53'],COMET=[WH,'#c9f0ff','#41a6f6','#3b5dc9'],DARK=['#f0e2ff','#b77dff','#5b2a8c','#8a1c2b'],GUN=[WH,'#ffcd75','#ff9d4d',STEEL],RAGE=['#ffcd75','#ff5a5f','#b13e53','#7a1f2e'];
 const spot=(x,y,s,c)=>rect(Math.round(x)-(s>>1),Math.round(y)-(s>>1),s,s,c);
+const HEX=['#e2ffe9','#7be0a0','#3f9c68','#4a3a66'];
 const HERO_FX={
+  chill(f,k){for(let a=0;a<28;a++)spot(f.x+Math.cos(a/28*6.283)*f.r,f.y+Math.sin(a/28*6.283)*f.r,a%3?1:2,a%2?COLD:WH);for(let i=0;i<14;i++){const a=rnd2(i)*6.283,q=f.r*(1-k)*(.4+.6*rnd2(i+30));spot(f.x+Math.cos(a)*q,f.y+Math.sin(a)*q,2,i%2?COLD:'#41a6f6')}}, // the lich's ice drawing together
   nova(f,k){ // an explosion: a flash, a widening double ring and sparks flying out
     const r=f.r*Math.min(1,k*2.2),n=Math.round(f.r*1.1),P=f.pal;
     if(k<.3)for(let j=-r*.7;j<=r*.7;j+=2){const w=Math.sqrt(Math.max(0,r*r*.49-j*j));rect(Math.round(f.x-w),Math.round(f.y+j),Math.round(w*2),2,k<.15?P[0]:P[1])}
@@ -1721,6 +1836,13 @@ function drawFalcon(b){ // seen from the side; the wings beat faster on a missio
   const x=Math.round(b.x),y=Math.round(b.y),m=b.left?-1:1,up=Math.floor(T*(b.job?16:7))%2,R=(a,c,w,h,k)=>rect(m>0?x+a:x-a-w+1,y+c,w,h,k);if(y<BAR+7)return;
   R(-5,-2,12,5,C.ink);R(-2,up?-6:-2,6,up?6:8,C.ink);R(-4,-1,8,3,'#a87b50');R(-4,0,2,2,'#6b4d35');R(0,1,4,1,'#f4ead2');R(3,-1,2,2,'#f4ead2');R(4,-1,1,1,C.ink);R(5,0,1,1,C.gold);
   if(up)R(-1,-5,4,4,'#8a6a4a');else R(-1,1,4,4,'#8a6a4a');R(-1,up?-5:4,4,1,'#6b4d35')}
+// The shots of enemies: always with a dark edge and red, green or ice blue, so they stand out from the heroes' own
+const FOE_ART={
+  arrow(s){for(let i=0;i<7;i++)spot(s.x-s.dx*i,s.y-s.dy*i,3,C.ink);for(let i=0;i<7;i++)spot(s.x-s.dx*i,s.y-s.dy*i,1,i<2?WH:i>4?'#ff5a5f':'#d9a066')},
+  spear(s){for(let i=0;i<13;i++)spot(s.x-s.dx*i,s.y-s.dy*i,3,C.ink);for(let i=0;i<13;i++)spot(s.x-s.dx*i,s.y-s.dy*i,i<3?2:1,i<3?WH:i===4?'#ff5a5f':'#d9a066')},
+  hex(s,x,y){spot(x,y,6,C.ink);spot(x,y,4,HEX[2]);spot(x,y,2,HEX[0]);for(let i=1;i<4;i++)spot(s.x-s.dx*i*4+Math.sin(T*20+i),s.y-s.dy*i*4,2,HEX[i%2+1])},
+  frost(s){for(let i=0;i<8;i++)spot(s.x-s.dx*i,s.y-s.dy*i,i<5?4:3,C.ink);for(let i=0;i<8;i++)spot(s.x-s.dx*i,s.y-s.dy*i,i<5?2:1,i<2?WH:i<5?COLD:'#41a6f6')},
+};
 const SHOT_ART={ // how their shots look
   paint(s,x,y){const c=PAINT[s.by.hits%4];spot(x,y,6,C.ink);spot(x,y,4,c);spot(x-1,y-1,2,WH);for(let i=1;i<4;i++)spot(x-s.dx*i*4,y-s.dy*i*4,2,PAINT[i])},
   laser(s,x,y){for(let i=0;i<7;i++)spot(s.x-s.dx*i,s.y-s.dy*i,i<4?2:1,i<2?WH:'#73eff7')},
@@ -1771,9 +1893,15 @@ function drawHaven(z,over){ // a dome of light: allies inside are safer
   if(!over){for(let a=0;a<48;a++)spot(x+Math.cos(a/48*6.283)*r,y+Math.sin(a/48*6.283)*r,a%4?1:2,a%4?'#41a6f6':'#c8fff0');for(let a=0;a<16;a++)spot(x+Math.cos(a/16*6.283+T*.4)*r*.6,y+Math.sin(a/16*6.283+T*.4)*r*.6,1,'#73eff7');return}
   for(let i=0;i<8;i++){const p=(T*.6+i/8)%1,a=rnd2(i+3)*6.283,q=rnd2(i+20)*r*.9;spot(x+Math.cos(a)*q,y+Math.sin(a)*q-p*14,1,'#c8fff0')}
 }
+const HEAP=inkless(['..bb.....','.bbbb.b..','.bebe..bb','bbbb.bb..','.b.b....b']);
+function inkless(rows){return sprite({b:'#bdb49c',e:C.ink},rows)} // bones on the ground: no outline, so they don't look like someone standing there
 function drawBattle(){
+  if(phase==='battle')for(const g of graves)ctx.drawImage(HEAP,Math.round(g.x)-4,Math.round(g.y)+3);
   for(const z of zones)drawZone(z,false);
-  for(const f of foes.filter(f=>!f.dead).sort((a,b)=>a.y-b.y)){const x=Math.round(f.x),y=Math.round(f.y),w=f.img.width,h=f.img.height,hw=w>>1,hh=h>>1;rect(x-hw+2,y+hh-1,w-4,2,map().shade);ctx.drawImage(f.img,x-hw,y-hh);
+  for(const f of foes.filter(f=>!f.dead).sort((a,b)=>a.y-b.y)){const x=Math.round(f.x),y=Math.round(f.y),w=f.img.width,h=f.img.height,hw=w>>1,hh=h>>1;rect(x-hw+2,y+hh-1,w-4,2,map().shade);
+    if(f.born>0){const up=Math.max(1,Math.round(h*(1-f.born/.8)));ctx.drawImage(f.img,0,0,w,up,x-hw,y+hh-up,w,up)}
+    else if(f.haunt){ctx.globalAlpha=.8;ctx.drawImage(f.img,x-hw,y-hh+Math.round(Math.sin(T*3+f.maxhp+x*.05)*1.5));ctx.globalAlpha=1}
+    else ctx.drawImage(f.img,x-hw,y-hh);
     if(f.preyT>0){const a=y-hh-3;rect(x-3,a,7,1,'#c9f0ff');rect(x-1,a-1,3,3,'#c9f0ff');rect(x,a,1,1,C.ink)} // marked by the falcon: an eye
     if(f.stunT>0)for(let i=0;i<3;i++){const q=T*5+i*2.094;spot(x+Math.cos(q)*(hw-1),y-hh+Math.sin(q)*2,i?2:3,i?C.gold:WH)} // stunned: stars go round its head
     if(f.weakT>0){rect(x+hw,y-hh,3,1,'#ff9d4d');rect(x+hw+1,y-hh-2,1,4,'#ff9d4d')} // defenses lowered: small arrow pointing down
@@ -1796,7 +1924,8 @@ function drawBattle(){
   for(const z of zones)drawZone(z,true);
   for(const u of units)if(!u.dead&&u.bird&&!u.bird.arm)drawFalcon(u.bird);
   for(const sh of shots){const x=Math.round(sh.x),y=Math.round(sh.y);
-    if(SHOT_ART[sh.kind])SHOT_ART[sh.kind](sh,x,y);
+    if(sh.foe)FOE_ART[sh.kind](sh,x,y);
+    else if(SHOT_ART[sh.kind])SHOT_ART[sh.kind](sh,x,y);
     else if(sh.kind==='bullet'){for(let i=0;i<4;i++)rect(Math.round(sh.x-sh.dx*i),Math.round(sh.y-sh.dy*i),i?1:2,i?1:2,i?'#ff9d4d':WH)}
     else if(sh.kind==='drill'){for(let i=0;i<8;i++){const q=Math.round(Math.sin(i*1.6+T*60)*2);rect(Math.round(sh.x-sh.dx*i-sh.dy*q),Math.round(sh.y-sh.dy*i+sh.dx*q),2,2,i<2?WH:i%2?STEEL:'#73eff7')}}
     else if(sh.kind==='rune'){rect(x-2,y-2,4,4,'#2c7a5b');rect(x-1,y-1,2,2,'#c8fff0');rect(Math.round(x-sh.dx*4),Math.round(y-sh.dy*4),2,2,'#4fc3a8')}
