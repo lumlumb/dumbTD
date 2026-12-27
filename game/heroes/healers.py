@@ -52,24 +52,27 @@ SCHOLAR = hero(
     # shields and a fairy
     stats=dict(role="healer", hp=34, mp=50, dmg=5, cd=1.3, range=75, agi=26, shot="rune", crit=0.05),
     kit=[
+        # mult: the shield. heal: how much of that it heals
         ability(
-            1, "ward", "WARD", "HEALS AND SHIELDS WHO NEEDS IT", cost=20, wait=9, mult=3.8, below=0.8,
-            heals=True, c="#4fc3a8",
+            1, "ward", "WARD", "HEALS AND SHIELDS WHO NEEDS IT", cost=20, wait=9, mult=3.8, heal=0.8,
+            below=0.8, heals=True, c="#4fc3a8",
         ),
         # mult: each of the two
         ability(
             20, "twinward", "TWIN SHIELD", "SHIELDS THE TWO LOWEST ALLIES", cost=22, wait=16, mult=5.5,
             heals=True, c="#8fe3d0",
         ),
-        passive(30, "fairy", "FAIRY", "A FAIRY HEALS THE WOUNDED"),
+        # heal: times damage, every 2 seconds
+        passive(30, "fairy", "FAIRY", "A FAIRY HEALS THE WOUNDED", heal=0.64),
         # mult: healed every second
         ability(
-            40, "haven", "SAFE HAVEN", "WHEN HURT ALLIES STAND TOGETHER", cost=25, wait=28, mult=0.6, r=36,
+            40, "haven", "SAFE HAVEN", "WHEN HURT ALLIES STAND TOGETHER", cost=25, wait=28, mult=0.48, r=36,
             life=8, below=0.85, heals=True, c="#73eff7",
         ),
+        # mult: the shield. heal: how much of that it heals
         big_ability(
-            50, "angel", "ANGEL", "SHIELDS ALL IN DANGER FOR 15S", cost=40, wait=50, mult=2.2, time=15,
-            heals=True, c="#c8fff0",
+            50, "angel", "ANGEL", "SHIELDS ALL IN DANGER FOR 15S", cost=40, wait=50, mult=2.2, heal=0.8,
+            time=15, heals=True, c="#c8fff0",
         ),
         passive(60, "bulwark", "STRONG WARDS", "OWN SHIELDS ARE 25% STRONGER", amp=1.25),
         big_ability(
@@ -84,7 +87,7 @@ SCHOLAR = hero(
         # heal: share of each ally's health a second
         ultimate(
             100, "seraph", "ANGEL FEATHERS", "A GIANT FAIRY GUARDS ALL 10S", cost=30, part=0.2, less=0.7,
-            heal=0.02, time=10, c="#c8fff0",
+            heal=0.016, time=10, c="#c8fff0",
         ),
     ],
 )

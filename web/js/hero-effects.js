@@ -126,5 +126,5 @@ function tickHero(u,dt,song){
   if(u.haima)tickHaima(u);
   if(u.hop&&(u.hop.t-=dt)<=0)u.hop=null;
   if(u.passives.fairy&&(u.fairyT=(u.fairyT||0)-dt)<=0){ // the scholar's fairy looks after whoever needs it most
-    const a=weakest(units.filter(a=>!a.dead),u);if(a.hp<a.maxhp*.95){healUp(a,u.dmg*.8);fx.push({type:'fairy',x:u.x+9,y:u.y-12,to:a,life:.5,max:.5});u.fairyT=2}else u.fairyT=.3}
+    const a=weakest(units.filter(a=>!a.dead),u);if(a.hp<a.maxhp*.95){healUp(a,u.dmg*kitOf(u,'fairy').heal);fx.push({type:'fairy',x:u.x+9,y:u.y-12,to:a,life:.5,max:.5});u.fairyT=2}else u.fairyT=.3}
 }

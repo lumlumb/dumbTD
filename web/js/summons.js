@@ -24,7 +24,7 @@ const PETS={
       ctx.drawImage(ROBOT_IMG,x-7,y-9)}},
   angel:{
     update(z,dt){const u=z.by;z.x+=(u.x+z.side-z.x)*Math.min(1,dt*6);z.y+=(u.y-14-z.y)*Math.min(1,dt*6);
-      if((z.cdT-=dt)<=0){z.cdT=2;for(const a of units)if(!a.dead){healUp(a,z.dmg);giveShield(a,z.dmg*bulwark(z.by))}ring(z,40,'#c8fff0')}},
+      if((z.cdT-=dt)<=0){z.cdT=2;for(const a of units)if(!a.dead){healUp(a,z.dmg*z.S.heal);giveShield(a,z.dmg*bulwark(z.by))}ring(z,40,'#c8fff0')}},
     draw(z){const x=Math.round(z.x),y=Math.round(z.y+Math.sin(T*4)*2);ctx.globalAlpha=Math.min(1,z.life);
       for(let i=0;i<8;i++){const a=i/8*6.283+T;rect(Math.round(x+Math.cos(a)*13),Math.round(y+Math.sin(a)*11),1,1,'#c8fff0')}
       ctx.drawImage(ANGEL_IMG[Math.floor(T*5)%2],x-10,y-8);ctx.globalAlpha=1}},

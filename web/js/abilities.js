@@ -117,8 +117,8 @@ const CAST={
   bomb(u,t,S,dmg,crit){if(t.bomb||(!t.boss&&t.hp<dmg&&!isFull(u)))return false;t.bomb={t:S.time,by:u,dmg,crit,sum:0,part:S.part,r:S.r};return true},
   // ---- scholar ----
   ward(u,t,S,dmg,crit,us){
-    const v=dmg*bulwark(u),need=us.filter(a=>dist(u,a)<=u.range&&low(a)<hurtBelow(S)&&(worthShield(a,v)||low(a)<.35||a.maxhp-a.hp>=dmg*.5));if(!need.length)return false; // with a good shield only for real wounds
-    const a=weakest(need,need[0]);healUp(a,dmg);giveShield(a,v);fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8});return true},
+    const v=dmg*bulwark(u),need=us.filter(a=>dist(u,a)<=u.range&&low(a)<hurtBelow(S)&&(worthShield(a,v)||low(a)<.35||a.maxhp-a.hp>=dmg*S.heal*.5));if(!need.length)return false; // with a good shield only for real wounds
+    const a=weakest(need,need[0]);healUp(a,dmg*S.heal);giveShield(a,v);fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8});return true},
   twinward(u,t,S,dmg,crit,us,fs){ // the two with the lowest share of health; between equals, whoever is closest to an enemy
     if(!fs.some(f=>us.some(a=>dist(a,f)<45)))return false;
     const v=dmg*bulwark(u),near=a=>Math.min(...fs.map(f=>dist(a,f))),two=us.filter(a=>dist(u,a)<=u.range).sort((a,b)=>low(a)-low(b)||near(a)-near(b)).slice(0,2);

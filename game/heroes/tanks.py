@@ -127,8 +127,8 @@ GUNBREAKER = hero(
     stats=dict(role="melee", hp=100, dmg=16.22, cd=0.95, range=12, agi=28, crit=0.1),
     kit=[
         ability(
-            1, "burst", "CRYSTAL BURST", "HITS A GROUP AND SHIELDS ALLIES IN IT", wait=16, mult=5, r=18,
-            part=0.05, c="#8fe3ff",
+            1, "burst", "CRYSTAL BURST", "HITS A GROUP AND SHIELDS ALLIES IN IT", wait=16, mult=5.25, r=18,
+            part=0.1, c="#8fe3ff",
         ),
         ability(20, "fang", "TRIPLE FANG", "THREE CUTS AND EACH IS STRONGER", wait=22, mult=4.2, c="#73eff7"),
         passive(30, "loaded", "LOADED BLADE", "EVERY THIRD HIT EXPLODES"),
