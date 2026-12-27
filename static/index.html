@@ -1122,7 +1122,7 @@ for(const[id,S]of Object.entries({
   summoner:{id:'bahamut',name:'SUMMON BAHAMUT',cost:40,wait:60,mult:4.5,reach:46,every:2.5,time:15,last:17,wide:60,c:'#8fa3ff',info:'A PROTO DRAGON CLEAVES GROUPS'}, // james: a proto dragon whose hits cleave. mult: each cleave, on all in front of him. last, wide: the one all around with which he leaves
   redmage:{id:'impact',name:'GRAND IMPACT',cost:30,wait:45,mult:8,r:28,quick:.5,free:2,c:'#ff8f8f',info:'INSTANT. NEXT 2 SPELLS ARE FREE'},
   astrologian:{id:'earthly',name:'EARTHLY STAR',cost:35,wait:45,mult:8,r:52,life:10,c:'#ffcd75',info:'AFTER 10S IT HEALS AND HURTS'},
-  sage:{id:'haima',name:'HAIMA',cost:25,wait:40,part:.1,bounces:5,c:'#7fe3f5',info:'10% SHIELD. BREAKS - MOVES ON'},              // never the same ally twice
+  sage:{id:'haima',name:'HAIMA',cost:25,wait:40,part:.15,bounces:3,c:'#7fe3f5',info:'15% SHIELD. BREAKS - MOVES ON'},              // never the same ally twice
   pictomancer:{id:'agemog',name:'MOG OF THE AGES',cost:40,wait:30,mult:30,len:220,wide:13,needs:['doodle','draft','colors'],c:'#ffb3c6',info:'A LASER AFTER THE 3 OTHERS'},
 }))SPELLS[HEROES.findIndex(h=>h.id===id)].push({big:true,...S});
 // ---- level 80, james's design. Heroes who are not in this list have nothing there yet ----
@@ -1145,7 +1145,7 @@ for(const[id,S]of Object.entries({
   pictomancer:{id:'pictoperfect',name:'PICTO PERFECT',cost:15,wait:45,quick:.5,free:3,c:'#ffd76e',info:'THE NEXT 3 SPELLS ARE SURE CRITS'},
   whitemage:{id:'aquaveil',name:'AQUAVEIL',cost:15,wait:30,quick:.5,part:.15,less:.85,time:15,c:'#73c7ff',info:'ONE ALLY - 15% SHIELD AND 15% LESS DAMAGE'},
   scholar:{id:'bookfair',name:'BOOK FAIR',cost:20,wait:45,quick:.5,cut:5,c:'#ffcd75',info:'ALL COOLDOWNS OF ALL ALLIES -5S'},                   // not its own
-  sage:{id:'panhaima',name:'PANHAIMA',cost:20,wait:30,quick:.5,part:.05,c:'#7fe3f5',info:'A 5% SHIELD FOR ALL ALLIES'},                         // of each ally's own health
+  sage:{id:'panhaima',name:'PANHAIMA',cost:20,wait:30,quick:.5,part:.1,c:'#7fe3f5',info:'A 10% SHIELD FOR ALL ALLIES'},                         // of each ally's own health
   astrologian:{id:'graviga',name:'GRAVIGA',cost:28,wait:45,mult:.6,r:26,pull:75,life:4,every:.5,c:'#a89bff',info:'PULLS A GROUP TOGETHER AND CRUSHES IT'},       // james: healers do little damage. mult: every tick. pull: how far away it still drags enemies, never bosses
 }))SPELLS[HEROES.findIndex(h=>h.id===id)].push({big:true,...S});
 // ---- level 90, james's design: one more passive each ----
