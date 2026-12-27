@@ -7,11 +7,15 @@ from ..model import ability, big_ability, hero, passive, ultimate
 
 BARD = hero(
     id="elf", name="Bard", job="ranged",
-    stats=dict(role="ranged", hp=35, dmg=7, cd=0.7, range=95, agi=28, shot="arrow", crit=0.2),
+    stats=dict(role="ranged", hp=35, dmg=6.3, cd=0.7, range=95, agi=28, shot="arrow", crit=0.2),
     kit=[
         ability(
             1, "rain", "RAIN OF ARROWS", "ARROWS KEEP FALLING ON AN AREA", wait=16, mult=0.8, r=24, life=3,
             every=0.5, c="#a7f070",
+        ),
+        ability(
+            10, "minne", "NATURE'S MINNE", "ONE ALLY GETS 20% MORE HEALING", wait=20, quick=0.5, more=1.2, time=10,
+            c="#a7f070",
         ),
         ability(20, "focus", "FOCUS SHOT", "ONE BIG HIT ON ONE ENEMY", wait=22, mult=14, c="#73eff7"),
         passive(30, "doubleshot", "DOUBLE SHOT", "1 IN 4 SHOTS FIRES TWO ARROWS"),
@@ -46,6 +50,11 @@ MACHINIST = hero(
     stats=dict(role="ranged", hp=38, dmg=4.5, cd=0.5, range=90, agi=26, shot="bullet", crit=0.15),
     kit=[
         ability(1, "drill", "DRILL SHOT", "DRILLS INTO ONE ENEMY", wait=16, mult=14, c="#73eff7"),
+        # more: added to the speed, like OVERHEAT's
+        ability(
+            10, "hyper", "HYPERCHARGE", "FIRES TWICE AS FAST FOR 8S", wait=24, quick=0.5, more=1, time=8,
+            c="#ff9d4d",
+        ),
         ability(
             20, "scatter", "SCATTER BLAST", "BLASTS CLOSE ENEMIES BACK", wait=22, mult=7.5, reach=48,
             push=12, c="#ff9d4d",
@@ -88,6 +97,11 @@ DANCER = hero(
             1, "chakram", "CHAKRAM WHIRL", "A CHAKRAM SPINS THROUGH A GROUP", wait=16, mult=1.3, r=24,
             hits=5, every=0.3, c="#ffcd75",
         ),
+        # part: of each ally's own max HP
+        ability(
+            10, "waltz", "CURING WALTZ", "HEALS NEARBY ALLIES A LITTLE", wait=18, part=0.1, r=50, quick=2,
+            c="#ff8fb3",
+        ),
         # wide: half the angle of the cone. Bosses: see stun()
         ability(
             20, "flashy", "FLASHY DANCE", "STUNS ALL ENEMIES IN A CONE", wait=22, len=80, wide=0.65, time=4,
@@ -123,6 +137,10 @@ FALCONER = hero(
     kit=[
         # the falconer's kit is james's design. mult: each of the two
         ability(1, "twin", "TWIN STRIKE", "BOLT AND FALCON HIT ONE ENEMY", wait=16, mult=6, c="#f4ead2"),
+        # mult: every second
+        ability(
+            10, "rend", "REND", "THE FALCON'S CLAWS BLEED ONE FOR 8S", wait=18, mult=1.3, time=8, c="#e5484d",
+        ),
         ability(
             20, "scout", "SCOUT", "MARKS ALL. THEY TAKE +20% DAMAGE", wait=22, time=12, more=1.2,
             c="#c9f0ff",
@@ -153,6 +171,6 @@ FALCONER = hero(
             every=1.4, fast=1.5, zeal=1.3, time=4,
         ),
         # boss: how many falcons dive at a boss
-        ultimate(100, "skyhunt", "SKY HUNT", "A FLOCK DIVES ON EVERY ENEMY", mult=18, boss=4, c="#f4d58a"),
+        ultimate(100, "skyhunt", "SKY HUNT", "A FLOCK DIVES ON EVERY ENEMY", mult=1.2, boss=12, c="#f4d58a"),
     ],
 )

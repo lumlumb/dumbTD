@@ -16,8 +16,13 @@ DRAGOON = hero(
             c="#73eff7",
         ),
         ability(
-            20, "lance", "PIERCING THRUST", "STABS THROUGH A LINE OF ENEMIES", wait=22, mult=6, len=60,
-            wide=6, c="#f4f4f4",
+            10, "litany", "BATTLE LITANY", "TEAM GETS +10% CRIT FOR 10S", wait=24, quick=0.5, more=0.1, time=10,
+            c="#41a6f6",
+        ),
+        # james: hooks the enemy furthest away and reels it in. share: for those it is dragged through. Bosses stay where they are
+        ability(
+            20, "harpoon", "HARPOON", "HOOKS AND REELS IN THE FURTHEST ENEMY", wait=22, mult=16, share=0.4, len=150,
+            wide=9, stun=1, c="#c9f0ff",
         ),
         passive(30, "dragoneye", "DRAGON EYE", "+15% CRIT CHANCE"),
         ability(
@@ -53,6 +58,10 @@ MONK = hero(
     stats=dict(role="melee", hp=75, dmg=11.4, cd=0.6, range=11, agi=36, crit=0.15),
     kit=[
         ability(1, "palm", "PALM STRIKE", "ONE STRONG HIT AT CLOSE RANGE", wait=14, mult=8, c="#73eff7"),
+        ability(
+            10, "brotherhood", "BROTHERHOOD", "NEARBY ALLIES HIT 10% HARDER FOR 10S", wait=24, quick=0.5, more=1.1,
+            r=50, time=10, c="#ffcd75",
+        ),
         # mult: each punch
         ability(
             20, "flurry", "FLURRY OF BLOWS", "FIVE QUICK PUNCHES ON ONE ENEMY", wait=20, mult=2.2, hits=5,
@@ -100,6 +109,10 @@ REAPER = hero(
             c="#c9d6dd",
         ),
         ability(
+            10, "design", "DEATH'S DESIGN", "A GROUP TAKES 10% MORE DAMAGE", wait=22, quick=0.5, more=1.1, r=34,
+            time=10, c="#b77dff",
+        ),
+        ability(
             20, "souldrain", "SOUL DRAIN", "HITS ONE AND HEALS FOR 40% OF IT", wait=22, mult=10.6, part=0.4,
             c="#3fd6a0",
         ),
@@ -136,6 +149,11 @@ NINJA = hero(
         ability(
             1, "shuriken", "SHURIKEN", "THROWS A FAN OF FIVE SHURIKEN", wait=14, mult=4.2, stars=5,
             spread=0.22, far=75, c="#f4f4f4",
+        ),
+        # part: of the enemy's max HP, every second. boss: the same for bosses. last: seconds after the last hit
+        ability(
+            10, "poison", "POISON BLADES", "HITS POISON ENEMIES FOR 10S", wait=22, quick=0.5, time=10, part=0.03,
+            boss=0.003, last=4, c="#a7f070",
         ),
         ability(
             20, "backstab", "BACKSTAB", "APPEARS BEHIND AN ENEMY AND STABS", wait=20, mult=11, c="#8fa3ff",

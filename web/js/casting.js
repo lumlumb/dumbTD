@@ -52,6 +52,7 @@ const PLAN={
     if(boss||n>2)list.push('leylines');list.push('peridot');if(boss||n>2)list.push('meteor');
     if(boss||n>1)list.push(...owed(u));
     if(n>2&&!(at.slowT>0))list.push('ice');
+    if(boss||seen.some(f=>f.hp>u.dmg*power(u)*5))list.push('thunder');
     if(boss)list.push('fire');
     if(around(at,fs,50)>2)list.push('chain');
     if(n>1||u.mp>=u.maxmp*.8)list.push('fire');
@@ -65,11 +66,13 @@ const PLAN={
     if(boss||seen.length>2)list.push('ifrit');
     if(!zones.some(z=>z.id==='carbuncle'&&z.by===u))list.push('carbuncle');
     if(boss||around(at,fs,32)>1)list.push('garuda');
+    list.push('ruin');
     return{at,list}},
   whitemage(u,t,us){ // real trouble: Blessing. Two hurt: Cure II. One badly hurt: Cure. One hurt less, or still losing health after that: Regen
     const near=us.filter(a=>dist(u,a)<=u.range).sort((a,b)=>low(a)-low(b)),q=near.length?low(near[0]):1,list=[];
     if(us.some(a=>low(a)<.35)||us.filter(a=>low(a)<.5).length>2)list.push('bless');
     if(q>.35)list.push('misery');if(q>.5&&(u.mp>=u.maxmp*.4||u.bloom%3===2))list.push('aquaveil'); // before it hurts, with mana left to heal
+    if(near.filter(a=>low(a)<hurtBelow({below:.8})).length>2&&q>.3)list.push('medica');
     if(near.length>1&&low(near[1])<.65)list.push('cure2');
     list.push(...q<.5?['cure','regen']:['regen','cure'],'cure2');
     return{list}},
@@ -79,6 +82,7 @@ const PLAN={
     if(us.some(a=>low(a)<.4)||us.filter(a=>low(a)<.8).length>2)list.push('twintania');
     if(q<.5)list.push('ward');
     if(q>.4&&(u.gratis||u.mp>=u.maxmp*.4))list.push('bookfair');
+    if(q>.5&&fs.length>4&&u.mp>=u.maxmp*.4)list.push('expedient');
     list.push('twinward','haven');if(q<hurtBelow({below:.75}))list.push('ward');
     return{list}},
 };
@@ -88,6 +92,7 @@ PLAN.astrologian=(u,t,us,fs)=>{ // reads the stars first when someone is badly h
   if(q<.55&&!u.foretold&&!(u.ready.signal>T+1)&&u.mp>=S.cost+8)list.push('constellation');
   if(q>.4&&u.mp>=u.maxmp*.5)list.push('graviga');
   if(q>.4)list.push('earthly');
+  if(q>.5&&(t.boss||fs.length>4)&&u.mp>=u.maxmp*.4)list.push('divination');
   list.push('signal');
   if(q<.9||u.mp>=u.maxmp*.6)list.push('nocturnal');
   return{at:toughest(u,t,fs),list}};
@@ -95,6 +100,7 @@ const holos=u=>(u.holosT>0?u.holos:1)*(u.seam||1); // what HOLOS does to the cas
 PLAN.sage=(u,t,us,fs)=>{ // shields before it hurts; the beam when it hits several or heals someone
   const list=[],rich=u.mp>=u.maxmp*.5;
   if(rich&&(t.boss||fs.length>3))list.push('holos');
+  if(us.filter(a=>dist(u,a)<=u.range&&low(a)<hurtBelow({below:.85})&&!(a.regenT>0)).length>1)list.push('physis');
   list.push('haima');if(rich)list.push('panhaima');list.push('kardion');
   if(rich)list.push('prognosis','kera');else if(us.some(a=>low(a)<.6))list.push('prognosis');
   return{list}};
@@ -102,6 +108,7 @@ PLAN.pictomancer=(u,t,us,fs)=>{ // the golem for crowds and bosses, Draft for st
   const seen=inReach(u,fs),boss=seen.find(f=>f.boss),at=boss||(u.canvas&&seen.includes(u.canvas)?u.canvas:toughest(u,t,fs)),rich=u.mp>=u.maxmp*.7,list=[];
   if((boss||fs.length>3)&&!zones.some(z=>z.id==='golem'&&z.by===u))list.push('golem');
   if(!(u.perfect>0)&&(boss||seen.length>1)&&u.mp>=u.maxmp*.5)list.push('pictoperfect'); // with mana left for the spells after it
+  if(seen.length>2&&!(at.slowT>0)&&!zones.some(z=>z.id==='smudge'))list.push('smudge');
   list.push('agemog');if(boss||seen.length>1)list.push(...owed(u));
   if(boss||at.hp>u.dmg*10||rich)list.push('draft');
   if(boss||seen.length>2||us.filter(a=>low(a)<.7).length>1)list.push('colors');
@@ -113,6 +120,7 @@ PLAN.redmage=(u,t,us,fs)=>{ // the area spells for groups, fire for strong enemi
   if(boss||n>2)list.push('deusvault','engarde');
   if(n>2&&!(t.slowT>0))list.push('verblizzard');
   if(boss&&!(boss.burnT>1))list.push('verfire');
+  if(boss||seen.some(f=>f.hp>u.dmg*power(u)*6))list.push('verthunder');
   if(boss||seen.some(f=>line(u,f,{len:115,wide:10},fs).hits.length>1))list.push('zslash');
   if(n>1||rich)list.push('verfire');
   return{at:boss||t,list}};

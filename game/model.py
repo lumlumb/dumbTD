@@ -1,6 +1,6 @@
 """How heroes are written down.
 
-A hero has an id, a name, a job, its stats at level 1 and a kit of ten, one for each level in UNLOCK.
+A hero has an id, a name, a job, its stats at level 1 and a kit of eleven, one for each level in UNLOCK.
 
 id     what saves use to find a hero or an ability: never change or reuse one. Names and texts can change freely.
 card   the name on the shop card, when it needs a hyphen to fit.

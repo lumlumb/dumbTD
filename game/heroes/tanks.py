@@ -17,6 +17,11 @@ WARRIOR = hero(
             1, "bloodwhetting", "BLOODWHETTING", "12% LIFESTEAL. ALLY TAKES 20% LESS", wait=20, quick=0.5,
             less=0.8, steal=0.12, time=10, c="#e5484d",
         ),
+        # james: nearby enemies attack him. time: for how long
+        ability(
+            10, "tauntshout", "TAUNTING SHOUT", "NEARBY ENEMIES ATTACK HIM FOR 5S", wait=20, quick=0.5, r=50, time=5,
+            c="#ff9d4d",
+        ),
         ability(
             20, "cleave", "CLEAVE", "HITS IN FRONT. THEY DEAL 30% LESS", wait=16, mult=4, reach=22, meek=0.7,
             time=10, c="#f4f4f4",
@@ -53,6 +58,11 @@ PALADIN = hero(
         # absorbs part of the paladin's max HP
         ability(
             1, "shield", "HOLY SHIELD", "SHIELDS NEARBY ALLIES", wait=16, part=0.2, radius=45, c="#ffcd75",
+        ),
+        # james: part of the damage aimed at the lowest ally goes to him
+        ability(
+            10, "cover", "COVER", "TAKES HALF THE LOWEST ALLY'S DAMAGE", wait=20, quick=0.5, part=0.5, time=8,
+            c="#ffcd75",
         ),
         ability(
             20, "heal", "HOLY LIGHT", "HEALS THE LOWEST ALLY", wait=22, part=0.45, below=0.7,
@@ -93,6 +103,11 @@ DARK_KNIGHT = hero(
         ability(
             1, "blackest", "THE BLACKEST NIGHT", "SHIELDS THE LOWEST ALLY", wait=10, part=0.25, c="#b77dff",
         ),
+        # james: the 3 closest enemies who attack someone else. meek: the damage they still do
+        ability(
+            10, "whispers", "DARK WHISPERS", "TAUNTS 3 ENEMIES. THEY DEAL 30% LESS", wait=18, quick=0.5, most=3,
+            far=90, meek=0.7, time=8, c="#b77dff",
+        ),
         ability(
             20, "drain", "LIFE DRAIN", "HITS AND HEALS HER FOR HALF OF IT", wait=22, mult=7.5, part=0.5,
             c="#ff6b81",
@@ -131,9 +146,14 @@ GUNBREAKER = hero(
     # the most damage of the tanks (james)
     stats=dict(role="melee", hp=100, dmg=17.84, cd=0.95, range=12, agi=28, crit=0.15),
     kit=[
+        # part: of his own max HP, for allies in the blast
+        ability(
+            1, "burst", "CRYSTAL BURST", "HITS A GROUP AND SHIELDS ALLIES IN IT", wait=16, mult=5.25, r=18,
+            part=0.1, c="#8fe3ff",
+        ),
         # james: for the lowest ally. part: of the ally's own max HP. time: how long enemies look for someone else
         ability(
-            1, "crystalcover", "CRYSTAL COVER", "HEALS AN ALLY AND ENEMIES LEAVE THEM", wait=16, quick=0.5,
+            10, "crystalcover", "CRYSTAL COVER", "HEALS AN ALLY AND ENEMIES LEAVE THEM", wait=16, quick=0.5,
             part=0.2, below=0.85, time=5, c="#8fe3ff",
         ),
         # splash: share of each cut that everyone within r of the target gets

@@ -142,6 +142,9 @@ function updateZones(dt){
   for(const f of foes)if(!f.dead){
     if(f.preyT>0)f.preyT-=dt;
     if(f.looseT>0)f.looseT-=dt;
+    if(f.doomT>0)f.doomT-=dt;
+    for(const k in f.dots){const d=f.dots[k];if((d.t-=dt)<=0){delete f.dots[k];continue}burning=true;hurt(f,d.dps*dt,false,d.by);burning=false;f.hit=0;if(f.dead)break}
+    if(f.dead)continue;
     if(f.burnT>0){f.burnT-=dt;burning=true;hurt(f,f.burn*dt,false,f.burnBy);burning=false;f.hit=0;if(f.dead)continue}
     if(f.bomb&&(f.bomb.t-=dt)<=0)explode(f)}
 }

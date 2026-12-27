@@ -33,21 +33,21 @@ const TIP={x:2,y:PANEL.y,w:PANEL.x-4,end:Math.min(...spots.map(s=>s.y))}; // lef
 function wrap(t,w){const l=[''];for(const q of t.split(' ')){const n=l[l.length-1],m=n?n+' '+q:q;if(tw(m)<=w)l[l.length-1]=m;else l.push(q)}return l} // t in lines of at most w pixels
 function tipLayout(i){ // what the popup shows, and how tall that makes it
   const stats=[['HP',s=>s.hp],['MP',s=>s.mp||0],['DAMAGE',s=>s.dmg],['AGILITY',s=>s.agi],['ATK SPEED',s=>1/s.cd,2,'/S'],['CRIT',s=>s.crit*100,1,'%']].filter(([k])=>k!=='MP'||STATS[i].mp);
-  const kit=SPELLS[i].map(S=>({S,lines:wrap(S.info,TIP.w-12)})),top=30+stats.length*7,tall=g=>top+kit.reduce((n,k)=>n+g+k.lines.length*7,0)+3,gap=TIP.y+tall(8)>TIP.end?7:8; // closer together when a long kit would reach the squares
-  return{stats,kit,top,gap,h:tall(gap)}}
+  const kit=SPELLS[i].map(S=>({S,lines:wrap(S.info,TIP.w-12)})),tall=(g,r)=>30+stats.length*r+kit.reduce((n,k)=>n+g+k.lines.length*r,0)+3,[gap,row]=[[8,7],[7,7],[7,6],[6,6]].find(([g,r])=>TIP.y+tall(g,r)<=TIP.end)||[6,6]; // closer together when a long kit would reach the squares
+  return{stats,kit,top:30+stats.length*row,gap,row,h:tall(gap,row)}}
 function drawTip(){ // the stats, then the whole kit with the level that unlocks each part
   if(!shopOpen||tip<0)return;
   const n=ups[tip],st=heroStats(tip,n),up=owned[tip]&&n<MAX_UPS?heroStats(tip,n+1):null; // owned heroes also show what the next level adds
-  const{stats,kit,top,gap,h}=tipLayout(tip),{x,y,w}=TIP,lv=owned[tip]?n+1:0;
+  const{stats,kit,top,gap,row,h}=tipLayout(tip),{x,y,w}=TIP,lv=owned[tip]?n+1:0;
   rr(x,y,w,h,C.ink);rr(x+1,y+1,w-2,h-2,C.gold);rr(x+2,y+2,w-4,h-4,C.night);
   text(HEROES[tip].name.toUpperCase()+(lv?' LEVEL '+lv+'/'+MAX_LEVEL:''),x+6,y+6,C.gold);
   const pr=lv?upPrice(tip):price(tip),buy=!lv?(pr?'RECRUIT FOR '+moneyWords(pr).toUpperCase():'RECRUIT FOR FREE'):up?'NEXT LEVEL FOR '+moneyWords(pr).toUpperCase():'TOP LEVEL';text(buy,x+6,y+14,lv?'#a7f070':C.mist);rect(x+6,y+21,w-12,1,C.slate);
   const num=(v,d=1)=>String(+v.toFixed(d));
-  stats.forEach(([k,f,d,unit=''],j)=>{const ty=y+25+j*7,t=num(f(st),d)+unit;text(k,x+6,ty,C.mist);text(t,x+w-36-tw(t),ty,WH);
+  stats.forEach(([k,f,d,unit=''],j)=>{const ty=y+25+j*row,t=num(f(st),d)+unit;text(k,x+6,ty,C.mist);text(t,x+w-36-tw(t),ty,WH);
     if(up){const g='+'+num(f(up)-f(st),d);text(g,x+w-6-tw(g),ty,'#a7f070')}});
   rect(x+6,y+top-4,w-12,1,C.slate);
   let ty=y+top;
   kit.forEach(({S,lines},j)=>{const has=lv>=UNLOCK[j],t=S.passive?(tw(S.name)<70?'PASSIVE':''):(S.cost?S.cost+'MP ':'')+S.wait+'S',lt=String(UNLOCK[j]); // no room for the word next to a very long name
     text(lt,x+6,ty,has?'#a7f070':C.stone);text(S.name,x+17,ty,has?S.c:C.stone);text(t,x+w-6-tw(t),ty,has?C.mist:C.stone);
-    lines.forEach((l,i)=>text(l,x+6,ty+(i+1)*7,has?WH:C.stone));ty+=gap+lines.length*7});
+    lines.forEach((l,i)=>text(l,x+6,ty+(i+1)*row,has?WH:C.stone));ty+=gap+lines.length*row});
 }

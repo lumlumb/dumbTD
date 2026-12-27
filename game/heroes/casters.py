@@ -14,6 +14,11 @@ BLACK_MAGE = hero(
             1, "fire", "FIREBALL", "FOR BOSSES AND PAIRS", cost=20, wait=12, mult=7.5, splash=31,
             c="#ff9d4d",
         ),
+        # shock: every second, compared to a normal attack
+        ability(
+            10, "thunder", "THUNDER", "SHOCKS ONE ENEMY FOR 10S", cost=16, wait=14, mult=4, shock=0.9, time=10,
+            c="#ffe14d",
+        ),
         # a bit weaker each time
         ability(
             20, "chain", "CHAIN LIGHTNING", "JUMPS ACROSS A GROUP OF FIVE", cost=25, wait=18, mult=8,
@@ -63,6 +68,7 @@ SUMMONER = hero(
             1, "carbuncle", "SUMMON CARBUNCLE", "A GEM BEAST FIGHTS FOR 15S", cost=15, wait=18, mult=1.8,
             time=15, c="#73eff7",
         ),
+        ability(10, "ruin", "RUIN", "A CHEAP AND QUICK BLAST", cost=8, wait=9, mult=6, quick=3, c="#b77dff"),
         ability(
             20, "garuda", "SUMMON GARUDA", "A STORM HITS GROUPS AND BOSSES", cost=22, wait=24, mult=1.45,
             r=32, life=4, every=0.5, c="#7ff0b8",
@@ -108,6 +114,7 @@ RED_MAGE = hero(
             1, "verfire", "VERFIRE", "BURNS ONE STRONG ENEMY FOR 6S", cost=22, wait=12, mult=6.5, burn=1,
             time=6, c="#ff9d4d",
         ),
+        ability(10, "verthunder", "VERTHUNDER", "LIGHTNING HITS ONE ENEMY HARD", cost=20, wait=14, mult=11, c="#c58cff"),
         ability(
             20, "zslash", "Z SLASH", "A FLYING Z CUTS THROUGH A LINE", cost=31, wait=18, mult=7, len=115,
             wide=12, c="#e5484d",
@@ -130,11 +137,11 @@ RED_MAGE = hero(
         # share: for those on the way
         big_ability(
             80, "deusvault", "DEUS VAULT", "DASHES THROUGH ENEMIES - HUGE BLAST - FLIPS BACK", cost=45,
-            wait=60, mult=24, share=0.5, r=48, wide=9, far=130, time=0.8, high=5, c="#ff5a7a",
+            wait=60, mult=16, share=0.5, r=44, wide=9, far=130, time=0.8, high=5, c="#ff5a7a",
         ),
         passive(90, "balance", "THE BALANCE", "SWORD CRIT - NEXT SPELL CRITS AND BACK"),
         ultimate(
-            100, "scourge", "VERMILION STORM", "A STORM OF FIRE AND ICE", cost=40, mult=3.2, burn=0.6,
+            100, "scourge", "VERMILION STORM", "A STORM OF FIRE AND ICE", cost=40, mult=0.5, burn=0.12,
             slow=0.5, every=0.5, time=5, c="#ff5a7a",
         ),
     ],
@@ -152,6 +159,11 @@ PICTOMANCER = hero(
         ability(
             1, "doodle", "DOODLE", "A SKETCH FALLS ON ONE OR SEVERAL", cost=20, wait=11, mult=9.45, area=0.6,
             r=26, c="#ff6f91",
+        ),
+        # slow: the speed they keep
+        ability(
+            10, "smudge", "SMUDGE", "A PAINT PUDDLE SLOWS ENEMIES BY 40%", cost=14, wait=20, quick=2, r=34, life=6,
+            every=0.5, slow=0.6, c="#ff8fd8",
         ),
         # steps: times mult, for each version
         ability(
