@@ -11,8 +11,8 @@ const n=await p.evaluate(([hero,mode,only])=>{window.HOLD=true;const both=mode==
   if(f===0){if(both){play(s,false);kept=[];for(let i=0;i<total(s);i++){tickRoom(1/30);drawRoom(1/30);const c=document.createElement('canvas');c.width=view.width;c.height=view.height;c.getContext('2d').drawImage(view,0,0);kept.push(c)}play(s,true)}else play(s,mode==='trial')}
   tickRoom(1/30);drawRoom(1/30);g.fillStyle='#1a1c2c';g.fillRect(0,0,o.width,o.height);
   write(s.name+(both?' - now':''),16,14,'#ffcd75',7);if(both)write('Trial',VW+28,14,'#a7f070',7);
-  if(!both){const t=s.level?'Level '+s.level+(s.S.passive?' passive':''):HEROES[indexOf(hero)].name;write(t,VW-12-t.length*16,18,'#94b0c2',4)}
-  write(s.text+(s.bare&&!both?' (nothing drawn)'.replace(/[()]/g,'-').replace(/-$/,''):''),16,64,'#f4f4f4',3);
+  if(!both){const t=s.level?'Level '+s.level+(s.S.passive&&s.name.length<14?' passive':''):HEROES[indexOf(hero)].name;write(t,VW-12-t.length*16,18,'#94b0c2',4)}
+  write(s.text+(s.bare&&!both?' - Nothing drawn':''),16,64,'#f4f4f4',3);
   if(both){g.drawImage(kept[f],0,TOP,VW,VH);g.drawImage(view,VW+12,TOP,VW,VH)}else g.drawImage(view,0,TOP,VW,VH);
   if(++f>=total(s)){f=0;j++}return o.toDataURL('image/jpeg',.96)};
  return l.reduce((a,s)=>a+total(s),0)},[hero,mode,only]);console.log(n,'frames');

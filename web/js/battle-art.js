@@ -82,6 +82,7 @@ function drawAura(u,x,y,front){ // signs of a hero's timed effects, behind (fron
   if(u.oblT>0){const b=y-1+Math.floor(T*2)%2;rect(x-12,b,5,5,C.ink);rect(x-11,b+4,3,2,C.ink);rect(x-11,b+1,3,3,'#8d5fd6');rect(x-10,b+4,1,1,'#8d5fd6');rect(x-10,b+1,1,3,'#e5484d')} // a small dark shield: OBLATION
   if(u.veilT>0)for(let i=0;i<14;i++){const q=i/14*6.283+T*1.6;spot(x+Math.cos(q)*11,y-3+Math.sin(q)*11+Math.sin(T*4+i)*1.2,i%4?1:2,i%3?'#73c7ff':WH)} // AQUAVEIL: a thin film of water
   if(u.perfect>0)for(let i=0;i<u.perfect;i++){const q=T*1.8+i*6.283/u.perfect,X=Math.round(x+Math.cos(q)*12),Y=Math.round(y-7+Math.sin(q)*4);rect(X-2,Y-1,5,3,C.ink);rect(X-1,Y-2,3,5,C.ink);rect(X-1,Y,3,1,C.gold);rect(X,Y-1,1,3,C.gold)} // PICTO PERFECT: a star for each spell left
+  auraTen(u,x,y,rise);
   if(u.stealT>0)rise(4,['#e5484d','#ff9d4d'],15,2); // BLOODWHETTING
   if(u.whetT>0){const b=y-2+Math.floor(T*2)%2;rect(x+8,b,5,5,C.ink);rect(x+9,b+4,3,2,C.ink);rect(x+9,b+1,3,3,'#e5484d');rect(x+10,b+4,1,1,'#e5484d');rect(x+9,b+1,1,2,'#ffb3b3')} // a small red shield: takes less damage
   if(u.hideT>0)for(let i=0;i<6;i++){const q=T*1.5+i*1.047,X=Math.round(x+Math.cos(q)*12),Y=Math.round(y-3+Math.sin(q)*10);rect(X-1,Y-2,3,5,C.ink);rect(X,Y-2,1,5,'#8fe3ff');rect(X-1,Y-1,3,2,'#4fb4e8');rect(X,Y-1,1,1,WH)} // CRYSTAL COVER: crystals circle whoever the enemies leave alone

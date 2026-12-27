@@ -20,6 +20,7 @@ function drawBattle(){
     if(f.meekT>0){rect(x-hw-3,y-hh,3,1,'#ff9d4d');rect(x-hw-2,y-hh-2,1,4,'#ff9d4d')} // deals less: an orange one on the other side
     for(const u of units)if(u.canvas===f&&u.coats>0&&!u.dead)for(let i=0;i<u.coats;i++)spot(x-6+i*3,y+hh+3,2,PAINT[i%4]) // THE PAINTER: one dab of paint for each coat
     if(f.burnT>0)for(let i=0;i<4;i++){const p=(T*1.6+i/4)%1;rect(x-5+i*3,Math.round(y+hh-3-p*9),2,p<.5?3:2,p<.4?C.gold:p<.7?'#ff7a3d':'#b13e53')} // on fire
+    drawMarks(f,x,y,hw,hh);
     if(f.bomb){rect(x-2,y-2,5,5,C.ink);rect(x-1,y-1,3,3,Math.floor(T*(f.bomb.t<1?12:4))%2?'#ff5a5f':'#8a1c2b');rect(x+2,y-4,1,2,C.gold)}
     if(f.slowT>0){rect(x-hw+1,y+hh-2,3,2,'#c9f0ff');rect(x+hw-3,y+hh-2,3,2,'#c9f0ff')}} // slowed: ice at the feet
   for(const u of units)if(!u.dead){

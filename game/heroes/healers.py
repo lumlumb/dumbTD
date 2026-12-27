@@ -14,6 +14,10 @@ WHITE_MAGE = hero(
             1, "cure", "CURE", "HEALS ONE BADLY HURT ALLY", cost=20, wait=8, mult=7, below=0.75, heals=True,
             c="#a7f070",
         ),
+        ability(
+            10, "medica", "MEDICA", "A SMALL HEAL FOR ALL NEARBY ALLIES", cost=20, wait=14, mult=2.4, heals=True,
+            c="#a7f070",
+        ),
         # mult: every second
         ability(
             20, "regen", "REGEN", "HEALS ONE ALLY FOR 10S", cost=25, wait=20, mult=1.4, below=0.85, time=10,
@@ -39,7 +43,7 @@ WHITE_MAGE = hero(
             80, "aquaveil", "AQUAVEIL", "ONE ALLY - 15% SHIELD AND 15% LESS DAMAGE", cost=15, wait=30,
             quick=0.5, part=0.15, less=0.85, time=15, c="#73c7ff",
         ),
-        passive(90, "phoenix", "PHOENIX DOWN", "ONCE A ROUND REVIVES A FALLEN TEAM", time=5),
+        passive(90, "phoenix", "PHOENIX DOWN", "ONCE A ROUND REVIVES A FALLEN TEAM", time=5, part=0.5),
         ultimate(
             100, "pulse", "PULSE OF LIFE", "HEALS ALL. REVIVES THE FALLEN", cost=30, save=True, heals=True,
             c="#ffb3c7",
@@ -56,6 +60,10 @@ SCHOLAR = hero(
         ability(
             1, "ward", "WARD", "HEALS AND SHIELDS WHO NEEDS IT", cost=20, wait=9, mult=3.04, heal=0.9,
             below=0.8, heals=True, c="#4fc3a8",
+        ),
+        ability(
+            10, "expedient", "EXPEDIENT", "TEAM MOVES AND ATTACKS 10% FASTER", cost=14, wait=24, quick=0.5, more=1.1,
+            time=8, c="#73eff7",
         ),
         # mult: each of the two
         ability(
@@ -103,6 +111,10 @@ ASTROLOGIAN = hero(
             1, "signal", "SIGNAL OF STARS", "HEALS ALL AROUND A HURT ALLY", cost=24, wait=10, mult=3.7, r=34,
             below=0.78, heals=True, c="#bfe3ff",
         ),
+        ability(
+            10, "divination", "DIVINATION", "TEAM DEALS 5% MORE DAMAGE FOR 20S", cost=14, wait=40, quick=0.5,
+            more=1.05, time=20, c="#ffcd75",
+        ),
         # quick: the rest after it, short, so the heal follows at once
         ability(
             20, "constellation", "CONSTELLATION", "THE NEXT HEAL IS A SURE CRIT", cost=8, wait=20, quick=0.5,
@@ -144,6 +156,11 @@ SAGE = hero(
         ability(
             1, "kardion", "KARDION", "SHIELDS THE ALLY IN MOST DANGER", cost=20, wait=8, mult=6, heals=True,
             c="#7fe3f5",
+        ),
+        # mult: healed every second
+        ability(
+            10, "physis", "PHYSIS", "HEALS NEARBY ALLIES SLOWLY FOR 10S", cost=18, wait=22, mult=0.3, time=10,
+            quick=1, heals=True, c="#7fe3f5",
         ),
         ability(
             20, "kera", "KERA", "ALLIES TAKE 10% LESS DAMAGE", cost=20, wait=24, time=10, less=0.9,

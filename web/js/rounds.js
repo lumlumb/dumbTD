@@ -73,7 +73,7 @@ function chase(u,t,dt){
   const last=Math.max(...ahead.map(rankOf));if(!struck&&(y>=u.y||!ahead.some(a=>rankOf(a)===last&&a.out===wave))){u.moving=false;return} // not their turn yet
   u.out=wave;moveTo(u,t.x,y,dt,HERO_PACE);if(lead.moving)u.moving=true}
 function moveTo(o,tx,ty,dt,mul=1){const dx=tx-o.x,dy=ty-o.y,d=Math.hypot(dx,dy);if(d<.6){o.x=tx;o.y=ty;o.moving=false;return true}
-  const st=Math.min(d,o.spd*mul*dt);o.x+=dx/d*st;o.y+=dy/d*st;o.moving=true;return false}
+  const st=Math.min(d,o.spd*mul*(o.expT>0?o.exp:1)*dt);o.x+=dx/d*st;o.y+=dy/d*st;o.moving=true;return false}
 const fighter=k=>{const i=grid[k].hero,st=heroStats(i),h=home(k);return{k,hero:i,...st,maxhp:st.hp,maxmp:st.mp,spells:abilities(i),passives:passives(i),next:Math.floor(Math.random()*3),casts:0,bloom:0,hits:0,did:{},lilies:0,gratis:0,met:new Set(),ready:{},restT:Math.random()*4,castAt:T,shield:0,x:h.x,y:h.y,cdT:0,anim:0,hit:0,moving:false,dead:false,face:null,...(passives(i).lily?garden:{})}};
 // Shopping works during a round too: a new hero walks out from its square at once, and an upgrade counts at once.
 function joinFight(k){if(phase!=='battle'||units.length>=MAX)return false;units.push(fighter(k));return true}

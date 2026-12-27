@@ -46,6 +46,7 @@ const SPOT={x:180,y:196},view=document.getElementById('view'),vc=view.getContext
 const RING=[[-24,4],[24,4]],AROUND=[[-42,-20],[42,-20],[-46,14],[46,14],[0,-46]],FIELD=[[-90,-60],[90,-60],[-60,-110],[60,-110],[-110,0],[110,0],[-80,60],[80,60],[0,-80]];
 const FRIEND=['whitemage',-22,16,.45],FRIENDS=[FRIEND,['mage',22,16,.6]],DYING=[['whitemage',-22,16,.15],['mage',22,16,.2]];
 const SCENES={
+  tauntshout:{allies:FRIENDS,extra:RING,view:150,dur:5},cover:{allies:[FRIEND],dur:4.5},whispers:{allies:FRIENDS,extra:RING,view:150,dur:5},burst:{extra:RING},
   bloodwhetting:{allies:[FRIEND],attack:true,dur:4.5},cleave:{extra:RING},whirl:{extra:RING,dur:3},beast:{view:120,extra:RING,attack:true,dur:5},fell:{far:46,view:180,low:14,extra:RING,dur:4},warcry:{view:180,allies:FRIENDS,dur:4.5},landwaker:{view:180,allies:DYING,dur:4.5},
   bloodthirst:{view:72,self:.4,attack:true,bare:'No animation of its own. Only the health bar climbs with every hit.',dur:5},lastrage:{view:72,self:.15,attack:true,bare:'No animation of its own. The hits are up to 50% stronger, but look the same.'},bloodlust:{view:72,attack:true,weak:.02,bare:'No animation of its own. The attacks come faster because this dummy is almost broken.'},
   shield:{allies:FRIENDS},heal:{allies:[FRIEND]},holy:{extra:RING,dur:5},blades:{allies:FRIENDS,extra:RING,dur:4},passage:{allies:FRIENDS,dur:5},judgment:{dur:4},bastion:{allies:DYING,dur:5},
@@ -56,7 +57,7 @@ const SCENES={
   loaded:{view:72,attack:true,extra:RING,dur:5},reload:{view:72,attack:true,crit:true,bare:'No animation of its own. Crits shorten the cooldowns out of sight.'},locked:{pre:'fang'}};
 const BASICS=[{id:'stand',name:'Standing',far:24,text:'Waiting for the next enemy.'},{id:'walk',name:'Walking',walk:true,dur:2.2,text:'Up to the dummy at level 100 speed.'},{id:'hit',name:'Normal attack',attack:true,dur:4,text:'One hit after the other.'},
   {id:'crit',name:'Critical hit',attack:true,crit:true,dur:4,text:'Every hit here is a crit for twice the damage.'},{id:'hurt',name:'Being hit',hits:.9,dur:4,text:'The dummy hits back.'},{id:'fall',name:'Falling',self:.05,hits:1.2,falls:true,dur:3.5,text:'Out of health.'}];
-const TODO={axe:[['Taunting Shout',10]],paladin:[['Cover',10]],darkknight:[['Dark Whispers',10]],gunbreaker:[]};
+const TODO={};
 const ROOM=['axe','paladin','gunbreaker','darkknight'],indexOf=id=>HEROES.findIndex(h=>h.id===id);
 const nice=s=>s.toLowerCase().replace(/(^|[\s-])\w/g,c=>c.toUpperCase()).replace(/\b(Of|The|And|On|In)\b/g,(w,_,i)=>i?w.toLowerCase():w),plainText=s=>s[0]+s.slice(1).toLowerCase()+'.';
 const scenesOf=i=>[...BASICS,...SPELLS[i].map((S,n)=>({id:S.id,name:nice(S.name),S,level:UNLOCK[n],text:plainText(S.info),...SCENES[S.id]}))];
@@ -74,7 +75,8 @@ function setUp(sc){
   if(sc.walk)Object.assign(me,{x:SPOT.x,y:352,spd:st.spd});if(sc.attack)Object.assign(me,{cd:st.cd,cdT:.4});if(sc.crit)me.crit=1;
 }
 const once=(k,at,run)=>{if(clock>=at&&!done.has(k)){done.add(k);run()}};
-function use(id){const S=SPELLS[hero].find(S=>S.id===id);me.spells=[S];me.ready={};me.restT=0;me.face=main;const ok=cast(me,main,units.filter(u=>!u.dead),foes);if(!ok)console.log('NOT CAST '+id);me.spells=[];me.restT=1e9;return ok}
+function use(id){const S=SPELLS[hero].find(S=>S.id===id);const full=id==='fullreload';me.spells=full?abilities(hero):[S];me.ready=full?Object.fromEntries(me.spells.filter(o=>o!==S).map(o=>[o.id,T+60])):{};me.restT=0;const friend=units.find(u=>u!==me);if(friend)for(const f of foes)f.aim=friend; // for taunts: the enemies are after someone else
+  me.face=main;const ok=cast(me,main,units.filter(u=>!u.dead),foes);if(!ok)console.log('NOT CAST '+id);me.spells=[];me.restT=1e9;return ok}
 function tickRoom(dt){ // dt: seconds as the viewer feels them, after slow motion
   clock+=dt;if(clock>(scene.dur||3.2)){if(all){const l=scenesOf(hero);choose(l[(l.findIndex(q=>q.id===scene.id)+1)%l.length].id)}else setUp(scene)}
   const sc=scene;
@@ -88,7 +90,7 @@ function tickRoom(dt){ // dt: seconds as the viewer feels them, after slow motio
 }
 function drawRoom(dt){
   moveClock(dt);drawMap(dt);drawBattle();
-  const w=scene.wide?360:scene.view||(scene.S?120:72),h=w*5/6,x=scene.wide?0:SPOT.x-w/2,y=scene.wide?70:Math.round((scene.walk?me.y-8:SPOT.y+(w<100?5:2)+(scene.low||0))-h/2);if(view.width!==w){view.width=w;view.height=h}vc.imageSmoothingEnabled=false;vc.drawImage(cv,x,y,w,h,0,0,w,h)}
+  const w=scene.wide?300:scene.view||(scene.S?120:72),h=w*5/6,x=SPOT.x-w/2,y=scene.wide?105:Math.round((scene.walk?me.y-8:SPOT.y+(w<100?5:2)+(scene.low||0))-h/2);if(view.width!==w){view.width=w;view.height=h}vc.imageSmoothingEnabled=false;vc.drawImage(cv,x,y,w,h,0,0,w,h)}
 const press=(box,on)=>[...box.querySelectorAll('button')].forEach(b=>b.setAttribute('aria-pressed',b===on));
 function choose(id){
   const sc=scenesOf(hero).find(s=>s.id===id);setUp(sc);press($id('list'),$id('a-'+id));
@@ -100,7 +102,7 @@ function pickHero(id){
   const l=scenesOf(hero);head('Moving and fighting');l.filter(s=>!s.S).forEach(s=>row(s.name,'',s.id));
   head('Abilities');l.filter(s=>s.S&&!s.S.passive).forEach(s=>row(s.name,'Level '+s.level,s.id));
   head('Passives');l.filter(s=>s.S&&s.S.passive).forEach(s=>row(s.name,(s.bare?'nothing to see, ':'')+'level '+s.level,s.id));
-  if(TODO[id].length){head('Not in the game yet');TODO[id].forEach(([n,v])=>row(n,'Level '+v,null))}
+  if((TODO[id]||[]).length){head('Not in the game yet');TODO[id].forEach(([n,v])=>row(n,'Level '+v,null))}
   choose('hit')}
 const buttons=(box,list,pick)=>list.forEach(([label,v,on])=>{const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-pressed',!!on);b.onclick=()=>{pick(v);press(box,b)};box.append(b)});
 for(const id of ROOM){const b=document.createElement('button');b.id='h-'+id;b.textContent=HEROES[indexOf(id)].name;b.onclick=()=>pickHero(id);$id('heroes').append(b)}

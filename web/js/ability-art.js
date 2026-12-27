@@ -25,6 +25,7 @@ function drawZone(z,over){ // ground part under the fighters, falling part over 
   if(z.id==='salted'){drawSalt(z,over);return}
   if(z.id==='earthly'){drawStar(z,over);return}
   if(z.id==='leylines'){drawLeylines(z,over);return}
+  if(z.id==='smudge'){if(!over)drawPuddle(z);return}
   if(z.id==='graviga'){drawGraviga(z,over);return}
   const n=Math.round(z.r*.9);
   if(z.id==='whirl'){if(over)for(let b=0;b<2;b++)for(let i=0;i<9;i++){const a=T*16+b*Math.PI-i*.13,q=z.r-(i>>2);rect(Math.round(z.x+Math.cos(a)*q),Math.round(z.y+Math.sin(a)*q),i<5?2:1,2,i<4?WH:STEEL)}return}

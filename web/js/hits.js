@@ -16,7 +16,7 @@ function sow(t){for(const u of units)if(!u.dead&&u.passives.reapsow){const S=kit
   soon(.25,()=>{if(u.dead)return;blast(u,at,S.r,u.dmg*power(u)*S.mult);if(fx.filter(f=>f.type==='corpse').length<8)fx.push({type:'corpse',...at,r:S.r,life:.45,max:.45})})}}
 function phoenix(){ // PHOENIX DOWN: the whole team is down, the white mage too
   const w=units.every(u=>u.dead)&&units.find(u=>u.passives.phoenix&&!u.rose);if(!w)return;w.rose=true;
-  for(const u of units){u.dead=false;u.hp=1;u.leap=u.hop=u.push=null;u.holyT=kitOf(w,'phoenix').time}
+  for(const u of units){u.dead=false;u.hp=u.maxhp*kitOf(w,'phoenix').part;u.leap=u.hop=u.push=null;u.holyT=kitOf(w,'phoenix').time}
   popup('PHOENIX DOWN','#ff9d4d',w.x,w.y-21,{life:1.4,by:w,name:true});fx.push({type:'phoenix',x:units.reduce((s,u)=>s+u.x,0)/units.length,y:units.reduce((s,u)=>s+u.y,0)/units.length,on:[...units],life:1.6,max:1.6,real:true})}
 // REREAD: the scholar's last spell once more, for allies who got nothing from it the first time if there are any. on: those who did
 function reread(u,S,t,on){soon(.6,()=>{
@@ -37,8 +37,9 @@ function hurt(t,d,crit,by){
   if(t.dead||(noDamage&&!t.img)||t.leap||t.holyT>0)return 0;
   const dodge=(t.tangoT>0?.5:0)+(t.danceT>0?t.dodge:0);if(dodge&&Math.random()<dodge){popup('DODGE','#ff8fb3',t.x,t.y-12,{life:.4,by:t});return 0} // TANGO, DANCE OF THE AGES
   if(t.passives&&t.passives.divine&&!(t.divT>0)&&!scorching){t.divT=kitOf(t,'divine').wait;fx.push({type:'divine',on:t,life:.6,max:.6,real:true});return 0} // DIVINE GRACE. Burning ground doesn't use it up
+  if(t.coverT>0&&!covering&&!t.coverBy.dead&&!scorching){const S=t.coverS;covering=true;hurt(t.coverBy,d*S.part);covering=false;d*=1-S.part;if(!(t.coverFx>T)){t.coverFx=T+.8;fx.push({type:'covered',from:t.coverBy,on:t,life:.35,max:.35})}} // COVER
   if(crit&&(t.boss||!t.img||fx.filter(f=>f.t==='CRIT').length<MOST_CRITS))popup('CRIT',C.gold,t.x,t.y-12,{life:.4,by:t});
-  if(t.weakT>0)d*=t.weak;if(t.preyT>0)d*=t.prey;if(t.looseT>0)d*=t.loose;if(by&&by.canvas===t&&by.passives.painter)d*=1+by.coats*kitOf(by,'painter').gain;if(by&&by.passives.eyes&&by.face===t)d*=kitOf(by,'eyes').more;
+  if(t.weakT>0)d*=t.weak;if(t.preyT>0)d*=t.prey;if(t.looseT>0)d*=t.loose;if(t.doomT>0)d*=t.doom;if(by&&by.canvas===t&&by.passives.painter)d*=1+by.coats*kitOf(by,'painter').gain;if(by&&by.passives.eyes&&by.face===t)d*=kitOf(by,'eyes').more;
   if(!t.img){if(t.whetT>0)d*=t.whet;if(t.guardT>0)d*=t.guard;if(t.havenT>0)d*=.75;if(t.partnerT>0)d*=.85;if(t.keraT>0)d*=t.kera;if(t.veilT>0)d*=t.veil;if(t.oblT>0)d*=t.obl;if(t.armsT>0)d*=t.arms;if(t.lightT>0)d*=t.light;if(t.wallT>0)d*=t.wall;if(t.seraT>0)d*=t.sera;if(t.passives.block&&Math.random()<1/3){d*=.5;if(t.divT>0)t.divT-=kitOf(t,'divine').cut;fx.push({type:'block',x:t.x,y:t.y,life:.3,max:.3})}}
   if(crit&&by&&by.passives.culling&&by.cullT<=0)by.cullT=CULL();
   if(t.armor&&by&&!burning&&d<armorOf(t)){d*=SMALL_HIT;if(fx.filter(f=>f.type==='clink').length<6)fx.push({type:'clink',x:t.x,y:t.y,life:.25,max:.25})}
@@ -46,12 +47,14 @@ function hurt(t,d,crit,by){
   if(t.shield>0){const a=Math.min(t.shield,d);t.shield-=a;d-=a;if(t.shield<=0&&t.night){const u=t.night;t.night=null;if(!u.dead){u.arts=true;fx.push({type:'arts',from:{x:t.x,y:t.y},on:u,life:.7,max:.7,real:true})}}} // DARK ARTS
   const got=Math.min(d,t.hp);t.hp-=d;t.hit=.12;
   if(by&&!by.dead){if(by.passives.bloodthirst)healUp(by,got*.1);if(by.undeadT>0)healUp(by,got*kitOf(by,'undying').steal);if(by.bloodT>0)healUp(by,got*by.blood);if(by.stealT>0)healUp(by,got*by.steal);if(by.leech)healUp(by,got*by.leech);if(crit&&by.passives.reload)for(const k in by.ready)by.ready[k]-=RELOAD;if(crit)critBy(by,t)}
+  if(by&&by.poisT>0&&t.img&&!burning){const S=by.venom;dot(t,'poison',by,t.maxhp*(t.boss?S.boss:S.part),S.last)} // POISON BLADES
   if(t.hp<=0){if(!t.img&&saved(t))return got;t.hp=0;t.dead=true;if(t.bomb)explode(t);if(t.img){drop(t);for(const u of units)if(u.cullT>0)u.cullT--;shroud(t);sow(t)}else phoenix()}
   return got;
 }
 // armor: hits smaller than this do only SMALL_HIT of their damage: normal attacks of light hitters bounce off, crits, heavy weapons and abilities get through.
 // It grows with the round like a hero's damage does with the level. Fire that keeps burning ignores it.
-const armorOf=t=>t.armor*(1+UP.dmg*(round-1));let burning=false,scorching=false;
+const armorOf=t=>t.armor*(1+UP.dmg*(round-1));let burning=false,scorching=false,covering=false;
+function dot(f,kind,by,dps,time){(f.dots=f.dots||{})[kind]={by,dps,t:time}} // damage over time, one of each kind on an enemy: a new one takes the place of the last
 // Passives that stop a hero from falling. Each works once a round; fighters are made new every round.
 function saved(u){
   if(u.pet)return false;
@@ -59,7 +62,7 @@ function saved(u){
   if(u.undeadT>0||u.wakeT>0){u.hp=1;return true}
   if(!u.spent&&u.passives.holyguard){u.spent=true;u.hp=u.maxhp*.3;u.holyT=6;say('HOLY GUARD',C.gold);return true}
   if(!u.spent&&u.passives.undying){u.spent=true;u.hp=1;u.undeadT=kitOf(u,'undying').time;say('LIVING DEAD','#8fd694');fx.push({type:'nova',x:u.x,y:u.y,r:20,pal:DARK,life:.4,max:.4,real:true});return true} // hits heal her meanwhile
-  if(!u.spent&&u.passives.decoy){u.spent=true;u.hp=1;const x=u.x,y=u.y,S=SPELLS[u.hero][2];
+  if(!u.spent&&u.passives.decoy){u.spent=true;u.hp=1;const x=u.x,y=u.y,S=kitOf(u,'decoy');
     summon('log',u,S,0);Object.assign(zones[zones.length-1],{x,y,log:true,passives:{},hp:u.maxhp*S.part,maxhp:u.maxhp*S.part,hit:0});vanish(u,x,y+28);say('SUBSTITUTION','#8fa3ff');return true}
   const w=units.find(w=>w!==u&&!w.dead&&w.passives.raise&&!w.spent);
   if(w){w.spent=true;u.hp=u.maxhp*.5;say('RAISE','#ffb3c7');fx.push({type:'raise',on:u,life:.9,max:.9,real:true});return true}

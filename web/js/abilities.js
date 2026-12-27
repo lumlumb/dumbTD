@@ -17,11 +17,11 @@ const CAST={
     near.forEach(a=>giveShield(a,u.maxhp*S.part));ring(u,S.radius,S.c);return true},
   heal(u,t,S,dmg,crit,us){
     const a=lowest(us.filter(a=>low(a)<S.below));if(!a)return false;
-    a.hp=Math.min(a.maxhp,a.hp+u.maxhp*S.part);fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8});return true},
+    healUp(a,u.maxhp*S.part);fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8});return true},
   cure(u,t,S,dmg,crit,us){ // the crit doubles the heal
     const need=us.filter(a=>dist(u,a)<=u.range&&low(a)<hurtBelow(S)&&(low(a)<.35||a.maxhp-a.hp>=dmg*.5));if(!need.length)return false; // not for a scratch
     const a=lowest(need);
-    a.hp=Math.min(a.maxhp,a.hp+dmg);fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8});return true},
+    healUp(a,dmg);fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8});return true},
   regen(u,t,S,dmg,crit,us){ // the ally with the least health of those who are hurt and don't have it yet
     const need=us.filter(a=>dist(u,a)<=u.range&&!(a.regenT>0)&&low(a)<hurtBelow(S)&&(low(a)<.35||a.maxhp-a.hp>=dmg*S.time*.3));if(!need.length)return false;
     const a=lowest(need);a.regen=dmg;a.regenT=S.time;ring(a,12,S.c);return true},
@@ -47,7 +47,7 @@ const CAST={
     giveShield(a,v);if(u.passives.darkarts)a.night=u;fx.push({type:'blackest',on:a,life:.9,max:.9,real:true});return true},
   drain(u,t,S,dmg,crit){ // saved for when she is hurt, but not for too long
     if(u.hp>=u.maxhp*.9&&!isFull(u))return false;
-    const got=Math.min(dmg,t.hp);hurt(t,dmg,crit,u);u.hp=Math.min(u.maxhp,u.hp+got*S.part);fx.push({type:'drain',x:t.x,y:t.y,to:u,life:.6,max:.6});return true},
+    const got=Math.min(dmg,t.hp);hurt(t,dmg,crit,u);healUp(u,got*S.part);fx.push({type:'drain',x:t.x,y:t.y,to:u,life:.6,max:.6});return true},
   oblation(u,t,S,dmg,crit,us,fs){ // for those in most danger, herself included: the least health among those with an enemy close by
     const near=a=>Math.min(...fs.map(f=>dist(a,f))),l=us.filter(a=>!(a.oblT>0)&&near(a)<45).sort((a,b)=>a.hp-b.hp||near(a)-near(b)).slice(0,S.most);if(!l.length)return false;
     for(const a of l){a.obl=S.less;a.oblT=S.time;fx.push({type:'oblation',from:{x:u.x,y:u.y},on:a,life:.9,max:.9,real:true})}return true},
@@ -80,9 +80,11 @@ const CAST={
   twintania(u,t,S,dmg,crit,us,fs){return crowd(t,fs)&&us.some(a=>a.hp<a.maxhp*.9)&&summon('twintania',u,S,14,dmg)},
   // ---- dragoon ----
   jump(u,t,S,dmg,crit){return leap(u,t,S,p=>{hurt(t,dmg,crit,u);fx.push({type:'slam',...p,life:.3,max:.3})})},
-  lance(u,t,S,dmg,crit,us,fs){
-    const{dx,dy,hits}=line(u,t,S,fs);if(hits.length<2&&!t.boss&&!isFull(u))return false;
-    hits.forEach(f=>hurt(f,dmg,crit&&f===t,u));fx.push({type:'thrust',x:u.x,y:u.y,dx,dy,len:S.len,life:.35,max:.35});return true},
+  harpoon(u,t,S,dmg,crit,us,fs){ // the furthest one the chain can reach, a boss before anyone else
+    const l=fs.filter(f=>f.y>BAR+6&&!f.reel&&reaches(u,f,S.len)),at=l.find(f=>f.boss)||l.reduce((m,f)=>!m||dist(u,f)>dist(u,m)?f:m,null);if(!at||(!at.boss&&dist(u,at)<30&&!isFull(u)))return false;
+    const{hits}=line(u,at,{len:dist(u,at),wide:S.wide},fs);u.face=at;fx.push({type:'harpoon',from:u,on:at,life:.7,max:.7});
+    for(const f of hits)hurt(f,f===at?dmg:dmg*S.share,crit&&f===at,u);
+    if(!at.dead&&!at.boss){at.reel=u;at.reelStun=S.stun}return true},
   dive(u,t,S,dmg,crit,us,fs){
     return(isFull(u)||!!t.boss||fs.filter(f=>reaches(t,f,S.r)).length>=2)&&leap(u,t,S,p=>{blast(u,p,S.r,dmg,crit,t);nova(p,S.r,FIRE_PAL,.35)})},
   // ---- monk ----
@@ -100,6 +102,9 @@ const CAST={
     for(const f of near){hurt(f,f===t?dmg:dmg*S.rest,crit&&f===t,u);if(!f.dead){const p=f.boss?S.push/4:S.push;f.x=Math.max(5,Math.min(W-5,f.x+dx*p));f.y=Math.max(BAR-6,Math.min(VY-3,f.y+dy*p))}}
     fx.push({type:'dragonkick',...at,dx,dy,life:.8,max:.8,real:true});nova(at,S.r,FIRE_PAL,.5);return true},
   // ---- gunbreaker ----
+  burst(u,t,S,dmg,crit,us){ // the crystals that fly off cover the allies who stand in the blast
+    const at={x:t.x,y:t.y},r=S.r+(t.r||4)-4;blast(u,t,S.r,dmg,crit,t);for(const a of us)if(dist(a,at)<=r)giveShield(a,u.maxhp*S.part);
+    fx.push({type:'claw',on:at,n:0,c:WH,life:.25,max:.25},{type:'crystals',...at,r,life:.7,max:.7,real:true});return true},
   crystalcover(u,t,S,dmg,crit,us){ // a healing shot for the hurt ally with the least health. Enemies leave them alone for a while, see seen in battle.js
     const a=lowest(us.filter(a=>low(a)<S.below));if(!a)return false;
     healUp(a,a.maxhp*S.part);if(a!==u)a.hideT=S.time; // he does not hide himself: that would send everyone to the others

@@ -6,7 +6,7 @@ Every name in capitals here is available to the page's JavaScript under the same
 # ---- levels ----
 MAX_LEVEL = 100
 # The kit of a hero has one ability or passive for each of these levels, in this order.
-UNLOCK = [1, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+UNLOCK = [1, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
 # Each level adds the same amount every time (linear): a share of the starting value, and flat points for crit.
 UP = dict(hp=0.1, mp=0.02, dmg=0.1, agi=0.02, crit=0.005)
 LATE = 50  # above this level, a hero with `late` in its stats gains only that share of the usual damage per level
