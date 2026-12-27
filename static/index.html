@@ -2519,6 +2519,7 @@ function endRound(win){
   else if(round>1){round--;msg.textContent='Fell back to round '+round+'. You keep everything.'} // no way to lose: only the round number moves
   else msg.textContent='Fell back. Round 1 again, nothing is lost.';
 }
+const walksHome=z=>z.pet&&!z.log&&!z.stays&&!z.by.dead; // summoned helpers go home with their hero between waves, everything else in zones stays behind
 function update(dt){
   // all heroes down: run the rest of the round at FAST speed so it ends quickly
   // FAST is the total speed, not a factor on top of the game speed
@@ -2531,7 +2532,8 @@ function update(dt){
   if(phase==='battle'&&regroup){
     let all=true;for(const u of units)if(!u.dead){u.anim=0;u.hit=0;u.face=null;u.leap=null;const h=home(u.k);if(!moveTo(u,h.x,h.y,dt,FAST))all=false}
     for(const u of units)if(!u.dead&&jobOf(u)==='healer')tend(u,dt);
-    for(const z of zones){z.x=z.by.x+z.side;z.y=z.by.y} // only summoned helpers are left: they walk along
+    zones=zones.filter(walksHome); // heroes can still start something with a delay on the way: it is dropped, like at the end of the wave
+    for(const z of zones){z.x=z.by.x+z.side;z.y=z.by.y} // the summoned helpers walk along
     if(all&&(waveT+=dt)>.5)nextWave();
   }else if(phase==='battle'){
     if(spawnQ>0&&(spawnT-=dt)<=0){spawnRank();spawnT=RANK_GAP}
@@ -2573,7 +2575,7 @@ function update(dt){
         if(sh.splash){for(const f of foes)if(!f.dead&&dist(f,t)<=sh.splash+(f.r||4)-4&&f!==t)hurt(f,sh.dmg,false,sh.by);hurt(t,sh.dmg,sh.crit,sh.by);fx.push({type:'boom',x:t.x,y:t.y,r:sh.splash,c:sh.c||'',life:.25,max:.25})}else hurt(t,sh.dmg,sh.crit,sh.by);if(sh.then)sh.then(t);return false}
       sh.dx=(t.x-sh.x)/d;sh.dy=(t.y-sh.y)/d;sh.x+=sh.dx*st;sh.y+=sh.dy*st;return true});
     if(campHp<=0)endRound(false);
-    else if(spawnQ===0&&foes.every(f=>f.dead)){if(wave>=WAVES_PER_ROUND)endRound(true);else{regroup=true;waveT=0;fires=[];shots=[];zones.filter(z=>z.id==='earthly').forEach(starBurst);zones=zones.filter(z=>z.pet&&!z.log&&!z.stays&&!z.by.dead)}} // the ninja's log and the dancer's chakram stay behind
+    else if(spawnQ===0&&foes.every(f=>f.dead)){if(wave>=WAVES_PER_ROUND)endRound(true);else{regroup=true;waveT=0;fires=[];shots=[];zones.filter(z=>z.id==='earthly').forEach(starBurst);zones=zones.filter(walksHome)}} // the ninja's log and the dancer's chakram stay behind
   }else if(phase==='return'){
     let all=true;for(const u of units){const h=home(u.k);if(!moveTo(u,h.x,h.y,dt,FAST))all=false}
     if(all&&!banner){phase='idle';units=[];campHp=VMAX;msg.textContent='Round '+round+' ready. Press START when you are.'}
