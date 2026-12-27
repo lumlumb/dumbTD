@@ -25,6 +25,7 @@ button:disabled{opacity:.4;cursor:default}
 </style></head><body>
 <canvas id="c" aria-label="Game field"></canvas>
 <div id="msg">Tap a square.</div>
+<template id="admin"> <!-- testing tools: not part of the page until openAdmin() puts them there, see "who sees the admin menu" below -->
 <button id="adm" aria-controls="menu" aria-expanded="true">Admin menu</button>
 <div id="menu">
 <div class="bar"><button id="rst">Reset</button><select id="rnd" aria-label="Round (testing)"></select><button id="goR">Go</button></div>
@@ -33,6 +34,7 @@ button:disabled{opacity:.4;cursor:default}
 <div class="bar" aria-label="Round shortcuts (testing)"><button id="winR">Win</button><button id="losR">Lose</button><button id="killW">Kill wave</button><button id="team">All heroes</button><button id="delH">- Hero</button></div>
 <div class="bar" aria-label="Spawn an enemy, raise hero levels (testing)"><select id="foe" aria-label="Enemy"><option value="goblin">Goblin</option><option value="5">Ogre</option><option value="10">Goblin King</option><option value="troll">Troll</option><option value="15">Troll Goblin</option><option value="20">Troll King</option><option value="orc">Orc</option><option value="25">Orc Rider</option><option value="30">Orc Chieftain</option><option value="gobarcher">Goblin Archer</option><option value="trollspear">Troll Spear Thrower</option><option value="orcarcher">Orc Archer</option><option value="skeleton">Skeleton</option><option value="skelarcher">Skeleton Archer</option><option value="ghoul">Ghoul</option><option value="bonemage">Bone Mage</option><option value="ghost">Ghost</option><option value="35">Orc Necromancer</option><option value="40">Undead Lich</option></select><button id="spn">Spawn</button><button id="up5">+5 levels</button><select id="lvl" aria-label="Hero level"></select><button id="setL">Set level</button></div>
 </div>
+</template>
 <script>
 const W=360,H=424,cv=document.getElementById('c'),ctx=cv.getContext('2d'),msg=document.getElementById('msg');
 cv.width=W;cv.height=H;
@@ -2143,29 +2145,35 @@ cv.addEventListener('pointerup',e=>{
 });
 cv.addEventListener('pointercancel',()=>{drag=null});
 cv.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch'){tip=-1;aim=null}if(!drag)hover=-1});
-// test controls (placeholders until the real economy exists)
-document.getElementById('addM').onclick=()=>{const a=Math.max(1,Math.floor(+document.getElementById('amt').value||0)),t=+document.getElementById('cur').value;copper+=a*1000**t};
-document.getElementById('rst').onclick=()=>{reset();copper=30;shopOpen=false;sel=-1;phase='idle';regroup=false;round=1;best=0;units=[];foes=[];shots=[];zones=[];fx=[];banner=null;campHp=VMAX;setAuto(false);elsewhere=false;mark=seen=Date.now();playedFor=0;gift=null;save();pushOnline(true);info()};
-for(let r=1;r<=MAX_ROUND;r++)document.getElementById('rnd').add(new Option('Round '+r,r));
-document.getElementById('goR').onclick=()=>{if(phase!=='idle'){msg.textContent='Finish the current round first.';return}round=+document.getElementById('rnd').value;msg.textContent='Jumped to round '+round+(BOSSES[round]?' ('+BOSSES[round].tag.toLowerCase()+': '+BOSSES[round].name.toLowerCase()+')':'')+'.'};
 const $=id=>document.getElementById(id),say=t=>{msg.textContent=t},fighting=()=>phase==='battle'||(say('Press START first.'),false),resting=()=>phase==='idle'||(say('Finish the current round first.'),false);
-const toggle=(id,f)=>{$(id).onclick=()=>$(id).setAttribute('aria-pressed',f())};
-toggle('pau',()=>paused=!paused);
-function setAuto(on){auto=on;autoT=0;$('aut').setAttribute('aria-pressed',on);say(on?'Auto is on: rounds start by themselves.':'Auto is off.')} // the switch in the game and the admin button are the same thing
-$('aut').onclick=()=>setAuto(!auto);
-toggle('god',()=>{noDamage=!noDamage;say(noDamage?'Heroes and the camp take no damage.':'Damage is back to normal.');return noDamage});
-$('spd').value=speed;
-$('spd').onchange=()=>{speed=+$('spd').value};
-$('winR').onclick=()=>{if(fighting())endRound(true)};
-$('losR').onclick=()=>{if(fighting())endRound(false)};
-$('killW').onclick=()=>{if(fighting()){spawnQ=0;foes.forEach(f=>hurt(f,f.hp))}}; // killed enemies still drop their coins
-$('spn').onclick=()=>{if(!fighting())return;const B=BOSSES[$('foe').value];regroup=false;waveT=0;if(B)spawnBoss(B);else spawnFoe($('foe').value)};
-$('team').onclick=()=>{if(!resting())return;HEROES.forEach((_,i)=>{if(!owned[i]){settle({hero:i});owned[i]=true}});boughtAny=true;say('You have every hero. Cards now show the price of a level.')};
-$('delH').onclick=()=>{if(!resting())return;const q=at(sel);if(!q||q.hero==null){say('Tap a hero first, then - Hero.');return}const n=HEROES[q.hero].name;removeHero(sel);say(n+' removed.')};
-$('up5').onclick=()=>{if(!resting())return;if(!owned.some(Boolean)){say('Recruit a hero first.');return}owned.forEach((o,i)=>{if(o)ups[i]=Math.min(MAX_UPS,ups[i]+5)});say('Every hero on your team went up 5 levels.')}; // free, for testing
-for(const n of UNLOCK)$('lvl').add(new Option('Level '+n,n));
-$('setL').onclick=()=>{if(!resting())return;if(!owned.some(Boolean)){say('Recruit a hero first.');return}const n=+$('lvl').value;owned.forEach((o,i)=>{if(o)ups[i]=n-1});say('Every hero on your team is now level '+n+'.')}; // free, for testing
-$('adm').onclick=()=>{menuOpen(menu.hidden);fit()};
+function setAuto(on){auto=on;autoT=0;$('aut')?.setAttribute('aria-pressed',on);say(on?'Auto is on: rounds start by themselves.':'Auto is off.')} // the switch in the game and the admin button are the same thing
+function openAdmin(){ // adds the admin menu to the page and makes its buttons work
+  if($('adm'))return;msg.after($('admin').content.cloneNode(true));
+  $('addM').onclick=()=>{const a=Math.max(1,Math.floor(+$('amt').value||0)),t=+$('cur').value;copper+=a*1000**t};
+  $('rst').onclick=()=>{reset();copper=30;shopOpen=false;sel=-1;phase='idle';regroup=false;round=1;best=0;units=[];foes=[];shots=[];zones=[];fx=[];banner=null;campHp=VMAX;setAuto(false);elsewhere=false;mark=seen=Date.now();playedFor=0;gift=null;save();pushOnline(true);info()};
+  for(let r=1;r<=MAX_ROUND;r++)$('rnd').add(new Option('Round '+r,r));
+  $('goR').onclick=()=>{if(phase!=='idle'){msg.textContent='Finish the current round first.';return}round=+$('rnd').value;msg.textContent='Jumped to round '+round+(BOSSES[round]?' ('+BOSSES[round].tag.toLowerCase()+': '+BOSSES[round].name.toLowerCase()+')':'')+'.'};
+  const toggle=(id,f)=>{$(id).onclick=()=>$(id).setAttribute('aria-pressed',f())};
+  toggle('pau',()=>paused=!paused);
+  $('aut').onclick=()=>setAuto(!auto);
+  toggle('god',()=>{noDamage=!noDamage;say(noDamage?'Heroes and the camp take no damage.':'Damage is back to normal.');return noDamage});
+  $('spd').value=speed;
+  $('spd').onchange=()=>{speed=+$('spd').value};
+  $('winR').onclick=()=>{if(fighting())endRound(true)};
+  $('losR').onclick=()=>{if(fighting())endRound(false)};
+  $('killW').onclick=()=>{if(fighting()){spawnQ=0;foes.forEach(f=>hurt(f,f.hp))}}; // killed enemies still drop their coins
+  $('spn').onclick=()=>{if(!fighting())return;const B=BOSSES[$('foe').value];regroup=false;waveT=0;if(B)spawnBoss(B);else spawnFoe($('foe').value)};
+  $('team').onclick=()=>{if(!resting())return;HEROES.forEach((_,i)=>{if(!owned[i]){settle({hero:i});owned[i]=true}});boughtAny=true;say('You have every hero. Cards now show the price of a level.')};
+  $('delH').onclick=()=>{if(!resting())return;const q=at(sel);if(!q||q.hero==null){say('Tap a hero first, then - Hero.');return}const n=HEROES[q.hero].name;removeHero(sel);say(n+' removed.')};
+  $('up5').onclick=()=>{if(!resting())return;if(!owned.some(Boolean)){say('Recruit a hero first.');return}owned.forEach((o,i)=>{if(o)ups[i]=Math.min(MAX_UPS,ups[i]+5)});say('Every hero on your team went up 5 levels.')}; // free, for testing
+  for(const n of UNLOCK)$('lvl').add(new Option('Level '+n,n));
+  $('setL').onclick=()=>{if(!resting())return;if(!owned.some(Boolean)){say('Recruit a hero first.');return}const n=+$('lvl').value;owned.forEach((o,i)=>{if(o)ups[i]=n-1});say('Every hero on your team is now level '+n+'.')}; // free, for testing
+  $('adm').onclick=()=>{menuOpen(menu.hidden);fit()};
+  $('aut').setAttribute('aria-pressed',auto);
+  // the menu starts closed where it would not fit under a full-size game; opened there, the page scrolls
+  const menu=$('menu'),menuOpen=o=>{menu.hidden=!o;$('adm').setAttribute('aria-expanded',o);$('adm').textContent='Admin menu '+(o?'-':'+')};
+  menuOpen(true);if(room()<H)menuOpen(false);fit();
+}
 load(readLocal());
 const cannotSave=()=>{if(blocked&&!online)say('This browser blocks saving here.')};
 (async()=>{ // the claude.ai page only; anywhere else window.claude is missing
@@ -2174,11 +2182,13 @@ const cannotSave=()=>{if(blocked&&!online)say('This browser blocks saving here.'
     online.onSnapshot(s=>{if(s.exists&&!s.metadata.fromCache&&!s.metadata.hasPendingWrites&&onlineOk)taken(s.data())},()=>{})}catch(e){}
 })();
 // crisp pixels: scale the canvas by whole device pixels only
-// the menu starts closed where it would not fit under a full-size game; opened there, the page scrolls
-const menu=$('menu'),menuOpen=o=>{menu.hidden=!o;$('adm').setAttribute('aria-expanded',o);$('adm').textContent='Admin menu '+(o?'-':'+')};
 const room=()=>innerHeight-8-[...document.body.children].reduce((h,el)=>el===cv||!el.offsetHeight?h:h+el.offsetHeight+8,8);
 // Sizes come in whole screen pixels, except below full size: there a small phone needs all of its width.
 function fit(){const d=window.devicePixelRatio||1,step=v=>v<1?v:Math.floor(v*d)/d,wide=(innerWidth-8)/W,s=Math.max(1/d,step(Math.min(wide,room()/H)),step(Math.min(wide,1,(innerHeight-120)/H)));cv.style.width=W*s+'px';cv.style.height=H*s+'px'}
-menuOpen(true);if(room()<H)menuOpen(false);
 addEventListener('resize',fit);fit();
+// ---- who sees the admin menu ----
+// Only the owner of the claude.ai page, and anyone running the game from their own computer (localhost or the file itself), where
+// the play-test scripts use it. Everyone else gets a page without it: the buttons are not there, not just hidden.
+if(location.protocol==='file:'||['localhost','127.0.0.1','[::1]'].includes(location.hostname))openAdmin();
+else(async()=>{try{const c=window.claude,user=c&&c.use&&await c.use('user');if(user&&await user.isOwner()===true)openAdmin()}catch(e){}})();
 </script></body></html>
