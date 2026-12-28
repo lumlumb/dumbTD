@@ -57,8 +57,9 @@ const MAX_ROUND=100;
 const VMAX=100;
 const SPEED=2;
 const FAST=10;
-const HERO_PACE=0.92;
-const FOE_PACE=1.32;
+const MARCH={"hero":18,"foe":27};
+const HERO_PACE=0.65;
+const FOE_PACE=2.2;
 const MEET=0.58;
 const BEHIND={"melee":8,"ranged":14,"caster":20,"healer":26};
 const CHARGE=60;
@@ -1245,7 +1246,7 @@ function drawTarget(){ // a gold ring at the feet of the clicked hero while it f
 // ---- hero stats and kits: the numbers of each hero (STATS, SPELLS) come from game/heroes/, how they grow (UP, UNLOCK) from game/rules.py ----
 function heroStats(i,n=ups[i]||0){
   const b=STATS[i],g=k=>(b[k]||0)*(1+UP[k]*n),agi=g('agi');
-  return{...b,hp:g('hp'),mp:g('mp'),dmg:b.dmg*(1+UP.dmg*(n-(1-(b.late??1))*Math.max(0,n+1-LATE))),agi,spd:agi,cd:b.cd*b.agi/agi,crit:b.crit+UP.crit*n+(passives(i,n).dragonblood?SPELLS[i].find(S=>S.id==='dragonblood').crit:0)};
+  return{...b,hp:g('hp'),mp:g('mp'),dmg:b.dmg*(1+UP.dmg*(n-(1-(b.late??1))*Math.max(0,n+1-LATE))),agi,spd:b.agi,cd:b.cd*b.agi/agi,crit:b.crit+UP.crit*n+(passives(i,n).dragonblood?SPELLS[i].find(S=>S.id==='dragonblood').crit:0)};
 }
 const BLADES=['zslash','engarde','deusvault'],SEAMS=['kardion','haima','panhaima']; // THE BALANCE: the rest are spells. SEAMLESS STREAM: what it makes stronger
 const charged=(u,S)=>(!S.needs||S.needs.every(id=>u.did[id]))&&(!S.lilies||u.lilies>=S.lilies);
@@ -1311,14 +1312,11 @@ const home=k=>k<MAX?{x:spots[k].x+SIZE/2,y:spots[k].y+SIZE/2}:benchSpot(k-MAX);
 const isOut=k=>phase!=='idle'&&units.some(u=>u.k===k);
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function nearest(from,list){let best=null,bd=1e9;for(const o of list){if(o.dead)continue;const d=dist(from,o);if(d<bd){bd=d;best=o}}return best}
-// Before the first blow of a wave, heroes set off for an enemy when the two would run into each other at MEET or further down; until then they wait.
-// All of them reckon with the pace of the slowest, so they set off at the same moment. Once anyone has struck they go for every enemy on the field,
-// wherever it is: nobody stands and waits in the middle of a fight. Once off they don't turn back.
 const meetY=()=>BAR+(VY-BAR)*MEET;
 const clashed=()=>units.some(u=>u.struck===wave);
-const worthIt=(u,f)=>{if(f.fought||u.goal===f||clashed())return true;
-  const foe=f.spd*FOE_PACE,pace=Math.min(...units.filter(a=>!a.dead).map(a=>a.spd))*HERO_PACE;return f.y+(u.y-f.y)*foe/(foe+pace)>=meetY()};
-// Heroes go wherever the nearest of those enemies is, but they set off in order: tanks, then melee, then ranged, casters and healers. The others wait
+// Until the first blow of a wave both sides march at a fixed speed, everyone the same, so that they meet in the middle whoever they are. After it each has its own.
+const heroPace=u=>clashed()?HERO_PACE:MARCH.hero/u.spd,foePace=f=>clashed()?FOE_PACE:MARCH.foe/f.spd;
+// Heroes set off as soon as a wave starts (james) and go wherever the nearest enemy is, but in order: tanks, then melee, then ranged, casters and healers. The others wait
 // until someone in front of them is on the way and past them, and walk up no further than BEHIND that hero. Whoever has nobody in front goes freely,
 // and an enemy that got through to someone's own height is always fair game. Leaps and teleports are not walking.
 const jobOf=u=>HEROES[u.hero].job,rankOf=u=>({tank:0,melee:1})[jobOf(u)]??2;
@@ -1326,11 +1324,11 @@ const jobOf=u=>HEROES[u.hero].job,rankOf=u=>({tank:0,melee:1})[jobOf(u)]??2;
 function foeAim(f,list){const n=nearest(f,list);if(!n||f.haunt||f.any||!rankOf(n))return n;const k=nearest(f,list.filter(u=>!rankOf(u)));return k&&dist(f,k)<dist(f,n)+TANK_PULL?k:n}
 function chase(u,t,dt){
   const r=rankOf(u),ahead=u.passives.shadowstep?[]:units.filter(a=>!a.dead&&rankOf(a)<r&&!a.passives.shadowstep);
-  if(!ahead.length||t.y>u.y-12){u.out=wave;moveTo(u,t.x,t.y,dt,HERO_PACE);return}
+  if(!ahead.length||t.y>u.y-12){u.out=wave;moveTo(u,t.x,t.y,dt,heroPace(u));return}
   const top=Math.min(...ahead.map(rankOf)),front=ahead.filter(a=>rankOf(a)===top),struck=front.some(a=>a.struck===wave);
   const lead=front.reduce((a,b)=>b.y<a.y?b:a),y=Math.max(t.y,Math.min(u.y,lead.y+(r===1&&struck?-6:BEHIND[jobOf(u)]))); // -6: just enough to reach around the tank
   const last=Math.max(...ahead.map(rankOf));if(!struck&&(y>=u.y||!ahead.some(a=>rankOf(a)===last&&a.out===wave))){u.moving=false;return} // not their turn yet
-  u.out=wave;moveTo(u,t.x,y,dt,HERO_PACE);if(lead.moving)u.moving=true}
+  u.out=wave;moveTo(u,t.x,y,dt,heroPace(u));if(lead.moving)u.moving=true}
 function moveTo(o,tx,ty,dt,mul=1){const dx=tx-o.x,dy=ty-o.y,d=Math.hypot(dx,dy);if(d<.6){o.x=tx;o.y=ty;o.moving=false;return true}
   const st=Math.min(d,o.spd*mul*(o.expT>0?o.exp:1)*dt);o.x+=dx/d*st;o.y+=dy/d*st;o.moving=true;return false}
 const fighter=k=>{const i=grid[k].hero,st=heroStats(i),h=home(k);return{k,hero:i,...st,maxhp:st.hp,maxmp:st.mp,spells:abilities(i),passives:passives(i),next:Math.floor(Math.random()*3),casts:0,bloom:0,hits:0,did:{},lilies:0,gratis:0,met:new Set(),ready:{},restT:Math.random()*4,castAt:T,shield:0,x:h.x,y:h.y,cdT:0,anim:0,hit:0,moving:false,dead:false,face:null,...(passives(i).lily?garden:{})}};
@@ -1744,7 +1742,7 @@ function slip(u){
   if(S.id==='darkshroud'){u.hideT=u.shroudT=S.time;nova(u,16,DARK,.5)} // enemies look for someone else, see aims in battle.js. The healing is in tickHero
   else if(S.id==='elusive'){
     const h=nearest(u,units.filter(a=>a!==u&&jobOf(a)==='healer')),from={x:u.x,y:u.y};
-    u.x=Math.max(8,Math.min(W-8,h?h.x+(from.x<h.x?-12:12):u.x));u.y=Math.min(VY-8,h?h.y:u.y+60);u.hop={...from,t:.6,max:.6,id:'elusive',high:44};u.goal=null;giveShield(u,u.maxhp*S.part);fx.push({type:'slam',...from,life:.3,max:.3})}
+    u.x=Math.max(8,Math.min(W-8,h?h.x+(from.x<h.x?-12:12):u.x));u.y=Math.min(VY-8,h?h.y:u.y+60);u.hop={...from,t:.6,max:.6,id:'elusive',high:44};giveShield(u,u.maxhp*S.part);fx.push({type:'slam',...from,life:.3,max:.3})}
   else{const l=foes.filter(f=>!f.dead&&f.aim===u&&dist(f,u)<=f.range+(f.r||4)+4);if(!l.length)return;
     for(const f of l){stun(f,S.stun);healUp(u,u.maxhp*S.part)}fx.push({type:'innerpeace',on:u,to:l,life:1,max:1,real:true})}
   u.slip=wave;popup(S.name,{darkshroud:'#b77dff',elusive:'#73eff7',innerpeace:C.gold}[S.id],u.x,u.y-21,{life:1.2,by:u,name:true})}
@@ -2674,11 +2672,10 @@ function update(dt){
       if(u.push)slide(u,dt); // knocked back: still fights on
       u.cdT-=dt*haste(u);u.anim=Math.max(0,u.anim-dt);u.hit=Math.max(0,u.hit-dt);
       if(u.channelT>0){u.moving=false;continue} // MEDITATE
-      const t=u.passives.shadowstep?stalk(u,liveF):nearest(u,liveF.filter(f=>worthIt(u,f)||reaches(u,f,u.range)));if(!t){u.moving=false;continue}
+      const t=u.passives.shadowstep?stalk(u,liveF):nearest(u,liveF);if(!t){u.moving=false;continue}
       if(dist(u,t)<=u.range+(t.r||4)-4){u.moving=false;u.face=t;
         if(u.cdT<=0){u.cdT=u.cd;u.anim=.16;u.struck=wave;if(cast(u,t,liveU,liveF))continue;attack(u,t)}}
-      else if(worthIt(u,t)){u.goal=t;chase(u,t,dt)}
-      else u.moving=false;
+      else chase(u,t,dt);
       u.x=Math.max(5,Math.min(W-5,u.x));u.y=Math.max(BAR+15,u.y);
     }
     const seen=liveU.filter(u=>!(u.hideT>0)),aims=seen.length?seen:liveU; // CRYSTAL COVER: enemies pick someone else, if there is anyone
@@ -2695,8 +2692,8 @@ function update(dt){
         if((D.lay-=n)<=0){D.lay=14;scorch(f,hitOf(f)*.3)}if((D.left-=n)<=0)f.dash=null;continue}
       if(f.acts)act(f,fdt,liveU);
       const t=f.aim=(f.tauntT>0&&!f.taunter.dead&&f.taunter)||lured(f)||(f.haunt&&nearest(f,aims.filter(u=>rankOf(u))))||foeAim(f,aims);
-      if(t){const d=dist(f,t);if(d<=f.range+(f.r||4)-4&&mayShoot(f,d)){if(f.cdT<=0){f.cdT=f.cd;f.fought=true;if(f.shot)foeShoot(f,t,aims);else{if(f.breath)breathe(f,t);else hurt(t,hitOf(f));if(f.burns)scorch(t,hitOf(f)*.25);if(f.knock)shove(t,f,f.knock)}}}else moveTo(f,d<CHARGE||f.y>t.y-20?t.x:f.x,t.y,fdt,FOE_PACE)}
-      else if(f.y<VY-3)moveTo(f,f.x,VY-3,fdt,FOE_PACE);
+      if(t){const d=dist(f,t);if(d<=f.range+(f.r||4)-4&&mayShoot(f,d)){if(f.cdT<=0){f.cdT=f.cd;f.fought=true;if(f.shot)foeShoot(f,t,aims);else{if(f.breath)breathe(f,t);else hurt(t,hitOf(f));if(f.burns)scorch(t,hitOf(f)*.25);if(f.knock)shove(t,f,f.knock)}}}else moveTo(f,d<CHARGE||f.y>t.y-20?t.x:f.x,t.y,fdt,foePace(f))}
+      else if(f.y<VY-3)moveTo(f,f.x,VY-3,fdt,foePace(f));
       else if(f.cdT<=0){f.cdT=f.cd;if(!noDamage)campHp=Math.max(0,campHp-hitOf(f));fx.push({type:'hit',x:f.x,y:VY+2,life:.2,max:.2})}
     }
     sep(liveU);sep(liveF);updateZones(dt);burnGround(dt);
