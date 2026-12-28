@@ -32,7 +32,7 @@ FAST = 10  # total speed once one side is wiped out
 # ---- walking ----
 HERO_PACE = 0.92  # walking speed of every hero towards the enemies, on top of agility
 FOE_PACE = 1.32  # walking speed of every enemy and boss, on top of its own spd
-MEET = 0.58  # how far down the field heroes want to meet the enemies: 0 = top, 1 = the camp
+MEET = 0.58  # how far down the field heroes want to meet a wave: 0 = top, 1 = the camp. After the first blow they go anywhere
 BEHIND = dict(melee=8, ranged=14, caster=20, healer=26)  # pixels behind the foremost hero of the front
 CHARGE = 60  # an enemy marches straight down until a hero is this close, then goes for that hero
 TANK_PULL = 40  # an enemy goes for a tank instead of the nearest hero, unless the tank is this many pixels further away (james)

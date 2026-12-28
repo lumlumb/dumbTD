@@ -56,10 +56,13 @@ const home=k=>k<MAX?{x:spots[k].x+SIZE/2,y:spots[k].y+SIZE/2}:benchSpot(k-MAX);
 const isOut=k=>phase!=='idle'&&units.some(u=>u.k===k);
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function nearest(from,list){let best=null,bd=1e9;for(const o of list){if(o.dead)continue;const d=dist(from,o);if(d<bd){bd=d;best=o}}return best}
-// Heroes set off for an enemy when the two would run into each other at MEET or further down. Until then they wait wherever they are.
-// Once off they don't turn back, and an enemy that is already fighting someone is fair game anywhere.
+// Before the first blow of a wave, heroes set off for an enemy when the two would run into each other at MEET or further down; until then they wait.
+// All of them reckon with the pace of the slowest, so they set off at the same moment. Once anyone has struck they go for every enemy on the field,
+// wherever it is: nobody stands and waits in the middle of a fight. Once off they don't turn back.
 const meetY=()=>BAR+(VY-BAR)*MEET;
-const worthIt=(u,f)=>f.fought||u.goal===f||f.y+(u.y-f.y)*f.spd*FOE_PACE/(f.spd*FOE_PACE+u.spd*HERO_PACE)>=meetY();
+const clashed=()=>units.some(u=>u.struck===wave);
+const worthIt=(u,f)=>{if(f.fought||u.goal===f||clashed())return true;
+  const foe=f.spd*FOE_PACE,pace=Math.min(...units.filter(a=>!a.dead).map(a=>a.spd))*HERO_PACE;return f.y+(u.y-f.y)*foe/(foe+pace)>=meetY()};
 // Heroes go wherever the nearest of those enemies is, but they set off in order: tanks, then melee, then ranged, casters and healers. The others wait
 // until someone in front of them is on the way and past them, and walk up no further than BEHIND that hero. Whoever has nobody in front goes freely,
 // and an enemy that got through to someone's own height is always fair game. Leaps and teleports are not walking.
