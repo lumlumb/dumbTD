@@ -70,7 +70,7 @@ const CAST={
     blast(u,u,S.r,dmg,crit,t);nova(u,S.r,DARK,.8);summon('shadow',u,S,-12);return true},
   bless(u,t,S,dmg,crit,us){ // for an emergency: someone is badly hurt
     const a=weakest(us,u);if(a.hp/a.maxhp>=S.below)return false;
-    us.forEach(o=>{healUp(o,o===a?o.maxhp:o.maxhp*S.part);fx.push({type:'petals',on:o,main:o===a,life:1,max:1,real:true})});return true},
+    us.forEach(o=>{healUp(o,o.maxhp*(o===a?S.main:S.part));fx.push({type:'petals',on:o,main:o===a,life:1,max:1,real:true})});return true},
   star(u,t,S,dmg,crit,us,fs){
     return crowd(t,fs)&&leap(u,t,S,p=>{blast(u,p,S.r,dmg,crit,t);nova(p,S.r,COMET,.8)})},
   barrel(u,t,S,dmg,crit,us,fs){

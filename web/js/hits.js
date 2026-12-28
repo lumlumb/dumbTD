@@ -73,7 +73,7 @@ function saved(u){
   if(u.slip!==wave&&u.passives.decoy){u.slip=wave;u.hp=1;const x=u.x,y=u.y,S=kitOf(u,'decoy');
     summon('log',u,S,0);Object.assign(zones[zones.length-1],{x,y,log:true,passives:{},hp:u.maxhp*S.part,maxhp:u.maxhp*S.part,hit:0});vanish(u,x,y+28);say('SUBSTITUTION','#8fa3ff');return true}
   const w=units.find(w=>w!==u&&!w.dead&&w.passives.raise&&!w.spent);
-  if(w){w.spent=true;u.hp=u.maxhp*.5;say('RAISE','#ffb3c7');fx.push({type:'raise',on:u,life:.9,max:.9,real:true});return true}
+  if(w){w.spent=true;u.hp=u.maxhp*kitOf(w,'raise').part;say('RAISE','#ffb3c7');fx.push({type:'raise',on:u,life:.9,max:.9,real:true});return true}
   return false;
 }
 // ways out of trouble (james): when a melee hero gets low, once a wave. u.slip: the last wave it happened in
