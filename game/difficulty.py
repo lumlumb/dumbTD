@@ -25,7 +25,7 @@ TOUGH = {
 # levels short a team almost never wins. Without it teams that try a boss hundreds of times on AUTO get lucky long before.
 # A stronger boss instead would hold weak teams at 20, 40, 60 and 80 for good: levels beyond those cost coins that only the
 # next stage drops.
-BOSS_POWER = {5: 2.5} | {r: 1.05 for r in range(10, MAX_ROUND + 1, 5)}
+BOSS_POWER = {5: 2.5} | {r: 0.95 for r in range(10, MAX_ROUND + 1, 5)}
 LOW_LEVEL = 1.15
 FIRST_LEVELED = 10  # the boss of round 5 doesn't look at levels: new teams meet it at level 1
 
