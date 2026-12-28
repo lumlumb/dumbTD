@@ -154,8 +154,8 @@ Object.assign(CAST,{
   // ---- summoner ----
   carbuncle(u,t,S){fx.push({type:'glyph',x:u.x+13,y:u.y+3,r:9,c:S.c,life:.6,max:.6,real:true});return summon('carbuncle',u,S,sideOf('carbuncle',u,[13,-13,26,-26]))},
   garuda(u,t,S,dmg,crit){fx.push({type:'glyph',x:t.x,y:t.y,r:S.r*.6,c:S.c,life:.6,max:.6,real:true});return addZone(S,t,dmg,crit,u)},
-  titan(u,t,S,dmg,crit,us){
-    us.forEach(a=>{giveShield(a,dmg);fx.push({type:'rocks',on:a,life:.7,max:.7,real:true})});
+  titan(u,t,S,dmg,crit,us,fs){ // for the two with the least health, first of all those with an enemy close by
+    const safe=a=>!fs.some(f=>dist(a,f)<45);[...us].sort((a,b)=>safe(a)-safe(b)||a.hp-b.hp).slice(0,S.most).forEach(a=>{giveShield(a,dmg);fx.push({type:'rocks',on:a,life:.7,max:.7,real:true})});
     fx.push({type:'titan',x:u.x-26,y:u.y+2,life:1.1,max:1.1,real:true});return true},
   ifrit(u,t,S,dmg,crit,us,fs){
     t=inReach(u,fs).find(f=>f.boss)||toughest(u,t,fs);u.face=t;const len=dist(u,t),{dx,dy,hits}=line(u,t,{len,wide:S.wide},fs);

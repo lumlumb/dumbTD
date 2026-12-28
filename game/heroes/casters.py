@@ -59,7 +59,7 @@ SUMMONER = hero(
     id="summoner", name="Summoner", job="caster",
     # calls beasts and elementals
     stats=dict(
-        role="ranged", hp=31, mp=55, dmg=5.5, cd=1.3, range=80, agi=26, shot="gem", splash=10, crit=0.1,
+        role="ranged", hp=31, mp=55, dmg=7, cd=1.3, range=80, agi=26, shot="gem", splash=10, crit=0.1,
     ),
     kit=[
         # the summoner's kit is james's design, and the most mana-efficient of the casters. mult:
@@ -74,8 +74,9 @@ SUMMONER = hero(
             r=32, life=4, every=0.5, c="#7ff0b8",
         ),
         passive(30, "bookworm", "BOOK WORM", "SPELLS CUT OTHER WAITS BY 1S", cut=1),
+        # james: only for the lowest allies, most of them
         ability(
-            40, "titan", "SUMMON TITAN", "SHIELDS ALL IF DANGER IS NEAR", cost=25, wait=30, mult=3,
+            40, "titan", "SUMMON TITAN", "SHIELDS THE TWO LOWEST ALLIES", cost=25, wait=30, mult=2.5, most=2,
             c="#e0b080",
         ),
         # share: for those on the way to the target. burn: every second
