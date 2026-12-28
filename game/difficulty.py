@@ -29,18 +29,31 @@ BOSS_POWER = {5: 2.5} | {r: 0.95 for r in range(10, MAX_ROUND + 1, 5)}
 LOW_LEVEL = 1.15
 FIRST_LEVELED = 10  # the boss of round 5 doesn't look at levels: new teams meet it at level 1
 
-TROLL_ROUND, ORC_ROUND, DEAD_ROUND = 11, 21, 31  # goblins from round 1. From 31 on every stage has its own enemies
+TROLL_ROUND, ORC_ROUND = 11, 21  # goblins from round 1. From 31 on every stage has its own enemies
 
-# Who comes from round 41 on, by the first round of the stage. For each kind: how many in the first wave of that round,
-# and every how many rounds one more joins (another one each wave).
+# Who comes from round 31 on, by the first round of the stage. first = how many in the first wave of that round, wave = how
+# many more in each next wave, kinds = the share of each kind.
+# Ranged enemies (james): stages 1 to 3 only have archers and spear throwers, 3 in 10. From stage 4 on every stage has
+# archers or the like and casters, and more of both as the stages go on: from 38% of a wave in stage 4 to 54% in stage 10.
 LATER = {
-    41: dict(wolf=(9, 3), winterwolf=(4, 5), giant=(3, 5), rockgiant=(2, 5)),
-    51: dict(waterling=(8, 3), golem=(4, 5), sentinel=(3, 5), fireling=(4, 5), windling=(2, 6)),
-    61: dict(trooper=(9, 3), rifleman=(4, 5), walker=(2, 5), drone=(2, 6), cannon=(1, 6)),
-    71: dict(imp=(9, 3), hexer=(4, 5), hound=(3, 5), brute=(2, 5), gargoyle=(2, 6)),
-    81: dict(voidling=(8, 3), fallen=(3, 5), voideye=(2, 6), voidmage=(2, 6), echo=(2, 6), echoshot=(2, 6)),
-    91: dict(whelp=(8, 3), cultist=(4, 4), cultmage=(4, 6), wyvern=(2, 6), drake=(2, 5)),
+    31: dict(first=21, wave=4, kinds=dict(skeleton=36, ghoul=14, ghost=12, skelarcher=24, bonemage=14)),
+    41: dict(first=18, wave=4, kinds=dict(wolf=42, giant=18, winterwolf=6, rockgiant=6, frostarcher=14, frostshaman=14)),
+    51: dict(first=21, wave=5, kinds=dict(waterling=32, golem=16, windling=10, sentinel=24, fireling=18)),
+    61: dict(first=18, wave=5, kinds=dict(trooper=52, rifleman=16, walker=8, cannon=3, drone=5, warmage=16)),
+    71: dict(first=20, wave=5, kinds=dict(imp=26, hound=12, brute=7, gargoyle=5, fiendarcher=28, hexer=22)),
+    81: dict(first=19, wave=6, kinds=dict(voidling=26, fallen=13, echo=9, echoshot=18, voideye=10, voidmage=24)),
+    91: dict(first=20, wave=5, kinds=dict(whelp=24, cultist=12, drake=10, cultarcher=18, wyvern=10, cultmage=26)),
 }
+MORE = 1.1  # and how many more in every wave with each round
+
+
+def split(n, shares):
+    """n enemies divided by shares, in whole ones. Every kind comes at least once."""
+    exact = {kind: n * share / sum(shares.values()) for kind, share in shares.items()}
+    counts = {kind: max(1, math.floor(x)) for kind, x in exact.items()}
+    for kind in sorted(exact, key=lambda k: counts[k] - exact[k])[: max(0, n - sum(counts.values()))]:
+        counts[kind] += 1
+    return counts
 
 
 def toughness(r):
@@ -74,15 +87,8 @@ def wave_foes(r, wave):
 
     start = max((first for first in LATER if first <= r), default=None)
     if start:
-        return {kind: n + more(start, every) for kind, (n, every) in LATER[start].items()}
-    if r >= DEAD_ROUND:
-        return dict(
-            skeleton=9 + more(DEAD_ROUND, 3),
-            skelarcher=4 + more(DEAD_ROUND, 5),
-            ghoul=3 + more(DEAD_ROUND, 4),
-            bonemage=3 + more(DEAD_ROUND, 5),
-            ghost=2 + (r - DEAD_ROUND) // 4,
-        )
+        stage = LATER[start]
+        return split(math.floor(stage["first"] + (r - start) * MORE) + stage["wave"] * (wave - 1), stage["kinds"])
     if r >= ORC_ROUND:
         return {
             **some("goblin", 6 + wave, "gobarcher"),
