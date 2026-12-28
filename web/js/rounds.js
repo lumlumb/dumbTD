@@ -92,7 +92,7 @@ function nextWave(){regroup=false;for(const u of units){u.warm=0;if(u.encore)u.e
   const lead=ranks.findLastIndex(q=>!FOES[q.kind].shot);ranks.push(...ranks.splice(lead,1)); // the last one comes first: never a rank that shoots
   queue=ranks.flatMap(({kind,n},rank)=>Array.from({length:n},(_,i)=>({kind,rank,x:W/2+(i-(n-1)/2)*Math.min(30,(W-30)/n)})));spawnQ=queue.length; // spawnQ: how many are still to come
   spawnT=.6;banner={t:'WAVE '+wave,life:1.1};
-  const B=BOSSES[round];if(B&&wave===lastWave()){spawnBoss(B);banner={t:B.tag,life:1.6,boss:true,low:true}}}
+  const B=BOSSES[round];if(B&&wave===lastWave())spawnBoss(B)} // the top bar says that it is a boss round, see bossNote()
 // How much stronger the boss of this round is than its round: more for every level the team is short of the round's (game/difficulty.py)
 function bossPower(){const{boss=1,low=1}=thisRound(),n=units.length;return n?boss*low**Math.max(0,round-units.reduce((s,u)=>s+level(u.hero),0)/n):boss}
 function spawnBoss(B){if(B.twin){const{twin,...A}=B;spawnBoss(A);spawnBoss({...A,...twin});foes.slice(-2).forEach((f,i)=>{f.twin=true;f.x=W/2+(i?55:-55)});return}
