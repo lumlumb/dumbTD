@@ -10,12 +10,9 @@ function gainCoins(v,x,y,z=1,draw=true){ // coins and numbers in one line, with 
 function priceTag(v,x,y,c){const[t,n]=tiersOf(v)[0];coin(t,x,y);text(String(n),x+6,y,c)} // a shop price: always one kind of coin
 const priceTagW=v=>6+tw(String(tiersOf(v)[0][1]));
 const gainW=(v,z=1)=>gainCoins(v,0,0,z,false);
-function drawMoney(){ // in the top bar, just left of the MAP button: every coin from the highest you have down to copper, highest first
-  const parts=split(copper),top=Math.max(0,parts.findLastIndex(n=>n>0)),n=top+1,cell=20; // cell: a coin, three digits and a gap
-  const rows=n>3?2:1,cols=Math.ceil(n/rows); // four or five coins take two lines, to stay clear of the boss's name and health bar in the middle
-  for(let t=top;t>=0;t--){
-    const row=rows-1-Math.floor(t/cols),x=MB.x-3-cell*(t%cols+1),s=String(parts[t]),extra=Math.max(0,tw(s)-11); // copper is always the last one; a very long number grows to the left
-    coin(t,x-extra,rows>1?7+row*9:11);text(s,x-extra+6,rows>1?7+row*9:11,TIERS[t].h)}
+function drawMoney(){ // one line in the top bar, just left of the MAP button (james): every coin from the highest you have down to copper, highest first
+  const parts=split(copper),top=Math.max(0,parts.findLastIndex(n=>n>0)),cell=20; // cell: a coin, three digits and a gap
+  for(let t=top;t>=0;t--){const s=String(parts[t]),x=MB.x-3-cell*(t+1)-Math.max(0,tw(s)-11);coin(t,x,11);text(s,x+6,11,TIERS[t].h)} // a very long number, only possible for the highest coin, grows to the left
 }
 // Heroes start at level 1; rebuying one raises its level for the price in game/economy.py. The cap is MAX_LEVEL in game/rules.py.
 // ups[i] counts the levels bought, so level = ups + 1. Saves hold ups, which keeps the strength of heroes from before levels.

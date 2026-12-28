@@ -1,13 +1,14 @@
 // The boss message: gold in the round before a boss, red in the boss's own round, nothing in the others
 const bossTag=r=>BOSSES[r].tag==='BOSS'?'STAGE BOSS':BOSSES[r].tag;
 const bossNote=()=>BOSSES[round]?bossTag(round)+' ROUND':BOSSES[round+1]?bossTag(round+1)+' NEXT ROUND':'';
+const MID=126; // the middle of the wave and boss texts: halfway between the round number and five coins, not the middle of the bar
 function drawHud(){
   rect(0,0,W,BAR,'#000');
   text('ROUND '+round+'/'+MAX_ROUND,6,6,C.mist);
   const note=bossNote();if(note)text(note,6,16,BOSSES[round]?'#e5484d':C.gold); // under the round text: the camp's health bar was there; camp health still counts, it is just not shown
   const bosses=foes.filter(f=>f.boss&&!f.dead),boss=bosses[0],pair=foes.filter(f=>f.twin),sum=(l,k)=>l.reduce((n,f)=>n+(f[k]||0),0),part=boss&&(boss.twin?sum(bosses.filter(f=>f.twin),'hp')/sum(pair,'maxhp'):boss.hp/boss.maxhp); // a pair shares one bar
-  if(boss){const bw=96,bx=(W-bw)>>1;text(boss.boss,(W-tw(boss.boss))>>1,12,'#e5484d');rect(bx,19,bw,5,C.slate);rect(bx+1,20,Math.max(1,Math.round((bw-2)*part)),3,'#e5484d');if(boss.shield>0)rect(bx+1,20,Math.max(1,Math.min(bw-2,Math.round((bw-2)*boss.shield/boss.maxhp))),1,'#ffe14d')} // a boss's shield: a yellow line on its bar
-  if(phase==='battle'){const t='WAVE '+wave+'/'+lastWave();text(t,(W-tw(t))>>1,4,C.mist);if(fastFwd&&Math.floor(T*3)%2)text('X'+Math.max(FAST,speed),((W+tw(t))>>1)+4,4,C.gold)}
+  if(boss){const bw=96,bx=MID-(bw>>1);text(boss.boss,MID-(tw(boss.boss)>>1),12,'#e5484d');rect(bx,19,bw,5,C.slate);rect(bx+1,20,Math.max(1,Math.round((bw-2)*part)),3,'#e5484d');if(boss.shield>0)rect(bx+1,20,Math.max(1,Math.min(bw-2,Math.round((bw-2)*boss.shield/boss.maxhp))),1,'#ffe14d')} // a boss's shield: a yellow line on its bar
+  if(phase==='battle'){const t='WAVE '+wave+'/'+lastWave();text(t,MID-(tw(t)>>1),4,C.mist);if(fastFwd&&Math.floor(T*3)%2)text('X'+Math.max(FAST,speed),MID+(tw(t)>>1)+5,4,C.gold)}
 }
 // The buttons above the squares and the banner are drawn before the fighters, so nobody is ever hidden behind them
 function drawLabels(){
