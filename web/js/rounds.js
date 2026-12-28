@@ -46,7 +46,7 @@ let auto=false,autoT=0; // auto-battle: the next round starts by itself, unless 
 // ROUNDS holds one entry per round, worked out in game/difficulty.py: who comes in each wave (before ARMY), how strong they are, and the copper they pay
 const thisRound=()=>ROUNDS[round-1];
 const WHO=()=>MAPS[mapAt(round)].who;
-const lastWave=()=>thisRound().waves.length; // 3, or 5 after the mini boss of a stage
+const lastWave=()=>thisRound().waves.length; // 1 in the first round of a stage, up to 10 with its boss
 const waveFoes=w=>thisRound().waves[w-1];
 const foeStats=()=>{const k=thisRound().strength;return{...GOBLIN,hp:Math.round(GOBLIN.hp*k),dmg:Math.round(GOBLIN.dmg*k)}};
 const easing=()=>thisRound().easing,dropValue=()=>thisRound().coin;
