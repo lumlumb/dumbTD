@@ -27,27 +27,37 @@ function drawShop(){
       if(pr)priceTag(pr,x+kw,y-1,ok?C.gold:dim);else text('FREE',x,y-1,C.gold)}
   });
 }
-// stat popup for the hero card being pointed at (mouse) or tapped once (touch)
-let tip=-1; // HEROES index
-const TIP={x:2,y:PANEL.y,w:PANEL.x-4,end:Math.min(...spots.map(s=>s.y))}; // left of the shop, so that it never covers the squares and their buttons
-function wrap(t,w){const l=[''];for(const q of t.split(' ')){const n=l[l.length-1],m=n?n+' '+q:q;if(tw(m)<=w)l[l.length-1]=m;else l.push(q)}return l} // t in lines of at most w pixels
-function tipLayout(i){ // what the popup shows, and how tall that makes it
+// The hero's card: stats and abilities. Shown for the shop card being pointed at (mouse) or tapped once (touch),
+// and for the target: the hero that was clicked in battle, on a square or at the camp. A click on it again, on the card or on empty ground closes it.
+let tip=-1; // HEROES index of the shop card, or -1
+let target=-1; // HEROES index of the clicked hero, or -1
+const TIP={y:PANEL.y,w:PANEL.x-4,end:ZT-18,left:2,right:W-2-(PANEL.x-4)}; // next to the shop, above the squares and their buttons
+let tipLeft=true; // which side the target's card is on: the one away from the hero at the time of the click. With the shop open it is always the left
+function aimAt(i,x){target=i===target?-1:i;tipLeft=x>=W/2} // x: where the hero was clicked
+const shown=()=>drag&&drag.moved||gift?-1:shopOpen&&tip>=0?tip:target>=0&&owned[target]?target:-1; // whose card is open, or -1
+function tipLayout(i){ // where the card is, what it shows, and how tall that makes it
   const stats=[['HP',s=>s.hp],['MP',s=>s.mp||0],['DAMAGE',s=>s.dmg*(s.deals||1)],['AGILITY',s=>s.agi],['ATK SPEED',s=>1/s.cd,2,'/S'],['CRIT',s=>s.crit*100,1,'%']].filter(([k])=>k!=='MP'||STATS[i].mp);
-  const kit=SPELLS[i].map(S=>({S,lines:wrap(S.info,TIP.w-12)})),tall=(g,r)=>30+stats.length*r+kit.reduce((n,k)=>n+g+k.lines.length*r,0)+3,[gap,row]=[[8,7],[7,7],[7,6],[6,6]].find(([g,r])=>TIP.y+tall(g,r)<=TIP.end)||[6,6]; // closer together when a long kit would reach the squares
-  return{stats,kit,top:30+stats.length*row,gap,row,h:tall(gap,row)}}
+  const kit=SPELLS[i],row=7,tall=g=>30+stats.length*row+kit.length*(g+row)+2,gap=[9,8,7].find(g=>TIP.y+tall(g)<=TIP.end)||7;
+  return{stats,kit,top:30+stats.length*row,gap,row,x:shopOpen||tipLeft?TIP.left:TIP.right,y:TIP.y,w:TIP.w,h:tall(gap)}}
+const onCard=p=>shown()>=0&&inR(p,tipLayout(shown()));
 function drawTip(){ // the stats, then the whole kit with the level that unlocks each part
-  if(!shopOpen||tip<0)return;
-  const n=ups[tip],st=heroStats(tip,n),up=owned[tip]&&n<MAX_UPS?heroStats(tip,n+1):null; // owned heroes also show what the next level adds
-  const{stats,kit,top,gap,row,h}=tipLayout(tip),{x,y,w}=TIP,lv=owned[tip]?n+1:0;
+  const i=shown();if(i<0)return;
+  const n=ups[i],st=heroStats(i,n),up=owned[i]&&n<MAX_UPS?heroStats(i,n+1):null; // owned heroes also show what the next level adds
+  const{stats,kit,top,gap,row,x,y,w,h}=tipLayout(i),lv=owned[i]?n+1:0,l=x+5,r=x+w-5;
   rr(x,y,w,h,C.ink);rr(x+1,y+1,w-2,h-2,C.gold);rr(x+2,y+2,w-4,h-4,C.night);
-  text(HEROES[tip].name.toUpperCase()+(lv?' LEVEL '+lv+'/'+MAX_LEVEL:''),x+6,y+6,C.gold);
-  const pr=lv?upPrice(tip):price(tip),buy=!lv?(pr?'RECRUIT FOR '+moneyWords(pr).toUpperCase():'RECRUIT FOR FREE'):up?'NEXT LEVEL FOR '+moneyWords(pr).toUpperCase():'TOP LEVEL';text(buy,x+6,y+14,lv?'#a7f070':C.mist);rect(x+6,y+21,w-12,1,C.slate);
+  text(HEROES[i].name.toUpperCase()+(lv?' LEVEL '+lv+'/'+MAX_LEVEL:''),l,y+6,C.gold);
+  const pr=lv?upPrice(i):price(i),buy=!lv?(pr?'RECRUIT FOR '+moneyWords(pr).toUpperCase():'RECRUIT FOR FREE'):up?'NEXT LEVEL FOR '+moneyWords(pr).toUpperCase():'TOP LEVEL';text(buy,l,y+14,lv?'#a7f070':C.mist);rect(l,y+21,w-10,1,C.slate);
   const num=(v,d=1)=>String(+v.toFixed(d));
-  stats.forEach(([k,f,d,unit=''],j)=>{const ty=y+25+j*row,t=num(f(st),d)+unit;text(k,x+6,ty,C.mist);text(t,x+w-36-tw(t),ty,WH);
-    if(up){const g='+'+num(f(up)-f(st),d);text(g,x+w-6-tw(g),ty,'#a7f070')}});
-  rect(x+6,y+top-4,w-12,1,C.slate);
-  let ty=y+top;
-  kit.forEach(({S,lines},j)=>{const has=lv>=UNLOCK[j],t=S.passive?(tw(S.name)<70?'PASSIVE':''):(S.cost?S.cost+'MP ':'')+S.wait+'S',lt=String(UNLOCK[j]); // no room for the word next to a very long name
-    text(lt,x+6,ty,has?'#a7f070':C.stone);text(S.name,x+17,ty,has?S.c:C.stone);text(t,x+w-6-tw(t),ty,has?C.mist:C.stone);
-    lines.forEach((l,i)=>text(l,x+6,ty+(i+1)*row,has?WH:C.stone));ty+=gap+lines.length*row});
+  stats.forEach(([k,f,d,unit=''],j)=>{const ty=y+25+j*row,t=num(f(st),d)+unit;text(k,l,ty,C.mist);text(t,r-30-tw(t),ty,WH);
+    if(up){const g='+'+num(f(up)-f(st),d);text(g,r-tw(g),ty,'#a7f070')}});
+  rect(l,y+top-4,w-10,1,C.slate);
+  kit.forEach((S,j)=>{const ty=y+top+j*(gap+row),has=lv>=UNLOCK[j],t=S.passive?(tw(S.name)<70?'PASSIVE':''):(S.cost?S.cost+'MP ':'')+S.wait+'S',lt=String(UNLOCK[j]); // no room for the word next to a very long name
+    text(lt,l,ty,has?'#a7f070':C.stone);text(S.name,l+14,ty,has?S.c:C.stone);text(t,r-tw(t),ty,has?C.mist:C.stone);
+    slimText(S.info,l,ty+row,has?WH:C.stone)}); // always one line: tests/test_game.py checks the length
+}
+function drawTarget(){ // a gold ring at the feet of the clicked hero while it fights
+  if(target<0||phase==='idle')return;
+  const u=units.find(u=>u.hero===target&&!u.dead);if(!u||u.leap||u.hop)return;
+  const x=Math.round(u.x),y=Math.round(u.y)+5;
+  rect(x-6,y-1,12,1,C.gold);rect(x-8,y,2,3,C.gold);rect(x+6,y,2,3,C.gold);rect(x-6,y+3,12,1,C.gold);
 }

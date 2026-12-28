@@ -23,12 +23,20 @@ kit
   r, radius, reach, len, wide, far     sizes in pixels.
   time      how long an effect lasts, in seconds.
   c         its color.
-  info      the line in the shop: at most 36 characters (32 for a passive), and only characters the pixel font has.
+  info      the line on the hero's card. It has to fit on ONE line, about 30 characters: at most INFO_WIDTH pixels, see
+            info_width below. Only characters the pixel font has.
 
 The effect of an ability, everything that isn't a number here, is the function with its id in web/js/abilities.js.
 """
 
 GOLD = "#ffcd75"
+
+INFO_WIDTH = 114  # pixels between the edges of the hero's card (TIP in web/js/shop.js)
+
+
+def info_width(text):
+    """How wide the card draws a text, the same as slimWidth in web/js/field.js: a letter takes 4 pixels, thin ones less."""
+    return sum({" ": 3, "I": 2, ".": 2, "'": 2}.get(ch, 4) for ch in text) - 1
 
 
 def hero(*, id, name, job, stats, kit, card=None, **extra):

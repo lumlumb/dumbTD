@@ -12,7 +12,7 @@ DRAGOON = hero(
     kit=[
         # time: in the air, where nothing can hit
         ability(
-            1, "jump", "JUMP", "LEAPS UP AND LANDS ON ONE ENEMY", wait=16, mult=8, time=0.8, high=70,
+            1, "jump", "JUMP", "LEAPS ONTO ONE ENEMY", wait=16, mult=8, time=0.8, high=70,
             c="#73eff7",
         ),
         ability(
@@ -21,17 +21,17 @@ DRAGOON = hero(
         ),
         # james: hooks the enemy furthest away and reels it in. share: for those it is dragged through. Bosses stay where they are
         ability(
-            20, "harpoon", "HARPOON", "HOOKS AND REELS IN THE FURTHEST ENEMY", wait=22, mult=16, share=0.4, len=150,
+            20, "harpoon", "HARPOON", "REELS IN THE FURTHEST ENEMY", wait=22, mult=16, share=0.4, len=150,
             wide=9, stun=1, c="#c9f0ff",
         ),
         # james: once a wave. below: his health when it happens. part: shield, of his max HP
         passive(30, "elusive", "ELUSIVE JUMP", "FLIPS TO A HEALER. ONCE A WAVE", below=0.4, part=0.2),
         ability(
-            40, "dive", "FIRE DIVE", "LANDS IN FLAMES AND BURNS A GROUP", wait=30, mult=7.5, r=28, time=0.9,
+            40, "dive", "FIRE DIVE", "FLAMING DIVE BURNS A GROUP", wait=30, mult=7.5, r=28, time=0.9,
             high=90, c="#ff9d4d",
         ),
         big_ability(
-            50, "star", "DRAGON STAR", "FALLS FROM THE SKY LIKE A COMET", wait=50, mult=15, r=46, time=1.8,
+            50, "star", "DRAGON STAR", "FALLS DOWN LIKE A COMET", wait=50, mult=15, r=46, time=1.8,
             high=260, c="#73eff7",
         ),
         passive(60, "dragonblood", "DRAGON BLOOD", "+15% CRIT. FASTER AFTER A LEAP", crit=0.15),
@@ -44,7 +44,7 @@ DRAGOON = hero(
             80, "lifelink", "LIFELINK", "NEXT ABILITY +50% AND HEALS HIM", wait=45, quick=0.3, amp=1.5,
             part=0.1, c="#ff6b81",
         ),
-        passive(90, "eyes", "EYES OF THE DRAGON", "+15% DAMAGE TO THE CURRENT TARGET", more=1.15),
+        passive(90, "eyes", "EYES OF THE DRAGON", "+15% DAMAGE TO HIS TARGET", more=1.15),
         # burn: a second, for fire seconds
         ultimate(
             100, "dragonsong", "DRAGONSONG DIVE", "RIDES A DRAGON OVER THE FIELD", mult=22, burn=1, fire=5,
@@ -60,7 +60,7 @@ MONK = hero(
     kit=[
         ability(1, "palm", "PALM STRIKE", "ONE STRONG HIT AT CLOSE RANGE", wait=14, mult=8, c="#73eff7"),
         ability(
-            10, "brotherhood", "BROTHERHOOD", "NEARBY ALLIES HIT 10% HARDER FOR 10S", wait=24, quick=0.5, more=1.1,
+            10, "brotherhood", "BROTHERHOOD", "NEARBY ALLIES HIT +10% FOR 10S", wait=24, quick=0.5, more=1.1,
             r=50, time=10, c="#ffcd75",
         ),
         # mult: each punch
@@ -71,14 +71,14 @@ MONK = hero(
         # punches and abilities both count. crit: replaces CRIT_MULT for that hit. part: of max HP,
         # healed by it
         # james: once a wave. below: his health when it happens. part: healed for each attacker, of his max HP
-        passive(30, "innerpeace", "INNER PEACE", "STUNS ATTACKERS 5S. ONCE A WAVE", below=0.4, stun=5, part=0.15),
+        passive(30, "innerpeace", "INNER PEACE", "STUNS FOES 5S. ONCE A WAVE", below=0.4, stun=5, part=0.15),
         ability(
-            40, "mantra", "THUNDER CLAP", "A SHOCKWAVE HITS EVERYONE AROUND", wait=28, mult=5.6, r=30,
+            40, "mantra", "THUNDER CLAP", "A SHOCKWAVE HITS ALL AROUND", wait=28, mult=5.6, r=30,
             c="#fff3c4",
         ),
         # rest: share of the damage for those near the target
         big_ability(
-            50, "dragonkick", "DRAGON KICK", "A HUGE KICK THAT KNOCKS ENEMIES BACK", wait=50, mult=19,
+            50, "dragonkick", "DRAGON KICK", "HUGE KICK. KNOCKS FOES BACK", wait=50, mult=19,
             rest=0.5, r=30, push=45, c="#ff9d4d",
         ),
         passive(60, "chakra", "CHAKRA", "3 HITS CUT A WAIT. 5TH CRITS X3", cut=3, crit=3, part=0.06),
@@ -88,11 +88,11 @@ MONK = hero(
             far=110, c="#73eff7",
         ),
         big_ability(
-            80, "innermantra", "MANTRA", "HEALS 25% AND SHIELDS 25% OF HEALTH", wait=45, part=0.25,
+            80, "innermantra", "MANTRA", "HEALS AND SHIELDS 25% OF HP", wait=45, part=0.25,
             below=0.75, c="#fff3c4",
         ),
         # the longest one that is running
-        passive(90, "thirdeye", "THIRD EYE", "EVERY THIRD HIT CUTS A TEAM COOLDOWN BY 2S", cut=2),
+        passive(90, "thirdeye", "THIRD EYE", "3RD HITS CUT A TEAM WAIT 2S", cut=2),
         # share: for those behind the target
         ultimate(
             100, "finalheaven", "FINAL HEAVEN", "ONE PUNCH AND A SHOCKWAVE", mult=60, share=0.35, len=170,
@@ -115,7 +115,7 @@ REAPER = hero(
             time=10, c="#b77dff",
         ),
         ability(
-            20, "souldrain", "SOUL DRAIN", "HITS ONE AND HEALS FOR 40% OF IT", wait=22, mult=10.6, part=0.4,
+            20, "souldrain", "SOUL DRAIN", "HITS ONE AND HEALS 40% OF IT", wait=22, mult=10.6, part=0.4,
             c="#3fd6a0",
         ),
         # james: once a wave. below: his health when it happens. part: healed every second, of his max HP
@@ -157,12 +157,12 @@ NINJA = hero(
             boss=0.003, last=4, c="#a7f070",
         ),
         ability(
-            20, "backstab", "BACKSTAB", "APPEARS BEHIND AN ENEMY AND STABS", wait=20, mult=11, c="#8fa3ff",
+            20, "backstab", "BACKSTAB", "STABS AN ENEMY FROM BEHIND", wait=20, mult=11, c="#8fa3ff",
         ),
         # once a round: 1 health left, and enemies attack the log. part: its health, of the ninja's
-        passive(30, "decoy", "SUBSTITUTION", "A LOG TAKES A FATAL HIT EACH WAVE", time=5, part=0.8),
+        passive(30, "decoy", "SUBSTITUTION", "LOG TAKES 1 FATAL HIT A WAVE", time=5, part=0.8),
         # any other one the ninja knows, cooldown or not
-        ability(40, "signs", "HAND SIGNS", "CASTS ANOTHER ABILITY AT RANDOM", wait=28, c="#ffcd75"),
+        ability(40, "signs", "HAND SIGNS", "CASTS A RANDOM ABILITY", wait=28, c="#ffcd75"),
         big_ability(
             50, "fatal", "FATAL STRIKE", "ONE DEADLY HIT ON ONE ENEMY", wait=50, mult=32, far=60,
             c="#e5484d",
@@ -170,14 +170,14 @@ NINJA = hero(
         passive(60, "shadowstep", "SHADOW STEP", "HUNTS THE WEAKEST ENEMY"),
         # bosses: a third of the time, like a stun
         big_ability(
-            70, "toad", "TOAD JUTSU", "HURTS ALL NEARBY - TURNS THEM TO FROGS", wait=35, mult=14, r=44, time=3, c="#7ed957",
+            70, "toad", "TOAD JUTSU", "HURTS AND FROGS ALL NEARBY", wait=35, mult=14, r=44, time=3, c="#7ed957",
         ),
         # part: of the damage dealt
         big_ability(
-            80, "blood", "BLOOD FOR BLOOD", "10S +50% DAMAGE THAT ALSO HEALS", wait=45, quick=0.5, part=0.2,
+            80, "blood", "BLOOD FOR BLOOD", "+50% DMG THAT HEALS FOR 10S", wait=45, quick=0.5, part=0.2,
             more=1.5, below=1, time=10, c="#e5484d",
         ),
-        passive(90, "taijutsu", "TAIJUTSU", "+8% CRIT AFTER EACH MISS UNTIL IT CRITS", gain=0.08),
+        passive(90, "taijutsu", "TAIJUTSU", "+8% CRIT PER MISS UNTIL A CRIT", gain=0.08),
         # share: of his damage, each
         ultimate(
             100, "chimatsuri", "CHIMATSURI", "3 CLONES COPY HIM FOR 10S", time=10, share=1, clones=3,

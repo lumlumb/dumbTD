@@ -14,7 +14,7 @@ BARD = hero(
             every=0.5, c="#a7f070",
         ),
         ability(
-            10, "minne", "NATURE'S MINNE", "HEALS AND SHIELDS ON ONE ALLY +20%", wait=20, quick=0.5, more=1.2, time=10,
+            10, "minne", "NATURE'S MINNE", "ALLY'S HEALS AND SHIELDS +20%", wait=20, quick=0.5, more=1.2, time=10,
             c="#a7f070",
         ),
         ability(20, "focus", "FOCUS SHOT", "ONE BIG HIT ON ONE ENEMY", wait=22, mult=14, c="#73eff7"),
@@ -25,7 +25,7 @@ BARD = hero(
             c="#a7f070",
         ),
         big_ability(
-            50, "song", "BATTLE SONG", "WHOLE TEAM DEALS +25% DAMAGE FOR 15S", wait=50, time=15, c="#ffcd75",
+            50, "song", "BATTLE SONG", "TEAM DAMAGE +25% FOR 15S", wait=50, time=15, c="#ffcd75",
         ),
         # james. The closest enemies attack slower. slow: the attack speed they keep. boss: the same for bosses
         passive(
@@ -37,10 +37,10 @@ BARD = hero(
             c="#ff8fd8",
         ),
         big_ability(
-            80, "tuningtime", "TUNING TIME", "ALL OTHER ABILITIES ARE READY AGAIN", wait=90, quick=0.5,
+            80, "tuningtime", "TUNING TIME", "RESETS ALL OTHER COOLDOWNS", wait=90, quick=0.5,
             c="#ffcd75",
         ),
-        passive(90, "pitch", "PITCH PERFECT", "CRITS CUT ALL TEAM COOLDOWNS BY 1S", cut=1),
+        passive(90, "pitch", "PITCH PERFECT", "CRITS CUT TEAM COOLDOWNS 1S", cut=1),
         ultimate(
             100, "sagittarius", "SAGITTARIUS ARROW", "A GIANT ARROW THROUGH ALL", mult=36, len=430, wide=26,
             c="#a7f070",
@@ -66,11 +66,11 @@ MACHINIST = hero(
         passive(30, "overheat", "OVERHEAT", "FIRES FASTER EVERY 12 SHOTS"),
         # part: share of the damage taken meanwhile
         ability(
-            40, "bomb", "TIME BOMB", "STORES DAMAGE FOR 4S THEN EXPLODES", wait=30, mult=11, part=0.3,
+            40, "bomb", "TIME BOMB", "STORES 4S OF DAMAGE. EXPLODES", wait=30, mult=11, part=0.3,
             time=4, r=24, c="#ff5a5f",
         ),
         big_ability(
-            50, "robot", "AUTOMATON", "A ROBOT FIGHTS FOR 18S THEN BLOWS UP", wait=50, mult=18, r=36,
+            50, "robot", "AUTOMATON", "ROBOT FIGHTS 18S. EXPLODES", wait=50, mult=18, r=36,
             time=18, c="#ffcd75",
         ),
         passive(60, "tuning", "FINE TUNING", "EVERY THIRD ABILITY CRITS"),
@@ -80,10 +80,10 @@ MACHINIST = hero(
             targets=3, c="#ff9d4d",
         ),
         big_ability(
-            80, "dismantle", "DISMANTLE", "ONE ENEMY TAKES +25% DAMAGE FOR 15S", wait=45, quick=0.5, time=15,
+            80, "dismantle", "DISMANTLE", "ENEMY TAKES +25% DMG FOR 15S", wait=45, quick=0.5, time=15,
             more=1.25, c="#ff9d4d",
         ),
-        passive(90, "powder", "GUN POWDER SPECIAL", "CRITS EXPLODE AROUND THE TARGET", mult=0.6, r=14),
+        passive(90, "powder", "GUN POWDER SPECIAL", "CRITS EXPLODE ON THE TARGET", mult=0.6, r=14),
         ultimate(
             100, "satellite", "SATELLITE BEAM", "A SKY LASER HUNTS ENEMIES", mult=1.7, r=20, every=0.25,
             time=10, c="#73eff7",
@@ -98,7 +98,7 @@ DANCER = hero(
     kit=[
         # the dancer's kit is james's design. mult: each of its hits
         ability(
-            1, "chakram", "CHAKRAM WHIRL", "A CHAKRAM SPINS THROUGH A GROUP", wait=16, mult=1.3, r=24,
+            1, "chakram", "CHAKRAM WHIRL", "CHAKRAM SPINS IN A GROUP", wait=16, mult=1.3, r=24,
             hits=5, every=0.3, c="#ffcd75",
         ),
         # part: of each ally's own max HP
@@ -113,7 +113,7 @@ DANCER = hero(
         ),
         # more damage, faster attacks, less damage taken
         passive(30, "partner", "DANCE PARTNER", "BOOSTS A RANDOM ALLY FOR 10S", wait=10),
-        ability(40, "tango", "TANGO", "DANCER AND PARTNER DODGE 1 IN 2", wait=30, time=12, c="#ff6f91"),
+        ability(40, "tango", "TANGO", "BOTH PARTNERS DODGE 1 IN 2", wait=30, time=12, c="#ff6f91"),
         big_ability(
             50, "finale", "FINALE", "DASHES INTO THE BIGGEST GROUP", wait=50, mult=24, r=42, time=0.8,
             high=7, far=150, c="#ff8fb3",
@@ -126,10 +126,10 @@ DANCER = hero(
         ),
         # more: attack speed. cut: how much shorter cooldowns are
         big_ability(
-            80, "stretch", "DEEP STRETCH", "20S FASTER ATTACKS AND COOLDOWNS", wait=60, quick=0.5, time=20,
+            80, "stretch", "DEEP STRETCH", "20S FASTER HITS AND COOLDOWNS", wait=60, quick=0.5, time=20,
             more=1.1, cut=0.1, c="#ff8fb3",
         ),
-        passive(90, "queen", "DANCING QUEEN", "ALL BUFFS OF THE TEAM LAST 5S LONGER", more=5),
+        passive(90, "queen", "DANCING QUEEN", "TEAM BUFFS LAST 5S LONGER", more=5),
         ultimate(100, "lotus", "CRIMSON LOTUS", "NEXT ABILITY OF ALL HITS TWICE", c="#ff6f91"),
     ],
 )
@@ -143,35 +143,35 @@ FALCONER = hero(
         ability(1, "twin", "TWIN STRIKE", "BOLT AND FALCON HIT ONE ENEMY", wait=16, mult=6, c="#f4ead2"),
         # mult: every second
         ability(
-            10, "rend", "REND", "THE FALCON'S CLAWS BLEED ONE FOR 8S", wait=18, mult=1.3, time=8, c="#e5484d",
+            10, "rend", "REND", "CLAWS BLEED ONE FOR 8S", wait=18, mult=1.3, time=8, c="#e5484d",
         ),
         ability(
-            20, "scout", "SCOUT", "MARKS ALL. THEY TAKE +20% DAMAGE", wait=22, time=12, more=1.2,
+            20, "scout", "SCOUT", "ALL ENEMIES TAKE +20% DMG", wait=22, time=12, more=1.2,
             c="#c9f0ff",
         ),
         passive(30, "whistle", "WHISTLE", "A TREAT GIVES A RANDOM BUFF", wait=15, time=10),
         ability(
-            40, "screech", "FALCON SCREECH", "STUNS ENEMIES AROUND THE FALCON", wait=30, r=36, time=4,
+            40, "screech", "FALCON SCREECH", "FALCON STUNS ALL AROUND IT", wait=30, r=36, time=4,
             c="#f4ead2",
         ),
         big_ability(
             50, "armbow", "ARM BOW BLAST", "A CHARGED SHOT THROUGH A LINE", wait=50, mult=19, len=220,
             wide=9, charge=2.5, c="#ff9d4d",
         ),
-        passive(60, "hawkeye", "HAWKEYE", "SURE CRIT EVERY 10S. SHOTS -0.5S", wait=10, cut=0.5),
+        passive(60, "hawkeye", "HAWKEYE", "CRIT EVERY 10S. SHOTS -0.5S", wait=10, cut=0.5),
         big_ability(
             70, "hawkshot", "HAWKSHOT", "THE HAWK PIERCES A WHOLE LINE", wait=60, mult=24, len=230, wide=10,
             c="#f4d58a",
         ),
         # mult: each attack, on all within r. far: how far away he looks for enemies
         big_ability(
-            80, "flyby", "FLYBY", "THE FALCON CARRIES HIM. 8 ATTACKS", wait=60, mult=5, hits=8, r=12, time=4,
+            80, "flyby", "FLYBY", "FLIES AND ATTACKS 8 TIMES", wait=60, mult=5, hits=8, r=12, time=4,
             far=150, c="#f4d58a",
         ),
         # mult, every: the falcon's own attacks. fast: the falcon after a crit of the falconer.
         # zeal: the other way round
         passive(
-            90, "companion", "ANIMAL COMPANION", "FALCON ATTACKS. CRITS SPEED EACH OTHER UP", mult=0.6,
+            90, "companion", "ANIMAL COMPANION", "FALCON HITS. CRITS SPEED BOTH", mult=0.6,
             every=1.4, fast=1.5, zeal=1.3, time=4,
         ),
         # boss: how many falcons dive at a boss

@@ -41,12 +41,12 @@ BLACK_MAGE = hero(
         ),
         # for the one who drew it
         big_ability(
-            80, "leylines", "LEYLINES", "A CIRCLE. INSIDE COOLDOWNS ARE 25% SHORTER", cost=20, wait=60,
+            80, "leylines", "LEYLINES", "A CIRCLE WITH COOLDOWNS -25%", cost=20, wait=60,
             quick=0.5, r=18, time=20, cut=0.25, c="#b77dff",
         ),
         # free of mana and cooldowns
         passive(
-            90, "swift", "SWIFTCAST", "EVERY 20S 3 FREE SPELLS. CRITS -1S", wait=20, free=3, cut=1, rest=2,
+            90, "swift", "SWIFTCAST", "3 FREE SPELLS PER 20S. CRIT -1S", wait=20, free=3, cut=1, rest=2,
         ),
         ultimate(
             100, "starfall", "STARFALL", "METEORS RAIN ON THE FIELD", cost=40, mult=8, r=36, hits=16,
@@ -73,9 +73,9 @@ SUMMONER = hero(
             20, "garuda", "SUMMON GARUDA", "A STORM HITS GROUPS AND BOSSES", cost=22, wait=24, mult=1.45,
             r=32, life=4, every=0.5, c="#7ff0b8",
         ),
-        passive(30, "bookworm", "BOOK WORM", "SPELLS CUT OTHER COOLDOWNS BY 1S", cut=1),
+        passive(30, "bookworm", "BOOK WORM", "SPELLS CUT OTHER WAITS BY 1S", cut=1),
         ability(
-            40, "titan", "SUMMON TITAN", "SHIELDS ALL WHEN DANGER IS CLOSE", cost=25, wait=30, mult=3,
+            40, "titan", "SUMMON TITAN", "SHIELDS ALL IF DANGER IS NEAR", cost=25, wait=30, mult=3,
             c="#e0b080",
         ),
         # share: for those on the way to the target. burn: every second
@@ -126,7 +126,7 @@ RED_MAGE = hero(
             r=36, slow=0.5, time=5, c="#c9f0ff",
         ),
         big_ability(
-            50, "engarde", "EN GARDE", "DASHES IN AND SLASHES ALL AROUND", cost=45, wait=50, mult=20, r=46,
+            50, "engarde", "EN GARDE", "DASHES IN. SLASHES ALL AROUND", cost=45, wait=50, mult=20, r=46,
             time=0.7, high=7, c="#ff5a5f",
         ),
         passive(60, "jack", "JACK OF TRADES", "COPIES AN ALLY SPELL EVERY 10S", wait=10),
@@ -136,10 +136,10 @@ RED_MAGE = hero(
         ),
         # share: for those on the way
         big_ability(
-            80, "deusvault", "DEUS VAULT", "DASHES THROUGH ENEMIES - HUGE BLAST - FLIPS BACK", cost=45,
+            80, "deusvault", "DEUS VAULT", "DASHES IN - BLAST - FLIPS OUT", cost=45,
             wait=60, mult=16, share=0.5, r=44, wide=9, far=130, time=0.8, high=5, c="#ff5a7a",
         ),
-        passive(90, "balance", "THE BALANCE", "SWORD CRIT - NEXT SPELL CRITS AND BACK"),
+        passive(90, "balance", "THE BALANCE", "SWORD AND SPELL CRITS CHAIN"),
         ultimate(
             100, "scourge", "VERMILION STORM", "A STORM OF FIRE AND ICE", cost=40, mult=0.5, burn=0.12,
             slow=0.5, every=0.5, time=5, c="#ff5a7a",
@@ -157,12 +157,12 @@ PICTOMANCER = hero(
         # the pictomancer's kit is james's design. area: how much of mult a sketch for several
         # deals; see DOODLES in web/js/ability-art.js
         ability(
-            1, "doodle", "DOODLE", "A SKETCH FALLS ON ONE OR SEVERAL", cost=20, wait=11, mult=9.45, area=0.6,
+            1, "doodle", "DOODLE", "SKETCH FALLS ON 1 OR MORE", cost=20, wait=11, mult=9.45, area=0.6,
             r=26, c="#ff6f91",
         ),
         # slow: the speed they keep
         ability(
-            10, "smudge", "SMUDGE", "A PAINT PUDDLE SLOWS ENEMIES BY 40%", cost=14, wait=20, quick=2, r=34, life=6,
+            10, "smudge", "SMUDGE", "PUDDLE SLOWS ENEMIES BY 40%", cost=14, wait=20, quick=2, r=34, life=6,
             every=0.5, slow=0.6, c="#ff8fd8",
         ),
         # steps: times mult, for each version
@@ -182,13 +182,13 @@ PICTOMANCER = hero(
             50, "golem", "CLAY SCULPTOR", "A CLAY GOLEM TAUNTS ENEMIES", cost=42, wait=50, mult=1.05,
             time=25, hp=4, taunt=95, c="#d9a066",
         ),
-        passive(60, "painter", "THE PAINTER", "SAME TARGET +10% TO +50% FOR ALL", gain=0.1, most=5),
+        passive(60, "painter", "THE PAINTER", "+10 TO +50% ON SAME TARGET", gain=0.1, most=5),
         big_ability(
             70, "agemog", "MOG OF THE AGES", "A LASER AFTER THE 3 OTHERS", cost=40, wait=30, mult=31.5,
             len=220, wide=13, needs=["doodle", "draft", "colors"], c="#ffb3c6",
         ),
         big_ability(
-            80, "pictoperfect", "PICTO PERFECT", "THE NEXT 3 SPELLS ARE SURE CRITS", cost=15, wait=45,
+            80, "pictoperfect", "PICTO PERFECT", "THE NEXT 3 SPELLS CRIT", cost=15, wait=45,
             quick=0.5, free=3, c="#ffd76e",
         ),
         passive(90, "high", "PAINTER'S HIGH", "TEAM WAITS -3% A CAST UP TO 15%", gain=0.03, most=5),
