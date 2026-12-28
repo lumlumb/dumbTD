@@ -2072,7 +2072,7 @@ Object.assign(CAST,{
   garuda(u,t,S,dmg,crit){fx.push({type:'glyph',x:t.x,y:t.y,r:S.r*.6,c:S.c,life:.6,max:.6,real:true});return addZone(S,t,dmg,crit,u)},
   titan(u,t,S,dmg,crit,us){
     us.forEach(a=>{giveShield(a,dmg);fx.push({type:'rocks',on:a,life:.7,max:.7,real:true})});
-    fx.push({type:'titan',x:u.x-20,y:u.y+2,life:1.1,max:1.1,real:true});return true},
+    fx.push({type:'titan',x:u.x-26,y:u.y+2,life:1.1,max:1.1,real:true});return true},
   ifrit(u,t,S,dmg,crit,us,fs){
     t=inReach(u,fs).find(f=>f.boss)||toughest(u,t,fs);u.face=t;const len=dist(u,t),{dx,dy,hits}=line(u,t,{len,wide:S.wide},fs);
     for(const f of hits){f.burnT=S.time;f.burn=u.dmg*power(u)*S.burn;f.burnBy=u;hurt(f,f===t?dmg:dmg*S.share,crit&&f===t,u)}
@@ -2428,7 +2428,7 @@ function flyPos(u){const L=u.leap,P=L.path,q=(1-L.t/L.max)*(P.length-1),i=Math.m
 // SPECIAL SUMMON: each of these comes twice. A second storm goes to another group, two Titans make a shield twice as big, Ifrit breathes a second time
 for(const id of['carbuncle','garuda','titan','ifrit','bahamut']){const one=CAST[id];CAST[id]=(u,t,S,dmg,crit,us,fs)=>{
   const two=!u.once&&!!(u.copying?u.partner:u).passives.special;if(!one(u,t,S,id==='titan'&&two?dmg*2:dmg,crit,us,fs))return false;if(!two)return true;
-  if(id==='titan')fx.push({type:'titan',x:u.x+20,y:u.y+2,life:1.1,max:1.1,real:true});
+  if(id==='titan')fx.push({type:'titan',x:u.x+26,y:u.y+2,life:1.1,max:1.1,real:true});
   else if(id==='ifrit')soon(.8,()=>{const l=foes.filter(f=>!f.dead),to=t.dead?nearest(u,l):t;if(!u.dead&&to)one(u,to,S,dmg,crit,units.filter(a=>!a.dead),l)});
   else if(id==='garuda'){const far=inReach(u,fs).filter(f=>dist(f,t)>S.r);one(u,far.length?far.reduce((m,f)=>around(f,fs,S.r)>around(m,fs,S.r)?f:m):t,S,dmg,crit,us,fs)}
   else one(u,t,S,dmg,crit,us,fs);
@@ -2908,9 +2908,9 @@ Object.assign(HERO_FX,{
 const mirrored=rows=>rows.map(r=>r+[...r].reverse().join('').slice(1)); // left half and middle column in, whole picture out
 const CARBUNCLE_IMG=(()=>{const a=dots({b:'#5cc8f0',l:'#c9f0ff',r:'#ff4d6d',e:C.ink,w:WH},['........kk.kk','.kk.....kbkbk','kllk....kbkbk','klbbk..kkbbbk','.kbbk.kbbrbbk','.kbbkkbebrebk','..kbbbbbllbbk','..kbbbbbbbbk.','..kbllbbbbbk.','..kbkkbkkbk..','..kk.kkk.kk..']),b=document.createElement('canvas'),g=b.getContext('2d');
   b.width=a.width;b.height=a.height;g.translate(a.width,0);g.scale(-1,1);g.drawImage(a,0,0);return[a,b]})();
-// Half as big again, and still one dot per pixel. Every pixel becomes 3x3 with its corners smoothed, then every second one is kept. The outline
+// by times as big (1.5 or 2), and still one dot per pixel. Every pixel becomes 3x3 with its corners smoothed, then only some of those are kept. The outline
 // is taken off first and drawn again afterwards, so that it stays one dot wide.
-function grown(img){
+function grown(img,by=1.5){
   const w=img.width,h=img.height,d=img.getContext('2d').getImageData(0,0,w,h).data,ink=parseInt(C.ink.slice(1),16);
   const raw=(x,y)=>{const i=(y*w+x)*4;return x<0||y<0||x>=w||y>=h||!d[i+3]?-1:d[i]<<16|d[i+1]<<8|d[i+2]},NEAR=[[1,0],[-1,0],[0,1],[0,-1]];
   const at=(x,y)=>{const c=raw(x,y);return c===ink&&NEAR.some(([a,b])=>raw(x+a,y+b)<0)?-1:c},W3=w*3,big=new Int32Array(W3*h*3);
@@ -2919,12 +2919,12 @@ function grown(img){
     if(b!==v&&l!==r){if(l===b)o[0]=l;if((l===b&&e!==c)||(b===r&&e!==a))o[1]=b;if(b===r)o[2]=r;if((l===b&&e!==g)||(l===v&&e!==a))o[3]=l;
       if((b===r&&e!==i)||(v===r&&e!==c))o[5]=r;if(l===v)o[6]=l;if((l===v&&e!==i)||(v===r&&e!==g))o[7]=v;if(v===r)o[8]=r}
     o.forEach((q,n)=>{big[(y*3+(n/3|0))*W3+x*3+n%3]=q})}
-  const c=document.createElement('canvas'),nw=Math.floor(w*1.5),nh=Math.floor(h*1.5),g=c.getContext('2d'),mid=w*3>>1;c.width=nw|1;c.height=nh;
-  const half=c.width>>1,get=(x,y)=>{const X=mid+(x-half)*2,Y=y*2+1;return X<0||Y<0||X>=W3||Y>=h*3?-1:big[Y*W3+X]};
+  const c=document.createElement('canvas'),nw=Math.floor(w*by),nh=Math.floor(h*by),g=c.getContext('2d'),step=3/by;c.width=by%1?nw|1:nw;c.height=nh;
+  const get=(x,y)=>{const X=Math.floor((w*3>>1)+.5+(x+.5-c.width/2)*step),Y=Math.floor((y+.5)*step);return X<0||Y<0||X>=W3||Y>=h*3?-1:big[Y*W3+X]};
   for(let y=0;y<nh;y++)for(let x=0;x<c.width;x++){const q=get(x,y),edge=q<0&&NEAR.some(([a,b])=>get(x+a,y+b)>=0);if(q>=0||edge){g.fillStyle=edge?C.ink:'#'+q.toString(16).padStart(6,'0');g.fillRect(x,y,1,1)}}
   return c}
 const GARUDA_IMG=grown(dots({g:'#5fd6a0',d:'#2c8f74',w:'#e8fff6',f:'#d8f5c8',h:'#a7f070',y:'#1a1c2c'},mirrored(['.........kk','........khh','.kk....khhh','kwgk...khff','kwggk..kfyf','kwgggkkkfff','.kwgggggkff','.kwggdggkgg','..kwgdgkggw','..kkwgdkggw','....kkdkgwg','......kkgdg','.......kdgd','.......kgdg','........kdg','.........kd','..........k'])));
-const TITAN_IMG=grown(dots({s:'#a9896b',d:'#6b5145',l:'#cdb08a',o:'#ffb13d',g:'#6f8f3a',y:'#ffe38a'},mirrored(['......kkkk','.....kllll','..kkkkssss','.klllksyss','kllsskssss','klssskkddd','kssskslkkk','kssdkssslo','ksskkssooo','kssk.ksslo','kssk.kssss','klskkkgsss','ksssksgggs','kkkkkssssk','....kssskk','....kssk..','...kdssk..','...kkkkk..'])));
+const TITAN_IMG=grown(dots({s:'#a9896b',d:'#6b5145',l:'#cdb08a',o:'#ffb13d',g:'#6f8f3a',y:'#ffe38a'},mirrored(['......kkkk','.....kllll','..kkkkssss','.klllksyss','kllsskssss','klssskkddd','kssskslkkk','kssdkssslo','ksskkssooo','kssk.ksslo','kssk.kssss','klskkkgsss','ksssksgggs','kkkkkssssk','....kssskk','....kssk..','...kdssk..','...kkkkk..'])),2);
 const IFRIT_IMG=grown(dots({r:'#c23b2e',o:'#ff7a3d',y:C.gold,h:'#e8d3a8',d:'#7a1f2e',w:WH},mirrored(['.kk.......','khhk......','khhk.kkkkk','.khhkkrrrr','..khhrrrrr','...kkryorr','....krrrrr','....kkrwdd','.kkkkkkrdd','krrrkoookk','krrrrooyyo','kdrrkroyyy','kdrrkrroyo','kwrrkkrroo','kwkwk.krrr','.k.k.krrkk','.....krrk.','....kddrk.','....kkkkk.'])));
 function drawStorm(z,over){ // Garuda hovers over a whirl of wind
   const x=Math.round(z.x),y=Math.round(z.y),r=z.r,a=Math.min(1,z.life*2);ctx.globalAlpha=a;
@@ -2962,8 +2962,8 @@ Object.assign(HERO_FX,{
   rocks(f,k){ // stones rise around an ally and close into the shield
     const o=f.on;if(o.dead)return;ctx.globalAlpha=k>.7?(1-k)/.3:1;for(let i=0;i<8;i++){const a=i/8*6.283+k*2,q=18-10*Math.min(1,k*2),x=Math.round(o.x+Math.cos(a)*q),y=Math.round(o.y-2+Math.sin(a)*q);rect(x-2,y-2,4,4,C.ink);rect(x-1,y-1,2,2,i%2?'#a9896b':'#ffb13d')}ctx.globalAlpha=1},
   titan(f,k){ // climbs out of the ground, and sinks back
-    const up=Math.min(1,k*4,(1-k)*4),h=Math.max(1,Math.round(TITAN_IMG.height*up)),x=Math.round(f.x),y=Math.round(f.y)+7;
-    ctx.drawImage(TITAN_IMG,0,0,TITAN_IMG.width,h,x-(TITAN_IMG.width>>1),y-h,TITAN_IMG.width,h);for(let i=0;i<12;i++)spot(x-17+i*3,y-rnd2(i+Math.floor(k*14))*5,3,i%2?'#6b5145':'#cdb08a')},
+    const up=Math.min(1,k*4,(1-k)*4),h=Math.max(1,Math.round(TITAN_IMG.height*up)),x=Math.round(f.x),y=Math.round(f.y)+15; // stands a little in front of the summoner, so that the ability's name doesn't cover his face
+    ctx.drawImage(TITAN_IMG,0,0,TITAN_IMG.width,h,x-(TITAN_IMG.width>>1),y-h,TITAN_IMG.width,h);for(let i=0;i<15;i++)spot(x-21+i*3,y-rnd2(i+Math.floor(k*14))*5,3,i%2?'#6b5145':'#cdb08a')},
   ifrit(f,k){ // rises next to the summoner and breathes a line of fire up to the target
     const ix=Math.round(f.x),iy=Math.max(BAR+17,Math.round(f.y)),n=f.len*Math.min(1,k*5),fade=k>.7?(1-k)/.3:1;
     for(let i=0;i<12;i++)spot(ix-16+i*3,iy+13-((k*2+rnd2(i))%1)*36,3,FIRE_PAL[1+i%3]);
