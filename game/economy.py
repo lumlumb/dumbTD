@@ -27,7 +27,7 @@ STAGE = 10  # rounds in a stage, and the levels a team gains there
 # Drops follow from this. It is the one place to make the game faster or slower. A stage is over sooner than this (stage 1
 # in about 8 hours, 2 in 14, the others in 24): its first levels are bought with what its last rounds drop, most of all
 # where a new coin starts small, and teams beat the boss a level or so early.
-STAGE_HOURS = [15, 17, 36, 28, 36, 36, 44, 38, 36, 28]
+STAGE_HOURS = [15, 17, 36, 28, 36, 32, 44, 38, 36, 28]
 # How long a round takes on average: the walk home and the pause, and then every wave. Measured
 WALK_SECONDS = 4
 WAVE_SECONDS = 11.5
