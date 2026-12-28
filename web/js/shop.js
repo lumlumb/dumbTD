@@ -31,14 +31,13 @@ function drawShop(){
 // and for the target: the hero that was clicked in battle, on a square or at the camp. A click on it again, on the card or on empty ground closes it.
 let tip=-1; // HEROES index of the shop card, or -1
 let target=-1; // HEROES index of the clicked hero, or -1
-const TIP={y:PANEL.y,w:PANEL.x-4,end:ZT-18,left:2,right:W-2-(PANEL.x-4)}; // next to the shop, above the squares and their buttons
-let tipLeft=true; // which side the target's card is on: the one away from the hero at the time of the click. With the shop open it is always the left
-function aimAt(i,x){target=i===target?-1:i;tipLeft=x>=W/2} // x: where the hero was clicked
+const TIP={x:2,y:PANEL.y,w:PANEL.x-4,end:ZT-18}; // always on the left (james): next to the shop, above the squares and their buttons
+const aimAt=i=>{target=i===target?-1:i}; // a second click on the same hero closes its card
 const shown=()=>drag&&drag.moved||gift?-1:shopOpen&&tip>=0?tip:target>=0&&owned[target]?target:-1; // whose card is open, or -1
 function tipLayout(i){ // where the card is, what it shows, and how tall that makes it
   const stats=[['HP',s=>s.hp],['MP',s=>s.mp||0],['DAMAGE',s=>s.dmg*(s.deals||1)],['AGILITY',s=>s.agi],['ATK SPEED',s=>1/s.cd,2,'/S'],['CRIT',s=>s.crit*100,1,'%']].filter(([k])=>k!=='MP'||STATS[i].mp);
   const kit=SPELLS[i],row=7,tall=g=>30+stats.length*row+kit.length*(g+row)+2,gap=[9,8,7].find(g=>TIP.y+tall(g)<=TIP.end)||7;
-  return{stats,kit,top:30+stats.length*row,gap,row,x:shopOpen||tipLeft?TIP.left:TIP.right,y:TIP.y,w:TIP.w,h:tall(gap)}}
+  return{stats,kit,top:30+stats.length*row,gap,row,x:TIP.x,y:TIP.y,w:TIP.w,h:tall(gap)}}
 const onCard=p=>shown()>=0&&inR(p,tipLayout(shown()));
 function drawTip(){ // the stats, then the whole kit with the level that unlocks each part
   const i=shown();if(i<0)return;

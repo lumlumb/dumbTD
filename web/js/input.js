@@ -16,7 +16,7 @@ cv.addEventListener('pointerdown',e=>{
   const who=heroAt(p);aim=e.pointerType!=='touch'?p:who==null?null:{hero:who,until:performance.now()+4000};
   if(uiClick(p))return;const k=placeAt(p);
   if(sel>=MAX&&k>=0&&k<MAX){target=-1;movePlace(sel,k);return} // a hero at the camp was tapped before: it goes to this square
-  if(k<0){sel=-1;aimAt(who??-1,p.x);info();return}
+  if(k<0){sel=-1;aimAt(who??-1);info();return}
   const again=k===sel&&k>=MAX;sel=k;if(isEmpty(k)){target=-1;pick=k;info();return}info();
   drag={from:k,x:p.x,y:p.y,sx:p.x,sy:p.y,moved:false,again,who};cv.setPointerCapture(e.pointerId);
 });
@@ -31,7 +31,7 @@ cv.addEventListener('pointerup',e=>{
     if(d.from<MAX){if(j>=0?j!==d.from:inR(p,CAMP)){movePlace(d.from,j>=0?j:CAMP,p);return}}
     else{if(j>=0&&j!==d.from)movePlace(d.from,j);else if(inR(p,CAMP))movePlace(d.from,CAMP,p);else{sel=-1;info()}return}}
   else{const i=at(d.from).hero,t=performance.now(),twice=tapped.hero===i&&t-tapped.at<400;tapped={hero:twice?-1:i,at:t};if(twice){target=-1;quickMove(d.from);return}}
-  aimAt(d.who??-1,d.sx);if(d.again)sel=-1; // tapping a chosen hero at the camp again lets go of it
+  aimAt(d.who??-1);if(d.again)sel=-1; // tapping a chosen hero at the camp again lets go of it
   info();
 });
 cv.addEventListener('pointercancel',()=>{drag=null});

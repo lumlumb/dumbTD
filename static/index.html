@@ -1210,14 +1210,13 @@ function drawShop(){
 // and for the target: the hero that was clicked in battle, on a square or at the camp. A click on it again, on the card or on empty ground closes it.
 let tip=-1; // HEROES index of the shop card, or -1
 let target=-1; // HEROES index of the clicked hero, or -1
-const TIP={y:PANEL.y,w:PANEL.x-4,end:ZT-18,left:2,right:W-2-(PANEL.x-4)}; // next to the shop, above the squares and their buttons
-let tipLeft=true; // which side the target's card is on: the one away from the hero at the time of the click. With the shop open it is always the left
-function aimAt(i,x){target=i===target?-1:i;tipLeft=x>=W/2} // x: where the hero was clicked
+const TIP={x:2,y:PANEL.y,w:PANEL.x-4,end:ZT-18}; // always on the left (james): next to the shop, above the squares and their buttons
+const aimAt=i=>{target=i===target?-1:i}; // a second click on the same hero closes its card
 const shown=()=>drag&&drag.moved||gift?-1:shopOpen&&tip>=0?tip:target>=0&&owned[target]?target:-1; // whose card is open, or -1
 function tipLayout(i){ // where the card is, what it shows, and how tall that makes it
   const stats=[['HP',s=>s.hp],['MP',s=>s.mp||0],['DAMAGE',s=>s.dmg*(s.deals||1)],['AGILITY',s=>s.agi],['ATK SPEED',s=>1/s.cd,2,'/S'],['CRIT',s=>s.crit*100,1,'%']].filter(([k])=>k!=='MP'||STATS[i].mp);
   const kit=SPELLS[i],row=7,tall=g=>30+stats.length*row+kit.length*(g+row)+2,gap=[9,8,7].find(g=>TIP.y+tall(g)<=TIP.end)||7;
-  return{stats,kit,top:30+stats.length*row,gap,row,x:shopOpen||tipLeft?TIP.left:TIP.right,y:TIP.y,w:TIP.w,h:tall(gap)}}
+  return{stats,kit,top:30+stats.length*row,gap,row,x:TIP.x,y:TIP.y,w:TIP.w,h:tall(gap)}}
 const onCard=p=>shown()>=0&&inR(p,tipLayout(shown()));
 function drawTip(){ // the stats, then the whole kit with the level that unlocks each part
   const i=shown();if(i<0)return;
@@ -3620,7 +3619,7 @@ cv.addEventListener('pointerdown',e=>{
   const who=heroAt(p);aim=e.pointerType!=='touch'?p:who==null?null:{hero:who,until:performance.now()+4000};
   if(uiClick(p))return;const k=placeAt(p);
   if(sel>=MAX&&k>=0&&k<MAX){target=-1;movePlace(sel,k);return} // a hero at the camp was tapped before: it goes to this square
-  if(k<0){sel=-1;aimAt(who??-1,p.x);info();return}
+  if(k<0){sel=-1;aimAt(who??-1);info();return}
   const again=k===sel&&k>=MAX;sel=k;if(isEmpty(k)){target=-1;pick=k;info();return}info();
   drag={from:k,x:p.x,y:p.y,sx:p.x,sy:p.y,moved:false,again,who};cv.setPointerCapture(e.pointerId);
 });
@@ -3635,7 +3634,7 @@ cv.addEventListener('pointerup',e=>{
     if(d.from<MAX){if(j>=0?j!==d.from:inR(p,CAMP)){movePlace(d.from,j>=0?j:CAMP,p);return}}
     else{if(j>=0&&j!==d.from)movePlace(d.from,j);else if(inR(p,CAMP))movePlace(d.from,CAMP,p);else{sel=-1;info()}return}}
   else{const i=at(d.from).hero,t=performance.now(),twice=tapped.hero===i&&t-tapped.at<400;tapped={hero:twice?-1:i,at:t};if(twice){target=-1;quickMove(d.from);return}}
-  aimAt(d.who??-1,d.sx);if(d.again)sel=-1; // tapping a chosen hero at the camp again lets go of it
+  aimAt(d.who??-1);if(d.again)sel=-1; // tapping a chosen hero at the camp again lets go of it
   info();
 });
 cv.addEventListener('pointercancel',()=>{drag=null});
