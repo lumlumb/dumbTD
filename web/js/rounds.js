@@ -36,7 +36,8 @@ const FOE_IMGS={goblin:GOBIMG, troll:TROLLIMG, orc:ORCIMG, gobarcher:GOB_ARCHERI
   brute:BRUTEIMG, gargoyle:GARGOYLEIMG, voidling:VOIDLINGIMG, voideye:VOIDEYEIMG,
   fallen:FALLENIMG, voidmage:VOIDMAGEIMG, echo:ECHOIMG, echoshot:ECHO_SHOOTIMG,
   whelp:WHELPIMG, cultist:CULTISTIMG, cultmage:CULTMAGEIMG, wyvern:WYVERNIMG,
-  drake:DRAKEIMG};
+  drake:DRAKEIMG, frostarcher:FROST_ARCHERIMG, frostshaman:FROST_SHAMANIMG,
+  warmage:WARMAGEIMG, fiendarcher:FIEND_ARCHERIMG, cultarcher:CULT_ARCHERIMG};
 for(const kind in FOES)FOES[kind].imgs=FOE_IMGS[kind];
 let fastFwd=false;
 let paused=false,speed=SPEED,noDamage=false; // admin menu switches, all off in normal play

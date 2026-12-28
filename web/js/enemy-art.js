@@ -65,6 +65,14 @@ const giantBody=({R,M},p)=>{
 const GIANT_P=[{g:'#8fb4d6',n:'#b5d3ec',d:'#6b8fb5',h:'#f0f4fa',y:C.gold,f:'#8d6a4c',l:'#b8916a',b:'#59402e'},{g:'#7fa3a8',n:'#a8c8cc',d:'#5d8086',h:'#c8793c',y:C.gold,f:'#5f6678',l:'#8990a3',b:'#59402e'}];
 const GIANTIMG=GIANT_P.map(p=>painted(28,27,P=>{const{R}=P;giantBody(P,p);R(19,18,8,2,'#8d5a3b');R(21,5,5,13,'#8d5a3b');R(22,5,1,13,'#b57b58');R(20,3,7,7,'#6b4a33');R(21,4,1,5,'#8d5a3b');R(22,18,3,5,'#6b4a33');for(const[x,y]of[[20,4],[26,6],[21,9],[25,3]])R(x,y,1,1,WH)},21));
 const ROCKGIANTIMG=GIANT_P.map(p=>painted(27,27,P=>{const{R,O}=P;giantBody(P,{...p,f:p.h==='#c8793c'?'#8d6a4c':'#59708f',l:p.h==='#c8793c'?'#b8916a':'#86a0c0'});O(21,14,5,4,'#7d8794');O(20,13,3,2,'#a9b3c1');R(18,17,6,1,'#5b6472');R(17,18,4,2,p.d)},21)); // carries a boulder
+// bow(): a big bow on the right side of a painted sprite, its middle at height y, for everyone who shoots arrows
+const bow=({R},x,y,wood,shine)=>{R(x,y-8,1,17,'#dfe3ea');R(x+1,y-8,2,2,wood);R(x+3,y-6,2,3,wood);R(x+5,y-3,2,7,wood);R(x+3,y+4,2,3,wood);R(x+1,y+7,2,2,wood);R(x+5,y-3,1,7,shine);R(x-3,y,9,1,WH);R(x+7,y-1,2,3,shine)};
+// The mountain people: small hunters and shamans in thick furs, with blue faces. c=cloth d=dark cloth f=fur s=skin
+const FROST_P=[{c:'#3f5f9c',d:'#2a3f6e',f:'#f0f4fa',s:'#8fb4d6'},{c:'#7a3f5c',d:'#52293f',f:'#e6d8c4',s:'#8fb4d6'}];
+const frostBody=({R,M},p)=>{R(5,1,7,3,p.c);R(4,3,9,7,p.f);R(6,4,5,5,p.s);M(6,5,2,1);M(7,5,1,1,C.gold);R(7,8,3,1,p.d);R(4,10,9,8,p.c);R(3,10,11,3,p.f);R(8,13,1,5,p.d);R(4,17,9,1,p.f);M(2,12,2,4,p.c);M(2,16,2,1,p.s);M(5,19,3,2,p.d)};
+const FROST_ARCHERIMG=FROST_P.map(p=>painted(25,23,P=>{frostBody(P,p);P.R(1,8,2,4,'#73464c');bow(P,15,11,'#41a6f6',COLD)},17));
+const FROST_SHAMANIMG=[{c:'#4a3f8c',d:'#2f2860',f:'#f0f4fa',s:'#8fb4d6'},{c:'#2f7f8c',d:'#1f5560',f:'#e6eef6',s:'#a9d0f2'}].map(p=>painted(24,24,P=>{const{R,M,O}=P;
+  M(2,1,2,4,'#e9dcc0');M(3,4,2,1,'#e9dcc0');frostBody(P,p);R(5,18,7,3,p.c);R(18,8,2,15,'#73464c');O(18,5,3,3,'#41a6f6');O(18,5,2,2,COLD);R(17,4,2,2,WH);R(14,13,4,2,p.c)},17)); // antlers, and an orb of ice on a staff
 const TWIN_GIANT=painted(39,36,({R,M,O})=>{const g='#8fa9b8',d='#6a8494',n='#b8cfdb';
   M(8,3,9,9,g);M(7,2,11,2,'#a8483f');M(7,4,1,5,'#a8483f');M(9,6,3,1);M(13,6,3,1);M(10,7,1,1,C.gold);M(14,7,1,1,C.gold);M(12,7,2,2,n);M(10,10,6,2);M(11,10,1,1,WH);M(14,11,1,1,WH);M(9,12,7,3,'#a8483f');M(11,15,3,1,'#a8483f'); // two heads
   R(8,15,23,11,g);R(18,13,3,4,d);R(12,19,15,1,d);R(19,18,1,7,d);M(12,17,5,1,n);M(2,13,8,5,'#5a4a3a');M(2,13,7,1,'#8d6a4c');for(const x of[3,6])M(x,11,1,2,'#e9dcc0'); // spiked shoulders
@@ -111,6 +119,7 @@ const soldierBody=({R,M},p)=>{
   R(5,8,7,6,p.u);R(8,8,1,6,p.v);R(5,12,7,1,p.v);M(3,8,3,2,p.a);M(3,8,3,1,p.l);M(3,10,2,4,p.v);M(5,15,3,3,p.v);M(5,18,3,1,p.d);M(7,14,1,1,p.g)};
 const TROOPERIMG=SOLDIERS.map(p=>painted(21,21,P=>{const{R}=P;soldierBody(P,p);R(0,8,6,9,p.a);R(0,8,6,1,p.l);R(0,8,1,9,p.l);R(2,10,2,5,p.u);R(1,11,4,2,p.u);R(1,17,4,1,p.d);R(15,2,2,11,'#dfe3ea');R(15,2,1,11,WH);R(14,12,4,1,p.d);R(15,13,2,3,'#73464c')},17));
 const RIFLEMANIMG=SOLDIERS.map(p=>painted(22,20,P=>{const{R}=P;soldierBody(P,{...p,u:p.v,v:p.u});R(5,1,7,2,p.v);R(4,3,9,1,p.v);R(8,10,12,2,'#566c86');R(8,10,12,1,'#94b0c2');R(18,9,3,1,'#566c86');R(6,10,3,4,'#73464c');R(12,12,2,2,'#73464c');R(20,10,1,1,p.g)},17));
+const WARMAGEIMG=SOLDIERS.map(p=>painted(24,23,P=>{const{R,O}=P;soldierBody(P,p);R(4,13,9,7,p.u);R(8,13,1,7,p.v);R(4,19,9,1,C.gold);R(4,1,9,2,p.v);R(6,0,5,2,p.v);R(18,8,2,14,'#566c86');O(18,5,3,3,'#8a46b8');O(18,5,2,2,'#e08aff');R(17,4,2,2,WH);R(14,11,4,2,p.v)},17)); // a coat to the ground and a staff that crackles
 const WALKERIMG=SOLDIERS.map(p=>painted(29,28,({R,M,O})=>{ // two legs, a cabin, two guns
   R(9,2,11,4,p.d);R(10,2,9,1,p.l);O(14,8,7,5,p.a);O(13,7,5,3,p.l);R(8,9,13,3,p.a);R(10,6,9,4);R(11,7,7,2,p.g);R(12,7,2,1,WH);R(9,12,11,3,p.d);R(12,13,5,1,p.u); // cabin with a wide window
   M(2,7,5,5,p.a);M(2,7,5,1,p.l);M(3,12,3,6,'#566c86');M(3,12,1,6,'#94b0c2');M(3,18,3,1,p.g);M(7,8,1,3);
@@ -141,6 +150,7 @@ const impBody=({R,M},p)=>{
   R(6,11,5,4,p.r);R(7,12,3,2,p.l);M(4,11,1,3,p.d);M(0,8,2,3,p.d);M(1,10,2,2,p.d);M(5,15,2,2,p.d)};
 const IMPIMG=IMPS.map(p=>painted(19,18,P=>{const{R}=P;impBody(P,p);R(12,14,3,1,p.d);R(15,12,1,3,p.d);R(16,10,2,2,p.d)},17));
 const HEXERIMG=[{r:'#8a46b8',l:'#c07be0',d:'#4f2670',h:'#e9dcc0',y:C.gold},{r:'#b13e6a',l:'#e07a9a',d:'#6a1f42',h:'#e9dcc0',y:C.gold}].map(p=>painted(23,19,P=>{const{R,O}=P;impBody(P,p);O(19,4,2,2,'#ff7a3d');R(18,4,3,2,C.gold);R(19,3,1,2,WH);R(18,1,1,1,'#ff7a3d');R(20,0,1,2,'#ff7a3d');R(19,7,1,11,'#73464c');R(14,11,5,2,p.d)},17));
+const FIEND_ARCHERIMG=[{r:'#d8453f',l:'#ff7a5a',d:'#8a2236',h:'#e9dcc0',y:C.gold},{r:'#7a4a5c',l:'#a86f80',d:'#4a2838',h:'#e9dcc0',y:'#ff7a3d'}].map(p=>painted(25,20,P=>{impBody(P,p);P.R(5,11,7,2,'#3a2430');bow(P,15,10,'#3a2430','#ff7a3d')},17));
 const HOUNDIMG=[{f:'#3a2a35',l:'#55404c',m:'#8a5a5a',y:'#ff5a3d'},{f:'#5a2430',l:'#7d3540',m:'#c27a5a',y:C.gold}].map(p=>painted(20,22,({R,M})=>{
   for(const[x,y]of[[3,2],[6,0],[9,1],[12,0],[14,3]]){R(x,y,2,4,'#ff7a3d');R(x,y+2,1,2,C.gold)}R(17,6,2,7,p.f);R(17,3,2,4,'#ff7a3d');R(18,2,1,3,C.gold);R(14,11,3,3,p.f); // a burning mane and tail
   M(2,13,3,6,p.f);M(1,19,3,2,p.m);R(4,12,9,6,p.f);M(5,16,2,5,p.l);M(5,20,2,1,p.m);R(7,13,3,6,p.l);R(8,16,1,5);
@@ -215,6 +225,8 @@ const cultist=(p,mage)=>painted(mage?22:21,22,({R,M,O})=>{
   if(mage){R(17,5,2,16,'#73464c');R(15,2,6,3,p.m);R(14,1,2,2,p.m);R(20,1,1,2,p.m);R(16,3,1,1,'#ff7a3d');R(19,3,1,1,'#ff7a3d');R(17,0,2,2,'#ff7a3d');R(17,0,1,1,C.gold);R(14,14,4,2,p.r)}
   else{R(16,7,2,8,'#dfe3ea');R(17,5,2,4,'#dfe3ea');R(16,7,1,8,WH);R(14,15,5,1,C.gold);R(16,16,2,2,'#73464c')}},17);
 const CULTISTIMG=[{r:'#8c2436',l:'#b8404c',d:'#551626',m:'#e6dfc8'},{r:'#4a2f52',l:'#6f4a78',d:'#2c1a33',m:'#e6dfc8'}].map(p=>cultist(p)),CULTMAGEIMG=[{r:'#c06a2a',l:'#e8984a',d:'#7a3a1a',m:'#e6dfc8'},{r:'#8c2436',l:'#b8404c',d:'#551626',m:'#f0d080'}].map(p=>cultist(p,true));
+const CULT_ARCHERIMG=[{r:'#5f3a2c',l:'#8c5a42',d:'#3a2219',m:'#e6dfc8'},{r:'#3f4a5c',l:'#62708a',d:'#272f3d',m:'#e6dfc8'}].map(p=>painted(25,22,P=>{const{R,M}=P;
+  R(4,2,9,7,p.r);R(5,1,7,1,p.r);R(4,2,2,7,p.l);R(6,3,5,6,p.m);R(6,3,5,1,WH);M(6,5,2,1);M(7,5,1,1,'#ff7a3d');M(4,0,1,3,p.m);R(4,10,9,8,p.r);R(4,10,2,8,p.l);R(4,14,9,1,C.gold);M(2,10,2,5,p.r);M(2,15,2,1,'#e0b48a');M(5,18,3,3,p.d);bow(P,15,11,'#e6dfc8','#ff7a3d')},17));
 const bigWyvern=p=>painted(61,43,({R,M,O})=>{
   M(1,4,3,3,p.h);M(3,6,20,3,p.d);for(const[x,h]of[[3,16],[8,20],[13,18],[18,13]])M(x,9,5,h,x%2?p.w:p.v);M(7,9,1,23,p.d);M(12,9,1,21,p.d);M(17,9,1,17,p.d);M(3,25,2,3,p.w); // wings
   M(23,0,3,5,p.h);M(24,4,3,3,p.h);M(21,9,2,2,p.h);R(25,5,11,9,p.s);R(26,5,9,2,p.l);R(29,2,3,4,p.d);M(26,8,4,1);M(26,9,3,2,p.e);M(28,9,1,2);R(26,13,9,6,p.l);M(27,14,2,1);R(26,17,9,2);M(27,17,1,2,WH);M(29,17,1,1,WH);R(27,19,7,2,p.s); // head

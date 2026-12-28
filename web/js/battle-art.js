@@ -5,6 +5,9 @@ function drawFalcon(b){ // seen from the side; the wings beat faster on a missio
 // The shots of enemies: always with a dark edge and red, green or ice blue, so they stand out from the heroes' own
 const FOE_ART={
   arrow(s){for(let i=0;i<7;i++)spot(s.x-s.dx*i,s.y-s.dy*i,3,C.ink);for(let i=0;i<7;i++)spot(s.x-s.dx*i,s.y-s.dy*i,1,i<2?WH:i>4?'#ff5a5f':'#d9a066')},
+  icearrow(s){for(let i=0;i<9;i++)spot(s.x-s.dx*i,s.y-s.dy*i,i<3?4:3,C.ink);for(let i=0;i<9;i++)spot(s.x-s.dx*i,s.y-s.dy*i,i<3?2:1,i<1?WH:i<4?COLD:i>6?'#41a6f6':'#dcefff')},
+  firearrow(s){for(let i=0;i<9;i++)spot(s.x-s.dx*i,s.y-s.dy*i,i<4?4:3,C.ink);for(let i=0;i<9;i++)spot(s.x-s.dx*i,s.y-s.dy*i,i<4?2:1,i<1?'#fff0a8':i<4?'#ff7a3d':'#d9a066');spot(s.x-s.dx*2+Math.sin(T*25)*2,s.y-s.dy*2-2,1,C.gold)},
+  iceball(s,x,y){spot(x,y,8,C.ink);spot(x,y,6,'#41a6f6');spot(x,y,4,COLD);spot(x-1,y-1,2,WH);for(let i=1;i<5;i++)spot(s.x-s.dx*i*4+Math.sin(T*18+i*2)*2,s.y-s.dy*i*4,i<3?2:1,i%2?WH:COLD)},
   spear(s){for(let i=0;i<13;i++)spot(s.x-s.dx*i,s.y-s.dy*i,3,C.ink);for(let i=0;i<13;i++)spot(s.x-s.dx*i,s.y-s.dy*i,i<3?2:1,i<3?WH:i===4?'#ff5a5f':'#d9a066')},
   hex(s,x,y){spot(x,y,6,C.ink);spot(x,y,4,HEX[2]);spot(x,y,2,HEX[0]);for(let i=1;i<4;i++)spot(s.x-s.dx*i*4+Math.sin(T*20+i),s.y-s.dy*i*4,2,HEX[i%2+1])},
   ember(s,x,y){spot(x,y,7,C.ink);spot(x,y,5,'#c2362b');spot(x,y,3,'#ff9d4d');for(let i=1;i<5;i++)spot(s.x-s.dx*i*3+Math.sin(T*25+i)*1.5,s.y-s.dy*i*3,3-(i>>1),i%2?'#ff7a3d':C.gold)},

@@ -39,6 +39,10 @@ FOES = dict(
     rockgiant=dict(
         hp=7, dmg=4, drop=5, cd=3, range=76, spd=9, r=8, gap=9.5, shot="boulder", splash=14, knock=7,
     ),
+    frostarcher=dict(hp=2.4, dmg=2.4, drop=3, cd=1.8, range=72, spd=14, r=5, gap=6.5, shot="icearrow"),
+    frostshaman=dict(
+        hp=2.4, dmg=2.9, drop=3, cd=2.4, range=78, spd=13, r=5, gap=6.5, shot="iceball", splash=14, any=True,
+    ),
 
     # The ruins. armor: hits below that size do much less, see hurt. The wind blows right past the
     # tanks.
@@ -54,6 +58,9 @@ FOES = dict(
     # heads, like the ghosts but solid.
     trooper=dict(hp=3.4, dmg=3.4, drop=3, range=12, spd=14, r=5, gap=7),
     rifleman=dict(hp=2.2, dmg=2.8, drop=3, cd=1.9, range=95, spd=14, r=5, gap=7, shot="slug"),
+    warmage=dict(
+        hp=2.5, dmg=3.2, drop=3, cd=2.4, range=82, spd=13, r=5, gap=7, shot="plasma", splash=14, any=True,
+    ),
     drone=dict(
         hp=2, dmg=2.2, drop=3, cd=1.5, range=34, spd=21, r=5, gap=7.5, shot="slug", haunt=True, fly=True,
     ),
@@ -69,6 +76,7 @@ FOES = dict(
         hp=2.4, dmg=3.2, drop=3, cd=2.4, range=76, spd=14, r=5, gap=6.5, shot="ember", splash=12, any=True,
         burns=True,
     ),
+    fiendarcher=dict(hp=2.6, dmg=3, drop=3, cd=1.8, range=78, spd=15, r=5, gap=6.5, shot="firearrow"),
     hound=dict(hp=3, dmg=3.6, drop=3, cd=0.9, range=12, spd=24, r=6, gap=7),
     brute=dict(hp=9.5, dmg=6.5, drop=5, cd=1.6, range=16, spd=9, r=9, gap=10, burns=True),
     gargoyle=dict(hp=3.2, dmg=3.2, drop=3, cd=1.1, range=12, spd=18, r=6, gap=8, haunt=True, fly=True),
@@ -92,6 +100,7 @@ FOES = dict(
     cultmage=dict(
         hp=2.8, dmg=3.8, drop=3, cd=2.4, range=80, spd=13, r=5, gap=7, shot="ember", splash=14, any=True,
     ),
+    cultarcher=dict(hp=3, dmg=3.4, drop=3, cd=1.9, range=84, spd=14, r=5, gap=7, shot="firearrow"),
     wyvern=dict(
         hp=4, dmg=3.8, drop=4, cd=1.8, range=56, spd=18, r=7, gap=10, shot="ember", haunt=True, fly=True,
     ),
@@ -101,5 +110,5 @@ FOES = dict(
 # How fast each kind of shot flies.
 FOE_SHOTS = dict(
     arrow=150, spear=130, hex=95, frost=115, boulder=100, voidorb=110, slug=230, plasma=120, shell=85, ember=105,
-    beam=260,
+    beam=260, icearrow=150, iceball=95, firearrow=155,
 )
