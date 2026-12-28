@@ -3,7 +3,7 @@
 Every name in capitals here is available to the page's JavaScript under the same name.
 """
 
-from .rules import MAX_LEVEL
+from .rules import LATE_WAVES, MAX_LEVEL, WAVES
 
 START_COPPER = 30
 HERO_STEP = 25  # the first hero is free, then 25, 50, 75... copper in any order
@@ -26,17 +26,26 @@ STAGE = 10  # rounds in a stage, and the levels a team gains there
 # THE PACE (james): hours of play at the normal speed that it takes to earn the ten levels of each stage for a full team.
 # Drops follow from this. It is the one place to make the game faster or slower.
 STAGE_HOURS = [16, 14, 24, 24, 24, 24, 24, 24, 24, 24]  # stage 1 needs only its first levels and is over in a few hours
-ROUND_SECONDS = 44  # how long a round takes on average, with the walk home and the pause; measured
+ROUND_SECONDS = {WAVES: 44, LATE_WAVES: 70}  # how long a round takes by its waves, with the walk home and the pause; measured
 BOSS_EXTRA = 1.08  # what a round earns on average, with the bosses, whose lost tries pay in part; measured
 LEAST_COPPER = 25  # no round pays less, so that a new team soon has its next heroes
 
 # Offline pay, in milliseconds: time away earns AWAY_SPEED times as much as playing (james: about half), up to AWAY_MAX.
-# One round is paid for every AWAY_ROUND, without bosses. Less than AWAY_MIN pays nothing.
+# A round is paid for every away_time(r), without bosses. Less than AWAY_MIN pays nothing.
 MINUTE = 60_000
 AWAY_MIN = 1 * MINUTE
 AWAY_MAX = 8 * 60 * MINUTE
 AWAY_SPEED = 0.5
-AWAY_ROUND = round(ROUND_SECONDS * 1000 / AWAY_SPEED)
+
+
+def waves_in(r):
+    """How many waves round r has: more once the mini boss of its stage is beaten."""
+    return LATE_WAVES if (r - 1) % STAGE >= STAGE // 2 else WAVES
+
+
+def away_time(r):
+    """The time away, in milliseconds, that pays for round r once."""
+    return round(ROUND_SECONDS[waves_in(r)] * 1000 / AWAY_SPEED)
 
 
 def in_tier(n):
@@ -61,7 +70,7 @@ def round_coin(r):
 def round_copper(r):
     """What the enemies of round r pay together, in copper. A boss comes on top."""
     unit, _ = in_tier(r)
-    rounds = STAGE_HOURS[(r - 1) // STAGE] * 3600 / ROUND_SECONDS * BOSS_EXTRA
+    rounds = STAGE_HOURS[(r - 1) // STAGE] * 3600 / ROUND_SECONDS[waves_in(r)] * BOSS_EXTRA
     pay = level_price(r) * FULL_TEAM * STAGE / rounds
     return max(round(pay / unit) * unit, LEAST_COPPER)
 

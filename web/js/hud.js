@@ -5,7 +5,7 @@ function drawHud(){
   const bosses=foes.filter(f=>f.boss&&!f.dead),boss=bosses[0],pair=foes.filter(f=>f.twin),sum=(l,k)=>l.reduce((n,f)=>n+(f[k]||0),0),part=boss&&(boss.twin?sum(bosses.filter(f=>f.twin),'hp')/sum(pair,'maxhp'):boss.hp/boss.maxhp); // a pair shares one bar
   if(boss){const bw=96,bx=(W-bw)>>1;text(boss.boss,(W-tw(boss.boss))>>1,12,'#e5484d');rect(bx,19,bw,5,C.slate);rect(bx+1,20,Math.max(1,Math.round((bw-2)*part)),3,'#e5484d');if(boss.shield>0)rect(bx+1,20,Math.max(1,Math.min(bw-2,Math.round((bw-2)*boss.shield/boss.maxhp))),1,'#ffe14d')} // a boss's shield: a yellow line on its bar
   // the space under the round text is kept empty on purpose (the camp's health bar was there); camp health still counts, it is just not shown
-  if(phase==='battle'){const t='WAVE '+wave+'/'+WAVES_PER_ROUND;text(t,(W-tw(t))>>1,4,C.mist);if(fastFwd&&Math.floor(T*3)%2)text('X'+Math.max(FAST,speed),((W+tw(t))>>1)+4,4,C.gold)}
+  if(phase==='battle'){const t='WAVE '+wave+'/'+lastWave();text(t,(W-tw(t))>>1,4,C.mist);if(fastFwd&&Math.floor(T*3)%2)text('X'+Math.max(FAST,speed),((W+tw(t))>>1)+4,4,C.gold)}
 }
 // The buttons above the squares and the banner are drawn before the fighters, so nobody is ever hidden behind them
 function drawLabels(){

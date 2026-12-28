@@ -66,7 +66,7 @@ function update(dt){
         if(sh.splash){for(const f of foes)if(!f.dead&&dist(f,t)<=sh.splash+(f.r||4)-4&&f!==t)hurt(f,sh.dmg,false,sh.by);hurt(t,sh.dmg,sh.crit,sh.by);fx.push({type:'boom',x:t.x,y:t.y,r:sh.splash,c:sh.c||'',life:.25,max:.25})}else hurt(t,sh.dmg,sh.crit,sh.by);if(sh.then)sh.then(t);return false}
       sh.dx=(t.x-sh.x)/d;sh.dy=(t.y-sh.y)/d;sh.x+=sh.dx*st;sh.y+=sh.dy*st;return true});
     if(campHp<=0)endRound(false);
-    else if(spawnQ===0&&foes.every(f=>f.dead)){if(wave>=WAVES_PER_ROUND)endRound(true);else{regroup=true;waveT=0;fires=[];shots=[];zones.filter(z=>z.id==='earthly').forEach(starBurst);zones=zones.filter(walksHome)}} // the ninja's log and the dancer's chakram stay behind
+    else if(spawnQ===0&&foes.every(f=>f.dead)){if(wave>=lastWave())endRound(true);else{regroup=true;waveT=0;fires=[];shots=[];zones.filter(z=>z.id==='earthly').forEach(starBurst);zones=zones.filter(walksHome)}} // the ninja's log and the dancer's chakram stay behind
   }else if(phase==='return'){
     let all=true;for(const u of units){const h=home(u.k);if(!moveTo(u,h.x,h.y,dt,FAST))all=false}
     if(all&&!banner){phase='idle';units=[];campHp=VMAX;msg.textContent='Round '+round+' ready. Press START when you are.'}

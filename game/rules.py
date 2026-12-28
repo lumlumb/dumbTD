@@ -23,7 +23,8 @@ SHOT_SPD = dict(arrow=170, bullet=240, ring=150, quarrel=220, duo=140, star=130,
 
 # ---- rounds ----
 MAX_ROUND = 100  # ten stages of ten rounds
-WAVES_PER_ROUND = 3
+WAVES = 3  # up to the mini boss of a stage, its rounds 1 to 5
+LATE_WAVES = 5  # after it, rounds 6 to 10 (james). A boss comes with the last wave
 VMAX = 100  # health of the camp
 SPEED = 2  # normal game speed; the admin menu can change it until the page is reloaded
 FAST = 10  # total speed once one side is wiped out

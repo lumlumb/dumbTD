@@ -3,9 +3,9 @@
 import math
 from itertools import pairwise
 
-from .economy import round_coin, round_copper
+from .economy import away_time, round_coin, round_copper, waves_in
 from .enemies import FOES
-from .rules import MAX_ROUND, WAVES_PER_ROUND
+from .rules import MAX_ROUND
 
 # The rule for difficulty (james): eight heroes who average level 10 are enough for stage 1 (rounds 1 to 10), level 20
 # for stage 2, and so on, one level a round. TOUGH is what makes it true: how much stronger or weaker every enemy is
@@ -65,7 +65,7 @@ def easing(r):
 
 
 def wave_foes(r, wave):
-    """How many of each kind come in a wave (1, 2, 3) of round r, before ARMY."""
+    """How many of each kind come in a wave (1 to 3, or to 5 after the mini boss) of round r, before ARMY."""
 
     def more(start, every):  # one more every few rounds, and one more each wave
         return (r - start) // every + wave - 1
@@ -100,11 +100,13 @@ def wave_foes(r, wave):
 
 
 def plan_round(r):
-    waves = [wave_foes(r, wave) for wave in range(1, WAVES_PER_ROUND + 1)]
+    waves = [wave_foes(r, wave) for wave in range(1, waves_in(r) + 1)]
     shares = sum(n * FOES[kind]["drop"] for wave in waves for kind, n in wave.items())
     copper = round_copper(r)
     # coin: the copper of an enemy with drop=1. unit: the kind of coin that drops, always whole ones
-    plan = dict(waves=waves, strength=strength(r), easing=easing(r), copper=copper, coin=copper / shares, unit=round_coin(r))
+    plan = dict(
+        waves=waves, strength=strength(r), easing=easing(r), copper=copper, coin=copper / shares, unit=round_coin(r), away=away_time(r)
+    )
     if r in BOSS_POWER:
         plan |= dict(boss=BOSS_POWER[r], low=LOW_LEVEL if r >= FIRST_LEVELED else 1)
     return plan
