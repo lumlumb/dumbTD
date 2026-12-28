@@ -62,7 +62,7 @@ SCHOLAR = hero(
     kit=[
         # mult: the shield. heal: how much of that it heals
         ability(
-            1, "ward", "WARD", "HEALS AND SHIELDS WHO NEEDS IT", cost=20, wait=9, mult=1.2, heal=0.9,
+            1, "ward", "WARD", "HEALS AND SHIELDS WHO NEEDS IT", cost=20, wait=9, mult=1.1, heal=0.9,
             below=0.8, heals=True, c="#4fc3a8",
         ),
         ability(
@@ -71,7 +71,7 @@ SCHOLAR = hero(
         ),
         # mult: each of the two
         ability(
-            20, "twinward", "TWIN SHIELD", "SHIELDS THE TWO LOWEST ALLIES", cost=22, wait=16, mult=1.55,
+            20, "twinward", "TWIN SHIELD", "SHIELDS THE TWO LOWEST ALLIES", cost=22, wait=16, mult=1.35,
             heals=True, c="#8fe3d0",
         ),
         # heal: times damage, every 2 seconds
@@ -84,7 +84,7 @@ SCHOLAR = hero(
         # james: a seraph (the id is from an older name). Every 2 seconds she shields the most allies with the highest health and heals
         # the most with the lowest. mult: the shield. heal: how much of that it heals
         big_ability(
-            50, "twintania", "SUMMON SERAPHIM", "SHIELDS TOP 4. HEALS LOWEST 4", cost=40, wait=50, mult=0.65,
+            50, "twintania", "SUMMON SERAPHIM", "SHIELDS TOP 4. HEALS LOWEST 4", cost=40, wait=50, mult=0.55,
             heal=0.9, most=4, time=15, heals=True, c="#c8fff0",
         ),
         passive(60, "bulwark", "STRONG WARDS", "OWN SHIELDS ARE 25% STRONGER", amp=1.25),
@@ -113,7 +113,7 @@ ASTROLOGIAN = hero(
     kit=[
         # the astrologian's kit is james's design
         ability(
-            1, "signal", "SIGNAL OF STARS", "HEALS ALL AROUND A HURT ALLY", cost=24, wait=10, mult=1.55, r=34,
+            1, "signal", "SIGNAL OF STARS", "HEALS ALL AROUND A HURT ALLY", cost=24, wait=10, mult=1.35, r=34,
             below=0.78, heals=True, c="#bfe3ff",
         ),
         ability(
@@ -160,7 +160,7 @@ SAGE = hero(
     kit=[
         # the sage's kit is james's design
         ability(
-            1, "kardion", "KARDION", "SHIELDS THE ALLY IN MOST DANGER", cost=20, wait=8, mult=2.5, heals=True,
+            1, "kardion", "KARDION", "SHIELDS THE ALLY IN MOST DANGER", cost=20, wait=8, mult=2.2, heals=True,
             c="#7fe3f5",
         ),
         # mult: healed every second
@@ -172,10 +172,10 @@ SAGE = hero(
             20, "kera", "KERA", "ALLIES TAKE 10% LESS DAMAGE", cost=20, wait=24, time=10, less=0.9,
             c="#c8fff0",
         ),
-        passive(30, "party", "PARTY LIKE KARDI", "KARDION HITS ALL EVERY 15S", wait=15),
+        passive(30, "party", "PARTY LIKE KARDI", "KARDION HITS ALL EVERY 20S", wait=20),
         # heal: share of the damage of one hit
         ability(
-            40, "prognosis", "PROGNOSIS", "A BEAM THAT HURTS AND HEALS", cost=28, wait=20, mult=8, heal=0.45,
+            40, "prognosis", "PROGNOSIS", "A BEAM THAT HURTS AND HEALS", cost=28, wait=20, mult=8, heal=0.4,
             len=150, wide=11, heals=True, c="#73eff7",
         ),
         # the sage's own only (james)

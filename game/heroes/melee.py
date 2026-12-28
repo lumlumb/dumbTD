@@ -107,7 +107,7 @@ MONK = hero(
 REAPER = hero(
     id="reaper", name="Reaper", job="melee",
     # slow, wide swings
-    stats=dict(role="melee", hp=96, dmg=34, cd=1.1, range=15, agi=28, crit=0.1),
+    stats=dict(role="melee", hp=106, dmg=34, cd=0.98, range=17, agi=28, crit=0.1),
     kit=[
         ability(
             1, "slice", "REAPING SLICE", "A WIDE SWING HITS ALL IN FRONT", wait=16, mult=6.25, reach=30,
@@ -122,7 +122,7 @@ REAPER = hero(
             c="#3fd6a0",
         ),
         # james: once a wave. below: his health when it happens. part: healed every second, of his max HP
-        passive(30, "darkshroud", "ENSHROUD", "HIDES AND HEALS. ONCE A WAVE", below=0.4, part=0.03, time=10),
+        passive(30, "darkshroud", "ENSHROUD", "HIDES AND HEALS. ONCE A WAVE", below=0.5, part=0.03, time=10),
         ability(
             40, "circle", "ARCANE CIRCLE", "NEARBY ALLIES DEAL +15% DAMAGE", wait=20, radius=60, time=10,
             c="#a9f0d6",
