@@ -79,12 +79,13 @@ const CAST={
   robot(u,t,S,dmg,crit,us,fs){return crowd(t,fs)&&summon('robot',u,S,12,dmg)},
   twintania(u,t,S,dmg,crit,us,fs){return crowd(t,fs)&&us.some(a=>a.hp<a.maxhp*.9)&&summon('twintania',u,S,14,dmg)},
   // ---- dragoon ----
-  jump(u,t,S,dmg,crit){return leap(u,t,S,p=>{hurt(t,dmg,crit,u);fx.push({type:'slam',...p,life:.3,max:.3})})},
-  harpoon(u,t,S,dmg,crit,us,fs){ // the furthest one the chain can reach, a boss before anyone else
-    const l=fs.filter(f=>f.y>BAR+6&&!f.reel&&reaches(u,f,S.len)),at=l.find(f=>f.boss)||l.reduce((m,f)=>!m||dist(u,f)>dist(u,m)?f:m,null);if(!at||(!at.boss&&dist(u,at)<30&&!isFull(u)))return false;
-    const{hits}=line(u,at,{len:dist(u,at),wide:S.wide},fs);u.face=at;fx.push({type:'harpoon',from:u,on:at,life:.7,max:.7});
-    for(const f of hits)hurt(f,f===at?dmg:dmg*S.share,crit&&f===at,u);
-    if(!at.dead&&!at.boss){at.reel=u;at.reelStun=S.stun}return true},
+  jump(u,t,S,dmg,crit){return leap(u,t,S,p=>{const near=foes.filter(f=>f!==t&&!f.dead&&reaches(p,f,S.r));hurt(t,dmg,crit,u);for(const f of near)hurt(f,dmg*S.share,false,u);fx.push({type:'slam',...p,life:.3,max:.3});nova(p,S.r,COMET,.35)})},
+  harpoon(u,t,S,dmg,crit,us,fs){ // the furthest ones the chains can reach, a boss before anyone else
+    const l=fs.filter(f=>f.y>BAR+6&&!f.reel&&reaches(u,f,S.len)).sort((a,b)=>!!b.boss-!!a.boss||dist(u,b)-dist(u,a)),at=l[0];if(!at||(!at.boss&&dist(u,at)<30&&!isFull(u)))return false;
+    const hooked=l.slice(0,S.most),passed=new Set();u.face=at;
+    for(const h of hooked){for(const f of line(u,h,{len:dist(u,h),wide:S.wide},fs).hits)if(!hooked.includes(f))passed.add(f);fx.push({type:'harpoon',from:u,on:h,life:.7,max:.7})}
+    for(const h of hooked){hurt(h,dmg,crit,u);if(!h.dead&&!h.boss){h.reel=u;h.reelStun=S.stun}}
+    for(const f of passed)hurt(f,dmg*S.share,false,u);return true},
   dive(u,t,S,dmg,crit,us,fs){
     return(isFull(u)||!!t.boss||fs.filter(f=>reaches(t,f,S.r)).length>=2)&&leap(u,t,S,p=>{blast(u,p,S.r,dmg,crit,t);nova(p,S.r,FIRE_PAL,.35)})},
   // ---- monk ----

@@ -59,7 +59,7 @@ SUMMONER = hero(
     id="summoner", name="Summoner", job="caster",
     # calls beasts and elementals
     stats=dict(
-        role="ranged", hp=31, mp=55, dmg=7, cd=1.3, range=80, agi=26, shot="gem", splash=10, crit=0.1,
+        role="ranged", hp=46, mp=55, dmg=7, cd=1.3, range=80, agi=26, shot="gem", splash=10, crit=0.1,
     ),
     kit=[
         # the summoner's kit is james's design, and the most mana-efficient of the casters. mult:

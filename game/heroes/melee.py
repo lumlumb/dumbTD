@@ -10,18 +10,18 @@ DRAGOON = hero(
     # leaps, long reach
     stats=dict(role="melee", hp=60, dmg=19.84, cd=1, range=16, agi=32, crit=0.15),
     kit=[
-        # time: in the air, where nothing can hit
+        # time: in the air, where nothing can hit. share: for those within r of where he lands (james)
         ability(
-            1, "jump", "JUMP", "LEAPS ONTO ONE ENEMY", wait=16, mult=8, time=0.8, high=70,
+            1, "jump", "JUMP", "LEAPS AND HITS AN AREA", wait=16, mult=8, share=0.5, r=26, time=0.8, high=70,
             c="#73eff7",
         ),
         ability(
             10, "litany", "BATTLE LITANY", "TEAM GETS +10% CRIT FOR 10S", wait=24, quick=0.5, more=0.1, time=10,
             c="#41a6f6",
         ),
-        # james: hooks the enemy furthest away and reels it in. share: for those it is dragged through. Bosses stay where they are
+        # james: hooks the `most` enemies furthest away and reels them in. share: for those it is dragged through. Bosses stay where they are
         ability(
-            20, "harpoon", "HARPOON", "REELS IN THE FURTHEST ENEMY", wait=22, mult=16, share=0.4, len=150,
+            20, "harpoon", "HARPOON", "REELS IN THE 2 FURTHEST ENEMIES", wait=22, mult=16, most=2, share=0.4, len=150,
             wide=9, stun=1, c="#c9f0ff",
         ),
         # james: once a wave. below: his health when it happens. part: shield, of his max HP

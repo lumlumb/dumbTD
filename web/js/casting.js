@@ -2,7 +2,7 @@
 // one first when it is ready, then the others in turn. What is not worth using right now is skipped. Returns true if something was cast.
 function cast(u,t,liveU,liveF){
   const us=liveU.filter(a=>!a.dead),fs=liveF.filter(f=>!f.dead);if(t.dead||u.restT>0)return false;
-  const lily=S=>u.passives.lily&&!S.lilies&&u.bloom%3===2; // WHITE LILY: this spell is free
+  const lily=S=>u.passives.lily&&!S.lilies&&u.bloom%kitOf(u,'lily').every===kitOf(u,'lily').every-1; // WHITE LILY: this spell is free
   const price=S=>lily(S)||(S.id==='kardion'&&u.passives.rock&&u.kardions%2===1)?0:(S.cost||0)*(u.graced?1-SUMMONER('grace').cut:1),arts=S=>u.arts&&S.id==='shadowbringer', // DARK ARTS
     costs=S=>u.gratis>0||(u.swift>0&&!S.top)?0:price(S),ready=S=>((u.swift>0&&!S.top)||arts(S)||!(u.ready[S.id]>T))&&charged(u,S)&&(!S.top||S.save||Math.abs(T-topAt)>=TOP_GAP);
   const go=S=>{
@@ -71,7 +71,7 @@ const PLAN={
   whitemage(u,t,us){ // real trouble: Blessing. Two hurt: Cure II. One badly hurt: Cure. One hurt less, or still losing health after that: Regen
     const near=us.filter(a=>dist(u,a)<=u.range).sort((a,b)=>low(a)-low(b)),q=near.length?low(near[0]):1,list=[];
     if(us.some(a=>low(a)<.35)||us.filter(a=>low(a)<.5).length>2)list.push('bless');
-    if(q>.35)list.push('misery');if(q>.5&&(u.mp>=u.maxmp*.4||u.bloom%3===2))list.push('aquaveil'); // before it hurts, with mana left to heal
+    if(q>.35)list.push('misery');if(q>.5&&(u.mp>=u.maxmp*.4||u.bloom%kitOf(u,'lily').every===kitOf(u,'lily').every-1))list.push('aquaveil'); // before it hurts, with mana left to heal
     if(near.filter(a=>low(a)<hurtBelow({below:.8})).length>2&&q>.3)list.push('medica');
     if(near.length>1&&low(near[1])<.65)list.push('cure2');
     list.push(...q<.5?['cure','regen']:['regen','cure'],'cure2');

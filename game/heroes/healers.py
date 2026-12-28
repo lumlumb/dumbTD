@@ -27,18 +27,18 @@ WHITE_MAGE = hero(
             20, "regen", "REGEN", "HEALS ONE ALLY FOR 10S", cost=25, wait=20, mult=0.6, below=0.85, time=10,
             heals=True, c="#73eff7",
         ),
-        passive(30, "lily", "WHITE LILY", "EVERY 3RD SPELL COSTS NO MANA"),
+        passive(30, "lily", "WHITE LILY", "EVERY 4TH SPELL COSTS NO MANA", every=4),
         # mult: each of the two
         ability(
-            40, "cure2", "CURE II", "HEALS THE TWO LOWEST ALLIES", cost=35, wait=22, mult=5.2, below=0.8,
+            40, "cure2", "CURE II", "HEALS THE TWO LOWEST ALLIES", cost=35, wait=22, mult=3.6, below=0.8,
             heals=True, c="#c8ffb0",
         ),
         # main: share of their health for the one hurt worst, part: for everyone else
         big_ability(
-            50, "bless", "BLESSING", "EMERGENCY HEAL FOR EVERYONE", cost=45, wait=50, below=0.45, main=0.4, part=0.08,
+            50, "bless", "BLESSING", "EMERGENCY HEAL FOR EVERYONE", cost=45, wait=50, below=0.45, main=0.25, part=0.04,
             heals=True, c="#ffb3c7",
         ),
-        passive(60, "raise", "RAISE", "ONCE A ROUND REVIVES A HERO", part=0.3),
+        passive(60, "raise", "RAISE", "ONCE A ROUND REVIVES A HERO", part=0.15),
         # share: for those near the target
         big_ability(
             70, "misery", "AFFLATUS MISERY", "BIG BLAST AFTER 3 FREE SPELLS", wait=20, mult=26, share=0.5,
