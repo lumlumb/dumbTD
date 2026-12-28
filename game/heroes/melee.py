@@ -107,7 +107,7 @@ MONK = hero(
 REAPER = hero(
     id="reaper", name="Reaper", job="melee",
     # slow, wide swings
-    stats=dict(role="melee", hp=74, dmg=22, cd=1.1, range=15, agi=28, crit=0.1),
+    stats=dict(role="melee", hp=74, dmg=28, cd=1.1, range=15, agi=28, crit=0.1),
     kit=[
         ability(
             1, "slice", "REAPING SLICE", "A WIDE SWING HITS ALL IN FRONT", wait=16, mult=6.25, reach=30,

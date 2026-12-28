@@ -51,7 +51,7 @@ BARD = hero(
 MACHINIST = hero(
     id="machinist", name="Machinist", job="ranged",
     # fast shots
-    stats=dict(role="ranged", hp=43, dmg=4.95, cd=0.5, range=90, agi=26, shot="bullet", crit=0.15),
+    stats=dict(role="ranged", hp=45, dmg=6.5, cd=0.5, range=90, agi=26, shot="bullet", crit=0.15),
     kit=[
         ability(1, "drill", "DRILL SHOT", "DRILLS INTO ONE ENEMY", wait=16, mult=14, c="#73eff7"),
         # more: added to the speed, like OVERHEAT's
@@ -114,7 +114,7 @@ DANCER = hero(
         ),
         # more damage, faster attacks, less damage taken
         passive(30, "partner", "DANCE PARTNER", "BOOSTS A RANDOM ALLY FOR 10S", wait=10),
-        ability(40, "tango", "TANGO", "BOTH PARTNERS DODGE 1 IN 2", wait=30, time=12, c="#ff6f91"),
+        ability(40, "tango", "TANGO", "BOTH PARTNERS DODGE 1 IN 2", wait=30, time=8, c="#ff6f91"),
         big_ability(
             50, "finale", "FINALE", "DASHES INTO THE BIGGEST GROUP", wait=50, mult=24, r=42, time=0.8,
             high=7, far=150, c="#ff8fb3",

@@ -15,26 +15,26 @@ WHITE_MAGE = hero(
     kit=[
         # mult times the White Mage's damage
         ability(
-            1, "cure", "CURE", "HEALS ONE BADLY HURT ALLY", cost=20, wait=8, mult=7, below=0.75, heals=True,
+            1, "cure", "CURE", "HEALS ONE BADLY HURT ALLY", cost=20, wait=8, mult=5.4, below=0.75, heals=True,
             c="#a7f070",
         ),
         ability(
-            10, "medica", "MEDICA", "SMALL HEAL FOR NEARBY ALLIES", cost=20, wait=14, mult=2.4, heals=True,
+            10, "medica", "MEDICA", "SMALL HEAL FOR NEARBY ALLIES", cost=20, wait=14, mult=1.9, heals=True,
             c="#a7f070",
         ),
         # mult: every second
         ability(
-            20, "regen", "REGEN", "HEALS ONE ALLY FOR 10S", cost=25, wait=20, mult=1.4, below=0.85, time=10,
+            20, "regen", "REGEN", "HEALS ONE ALLY FOR 10S", cost=25, wait=20, mult=1.1, below=0.85, time=10,
             heals=True, c="#73eff7",
         ),
         passive(30, "lily", "WHITE LILY", "EVERY 3RD SPELL COSTS NO MANA"),
         # mult: each of the two
         ability(
-            40, "cure2", "CURE II", "HEALS THE TWO LOWEST ALLIES", cost=35, wait=22, mult=9, below=0.8,
+            40, "cure2", "CURE II", "HEALS THE TWO LOWEST ALLIES", cost=35, wait=22, mult=7.2, below=0.8,
             heals=True, c="#c8ffb0",
         ),
         big_ability(
-            50, "bless", "BLESSING", "EMERGENCY HEAL FOR EVERYONE", cost=45, wait=50, below=0.45, part=0.5,
+            50, "bless", "BLESSING", "EMERGENCY HEAL FOR EVERYONE", cost=45, wait=50, below=0.45, part=0.4,
             heals=True, c="#ffb3c7",
         ),
         passive(60, "raise", "RAISE", "ONCE A ROUND REVIVES A HERO"),
@@ -62,7 +62,7 @@ SCHOLAR = hero(
     kit=[
         # mult: the shield. heal: how much of that it heals
         ability(
-            1, "ward", "WARD", "HEALS AND SHIELDS WHO NEEDS IT", cost=20, wait=9, mult=2.1, heal=0.9,
+            1, "ward", "WARD", "HEALS AND SHIELDS WHO NEEDS IT", cost=20, wait=9, mult=1.5, heal=0.9,
             below=0.8, heals=True, c="#4fc3a8",
         ),
         ability(
@@ -71,11 +71,11 @@ SCHOLAR = hero(
         ),
         # mult: each of the two
         ability(
-            20, "twinward", "TWIN SHIELD", "SHIELDS THE TWO LOWEST ALLIES", cost=22, wait=16, mult=2.7,
+            20, "twinward", "TWIN SHIELD", "SHIELDS THE TWO LOWEST ALLIES", cost=22, wait=16, mult=1.9,
             heals=True, c="#8fe3d0",
         ),
         # heal: times damage, every 2 seconds
-        passive(30, "fairy", "SUMMON FAE", "A FAE HEALS THE WOUNDED", heal=0.38),
+        passive(30, "fairy", "SUMMON FAE", "A FAE HEALS THE WOUNDED", heal=0.31),
         # mult: healed every second
         ability(
             40, "haven", "SAFE HAVEN", "WHEN HURT ALLIES ARE CLOSE", cost=25, wait=28, mult=0.29, r=36,
@@ -84,7 +84,7 @@ SCHOLAR = hero(
         # james: a seraph (the id is from an older name). Every 2 seconds she shields the most allies with the highest health and heals
         # the most with the lowest. mult: the shield. heal: how much of that it heals
         big_ability(
-            50, "twintania", "SUMMON SERAPHIM", "SHIELDS TOP 4. HEALS LOWEST 4", cost=40, wait=50, mult=1.0,
+            50, "twintania", "SUMMON SERAPHIM", "SHIELDS TOP 4. HEALS LOWEST 4", cost=40, wait=50, mult=0.8,
             heal=0.9, most=4, time=15, heals=True, c="#c8fff0",
         ),
         passive(60, "bulwark", "STRONG WARDS", "OWN SHIELDS ARE 25% STRONGER", amp=1.25),
@@ -99,7 +99,7 @@ SCHOLAR = hero(
         passive(90, "reread", "REREAD", "EVERY 10S A SPELL IS CAST TWICE", wait=10),
         # james: Titania, the fae queen (the id is from an older name). heal: share of each ally's health a second
         ultimate(
-            100, "seraph", "SUMMON TITANIA", "THE FAE QUEEN GUARDS ALL 10S", cost=30, part=0.11, less=0.8,
+            100, "seraph", "SUMMON TITANIA", "THE FAE QUEEN GUARDS ALL 10S", cost=30, part=0.09, less=0.85,
             heal=0.0144, time=10, c="#c8fff0",
         ),
     ],
@@ -160,7 +160,7 @@ SAGE = hero(
     kit=[
         # the sage's kit is james's design
         ability(
-            1, "kardion", "KARDION", "SHIELDS THE ALLY IN MOST DANGER", cost=20, wait=8, mult=6, heals=True,
+            1, "kardion", "KARDION", "SHIELDS THE ALLY IN MOST DANGER", cost=20, wait=8, mult=3.4, heals=True,
             c="#7fe3f5",
         ),
         # mult: healed every second
@@ -175,7 +175,7 @@ SAGE = hero(
         passive(30, "party", "PARTY LIKE KARDI", "KARDION HITS ALL EVERY 15S", wait=15),
         # heal: share of the damage of one hit
         ability(
-            40, "prognosis", "PROGNOSIS", "A BEAM THAT HURTS AND HEALS", cost=28, wait=20, mult=8, heal=0.7,
+            40, "prognosis", "PROGNOSIS", "A BEAM THAT HURTS AND HEALS", cost=28, wait=20, mult=8, heal=0.6,
             len=150, wide=11, heals=True, c="#73eff7",
         ),
         # the sage's own only (james)
@@ -186,12 +186,12 @@ SAGE = hero(
         passive(60, "rock", "KARDI ROCK", "EVERY OTHER KARDION IS FREE"),
         # never the same ally twice
         big_ability(
-            70, "haima", "HAIMA", "15% SHIELD. BREAKS - MOVES ON", cost=25, wait=40, part=0.15, bounces=3,
+            70, "haima", "HAIMA", "12% SHIELD. BREAKS - MOVES ON", cost=25, wait=40, part=0.12, bounces=3,
             c="#7fe3f5",
         ),
         # of each ally's own health
         big_ability(
-            80, "panhaima", "PANHAIMA", "A 10% SHIELD FOR ALL ALLIES", cost=20, wait=30, quick=0.5, part=0.1,
+            80, "panhaima", "PANHAIMA", "AN 8% SHIELD FOR ALL ALLIES", cost=20, wait=30, quick=0.5, part=0.08,
             c="#7fe3f5",
         ),
         passive(90, "seamless", "SEAMLESS STREAM", "EVERY 20S ONE SHIELD +50%", wait=20, amp=1.5),

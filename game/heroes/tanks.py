@@ -105,7 +105,7 @@ DARK_KNIGHT = hero(
     stats=dict(role="melee", hp=100, dmg=18, cd=1.2, range=12, agi=26, crit=0.15, late=0.2, deals=TANK_DAMAGE * 0.52),
     kit=[
         ability(
-            1, "blackest", "THE BLACKEST NIGHT", "SHIELDS THE TWO LOWEST ALLIES", wait=10, part=0.28, most=2,
+            1, "blackest", "THE BLACKEST NIGHT", "SHIELDS THE TWO LOWEST ALLIES", wait=10, part=0.21, most=2,
             c="#b77dff",
         ),
         # james: the 3 closest enemies who attack someone else. meek: the damage they still do
@@ -118,7 +118,7 @@ DARK_KNIGHT = hero(
             c="#ff6b81",
         ),
         # james: her abilities also protect those around her. less: the damage they still take
-        passive(30, "darkside", "DARKSIDE", "+20% DAMAGE. GUARDS ALLIES", less=0.85, time=5, radius=60),
+        passive(30, "darkside", "DARKSIDE", "+20% DAMAGE. GUARDS ALLIES", less=0.88, time=5, radius=60),
         ability(
             40, "oblation", "OBLATION", "2 ALLIES TAKE 20% LESS DAMAGE", wait=15, quick=0.5, most=2,
             less=0.8, time=10, c="#c58cff",
