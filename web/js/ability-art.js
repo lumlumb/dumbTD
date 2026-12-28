@@ -41,9 +41,14 @@ function drawZone(z,over){ // ground part under the fighters, falling part over 
 // ---- pictures and effects of the heroes' abilities ----
 const dots=(p,m)=>sprite({k:C.ink,...p},m);
 const ROBOT_IMG=dots({b:'#c79a6b',d:'#8d5a3b',s:STEEL,g:C.gold,e:'#73eff7',w:WH},['......kgk......','......kkk......','....kkkkkkk....','...kbbbbbbbk...','...kbekbekbk...','...kbbbbbbbk...','.kkkkkkkkkkkkk.','kssskbbbbbksssk','kssskbgggbkssk.','kwsk.bgegb.kswk','kssk.bgggb.kssk','kssk.kdddk.kssk','kkkk.kdddk.kkkk','....kkkkkkk....','...kssk.kssk...','...kssk.kssk...','..ksssk.ksssk..','..kkkkk.kkkkk..']);
-const ANGEL_IMG=[['..k..............k..','.kwk............kwk.','.kwwk...kkkk...kwwk.','kwwwwk.kyyyyk.kwwwwk','kwwwwwkykffkykwwwwwk','.kwwwwwkfffk.wwwwwk.','..kwwwwkkkkkkwwwwk..','...kkwkgggggkkwkk...','.....kkgwwggkk......','......kgwwggk.......','.....kgggwgggk......','.....kggggggggk.....','......kkgggkkk......','........kkk.........'],
-  ['....................','....................','.kkk....kkkk....kkk.','kwwwkk.kyyyyk.kkwwwk','kwwwwwkykffkykwwwwwk','.kwwwwwkfffk.wwwwwk.','.kwwwwwkkkkkkwwwwwk.','..kwwwkgggggkkwwwk..','..kwkkkgwwggkkkwk...','...k..kgwwggk..k....','.....kgggwgggk......','.....kggggggggk.....','......kkgggkkk......','........kkk.........']].map(m=>dots({w:'#eafff8',y:C.gold,f:SK,g:'#4fc3a8'},m));
-// TITANIA: a crown, long silver hair, a violet gown and four butterfly wings. up: the wings are raised, or half closed
+// SUMMON SERAPHIM: a halo and six feathered wings, folded or spread
+const SERAPH_IMG=[true,false].map(up=>painted(35,31,({R,M})=>{const f='#dfe9ff',g='#ffe9a8';
+  const wing=(x,y,n,lift)=>{for(let i=0;i<n;i++){const h=Math.max(2,Math.round(7-i*5/n)),v=y-Math.round(i*lift);M(x-i,v,1,h,i%3===2?f:WH);if(i>n-3)M(x-i,v+h-1,1,1,g)}};
+  wing(14,9,12,up?.55:.2);wing(13,14,13,up?.1:-.15);wing(14,18,9,up?-.45:-.7);
+  R(14,1,7,1,C.gold);R(13,2,1,1,C.gold);R(21,2,1,1,C.gold);R(14,3,7,1,C.gold); // halo
+  R(15,6,5,6,SK);R(14,5,7,2,'#f2c14e');R(14,7,1,6,'#f2c14e');R(20,7,1,6,'#f2c14e');R(16,8,1,2);R(18,8,1,2);
+  R(15,12,5,5,WH);R(14,17,7,5,WH);R(13,22,9,4,f);R(13,26,9,1,C.gold);R(15,16,5,1,C.gold);R(17,12,1,4,g);R(13,13,1,4,SK);R(21,13,1,4,SK)},35));
+// SUMMON TITANIA, the fae queen: a crown, long silver hair, a violet gown and four butterfly wings. up: the wings are raised, or half closed
 const QUEEN_IMG=[true,false].map(up=>painted(31,29,({R,M,O})=>{const w='#c8fff0',p='#ff9be0',d='#8a5fd6',h='#e6ecff';
   const wing=(x,y,a,b)=>{M(x+1,y,a-2,1,w);M(x,y+1,a,b-2,w);M(x+1,y+b-1,a-2,1,w);M(x+2,y+2,a-4,b-4,p);M(x+3,y+3,Math.max(1,a-6),Math.max(1,b-6),WH)};
   if(up){wing(1,3,11,9);wing(4,13,8,8)}else{wing(5,5,8,9);wing(6,15,6,7)}
