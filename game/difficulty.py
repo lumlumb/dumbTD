@@ -19,16 +19,14 @@ TOUGH = {
 
 # The goal for bosses (james): an average team of eight beats the boss of round 10 at about level 10, round 20 at 20, and so
 # on up to 100. Two numbers make it true:
-# BOSS_POWER is how many times stronger (health and damage) the boss itself is on top of its round, not its army. It is
-# set for a team at the level of the round: an average one wins roughly 1 try in 3 there, a weak one 1 in 50.
-# LOW_LEVEL is how many times stronger it gets for every level the heroes on the squares are below that, on average.
-# Without it teams that try a boss hundreds of times on AUTO get lucky long before, or, with a stronger boss, weak teams
-# never get past 20, 40, 60 and 80: levels beyond those cost coins that only the next stage drops.
-BOSS_POWER = {
-    5: 3, 10: 1.4, 15: 1.3, 20: 1.4, 25: 1.3, 30: 1.25, 35: 1.55, 40: 1.2, 45: 1.3, 50: 1.35, 55: 1.3, 60: 1.17,
-    65: 1.5, 70: 1.2, 75: 1.4, 80: 1.2, 85: 1.4, 90: 1.2, 95: 1.35, 100: 1.2,
-}  # fmt: skip
-LOW_LEVEL = 1.08
+# BOSS_POWER is how many times stronger (health and damage) the boss itself is on top of its round, not its army. A team at
+# the level of the round wins about 3 tries in 4 there: the five waves are part of the work.
+# LOW_LEVEL is how many times stronger it gets for every level the heroes on the squares are below that, on average. Three
+# levels short a team almost never wins. Without it teams that try a boss hundreds of times on AUTO get lucky long before.
+# A stronger boss instead would hold weak teams at 20, 40, 60 and 80 for good: levels beyond those cost coins that only the
+# next stage drops.
+BOSS_POWER = {5: 2.5} | {r: 1.05 for r in range(10, MAX_ROUND + 1, 5)}
+LOW_LEVEL = 1.15
 FIRST_LEVELED = 10  # the boss of round 5 doesn't look at levels: new teams meet it at level 1
 
 TROLL_ROUND, ORC_ROUND, DEAD_ROUND = 11, 21, 31  # goblins from round 1. From 31 on every stage has its own enemies
