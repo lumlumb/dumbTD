@@ -20,19 +20,22 @@ TOUGH = {
 # The goal for bosses (james): an average team of eight beats the boss of round 10 at about level 10, round 20 at 20, and so
 # on up to 100. Two numbers make it true:
 # BOSS_POWER is how many times stronger (health and damage) the boss itself is on top of its round, not its army. A team at
-# the level of the round wins about 3 tries in 4 there: the five waves are part of the work.
+# the level of the round wins about 3 tries in 4 there: the ten waves are part of the work.
 # LOW_LEVEL is how many times stronger it gets for every level the heroes on the squares are below that, on average. Three
 # levels short a team almost never wins. Without it teams that try a boss hundreds of times on AUTO get lucky long before.
 # A stronger boss instead would hold weak teams at 20, 40, 60 and 80 for good: levels beyond those cost coins that only the
 # next stage drops.
-BOSS_POWER = {5: 2.5} | {r: 0.95 for r in range(10, MAX_ROUND + 1, 5)}
+BOSS_POWER = {
+    5: 2.5, 10: 0.95, 15: 0.95, 20: 0.95, 25: 0.95, 30: 0.95, 35: 0.95, 40: 0.9, 45: 0.95, 50: 0.85, 55: 0.8, 60: 0.8,
+    65: 0.75, 70: 0.75, 75: 0.85, 80: 0.85, 85: 0.85, 90: 0.85, 95: 0.85, 100: 0.85,
+}  # fmt: skip
 LOW_LEVEL = 1.15
 FIRST_LEVELED = 10  # the boss of round 5 doesn't look at levels: new teams meet it at level 1
 
 TROLL_ROUND, ORC_ROUND, DEAD_ROUND = 11, 21, 31  # goblins from round 1. From 31 on every stage has its own enemies
 
 # Who comes from round 41 on, by the first round of the stage. For each kind: how many in the first wave of that round,
-# and every how many rounds one more joins (another one each wave).
+# and every how many rounds one more joins (another one every other wave).
 LATER = {
     41: dict(wolf=(9, 3), winterwolf=(4, 5), giant=(3, 5), rockgiant=(2, 5)),
     51: dict(waterling=(8, 3), golem=(4, 5), sentinel=(3, 5), fireling=(4, 5), windling=(2, 6)),
@@ -63,10 +66,12 @@ def easing(r):
 
 
 def wave_foes(r, wave):
-    """How many of each kind come in a wave (1 to 3, or to 5 after the mini boss) of round r, before ARMY."""
+    """How many of each kind come in a wave (1 to waves_in(r)) of round r, before ARMY."""
 
-    def more(start, every):  # one more every few rounds, and one more each wave
-        return (r - start) // every + wave - 1
+    grown = (wave - 1) // 2
+
+    def more(start, every):  # one more every few rounds, and one more every other wave
+        return (r - start) // every + grown
 
     def some(kind, n, ranged):  # about 3 in 10 of a kind fight from afar, in every wave of every round
         shooters = max(1, math.floor(n * 0.3 + 0.5))
@@ -85,7 +90,7 @@ def wave_foes(r, wave):
         )
     if r >= ORC_ROUND:
         return {
-            **some("goblin", 6 + wave, "gobarcher"),
+            **some("goblin", 7 + grown, "gobarcher"),
             **some("troll", 2 + more(ORC_ROUND, 3), "trollspear"),
             **some("orc", 4 + more(ORC_ROUND, 2), "orcarcher"),
         }
@@ -94,7 +99,7 @@ def wave_foes(r, wave):
             **some("goblin", 6 + more(TROLL_ROUND, 3), "gobarcher"),
             **some("troll", 3 + more(TROLL_ROUND, 3), "trollspear"),
         }
-    return some("goblin", 4 + math.floor((r - 1) * 0.7) + wave - 1, "gobarcher")
+    return some("goblin", 4 + math.floor((r - 1) * 0.7) + grown, "gobarcher")
 
 
 def plan_round(r):

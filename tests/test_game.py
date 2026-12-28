@@ -10,13 +10,12 @@ from game.economy import (
     BOSS_EXTRA,
     FULL_TEAM,
     LEVEL_PRICES,
-    ROUND_SECONDS,
     STAGE_HOURS,
     TIERS,
     level_price,
     round_coin,
     round_copper,
-    waves_in,
+    round_seconds,
 )
 from game.enemies import FOE_SHOTS, FOES
 from game.heroes import HEROES, JOBS
@@ -62,7 +61,7 @@ class Rounds(unittest.TestCase):
         self.assertEqual(len(ROUNDS), MAX_ROUND)
         for r, plan in enumerate(ROUNDS, 1):
             with self.subTest(round=r):
-                self.assertEqual(len(plan["waves"]), 3 if (r - 1) % 10 < 5 else 5)
+                self.assertEqual(len(plan["waves"]), r % 10 or 10)
                 self.assertGreater(plan["strength"], 0)
                 for wave in plan["waves"]:
                     self.assertLessEqual(set(wave), set(FOES))
@@ -104,11 +103,10 @@ class Money(unittest.TestCase):
     def test_the_levels_of_a_stage_take_its_hours(self):
         for stage, hours in enumerate(STAGE_HOURS):
             rounds = range(stage * 10 + 1, stage * 10 + 11)
-            clear = sum(round_copper(r) for r in rounds) * BOSS_EXTRA
-            seconds = sum(ROUND_SECONDS[waves_in(r)] for r in rounds)
-            levels = FULL_TEAM * sum(level_price(n) for n in rounds)
+            # each level at the round it is meant for: its price for the whole team, over what that round earns a second
+            seconds = sum(FULL_TEAM * level_price(r) / (round_copper(r) * BOSS_EXTRA / round_seconds(r)) for r in rounds)
             if stage:  # rounds 1 to 10 pay extra at the start
-                self.assertAlmostEqual(levels / clear * seconds / 3600 / hours, 1, delta=0.1)
+                self.assertAlmostEqual(seconds / 3600 / hours, 1, delta=0.1)
 
 
 class Page(unittest.TestCase):
