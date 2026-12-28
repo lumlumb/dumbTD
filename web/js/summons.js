@@ -68,7 +68,7 @@ Object.assign(PETS,{
       z.x=t.x;z.y=t.y-2;if((z.tick-=dt)<=0){z.tick=z.S.every;z.n--;hurt(t,z.dmg,false,z.by);fx.push({type:'sparks',x:t.x,y:t.y,life:.3,max:.3})}},
     draw(z){const x=Math.round(z.x)+(z.there?Math.floor(T*40)%2:0),y=Math.round(z.y);for(let i=0;i<12;i++){const a=i/12*6.283+T*22;spot(x+Math.cos(a)*8,y+Math.sin(a)*8,3,C.ink)}for(let j=-6;j<=6;j++){const w=Math.round(Math.sqrt(42-j*j));rect(x-w,y+j,w*2+1,1,'#94b0c2')}
       for(let i=0;i<12;i++){const a=i/12*6.283+T*22;spot(x+Math.cos(a)*7,y+Math.sin(a)*7,2,i%2?WH:'#c2c3c7')}spot(x,y,6,C.ink);spot(x,y,4,'#ff9d4d');spot(x,y,2,C.gold)}},
-  bahamut:{ // the summoner's proto dragon: flies to the biggest group, cleaves everyone in front of him, and leaves with a cleave all around
+  bahamut:{behind:true, // the summoner's proto dragon: flies to the biggest group, cleaves everyone in front of him, and leaves with a cleave all around
     update(z,dt){const u=z.by,t=PETS.bahamut.aim(z);z.anim=Math.max(0,z.anim-dt);z.cdT-=dt;
       if(!t){moveTo(Object.assign(z,{spd:70}),u.x,u.y-28,dt);return}
       const x=t.x+z.side,y=t.y+(z.side?26:30);if(Math.hypot(x-z.x,y-z.y)>6)moveTo(Object.assign(z,{spd:70}),x,y,dt); // side: a second one from BINGE READ flies next to the first
@@ -100,11 +100,11 @@ Object.assign(PETS,{ // the level 100 abilities that stay for a while
       for(let i=0;i<36;i++){const a=i/36*6.283+T*3;spot(x+Math.cos(a)*z.r*g,y+Math.sin(a)*z.r*.7*g,i%3?2:3,i%3?'#41a6f6':WH)}
       ctx.globalAlpha=.45;rect(x-w-3,BAR,w*2+7,y-BAR,'#41a6f6');ctx.globalAlpha=.85;rect(x-w,BAR,w*2+1,y-BAR+2,'#73eff7');ctx.globalAlpha=1;rect(x-(w>>1),BAR,(w>>1)*2+1,y-BAR+3,WH);
       for(let i=0;i<14;i++){const p=(T*3+rnd2(i))%1,a=rnd2(i+9)*6.283;spot(x+Math.cos(a)*p*22,y+Math.sin(a)*p*14-p*8,p<.5?3:2,i%2?'#ff9d4d':C.gold)}}},
-  firebird:{ // the summoner's Phoenix: every beat of its wings burns all enemies and heals all allies
+  firebird:{behind:true, // the summoner's Phoenix: every beat of its wings burns all enemies and heals all allies
     update(z,dt){const u=z.by,us=units.filter(a=>!a.dead),n=us.length||1,x=us.reduce((s,a)=>s+a.x,0)/n,y=us.reduce((s,a)=>s+a.y,0)/n-46;moveTo(Object.assign(z,{spd:90}),x,Math.max(BAR+40,y),dt);z.beat=Math.max(0,z.beat-dt);
       if((z.tick-=dt)<=0){z.tick+=z.S.every;z.beat=.7;for(const f of onField()){hurt(f,z.dmg,false,u);if(!f.dead)ignite(f,u,u.dmg*power(u)*z.S.burn,z.S.every+.5)}for(const a of us)healUp(a,a.maxhp*z.S.part)}},
     draw(z){const s=Math.min(1,(z.S.time-z.life)*2.5,z.life*2);if(z.beat>0){const r=(1-z.beat/.7)*190;for(let i=0;i<64;i++){const a=i/64*6.283;spot(z.x+Math.cos(a)*r,z.y+Math.sin(a)*r*.8,i%2?3:2,FIRE_PAL[1+i%3])}for(const a of units)if(!a.dead)for(let i=0;i<4;i++)spot(a.x-6+i*4,a.y+6-(1-z.beat/.7)*22-i%2*4,2,i%2?'#ffcd75':'#fff3c4')}
-      drawFirebird(z.x,z.y+Math.sin(T*2)*2,s*1.25,Math.sin(T*6)*5+(z.beat>0?6:0));for(let i=0;i<12;i++){const p=(T*.8+rnd2(i))%1;spot(z.x+(rnd2(i+20)-.5)*90,z.y+p*50,p<.5?2:1,FIRE_PAL[1+i%3])}}},
+      drawFirebird(z.x,Math.max(BAR+52,z.y)+Math.sin(T*2)*2,s*1.9,Math.sin(T*6)*5+(z.beat>0?6:0));for(let i=0;i<12;i++){const p=(T*.8+rnd2(i))%1;spot(z.x+(rnd2(i+20)-.5)*135,z.y+p*70,p<.5?2:1,FIRE_PAL[1+i%3])}}},
   scourge:{ // the red mage's storm: fire, ice, fire, ice, on everyone
     update(z,dt){if((z.tick-=dt)>0)return;z.tick+=z.S.every;const u=z.by,cold=z.n++%2;z.hits=onField().slice(0,24).map(f=>({x:f.x,y:f.y}));z.cold=cold;z.at=T;
       for(const f of onField()){hurt(f,z.dmg,false,u);if(f.dead)continue;if(cold){f.slow=z.S.slow;f.slowT=1.5}else ignite(f,u,u.dmg*power(u)*z.S.burn,1.5)}},
@@ -118,7 +118,7 @@ Object.assign(PETS,{ // the level 100 abilities that stay for a while
 });
 function drawFirebird(x,y,s,b){ // wings of flame, a long tail and a small head; s = size, b = how far the wings are up
   for(const[g,c]of[[4,'#b13e53'],[2,'#ff7a3d'],[0,'#ffcd75'],[-2,'#fff3c4']]){
-    for(const d of[-1,1])for(let i=0;i<38;i+=1.5){const h=(9.5-i*.2+g+(i>24?Math.sin(i*2+T*12)*2:0))*s;if(h>0)rect(Math.round(x+d*i*s),Math.round(y-Math.sin(i/38*2.6)*(13+b)*s-h/2),2,Math.round(h),c)}
+    for(const d of[-1,1])for(let i=0;i<38;i+=1.5){const h=(9.5-i*.2+g+(i>24?Math.sin(i*2+T*12)*2:0))*s;if(h>0)rect(Math.round(x+d*i*s),Math.round(y-Math.sin(i/38*2.6)*(13+b)*s-h/2),Math.ceil(1.5*s),Math.round(h),c)}
     for(let i=0;i<26;i+=1.5)spot(x+Math.sin(i*.35+T*6)*i*.16,y+4+i*s,Math.max(1,Math.round((7+g-i*.22)*s)),c);spot(x,y-9*s,Math.max(1,Math.round((7+g)*s)),c)}
   rect(Math.round(x)-1,Math.round(y-10*s),3,2,C.ink)}
 function updateZones(dt){
