@@ -1,4 +1,4 @@
-const pos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}};
+const pos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left-cv.clientLeft)/cv.clientWidth*W,y:(e.clientY-r.top-cv.clientTop)/cv.clientHeight*H}};
 const hitAt=p=>spots.findIndex(s=>inR(p,{x:s.x-GAP/2,y:s.y-GAP/2,w:SIZE+GAP,h:SIZE+GAP})); // no dead gaps between squares
 const placeAt=p=>{const k=hitAt(p);return k>=0?k:benchAt(p)}; // the square or resting hero under p, or -1
 const dropAt=(p,d=drag)=>{const k=placeAt(p);return d.from<MAX&&k>=MAX?-1:k}; // a hero from a square doesn't swap with a resting one: it takes a free place

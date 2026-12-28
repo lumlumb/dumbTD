@@ -1,5 +1,5 @@
-const W=360,H=424,cv=document.getElementById('c'),ctx=cv.getContext('2d'),msg=document.getElementById('msg');
-cv.width=W;cv.height=H;
+const W=360,H=424,cv=document.getElementById('c'),view=cv.getContext('2d'),field=document.createElement('canvas'),ctx=field.getContext('2d'),msg=document.getElementById('msg');
+field.width=W;field.height=H; // the game is drawn here, one dot per pixel; show() enlarges it onto the page's canvas (cv)
 const C={ink:'#1a1c2c',night:'#21263d',dot:'#2a3050',slate:'#333c57',stone:'#566c86',mist:'#94b0c2',gold:'#ffcd75'};
 // Grid: 8 squares above the camp, a front and a back row, all open from the start. Heroes can be dragged from one to another.
 const COLS=4,ROWS=2,MAX=COLS*ROWS,SIZE=28,GAP=4,INSET=(SIZE-14)/2,VILL=44,BOTTOM=52,BAR=28; // INSET: from a square's edge to the 14x14 hero in it. BAR: height of the black status bar at the top; the field starts below it
