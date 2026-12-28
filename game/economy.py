@@ -25,7 +25,7 @@ STAGE = 10  # rounds in a stage, and the levels a team gains there
 
 # THE PACE (james): hours of play at the normal speed that it takes to earn the ten levels of each stage for a full team.
 # Drops follow from this. It is the one place to make the game faster or slower.
-STAGE_HOURS = [15, 17, 24, 24, 24, 24, 24, 24, 24, 24]  # stage 1 needs only its first levels and is over in a few hours
+STAGE_HOURS = [15, 17, 27, 27, 27, 27, 27, 27, 27, 27]  # more than a stage lasts: teams beat its boss a level or so early
 # How long a round takes on average: the walk home and the pause, and then every wave. Measured
 WALK_SECONDS = 4
 WAVE_SECONDS = 11.5
