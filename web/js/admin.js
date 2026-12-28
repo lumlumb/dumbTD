@@ -1,11 +1,11 @@
-const $=id=>document.getElementById(id),say=t=>{msg.textContent=t},fighting=()=>phase==='battle'||(say('Press START first.'),false),resting=()=>phase==='idle'||(say('Finish the current round first.'),false);
+const $=id=>document.getElementById(id),fighting=()=>phase==='battle'||(say('Press START first.'),false),resting=()=>phase==='idle'||(say('Finish the current round first.'),false);
 function setAuto(on){auto=on;autoT=0;$('aut')?.setAttribute('aria-pressed',on);say(on?'Auto is on: rounds start by themselves.':'Auto is off.')} // the switch in the game and the admin button are the same thing
 function openAdmin(){ // adds the admin menu to the page and makes its buttons work
   if($('adm'))return;$('admin-side').append($('admin').content.cloneNode(true));
   $('addM').onclick=()=>{const a=Math.max(1,Math.floor(+$('amt').value||0)),t=+$('cur').value;copper+=a*1000**t};
   $('rst').onclick=()=>{reset();copper=START_COPPER;shopOpen=mapOpen=false;sel=-1;phase='idle';regroup=false;round=1;best=0;units=[];foes=[];shots=[];zones=[];fx=[];banner=null;campHp=VMAX;setAuto(false);elsewhere=false;mark=seen=Date.now();playedFor=0;gift=null;save();pushOnline(true);info()};
   for(let r=1;r<=MAX_ROUND;r++)$('rnd').add(new Option('Round '+r,r));
-  $('goR').onclick=()=>{if(phase!=='idle'){msg.textContent='Finish the current round first.';return}round=+$('rnd').value;msg.textContent='Jumped to round '+round+(BOSSES[round]?' ('+BOSSES[round].tag.toLowerCase()+': '+BOSSES[round].name.toLowerCase()+')':'')+'.'};
+  $('goR').onclick=()=>{if(phase!=='idle'){say('Finish the current round first.');return}round=+$('rnd').value;say('Jumped to round '+round+(BOSSES[round]?' ('+BOSSES[round].tag.toLowerCase()+': '+BOSSES[round].name.toLowerCase()+')':'')+'.')};
   const toggle=(id,f)=>{$(id).onclick=()=>$(id).setAttribute('aria-pressed',f())};
   toggle('pau',()=>paused=!paused);
   $('aut').onclick=()=>setAuto(!auto);

@@ -1,5 +1,5 @@
 function drawShopButton(){
-  const b=SB,open=shopOpen;
+  const b=SB,open=shopOpen||newcomer();
   rr(b.x,b.y,b.w,b.h,C.ink);rr(b.x+1,b.y+1,b.w-2,b.h-2,open?C.gold:C.stone);rr(b.x+2,b.y+2,b.w-4,b.h-4,C.night);
   text('SHOP',b.x+8,b.y+6,open?C.gold:C.mist);
 }

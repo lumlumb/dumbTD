@@ -39,21 +39,21 @@ function uiClick(p){
   const s=stageAt(p);if(s>=0){goToStage(s);return true}
   const i=cardAt(p);if(i>=0){buyHero(i);return true}
   if(onAuto(p)){setAuto(!auto);return true}
-  const j=soonAt(p);if(j>=0){msg.textContent='The first '+JOBS[j].id+' hero is coming soon.';return true}
+  const j=soonAt(p);if(j>=0){say('The first '+JOBS[j].id+' hero is coming soon.');return true}
   return overShop(p);
 }
 function buyHero(i){
   const h=HEROES[i],c=price(i),first=!boughtAny;
   if(owned[i]){upgradeHero(i);return}
-  if(copper<c){msg.textContent='Not enough money: the '+h.name+' costs '+moneyWords(c)+'.';return}
+  if(copper<c){say('Not enough money: the '+h.name+' costs '+moneyWords(c)+'.');return}
   const k=dest();
   copper-=c;owned[i]=true;boughtAny=true;settle({hero:i,paid:c},k);sel=k;pick=-1;info();
   if(k>=MAX)say(h.name+' is at the camp. Tap a square to swap.');else if(phase==='battle')say(h.name+(joinFight(k)?' joins the fight!':' goes in after this round.'));
-  if(first)msg.textContent=h.name+' recruited. From now on heroes cost money.';
+  if(first)say(h.name+' recruited. From now on heroes cost money.');
 }
 function upgradeHero(i){
   const n=HEROES[i].name,c=upPrice(i);
   if(ups[i]>=MAX_UPS){say(n+' is at the top level, '+MAX_LEVEL+'.');return}
   if(copper<c){say('The next level for the '+n+' costs '+moneyWords(c)+'.');return}
-  copper-=c;ups[i]++;strengthen(i);const q=at(placeOf(i));q.paid=(q.paid||0)+c;const S=SPELLS[i][UNLOCK.indexOf(level(i))];say(n+(S?' level '+level(i)+' learned '+S.name.toLowerCase()+'!':' is now level '+level(i)+'. '+(ups[i]<MAX_UPS?'Next: '+moneyWords(upPrice(i))+'.':'That is the most.'))); // short: a second line would shift the page
+  copper-=c;ups[i]++;strengthen(i);const q=at(placeOf(i));q.paid=(q.paid||0)+c;const S=SPELLS[i][UNLOCK.indexOf(level(i))];say(n+(S?' level '+level(i)+' learned '+S.name.toLowerCase()+'!':' is now level '+level(i)+'. '+(ups[i]<MAX_UPS?'Next: '+moneyWords(upPrice(i))+'.':'That is the most.')));
 }

@@ -9,7 +9,7 @@ const cannotSave=()=>{if(blocked&&!online)say('This browser blocks saving here.'
 const side=$('admin-side'),MENU_W=276; // the admin menu stands beside the game where that much room is left, otherwise below it
 function fit(){
   const px=window.devicePixelRatio||1,edge=cv.offsetWidth-cv.clientWidth,safe=getComputedStyle(document.documentElement);
-  const wide=document.documentElement.clientWidth-edge,high=innerHeight-parseFloat(safe.paddingTop)-parseFloat(safe.paddingBottom)-edge-msg.offsetHeight-GAPS;
+  const wide=document.documentElement.clientWidth-edge,high=innerHeight-parseFloat(safe.paddingTop)-parseFloat(safe.paddingBottom)-edge-GAPS;
   const size=h=>Math.min(wide/W,h/H),beside=(wide-W*size(high))/2>=MENU_W;
   const below=side.childElementCount&&!beside?$('adm').offsetHeight+8:0; // an open menu below the game doesn't shrink it: the page scrolls
   const s=Math.max(.5,size(high-below));
@@ -17,7 +17,7 @@ function fit(){
   cv.style.width=Math.floor(W*s*px)/px+'px';cv.style.height=Math.floor(H*s*px)/px+'px';
   zoom(Math.min(4,Math.max(1,Math.ceil(s*px-.05))));
 }
-const GAPS=12; // above the game, and between the game and the line of text
+const GAPS=12; // above and below the game
 addEventListener('resize',fit);fit();
 // ---- who sees the admin menu ----
 // Only the owner of the claude.ai page, and anyone running the game from their own computer (localhost or the file itself), where
