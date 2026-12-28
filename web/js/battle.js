@@ -45,7 +45,7 @@ function update(dt){
     for(const f of liveF){
       if(f.tauntT>0)f.tauntT-=dt;f.weakT=Math.max(0,(f.weakT||0)-dt);f.meekT=Math.max(0,(f.meekT||0)-dt);f.slowT=Math.max(0,(f.slowT||0)-dt);f.calmT=Math.max(0,(f.calmT||0)-dt);const fdt=f.slowT>0?dt*f.slow:dt,adt=f.calmT>0?fdt*f.calm:fdt; // slowed enemies move and attack slower, calmed ones (SOOTHING SONG) only attack slower
       f.cdT-=adt;f.hit=Math.max(0,f.hit-dt);
-      if(f.reel){const u=f.reel,d=dist(u,f);if(u.dead||d<15){const H=f.reelHit;f.reel=null;if(!u.dead)hurt(f,H.dmg,H.crit,u);if(!f.dead)stun(f,H.stun);if(f.dead)continue}else{const n=Math.min(d-13,360*dt);f.x+=(u.x-f.x)/d*n;f.y+=(u.y-f.y)/d*n;f.cdT+=adt;continue}} // HARPOON
+      if(f.reel){const u=f.reel,to={x:u.x+f.reelTo.x,y:u.y+f.reelTo.y},d=dist(to,f);if(u.dead||d<2){const H=f.reelHit;f.reel=null;if(!u.dead)hurt(f,H.dmg,H.crit,u);if(!f.dead)stun(f,H.stun);if(f.dead)continue}else{const n=Math.min(d,360*dt);f.x+=(to.x-f.x)/d*n;f.y+=(to.y-f.y)/d*n;f.cdT+=adt;continue}} // HARPOON
       if(f.frogT>0){f.frogT-=dt;f.cdT+=adt;continue} // a frog only hops on the spot
       if(f.stunT>0){f.stunT-=dt;f.cdT+=adt;continue}
       if(f.born>0){f.born-=fdt;continue} // still climbing out of the ground

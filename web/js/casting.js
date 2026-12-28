@@ -131,6 +131,12 @@ function tend(u,dt){
   cast(u,u,units,[])}
 const crowd=(t,fs)=>!!t.boss||fs.length>=3; // enough of a fight for a big ability
 // A leap: up, over and down on t, where land(point) happens; then back to where it started. Nothing can hit a hero in the air.
+// where hooked enemies end up: before u, on the side they came from, with room between two of them. reelTo is counted from u, who may walk on
+function inFront(u,l){
+  const far=f=>18+(f.r||4)*1.5,way=f=>Math.atan2(f.y-u.y,f.x-u.x),turn=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));let at=l.map(way);
+  if(l.length===2){const gap=turn(at[0],at[1]),need=Math.min(2,((l[0].r||4)+(l[1].r||4)+8)*1.2/Math.min(far(l[0]),far(l[1])));if(Math.abs(gap)<need){const mid=at[0]+gap/2,s=gap<0?-1:1;at=[mid-s*need/2,mid+s*need/2]}}
+  l.forEach((f,i)=>f.reelTo={x:Math.cos(at[i])*far(f),y:Math.sin(at[i])*far(f)});
+}
 function leap(u,t,S,land){
   const L=u.leap={t:S.time,max:S.time,at:t,high:S.high,id:S.id};
   L.land=()=>{const p={x:t.x,y:t.y};land(p);u.hop={x:p.x,y:p.y,t:.35,max:.35};if(u.passives.dragonblood)u.hasteT=5};return true;
