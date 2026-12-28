@@ -19,7 +19,7 @@ const BAHAMUT_IMG=[0,1].map(up=>{ // a proto dragon: heavy jaw, swept horns, no 
   row(11,5,D);row(12,6,'#7a1f2e');row(13,6,'#7a1f2e');for(const x of[2,4,6]){both(x,12,WH);both(x-1,13,WH)}row(14,6,B);row(15,5,B);row(16,4,D);both(1,10,D); // the big jaw, open
   stroke([5,5],[8,2],H);stroke([8,2],[8,0],H);stroke([6,6],[9,3],'#b89a6a');both(7,9,H);both(8,10,H);                           // horns and a spike on the cheek
   const c=document.createElement('canvas');c.width=w;c.height=h+2;const g=c.getContext('2d');g.fillStyle=C.ink;for(const k of at.keys()){const[x,y]=k.split(',').map(Number);g.fillRect(x-1,y+1,3,1);g.fillRect(x,y,1,3)}
-  for(const[k,v]of at){const[x,y]=k.split(',').map(Number);g.fillStyle=v;g.fillRect(x,y+1,1,1)}return c});
+  for(const[k,v]of at){const[x,y]=k.split(',').map(Number);g.fillStyle=v;g.fillRect(x,y+1,1,1)}return grown(c)});
 const MOG_IMG=dots({r:'#e5484d',l:'#ff9da0',w:WH,s:'#d8dee9',e:C.ink,n:'#ff8fb3',p:'#8a46b8'},mirrored(['......kkk','.....krrr','.....krlr','......krr','.......kk','.......kk','.kk..kkkw','kwwkkwwww','kwwwwwwww','.kwwwwwww','.kwwwewww','.kwwwewnn','.kwwwwwnn','pkkwwwwwk','ppkkkwwww','pppkkkkkk','.ppkwwwww','..kwwwwww','..kkwwwss','...kwwsss','...kkkkkk']));
 const laser=(f,k,layers,grow=26)=>{const n=f.len*Math.min(1,k*5),w=k>.45?(1-k)/.55:1;for(const[m,c]of layers)for(let i=8+m*2;i<n;i+=2){const x=f.x+f.dx*i,y=f.y+f.dy*i;if(y<BAR+f.wide)break;spot(x,y,Math.max(1,Math.round(f.wide*m*w*(.88+rnd2(i+Math.floor(k*24))*.24)*Math.min(1,i/grow))),c)}return n}; // layers: [width, color] from the outside in
 function drawSalt(z,over){ // cracked black ground with streams of dark running into its middle

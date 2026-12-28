@@ -19,7 +19,7 @@ function drawLeylines(z,over){ // a violet circle with a turning star of six poi
 }
 function drawZone(z,over){ // ground part under the fighters, falling part over them
   if(z.run)return;
-  if(z.pet){if(over)PETS[z.id].draw(z);return}
+  if(z.pet){if(over!==!!PETS[z.id].behind)PETS[z.id].draw(z);return} // behind: so big that the fighters are drawn over it
   if(z.id==='haven'){drawHaven(z,over);return}
   if(z.id==='garuda'){drawStorm(z,over);return}
   if(z.id==='salted'){drawSalt(z,over);return}
@@ -222,14 +222,29 @@ Object.assign(HERO_FX,{
 const mirrored=rows=>rows.map(r=>r+[...r].reverse().join('').slice(1)); // left half and middle column in, whole picture out
 const CARBUNCLE_IMG=(()=>{const a=dots({b:'#5cc8f0',l:'#c9f0ff',r:'#ff4d6d',e:C.ink,w:WH},['........kk.kk','.kk.....kbkbk','kllk....kbkbk','klbbk..kkbbbk','.kbbk.kbbrbbk','.kbbkkbebrebk','..kbbbbbllbbk','..kbbbbbbbbk.','..kbllbbbbbk.','..kbkkbkkbk..','..kk.kkk.kk..']),b=document.createElement('canvas'),g=b.getContext('2d');
   b.width=a.width;b.height=a.height;g.translate(a.width,0);g.scale(-1,1);g.drawImage(a,0,0);return[a,b]})();
-const GARUDA_IMG=dots({g:'#5fd6a0',d:'#2c8f74',w:'#e8fff6',f:'#d8f5c8',h:'#a7f070',y:'#1a1c2c'},mirrored(['.........kk','........khh','.kk....khhh','kwgk...khff','kwggk..kfyf','kwgggkkkfff','.kwgggggkff','.kwggdggkgg','..kwgdgkggw','..kkwgdkggw','....kkdkgwg','......kkgdg','.......kdgd','.......kgdg','........kdg','.........kd','..........k']));
-const TITAN_IMG=dots({s:'#a9896b',d:'#6b5145',l:'#cdb08a',o:'#ffb13d',g:'#6f8f3a',y:'#ffe38a'},mirrored(['......kkkk','.....kllll','..kkkkssss','.klllksyss','kllsskssss','klssskkddd','kssskslkkk','kssdkssslo','ksskkssooo','kssk.ksslo','kssk.kssss','klskkkgsss','ksssksgggs','kkkkkssssk','....kssskk','....kssk..','...kdssk..','...kkkkk..']));
-const IFRIT_IMG=dots({r:'#c23b2e',o:'#ff7a3d',y:C.gold,h:'#e8d3a8',d:'#7a1f2e',w:WH},mirrored(['.kk.......','khhk......','khhk.kkkkk','.khhkkrrrr','..khhrrrrr','...kkryorr','....krrrrr','....kkrwdd','.kkkkkkrdd','krrrkoookk','krrrrooyyo','kdrrkroyyy','kdrrkrroyo','kwrrkkrroo','kwkwk.krrr','.k.k.krrkk','.....krrk.','....kddrk.','....kkkkk.']));
+// Half as big again, and still one dot per pixel. Every pixel becomes 3x3 with its corners smoothed, then every second one is kept. The outline
+// is taken off first and drawn again afterwards, so that it stays one dot wide.
+function grown(img){
+  const w=img.width,h=img.height,d=img.getContext('2d').getImageData(0,0,w,h).data,ink=parseInt(C.ink.slice(1),16);
+  const raw=(x,y)=>{const i=(y*w+x)*4;return x<0||y<0||x>=w||y>=h||!d[i+3]?-1:d[i]<<16|d[i+1]<<8|d[i+2]},NEAR=[[1,0],[-1,0],[0,1],[0,-1]];
+  const at=(x,y)=>{const c=raw(x,y);return c===ink&&NEAR.some(([a,b])=>raw(x+a,y+b)<0)?-1:c},W3=w*3,big=new Int32Array(W3*h*3);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const a=at(x-1,y-1),b=at(x,y-1),c=at(x+1,y-1),l=at(x-1,y),e=at(x,y),r=at(x+1,y),g=at(x-1,y+1),v=at(x,y+1),i=at(x+1,y+1),o=Array(9).fill(e);
+    if(b!==v&&l!==r){if(l===b)o[0]=l;if((l===b&&e!==c)||(b===r&&e!==a))o[1]=b;if(b===r)o[2]=r;if((l===b&&e!==g)||(l===v&&e!==a))o[3]=l;
+      if((b===r&&e!==i)||(v===r&&e!==c))o[5]=r;if(l===v)o[6]=l;if((l===v&&e!==i)||(v===r&&e!==g))o[7]=v;if(v===r)o[8]=r}
+    o.forEach((q,n)=>{big[(y*3+(n/3|0))*W3+x*3+n%3]=q})}
+  const c=document.createElement('canvas'),nw=Math.floor(w*1.5),nh=Math.floor(h*1.5),g=c.getContext('2d'),mid=w*3>>1;c.width=nw|1;c.height=nh;
+  const half=c.width>>1,get=(x,y)=>{const X=mid+(x-half)*2,Y=y*2+1;return X<0||Y<0||X>=W3||Y>=h*3?-1:big[Y*W3+X]};
+  for(let y=0;y<nh;y++)for(let x=0;x<c.width;x++){const q=get(x,y),edge=q<0&&NEAR.some(([a,b])=>get(x+a,y+b)>=0);if(q>=0||edge){g.fillStyle=edge?C.ink:'#'+q.toString(16).padStart(6,'0');g.fillRect(x,y,1,1)}}
+  return c}
+const GARUDA_IMG=grown(dots({g:'#5fd6a0',d:'#2c8f74',w:'#e8fff6',f:'#d8f5c8',h:'#a7f070',y:'#1a1c2c'},mirrored(['.........kk','........khh','.kk....khhh','kwgk...khff','kwggk..kfyf','kwgggkkkfff','.kwgggggkff','.kwggdggkgg','..kwgdgkggw','..kkwgdkggw','....kkdkgwg','......kkgdg','.......kdgd','.......kgdg','........kdg','.........kd','..........k'])));
+const TITAN_IMG=grown(dots({s:'#a9896b',d:'#6b5145',l:'#cdb08a',o:'#ffb13d',g:'#6f8f3a',y:'#ffe38a'},mirrored(['......kkkk','.....kllll','..kkkkssss','.klllksyss','kllsskssss','klssskkddd','kssskslkkk','kssdkssslo','ksskkssooo','kssk.ksslo','kssk.kssss','klskkkgsss','ksssksgggs','kkkkkssssk','....kssskk','....kssk..','...kdssk..','...kkkkk..'])));
+const IFRIT_IMG=grown(dots({r:'#c23b2e',o:'#ff7a3d',y:C.gold,h:'#e8d3a8',d:'#7a1f2e',w:WH},mirrored(['.kk.......','khhk......','khhk.kkkkk','.khhkkrrrr','..khhrrrrr','...kkryorr','....krrrrr','....kkrwdd','.kkkkkkrdd','krrrkoookk','krrrrooyyo','kdrrkroyyy','kdrrkrroyo','kwrrkkrroo','kwkwk.krrr','.k.k.krrkk','.....krrk.','....kddrk.','....kkkkk.'])));
 function drawStorm(z,over){ // Garuda hovers over a whirl of wind
   const x=Math.round(z.x),y=Math.round(z.y),r=z.r,a=Math.min(1,z.life*2);ctx.globalAlpha=a;
   if(!over){for(let i=0;i<36;i++){const q=i/36*6.283+T*5;rect(Math.round(x+Math.cos(q)*r),Math.round(y+3+Math.sin(q)*r*.6),2,1,i%3?'#2c8f74':'#7ff0b8')}ctx.globalAlpha=1;return}
   for(let b=0;b<3;b++)for(let i=0;i<16;i++){const q=T*9+b*2.09-i*.14,h=i/16,m=r*(.25+h*.75);ctx.globalAlpha=a*(1-h*.6);rect(Math.round(x+Math.cos(q)*m),Math.round(y+6+Math.sin(q)*m*.5-h*12),i<5?3:2,i<5?2:1,i<4?WH:i%2?'#7ff0b8':'#2c8f74')}
-  ctx.globalAlpha=a;ctx.drawImage(GARUDA_IMG,x-10,Math.max(BAR+1,y-24+Math.round(Math.sin(T*6)*2)));ctx.globalAlpha=1;
+  ctx.globalAlpha=a;ctx.drawImage(GARUDA_IMG,x-(GARUDA_IMG.width>>1),Math.max(BAR+1,y-32+Math.round(Math.sin(T*6)*2)));ctx.globalAlpha=1;
 }
 const PAINT=['#ff6f91',C.gold,'#41c7e8','#7ed957'],CLAY=['#f0cfa0','#d9a066','#a8703f','#6e4526'];
 const DOODLES=[ // what DOODLE can draw. area: hurts everyone near, otherwise one enemy
@@ -262,11 +277,11 @@ Object.assign(HERO_FX,{
     const o=f.on;if(o.dead)return;ctx.globalAlpha=k>.7?(1-k)/.3:1;for(let i=0;i<8;i++){const a=i/8*6.283+k*2,q=18-10*Math.min(1,k*2),x=Math.round(o.x+Math.cos(a)*q),y=Math.round(o.y-2+Math.sin(a)*q);rect(x-2,y-2,4,4,C.ink);rect(x-1,y-1,2,2,i%2?'#a9896b':'#ffb13d')}ctx.globalAlpha=1},
   titan(f,k){ // climbs out of the ground, and sinks back
     const up=Math.min(1,k*4,(1-k)*4),h=Math.max(1,Math.round(TITAN_IMG.height*up)),x=Math.round(f.x),y=Math.round(f.y)+7;
-    ctx.drawImage(TITAN_IMG,0,0,TITAN_IMG.width,h,x-9,y-h,TITAN_IMG.width,h);for(let i=0;i<9;i++)spot(x-12+i*3,y-rnd2(i+Math.floor(k*14))*5,3,i%2?'#6b5145':'#cdb08a')},
+    ctx.drawImage(TITAN_IMG,0,0,TITAN_IMG.width,h,x-(TITAN_IMG.width>>1),y-h,TITAN_IMG.width,h);for(let i=0;i<12;i++)spot(x-17+i*3,y-rnd2(i+Math.floor(k*14))*5,3,i%2?'#6b5145':'#cdb08a')},
   ifrit(f,k){ // rises next to the summoner and breathes a line of fire up to the target
-    const ix=Math.round(f.x),iy=Math.max(BAR+12,Math.round(f.y)),n=f.len*Math.min(1,k*5),fade=k>.7?(1-k)/.3:1;
-    for(let i=0;i<8;i++)spot(ix-10+i*3,iy+9-((k*2+rnd2(i))%1)*26,3,FIRE_PAL[1+i%3]);
-    ctx.globalAlpha=Math.min(1,k*8,fade);ctx.drawImage(IFRIT_IMG,ix-9,iy-10);
+    const ix=Math.round(f.x),iy=Math.max(BAR+17,Math.round(f.y)),n=f.len*Math.min(1,k*5),fade=k>.7?(1-k)/.3:1;
+    for(let i=0;i<12;i++)spot(ix-16+i*3,iy+13-((k*2+rnd2(i))%1)*36,3,FIRE_PAL[1+i%3]);
+    ctx.globalAlpha=Math.min(1,k*8,fade);ctx.drawImage(IFRIT_IMG,ix-(IFRIT_IMG.width>>1),iy-14);
     for(let i=6;i<n;i+=3){const w=Math.round((3+i/f.len*5)*fade+Math.sin(i*.6-k*60)*1.5);for(let q=-w;q<=w;q+=2){const e=Math.abs(q)/(w+1);spot(f.x+f.dx*i-f.dy*q,f.y+f.dy*i+f.dx*q,3,FIRE_PAL[Math.min(3,Math.floor(e*3+rnd2(i+q+Math.floor(k*20))))])}}
     ctx.globalAlpha=1},
 });

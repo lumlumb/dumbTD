@@ -2072,11 +2072,11 @@ Object.assign(CAST,{
   garuda(u,t,S,dmg,crit){fx.push({type:'glyph',x:t.x,y:t.y,r:S.r*.6,c:S.c,life:.6,max:.6,real:true});return addZone(S,t,dmg,crit,u)},
   titan(u,t,S,dmg,crit,us){
     us.forEach(a=>{giveShield(a,dmg);fx.push({type:'rocks',on:a,life:.7,max:.7,real:true})});
-    fx.push({type:'titan',x:u.x-15,y:u.y+2,life:1.1,max:1.1,real:true});return true},
+    fx.push({type:'titan',x:u.x-20,y:u.y+2,life:1.1,max:1.1,real:true});return true},
   ifrit(u,t,S,dmg,crit,us,fs){
     t=inReach(u,fs).find(f=>f.boss)||toughest(u,t,fs);u.face=t;const len=dist(u,t),{dx,dy,hits}=line(u,t,{len,wide:S.wide},fs);
     for(const f of hits){f.burnT=S.time;f.burn=u.dmg*power(u)*S.burn;f.burnBy=u;hurt(f,f===t?dmg:dmg*S.share,crit&&f===t,u)}
-    const x=u.x-(dx<0?-17:17),y=u.y-8,far=Math.hypot(t.x-x,t.y-y)||1;fx.push({type:'ifrit',x,y,dx:(t.x-x)/far,dy:(t.y-y)/far,len:far,life:1,max:1,real:true});return true},
+    const x=u.x-(dx<0?-22:22),y=u.y-8,far=Math.hypot(t.x-x,t.y-y)||1;fx.push({type:'ifrit',x,y,dx:(t.x-x)/far,dy:(t.y-y)/far,len:far,life:1,max:1,real:true});return true},
   // ---- ninja ----
   shuriken(u,t,S,dmg,crit,us,fs){
     if(!u.weaving&&!isFull(u)&&!t.boss&&fs.filter(f=>reaches(u,f,S.far)).length<2)return false;
@@ -2428,7 +2428,7 @@ function flyPos(u){const L=u.leap,P=L.path,q=(1-L.t/L.max)*(P.length-1),i=Math.m
 // SPECIAL SUMMON: each of these comes twice. A second storm goes to another group, two Titans make a shield twice as big, Ifrit breathes a second time
 for(const id of['carbuncle','garuda','titan','ifrit','bahamut']){const one=CAST[id];CAST[id]=(u,t,S,dmg,crit,us,fs)=>{
   const two=!u.once&&!!(u.copying?u.partner:u).passives.special;if(!one(u,t,S,id==='titan'&&two?dmg*2:dmg,crit,us,fs))return false;if(!two)return true;
-  if(id==='titan')fx.push({type:'titan',x:u.x+15,y:u.y+2,life:1.1,max:1.1,real:true});
+  if(id==='titan')fx.push({type:'titan',x:u.x+20,y:u.y+2,life:1.1,max:1.1,real:true});
   else if(id==='ifrit')soon(.8,()=>{const l=foes.filter(f=>!f.dead),to=t.dead?nearest(u,l):t;if(!u.dead&&to)one(u,to,S,dmg,crit,units.filter(a=>!a.dead),l)});
   else if(id==='garuda'){const far=inReach(u,fs).filter(f=>dist(f,t)>S.r);one(u,far.length?far.reduce((m,f)=>around(f,fs,S.r)>around(m,fs,S.r)?f:m):t,S,dmg,crit,us,fs)}
   else one(u,t,S,dmg,crit,us,fs);
@@ -2505,7 +2505,7 @@ Object.assign(PETS,{
       z.x=t.x;z.y=t.y-2;if((z.tick-=dt)<=0){z.tick=z.S.every;z.n--;hurt(t,z.dmg,false,z.by);fx.push({type:'sparks',x:t.x,y:t.y,life:.3,max:.3})}},
     draw(z){const x=Math.round(z.x)+(z.there?Math.floor(T*40)%2:0),y=Math.round(z.y);for(let i=0;i<12;i++){const a=i/12*6.283+T*22;spot(x+Math.cos(a)*8,y+Math.sin(a)*8,3,C.ink)}for(let j=-6;j<=6;j++){const w=Math.round(Math.sqrt(42-j*j));rect(x-w,y+j,w*2+1,1,'#94b0c2')}
       for(let i=0;i<12;i++){const a=i/12*6.283+T*22;spot(x+Math.cos(a)*7,y+Math.sin(a)*7,2,i%2?WH:'#c2c3c7')}spot(x,y,6,C.ink);spot(x,y,4,'#ff9d4d');spot(x,y,2,C.gold)}},
-  bahamut:{ // the summoner's proto dragon: flies to the biggest group, cleaves everyone in front of him, and leaves with a cleave all around
+  bahamut:{behind:true, // the summoner's proto dragon: flies to the biggest group, cleaves everyone in front of him, and leaves with a cleave all around
     update(z,dt){const u=z.by,t=PETS.bahamut.aim(z);z.anim=Math.max(0,z.anim-dt);z.cdT-=dt;
       if(!t){moveTo(Object.assign(z,{spd:70}),u.x,u.y-28,dt);return}
       const x=t.x+z.side,y=t.y+(z.side?26:30);if(Math.hypot(x-z.x,y-z.y)>6)moveTo(Object.assign(z,{spd:70}),x,y,dt); // side: a second one from BINGE READ flies next to the first
@@ -2537,11 +2537,11 @@ Object.assign(PETS,{ // the level 100 abilities that stay for a while
       for(let i=0;i<36;i++){const a=i/36*6.283+T*3;spot(x+Math.cos(a)*z.r*g,y+Math.sin(a)*z.r*.7*g,i%3?2:3,i%3?'#41a6f6':WH)}
       ctx.globalAlpha=.45;rect(x-w-3,BAR,w*2+7,y-BAR,'#41a6f6');ctx.globalAlpha=.85;rect(x-w,BAR,w*2+1,y-BAR+2,'#73eff7');ctx.globalAlpha=1;rect(x-(w>>1),BAR,(w>>1)*2+1,y-BAR+3,WH);
       for(let i=0;i<14;i++){const p=(T*3+rnd2(i))%1,a=rnd2(i+9)*6.283;spot(x+Math.cos(a)*p*22,y+Math.sin(a)*p*14-p*8,p<.5?3:2,i%2?'#ff9d4d':C.gold)}}},
-  firebird:{ // the summoner's Phoenix: every beat of its wings burns all enemies and heals all allies
+  firebird:{behind:true, // the summoner's Phoenix: every beat of its wings burns all enemies and heals all allies
     update(z,dt){const u=z.by,us=units.filter(a=>!a.dead),n=us.length||1,x=us.reduce((s,a)=>s+a.x,0)/n,y=us.reduce((s,a)=>s+a.y,0)/n-46;moveTo(Object.assign(z,{spd:90}),x,Math.max(BAR+40,y),dt);z.beat=Math.max(0,z.beat-dt);
       if((z.tick-=dt)<=0){z.tick+=z.S.every;z.beat=.7;for(const f of onField()){hurt(f,z.dmg,false,u);if(!f.dead)ignite(f,u,u.dmg*power(u)*z.S.burn,z.S.every+.5)}for(const a of us)healUp(a,a.maxhp*z.S.part)}},
     draw(z){const s=Math.min(1,(z.S.time-z.life)*2.5,z.life*2);if(z.beat>0){const r=(1-z.beat/.7)*190;for(let i=0;i<64;i++){const a=i/64*6.283;spot(z.x+Math.cos(a)*r,z.y+Math.sin(a)*r*.8,i%2?3:2,FIRE_PAL[1+i%3])}for(const a of units)if(!a.dead)for(let i=0;i<4;i++)spot(a.x-6+i*4,a.y+6-(1-z.beat/.7)*22-i%2*4,2,i%2?'#ffcd75':'#fff3c4')}
-      drawFirebird(z.x,z.y+Math.sin(T*2)*2,s*1.25,Math.sin(T*6)*5+(z.beat>0?6:0));for(let i=0;i<12;i++){const p=(T*.8+rnd2(i))%1;spot(z.x+(rnd2(i+20)-.5)*90,z.y+p*50,p<.5?2:1,FIRE_PAL[1+i%3])}}},
+      drawFirebird(z.x,Math.max(BAR+52,z.y)+Math.sin(T*2)*2,s*1.9,Math.sin(T*6)*5+(z.beat>0?6:0));for(let i=0;i<12;i++){const p=(T*.8+rnd2(i))%1;spot(z.x+(rnd2(i+20)-.5)*135,z.y+p*70,p<.5?2:1,FIRE_PAL[1+i%3])}}},
   scourge:{ // the red mage's storm: fire, ice, fire, ice, on everyone
     update(z,dt){if((z.tick-=dt)>0)return;z.tick+=z.S.every;const u=z.by,cold=z.n++%2;z.hits=onField().slice(0,24).map(f=>({x:f.x,y:f.y}));z.cold=cold;z.at=T;
       for(const f of onField()){hurt(f,z.dmg,false,u);if(f.dead)continue;if(cold){f.slow=z.S.slow;f.slowT=1.5}else ignite(f,u,u.dmg*power(u)*z.S.burn,1.5)}},
@@ -2555,7 +2555,7 @@ Object.assign(PETS,{ // the level 100 abilities that stay for a while
 });
 function drawFirebird(x,y,s,b){ // wings of flame, a long tail and a small head; s = size, b = how far the wings are up
   for(const[g,c]of[[4,'#b13e53'],[2,'#ff7a3d'],[0,'#ffcd75'],[-2,'#fff3c4']]){
-    for(const d of[-1,1])for(let i=0;i<38;i+=1.5){const h=(9.5-i*.2+g+(i>24?Math.sin(i*2+T*12)*2:0))*s;if(h>0)rect(Math.round(x+d*i*s),Math.round(y-Math.sin(i/38*2.6)*(13+b)*s-h/2),2,Math.round(h),c)}
+    for(const d of[-1,1])for(let i=0;i<38;i+=1.5){const h=(9.5-i*.2+g+(i>24?Math.sin(i*2+T*12)*2:0))*s;if(h>0)rect(Math.round(x+d*i*s),Math.round(y-Math.sin(i/38*2.6)*(13+b)*s-h/2),Math.ceil(1.5*s),Math.round(h),c)}
     for(let i=0;i<26;i+=1.5)spot(x+Math.sin(i*.35+T*6)*i*.16,y+4+i*s,Math.max(1,Math.round((7+g-i*.22)*s)),c);spot(x,y-9*s,Math.max(1,Math.round((7+g)*s)),c)}
   rect(Math.round(x)-1,Math.round(y-10*s),3,2,C.ink)}
 function updateZones(dt){
@@ -2705,7 +2705,7 @@ function drawLeylines(z,over){ // a violet circle with a turning star of six poi
 }
 function drawZone(z,over){ // ground part under the fighters, falling part over them
   if(z.run)return;
-  if(z.pet){if(over)PETS[z.id].draw(z);return}
+  if(z.pet){if(over!==!!PETS[z.id].behind)PETS[z.id].draw(z);return} // behind: so big that the fighters are drawn over it
   if(z.id==='haven'){drawHaven(z,over);return}
   if(z.id==='garuda'){drawStorm(z,over);return}
   if(z.id==='salted'){drawSalt(z,over);return}
@@ -2908,14 +2908,29 @@ Object.assign(HERO_FX,{
 const mirrored=rows=>rows.map(r=>r+[...r].reverse().join('').slice(1)); // left half and middle column in, whole picture out
 const CARBUNCLE_IMG=(()=>{const a=dots({b:'#5cc8f0',l:'#c9f0ff',r:'#ff4d6d',e:C.ink,w:WH},['........kk.kk','.kk.....kbkbk','kllk....kbkbk','klbbk..kkbbbk','.kbbk.kbbrbbk','.kbbkkbebrebk','..kbbbbbllbbk','..kbbbbbbbbk.','..kbllbbbbbk.','..kbkkbkkbk..','..kk.kkk.kk..']),b=document.createElement('canvas'),g=b.getContext('2d');
   b.width=a.width;b.height=a.height;g.translate(a.width,0);g.scale(-1,1);g.drawImage(a,0,0);return[a,b]})();
-const GARUDA_IMG=dots({g:'#5fd6a0',d:'#2c8f74',w:'#e8fff6',f:'#d8f5c8',h:'#a7f070',y:'#1a1c2c'},mirrored(['.........kk','........khh','.kk....khhh','kwgk...khff','kwggk..kfyf','kwgggkkkfff','.kwgggggkff','.kwggdggkgg','..kwgdgkggw','..kkwgdkggw','....kkdkgwg','......kkgdg','.......kdgd','.......kgdg','........kdg','.........kd','..........k']));
-const TITAN_IMG=dots({s:'#a9896b',d:'#6b5145',l:'#cdb08a',o:'#ffb13d',g:'#6f8f3a',y:'#ffe38a'},mirrored(['......kkkk','.....kllll','..kkkkssss','.klllksyss','kllsskssss','klssskkddd','kssskslkkk','kssdkssslo','ksskkssooo','kssk.ksslo','kssk.kssss','klskkkgsss','ksssksgggs','kkkkkssssk','....kssskk','....kssk..','...kdssk..','...kkkkk..']));
-const IFRIT_IMG=dots({r:'#c23b2e',o:'#ff7a3d',y:C.gold,h:'#e8d3a8',d:'#7a1f2e',w:WH},mirrored(['.kk.......','khhk......','khhk.kkkkk','.khhkkrrrr','..khhrrrrr','...kkryorr','....krrrrr','....kkrwdd','.kkkkkkrdd','krrrkoookk','krrrrooyyo','kdrrkroyyy','kdrrkrroyo','kwrrkkrroo','kwkwk.krrr','.k.k.krrkk','.....krrk.','....kddrk.','....kkkkk.']));
+// Half as big again, and still one dot per pixel. Every pixel becomes 3x3 with its corners smoothed, then every second one is kept. The outline
+// is taken off first and drawn again afterwards, so that it stays one dot wide.
+function grown(img){
+  const w=img.width,h=img.height,d=img.getContext('2d').getImageData(0,0,w,h).data,ink=parseInt(C.ink.slice(1),16);
+  const raw=(x,y)=>{const i=(y*w+x)*4;return x<0||y<0||x>=w||y>=h||!d[i+3]?-1:d[i]<<16|d[i+1]<<8|d[i+2]},NEAR=[[1,0],[-1,0],[0,1],[0,-1]];
+  const at=(x,y)=>{const c=raw(x,y);return c===ink&&NEAR.some(([a,b])=>raw(x+a,y+b)<0)?-1:c},W3=w*3,big=new Int32Array(W3*h*3);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const a=at(x-1,y-1),b=at(x,y-1),c=at(x+1,y-1),l=at(x-1,y),e=at(x,y),r=at(x+1,y),g=at(x-1,y+1),v=at(x,y+1),i=at(x+1,y+1),o=Array(9).fill(e);
+    if(b!==v&&l!==r){if(l===b)o[0]=l;if((l===b&&e!==c)||(b===r&&e!==a))o[1]=b;if(b===r)o[2]=r;if((l===b&&e!==g)||(l===v&&e!==a))o[3]=l;
+      if((b===r&&e!==i)||(v===r&&e!==c))o[5]=r;if(l===v)o[6]=l;if((l===v&&e!==i)||(v===r&&e!==g))o[7]=v;if(v===r)o[8]=r}
+    o.forEach((q,n)=>{big[(y*3+(n/3|0))*W3+x*3+n%3]=q})}
+  const c=document.createElement('canvas'),nw=Math.floor(w*1.5),nh=Math.floor(h*1.5),g=c.getContext('2d'),mid=w*3>>1;c.width=nw|1;c.height=nh;
+  const half=c.width>>1,get=(x,y)=>{const X=mid+(x-half)*2,Y=y*2+1;return X<0||Y<0||X>=W3||Y>=h*3?-1:big[Y*W3+X]};
+  for(let y=0;y<nh;y++)for(let x=0;x<c.width;x++){const q=get(x,y),edge=q<0&&NEAR.some(([a,b])=>get(x+a,y+b)>=0);if(q>=0||edge){g.fillStyle=edge?C.ink:'#'+q.toString(16).padStart(6,'0');g.fillRect(x,y,1,1)}}
+  return c}
+const GARUDA_IMG=grown(dots({g:'#5fd6a0',d:'#2c8f74',w:'#e8fff6',f:'#d8f5c8',h:'#a7f070',y:'#1a1c2c'},mirrored(['.........kk','........khh','.kk....khhh','kwgk...khff','kwggk..kfyf','kwgggkkkfff','.kwgggggkff','.kwggdggkgg','..kwgdgkggw','..kkwgdkggw','....kkdkgwg','......kkgdg','.......kdgd','.......kgdg','........kdg','.........kd','..........k'])));
+const TITAN_IMG=grown(dots({s:'#a9896b',d:'#6b5145',l:'#cdb08a',o:'#ffb13d',g:'#6f8f3a',y:'#ffe38a'},mirrored(['......kkkk','.....kllll','..kkkkssss','.klllksyss','kllsskssss','klssskkddd','kssskslkkk','kssdkssslo','ksskkssooo','kssk.ksslo','kssk.kssss','klskkkgsss','ksssksgggs','kkkkkssssk','....kssskk','....kssk..','...kdssk..','...kkkkk..'])));
+const IFRIT_IMG=grown(dots({r:'#c23b2e',o:'#ff7a3d',y:C.gold,h:'#e8d3a8',d:'#7a1f2e',w:WH},mirrored(['.kk.......','khhk......','khhk.kkkkk','.khhkkrrrr','..khhrrrrr','...kkryorr','....krrrrr','....kkrwdd','.kkkkkkrdd','krrrkoookk','krrrrooyyo','kdrrkroyyy','kdrrkrroyo','kwrrkkrroo','kwkwk.krrr','.k.k.krrkk','.....krrk.','....kddrk.','....kkkkk.'])));
 function drawStorm(z,over){ // Garuda hovers over a whirl of wind
   const x=Math.round(z.x),y=Math.round(z.y),r=z.r,a=Math.min(1,z.life*2);ctx.globalAlpha=a;
   if(!over){for(let i=0;i<36;i++){const q=i/36*6.283+T*5;rect(Math.round(x+Math.cos(q)*r),Math.round(y+3+Math.sin(q)*r*.6),2,1,i%3?'#2c8f74':'#7ff0b8')}ctx.globalAlpha=1;return}
   for(let b=0;b<3;b++)for(let i=0;i<16;i++){const q=T*9+b*2.09-i*.14,h=i/16,m=r*(.25+h*.75);ctx.globalAlpha=a*(1-h*.6);rect(Math.round(x+Math.cos(q)*m),Math.round(y+6+Math.sin(q)*m*.5-h*12),i<5?3:2,i<5?2:1,i<4?WH:i%2?'#7ff0b8':'#2c8f74')}
-  ctx.globalAlpha=a;ctx.drawImage(GARUDA_IMG,x-10,Math.max(BAR+1,y-24+Math.round(Math.sin(T*6)*2)));ctx.globalAlpha=1;
+  ctx.globalAlpha=a;ctx.drawImage(GARUDA_IMG,x-(GARUDA_IMG.width>>1),Math.max(BAR+1,y-32+Math.round(Math.sin(T*6)*2)));ctx.globalAlpha=1;
 }
 const PAINT=['#ff6f91',C.gold,'#41c7e8','#7ed957'],CLAY=['#f0cfa0','#d9a066','#a8703f','#6e4526'];
 const DOODLES=[ // what DOODLE can draw. area: hurts everyone near, otherwise one enemy
@@ -2948,11 +2963,11 @@ Object.assign(HERO_FX,{
     const o=f.on;if(o.dead)return;ctx.globalAlpha=k>.7?(1-k)/.3:1;for(let i=0;i<8;i++){const a=i/8*6.283+k*2,q=18-10*Math.min(1,k*2),x=Math.round(o.x+Math.cos(a)*q),y=Math.round(o.y-2+Math.sin(a)*q);rect(x-2,y-2,4,4,C.ink);rect(x-1,y-1,2,2,i%2?'#a9896b':'#ffb13d')}ctx.globalAlpha=1},
   titan(f,k){ // climbs out of the ground, and sinks back
     const up=Math.min(1,k*4,(1-k)*4),h=Math.max(1,Math.round(TITAN_IMG.height*up)),x=Math.round(f.x),y=Math.round(f.y)+7;
-    ctx.drawImage(TITAN_IMG,0,0,TITAN_IMG.width,h,x-9,y-h,TITAN_IMG.width,h);for(let i=0;i<9;i++)spot(x-12+i*3,y-rnd2(i+Math.floor(k*14))*5,3,i%2?'#6b5145':'#cdb08a')},
+    ctx.drawImage(TITAN_IMG,0,0,TITAN_IMG.width,h,x-(TITAN_IMG.width>>1),y-h,TITAN_IMG.width,h);for(let i=0;i<12;i++)spot(x-17+i*3,y-rnd2(i+Math.floor(k*14))*5,3,i%2?'#6b5145':'#cdb08a')},
   ifrit(f,k){ // rises next to the summoner and breathes a line of fire up to the target
-    const ix=Math.round(f.x),iy=Math.max(BAR+12,Math.round(f.y)),n=f.len*Math.min(1,k*5),fade=k>.7?(1-k)/.3:1;
-    for(let i=0;i<8;i++)spot(ix-10+i*3,iy+9-((k*2+rnd2(i))%1)*26,3,FIRE_PAL[1+i%3]);
-    ctx.globalAlpha=Math.min(1,k*8,fade);ctx.drawImage(IFRIT_IMG,ix-9,iy-10);
+    const ix=Math.round(f.x),iy=Math.max(BAR+17,Math.round(f.y)),n=f.len*Math.min(1,k*5),fade=k>.7?(1-k)/.3:1;
+    for(let i=0;i<12;i++)spot(ix-16+i*3,iy+13-((k*2+rnd2(i))%1)*36,3,FIRE_PAL[1+i%3]);
+    ctx.globalAlpha=Math.min(1,k*8,fade);ctx.drawImage(IFRIT_IMG,ix-(IFRIT_IMG.width>>1),iy-14);
     for(let i=6;i<n;i+=3){const w=Math.round((3+i/f.len*5)*fade+Math.sin(i*.6-k*60)*1.5);for(let q=-w;q<=w;q+=2){const e=Math.abs(q)/(w+1);spot(f.x+f.dx*i-f.dy*q,f.y+f.dy*i+f.dx*q,3,FIRE_PAL[Math.min(3,Math.floor(e*3+rnd2(i+q+Math.floor(k*20))))])}}
     ctx.globalAlpha=1},
 });
@@ -2978,7 +2993,7 @@ const BAHAMUT_IMG=[0,1].map(up=>{ // a proto dragon: heavy jaw, swept horns, no 
   row(11,5,D);row(12,6,'#7a1f2e');row(13,6,'#7a1f2e');for(const x of[2,4,6]){both(x,12,WH);both(x-1,13,WH)}row(14,6,B);row(15,5,B);row(16,4,D);both(1,10,D); // the big jaw, open
   stroke([5,5],[8,2],H);stroke([8,2],[8,0],H);stroke([6,6],[9,3],'#b89a6a');both(7,9,H);both(8,10,H);                           // horns and a spike on the cheek
   const c=document.createElement('canvas');c.width=w;c.height=h+2;const g=c.getContext('2d');g.fillStyle=C.ink;for(const k of at.keys()){const[x,y]=k.split(',').map(Number);g.fillRect(x-1,y+1,3,1);g.fillRect(x,y,1,3)}
-  for(const[k,v]of at){const[x,y]=k.split(',').map(Number);g.fillStyle=v;g.fillRect(x,y+1,1,1)}return c});
+  for(const[k,v]of at){const[x,y]=k.split(',').map(Number);g.fillStyle=v;g.fillRect(x,y+1,1,1)}return grown(c)});
 const MOG_IMG=dots({r:'#e5484d',l:'#ff9da0',w:WH,s:'#d8dee9',e:C.ink,n:'#ff8fb3',p:'#8a46b8'},mirrored(['......kkk','.....krrr','.....krlr','......krr','.......kk','.......kk','.kk..kkkw','kwwkkwwww','kwwwwwwww','.kwwwwwww','.kwwwewww','.kwwwewnn','.kwwwwwnn','pkkwwwwwk','ppkkkwwww','pppkkkkkk','.ppkwwwww','..kwwwwww','..kkwwwss','...kwwsss','...kkkkkk']));
 const laser=(f,k,layers,grow=26)=>{const n=f.len*Math.min(1,k*5),w=k>.45?(1-k)/.55:1;for(const[m,c]of layers)for(let i=8+m*2;i<n;i+=2){const x=f.x+f.dx*i,y=f.y+f.dy*i;if(y<BAR+f.wide)break;spot(x,y,Math.max(1,Math.round(f.wide*m*w*(.88+rnd2(i+Math.floor(k*24))*.24)*Math.min(1,i/grow))),c)}return n}; // layers: [width, color] from the outside in
 function drawSalt(z,over){ // cracked black ground with streams of dark running into its middle

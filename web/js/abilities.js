@@ -155,11 +155,11 @@ Object.assign(CAST,{
   garuda(u,t,S,dmg,crit){fx.push({type:'glyph',x:t.x,y:t.y,r:S.r*.6,c:S.c,life:.6,max:.6,real:true});return addZone(S,t,dmg,crit,u)},
   titan(u,t,S,dmg,crit,us){
     us.forEach(a=>{giveShield(a,dmg);fx.push({type:'rocks',on:a,life:.7,max:.7,real:true})});
-    fx.push({type:'titan',x:u.x-15,y:u.y+2,life:1.1,max:1.1,real:true});return true},
+    fx.push({type:'titan',x:u.x-20,y:u.y+2,life:1.1,max:1.1,real:true});return true},
   ifrit(u,t,S,dmg,crit,us,fs){
     t=inReach(u,fs).find(f=>f.boss)||toughest(u,t,fs);u.face=t;const len=dist(u,t),{dx,dy,hits}=line(u,t,{len,wide:S.wide},fs);
     for(const f of hits){f.burnT=S.time;f.burn=u.dmg*power(u)*S.burn;f.burnBy=u;hurt(f,f===t?dmg:dmg*S.share,crit&&f===t,u)}
-    const x=u.x-(dx<0?-17:17),y=u.y-8,far=Math.hypot(t.x-x,t.y-y)||1;fx.push({type:'ifrit',x,y,dx:(t.x-x)/far,dy:(t.y-y)/far,len:far,life:1,max:1,real:true});return true},
+    const x=u.x-(dx<0?-22:22),y=u.y-8,far=Math.hypot(t.x-x,t.y-y)||1;fx.push({type:'ifrit',x,y,dx:(t.x-x)/far,dy:(t.y-y)/far,len:far,life:1,max:1,real:true});return true},
   // ---- ninja ----
   shuriken(u,t,S,dmg,crit,us,fs){
     if(!u.weaving&&!isFull(u)&&!t.boss&&fs.filter(f=>reaches(u,f,S.far)).length<2)return false;
