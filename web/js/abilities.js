@@ -1,11 +1,11 @@
 // One function per ability id: does it and returns true, or returns false when it is not worth casting now. us and fs are the living heroes and enemies.
 // Group attacks wait for two or more enemies, or a boss, but not longer than PATIENCE seconds.
 const CAST={
-  bloodwhetting(u,t,S,dmg,crit,us,fs){ // for the ally with the least health among those with an enemy close by, and for the warrior too
+  bloodwhetting(u,t,S,dmg,crit,us,fs){ // for the allies with the least health among those with an enemy close by, and for the warrior too
     const near=a=>Math.min(...fs.map(f=>dist(a,f))),l=us.filter(a=>a!==u&&near(a)<45);if(!l.length&&near(u)>=45)return false;
-    const a=l.sort((a,b)=>a.hp-b.hp||near(a)-near(b))[0]||u;a.whet=S.less;a.whetT=S.time;
-    for(const o of new Set([u,a])){o.steal=S.steal;o.stealT=S.time}
-    fx.push({type:'bloodwhetting',from:u,on:a,life:.8,max:.8,real:true});return true},
+    const to=l.sort((a,b)=>a.hp-b.hp||near(a)-near(b)).slice(0,S.most);if(!to.length)to.push(u);
+    for(const a of to){a.whet=S.less;a.whetT=S.time;fx.push({type:'bloodwhetting',from:u,on:a,life:.8,max:.8,real:true})}
+    for(const o of new Set([u,...to])){o.steal=S.steal;o.stealT=S.time}return true},
   cleave(u,t,S,dmg,crit,us,fs){ // whoever it hits does less damage for a while
     const d=dist(u,t)||1,hits=fs.filter(f=>reaches(u,f,S.reach)&&(f===t||(f.x-u.x)*(t.x-u.x)/d+(f.y-u.y)*(t.y-u.y)/d>=0));
     if(hits.length<2&&!t.boss&&!isFull(u))return false;

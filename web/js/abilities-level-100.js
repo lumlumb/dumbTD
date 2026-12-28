@@ -55,7 +55,8 @@ Object.assign(CAST,{
   chromatic(u,t,S,dmg,crit,us,fs){if(!army(t,fs))return false;for(const f of onField())stun(f,S.stun);for(const a of us){a.vivid=S.more;a.vividT=S.time}fx.push({type:'chromatic',life:1.8,max:1.8,real:true});return true},
   pulse(u,t,S,dmg,crit,us){ // the only spell for those who have fallen
     const gone=units.filter(a=>a.dead);if(!gone.length&&(regroup||!(us.filter(a=>low(a)<.4).length>=Math.max(2,us.length/3))))return false;
-    for(const a of gone){a.dead=false;a.leap=a.hop=a.push=null}for(const a of units){a.hp=a.maxhp;fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8})}
+    for(const a of gone){a.dead=false;a.hp=0;a.leap=a.hop=a.push=null}for(const a of units){a.hp=Math.min(a.maxhp,a.hp+a.maxhp*S.part); // the fallen start from nothing
+      fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8})}
     fx.push({type:'pulse',on:u,to:gone,life:1.4,max:1.4,real:true});return true},
   seraph(u,t,S,dmg,crit,us,fs){if(!army(t,fs)&&!us.some(a=>low(a)<.4))return false;for(const a of us)giveShield(a,a.maxhp*S.part);zones.push({id:'seraph',pet:true,stays:true,by:u,S,x:u.x,y:u.y-20,life:S.time});return true},
   stasis(u,t,S,dmg,crit,us,fs){if(!army(t,fs)||!fs.some(f=>us.some(a=>dist(a,f)<50)))return false;for(const f of onField())stun(f,S.time);stasisT=T+S.time;fx.push({type:'stasis',life:S.time,max:S.time});return true},

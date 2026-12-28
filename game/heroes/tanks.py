@@ -16,9 +16,9 @@ WARRIOR = hero(
     # the most health of the tanks (james)
     stats=dict(role="melee", hp=120, dmg=13, cd=0.9, range=11, agi=30, crit=0.1, late=0.2, deals=TANK_DAMAGE * 0.62),
     kit=[
-        # james: for the lowest ally. less: only for them. steal: share of damage dealt, for both
+        # james: for the lowest allies, most of them. less: only for them. steal: share of damage dealt, for him and them
         ability(
-            1, "bloodwhetting", "BLOODWHETTING", "12% LIFESTEAL. ALLY TAKES -20%", wait=20, quick=0.5,
+            1, "bloodwhetting", "BLOODWHETTING", "12% LIFESTEAL. 2 TAKE -20%", wait=20, quick=0.5, most=2,
             less=0.8, steal=0.12, time=10, c="#e5484d",
         ),
         # james: nearby enemies attack him. time: for how long
@@ -27,7 +27,7 @@ WARRIOR = hero(
             c="#ff9d4d",
         ),
         ability(
-            20, "cleave", "CLEAVE", "HITS IN FRONT. THEY DEAL -30%", wait=16, mult=4, reach=22, meek=0.7,
+            20, "cleave", "CLEAVE", "HITS IN FRONT. THEY DEAL -30%", wait=16, mult=4, reach=34, meek=0.7,
             time=10, c="#f4f4f4",
         ),
         passive(30, "bloodthirst", "BLOOD THIRST", "HEALS FOR 10% OF DAMAGE DEALT"),
@@ -105,7 +105,7 @@ DARK_KNIGHT = hero(
     stats=dict(role="melee", hp=100, dmg=18, cd=1.2, range=12, agi=26, crit=0.15, late=0.2, deals=TANK_DAMAGE * 0.52),
     kit=[
         ability(
-            1, "blackest", "THE BLACKEST NIGHT", "SHIELDS THE TWO LOWEST ALLIES", wait=10, part=0.21, most=2,
+            1, "blackest", "THE BLACKEST NIGHT", "SHIELDS THE TWO LOWEST ALLIES", wait=10, part=0.18, most=2,
             c="#b77dff",
         ),
         # james: the 3 closest enemies who attack someone else. meek: the damage they still do
@@ -155,7 +155,7 @@ GUNBREAKER = hero(
         # part: of his own max HP, for all allies within radius of him (james)
         ability(
             1, "burst", "CRYSTAL BURST", "HITS A GROUP. SHIELDS ALLIES", wait=16, mult=5.25, r=18, radius=60,
-            part=0.25, c="#8fe3ff",
+            part=0.18, c="#8fe3ff",
         ),
         # james: for the lowest ally. part: of the ally's own max HP. time: how long enemies look for someone else
         ability(

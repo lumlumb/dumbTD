@@ -72,7 +72,7 @@ function tickDancer(u,dt){
   if(u.passives.partner&&((u.nextP=(u.nextP||0)-dt)<=0||!u.partner||u.partner.dead)){ // DANCE PARTNER: a new one every 10 seconds, or as soon as one falls
     const S=kitOf(u,'partner'),l=units.filter(a=>a!==u&&!a.dead),others=l.filter(a=>a!==u.partner),from=others.length?others:l;
     if(u.partner){u.partner.tangoT=0;if(!u.passives.queen||u.partner.dead)u.partner.partnerT=0} // DANCING QUEEN: the last one keeps it a little longer
-    u.nextP=S.wait;u.partner=from[Math.floor(Math.random()*from.length)]||null;if(u.partner){u.partner.partnerT=S.wait;u.partner.tangoT=u.tangoT||0}} // a tango goes on with the new partner
+    u.nextP=S.wait;u.partner=from[Math.floor(Math.random()*from.length)]||null;if(u.partner){u.partner.partnerT=S.wait;u.partner.shelter=S.less;u.partner.tangoT=u.tangoT||0}} // a tango goes on with the new partner
 }
 // ---- falconer: the bird ----
 // It stays over the enemy nearest to its falconer and comes back to the arm when there is none. u.bird.job is what it was sent to do:

@@ -8,7 +8,7 @@ from ..model import ability, big_ability, hero, passive, ultimate
 BLACK_MAGE = hero(
     id="mage", name="Black Mage", job="caster",
     # area damage
-    stats=dict(role="ranged", hp=30, mp=50, dmg=14, cd=1.3, range=80, agi=26, shot="orb", splash=18, crit=0.1),
+    stats=dict(role="ranged", hp=42, mp=50, dmg=18, cd=1.3, range=80, agi=26, shot="orb", splash=18, crit=0.1),
     kit=[
         ability(
             1, "fire", "FIREBALL", "FOR BOSSES AND PAIRS", cost=20, wait=12, mult=7.5, splash=31,
