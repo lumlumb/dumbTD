@@ -23,7 +23,7 @@ Object.assign(CAST,{
   onewinged(u,t,S,dmg,crit,us,fs){ // hers alone
     if(!army(t,fs))return false;u.wing=S.more;u.wingT=S.time;fx.push({type:'onewinged',on:u,life:1,max:1,real:true});return true},
   gunmetal(u,t,S,dmg,crit,us,fs){ // row by row from the camp to the top; everyone is hit once
-    if(!army(t,fs))return false;const met=new Set(),step=(VY-BAR)/S.rows;
+    if(!army(t,fs))return false;const met=new Set(),step=(VY-BAR)/S.rows;for(const a of us){giveShield(a,a.maxhp*S.part);ring(a,12,S.c)}
     for(let n=0;n<S.rows;n++)soon(.2+n*S.every,()=>{const y=VY-step*(n+.5);fx.push({type:'march',y,n,life:.5,max:.5});for(const f of onField())if(!met.has(f)&&f.y>=y-step/2){met.add(f);hurt(f,dmg,crit&&f===t,u)}});return true},
   dragonsong(u,t,S,dmg,crit,us,fs){
     if(!army(t,fs))return false;const part=u.leech||0;u.leap={t:S.time,max:S.time,id:S.id,at:{x:u.x,y:u.y},high:0,land(){}};

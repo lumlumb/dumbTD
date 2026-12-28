@@ -44,7 +44,7 @@ function hurt(t,d,crit,by){
   if(crit&&(t.boss||!t.img||fx.filter(f=>f.t==='CRIT').length<MOST_CRITS))popup('CRIT',C.gold,t.x,t.y-12,{life:.4,by:t});
   if(t.weakT>0)d*=t.weak;if(t.preyT>0)d*=t.prey;if(t.looseT>0)d*=t.loose;if(t.doomT>0)d*=t.doom;if(by&&t.img){const p=units.find(a=>a.canvas===t&&!a.dead&&a.passives.painter);if(p)d*=1+p.coats*kitOf(p,'painter').gain} // THE PAINTER: for everyone who hits this enemy
   if(by&&by.passives.eyes&&by.face===t)d*=kitOf(by,'eyes').more;
-  if(!t.img){if(t.whetT>0)d*=t.whet;if(t.guardT>0)d*=t.guard;if(t.havenT>0)d*=.75;if(t.partnerT>0)d*=.85;if(t.keraT>0)d*=t.kera;if(t.veilT>0)d*=t.veil;if(t.oblT>0)d*=t.obl;if(t.armsT>0)d*=t.arms;if(t.lightT>0)d*=t.light;if(t.wallT>0)d*=t.wall;if(t.seraT>0)d*=t.sera;if(t.passives.block&&Math.random()<1/3){d*=.5;if(t.divT>0)t.divT-=kitOf(t,'divine').cut;fx.push({type:'block',x:t.x,y:t.y,life:.3,max:.3})}}
+  if(!t.img){if(t.whetT>0)d*=t.whet;if(t.guardT>0)d*=t.guard;if(t.havenT>0)d*=.75;if(t.partnerT>0)d*=.85;if(t.keraT>0)d*=t.kera;if(t.veilT>0)d*=t.veil;if(t.oblT>0)d*=t.obl;if(t.sideT>0)d*=t.side;if(t.armsT>0)d*=t.arms;if(t.lightT>0)d*=t.light;if(t.wallT>0)d*=t.wall;if(t.seraT>0)d*=t.sera;if(t.passives.block&&Math.random()<1/3){d*=.5;if(t.divT>0)t.divT-=kitOf(t,'divine').cut;fx.push({type:'block',x:t.x,y:t.y,life:.3,max:.3})}}
   if(crit&&by&&by.passives.culling&&by.cullT<=0)by.cullT=CULL();
   if(t.armor&&by&&!burning&&d<armorOf(t)){d*=SMALL_HIT;if(fx.filter(f=>f.type==='clink').length<6)fx.push({type:'clink',x:t.x,y:t.y,life:.25,max:.25})}
   if(by&&by.deals)d*=by.deals; // after the armor, so that a hit that got through before still does

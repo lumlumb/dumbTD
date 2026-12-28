@@ -63,6 +63,7 @@ function drawAura(u,x,y,front){ // signs of a hero's timed effects, behind (fron
   if(!front){if(u.rageT>0)rise(8,['#ff5a5f','#ff9d4d','#b13e53'],20,2);if(u.undeadT>0)rise(9,['#8fbf6a','#4a6b34','#c6e58a'],20,1.2);else if(u.darkT>0)rise(4,['#5b2a8c','#7a3fb8'],15);if(u.hasteT>0)rise(4,['#41a6f6','#73eff7'],16,2);return}
   if(u.partnerT>0){const b=Math.floor(T*3)%2;rect(x+7,y-11-b,5,4,C.ink);rect(x+8,y-12-b,1,1,C.ink);rect(x+8,y-10-b,3,1,'#ff6f91');rect(x+8,y-11-b,1,1,'#ff8fb3');rect(x+10,y-11-b,1,1,'#ff8fb3');rect(x+9,y-9-b,1,1,'#ff6f91')} // a small heart: the dance partner
   if(u.armsT>0&&!(u.passageT>0))for(const d of[-1,1])rect(x+d*8-(d>0?0:2),y-9,3,1,'#fff3c4'),rect(x+d*8,y-8,1,2,WH); // little wings: under PASSAGE OF ARMS
+  if(u.sideT>0)for(let i=0;i<4;i++){const q=T*1.6+i*1.571;spot(x+Math.cos(q)*10,y+5+Math.sin(q)*3,2,i%2?'#5b2a8c':'#b77dff')} // DARKSIDE
   if(u.lightT>0){rect(x-9,y+2,3,3,'#8fe3ff');rect(x-8,y+1,1,5,'#8fe3ff');rect(x-8,y+3,1,1,WH)}
   if(u.cryT>0){const b=y-14-Math.floor(T*4)%2;rect(x-11,b,5,5,C.ink);rect(x-10,b+1,3,3,'#ff5a5f');rect(x-9,b,1,1,C.gold)} // a small red mark: WAR CRY
   if(u.linked)for(let i=0;i<8;i++){const q=i*.785+T*5;spot(x+Math.cos(q)*10,y-2+Math.sin(q)*9,i%2?2:3,i%2?'#41a6f6':'#ff6b81')} // LIFELINK waits for the next ability

@@ -105,7 +105,8 @@ DARK_KNIGHT = hero(
     stats=dict(role="melee", hp=100, dmg=18, cd=1.2, range=12, agi=26, crit=0.15, late=0.2, deals=TANK_DAMAGE * 0.52),
     kit=[
         ability(
-            1, "blackest", "THE BLACKEST NIGHT", "SHIELDS THE LOWEST ALLY", wait=10, part=0.25, c="#b77dff",
+            1, "blackest", "THE BLACKEST NIGHT", "SHIELDS THE TWO LOWEST ALLIES", wait=10, part=0.28, most=2,
+            c="#b77dff",
         ),
         # james: the 3 closest enemies who attack someone else. meek: the damage they still do
         ability(
@@ -116,7 +117,8 @@ DARK_KNIGHT = hero(
             20, "drain", "LIFE DRAIN", "HITS AND HEALS HER FOR HALF OF IT", wait=22, mult=7.5, part=0.5,
             c="#ff6b81",
         ),
-        passive(30, "darkside", "DARKSIDE", "+20% DAMAGE AFTER EACH ABILITY"),
+        # james: her abilities also protect those around her. less: the damage they still take
+        passive(30, "darkside", "DARKSIDE", "+20% DAMAGE. GUARDS ALLIES NEARBY", less=0.85, time=5, radius=60),
         ability(
             40, "oblation", "OBLATION", "2 ALLIES TAKE 20% LESS DAMAGE", wait=15, quick=0.5, most=2,
             less=0.8, time=10, c="#c58cff",
@@ -128,10 +130,10 @@ DARK_KNIGHT = hero(
         ),
         # james: a zombie that can't fall. steal: share of her damage that heals her meanwhile
         passive(60, "undying", "LIVING DEAD", "FALLS - RISES AS A ZOMBIE FOR 10S", time=10, steal=1),
-        # pull: how far away it still grabs them
+        # pull: how far away it still grabs them. meek: the damage enemies standing in it still do
         big_ability(
-            70, "salted", "SALTED EARTH", "DARK GROUND PULLS ENEMIES IN", wait=60, mult=0.3, r=30, life=8,
-            every=0.5, pull=50, c="#b77dff",
+            70, "salted", "SALTED EARTH", "PULLS ENEMIES IN AND WEAKENS THEM", wait=60, mult=0.3, r=30, life=8,
+            every=0.5, pull=50, meek=0.75, c="#b77dff",
         ),
         big_ability(
             80, "shadowbringer", "SHADOWBRINGER", "A WAVE OF DARKNESS CUTS A LONG LINE", wait=60, mult=8,
@@ -150,10 +152,10 @@ GUNBREAKER = hero(
     # the most damage of the tanks (james)
     stats=dict(role="melee", hp=100, dmg=17.84, cd=0.95, range=12, agi=28, crit=0.15, deals=TANK_DAMAGE * 0.34),
     kit=[
-        # part: of his own max HP, for allies in the blast
+        # part: of his own max HP, for all allies within radius of him (james)
         ability(
-            1, "burst", "CRYSTAL BURST", "HITS A GROUP AND SHIELDS ALLIES IN IT", wait=16, mult=5.25, r=18,
-            part=0.16, c="#8fe3ff",
+            1, "burst", "CRYSTAL BURST", "HITS A GROUP - SHIELDS NEARBY ALLIES", wait=16, mult=5.25, r=18, radius=60,
+            part=0.25, c="#8fe3ff",
         ),
         # james: for the lowest ally. part: of the ally's own max HP. time: how long enemies look for someone else
         ability(
@@ -166,9 +168,9 @@ GUNBREAKER = hero(
             splash=0.5, c="#73eff7",
         ),
         passive(30, "loaded", "LOADED BLADE", "EVERY THIRD HIT EXPLODES"),
-        # part: of max HP, healed every second
+        # part: of max HP, healed every second. share: how much of both the lowest ally gets (james)
         ability(
-            40, "iron", "IRON HEART", "HEALS AND TAKES 40% LESS DAMAGE", wait=30, guard=0.6, part=0.03,
+            40, "iron", "IRON HEART", "GUARDS HIM AND HALF THE LOWEST ALLY", wait=30, guard=0.6, part=0.04, share=0.5,
             time=10, below=0.85, c="#94b0c2",
         ),
         big_ability(
@@ -178,16 +180,17 @@ GUNBREAKER = hero(
         passive(60, "reload", "RELOAD", "CRITS CUT COOLDOWNS BY 1S", cut=1),
         # part: of each ally's own max HP
         big_ability(
-            70, "light", "HEART OF LIGHT", "15% SHIELD AND 15% LESS DAMAGE", wait=60, radius=60, less=0.85,
-            part=0.15, time=15, c="#8fe3ff",
+            70, "light", "HEART OF LIGHT", "20% SHIELD AND 15% LESS DAMAGE", wait=60, radius=60, less=0.85,
+            part=0.2, time=15, c="#8fe3ff",
         ),
         big_ability(
             80, "fullreload", "FULL RELOAD", "ALL OTHER ABILITIES ARE READY AGAIN", wait=90, quick=0.5,
             c="#ffcd75",
         ),
         passive(90, "locked", "LOCKED AND LOADED", "FIRST ABILITY ON A NEW TARGET CRITS"),
+        # part: shield for every ally, of their own max HP (james)
         ultimate(
-            100, "gunmetal", "GUNMETAL SOUL", "BLASTS MARCH ACROSS THE FIELD", mult=2, rows=10, every=0.17,
+            100, "gunmetal", "GUNMETAL SOUL", "BLASTS MARCH. ALL GET A 20% SHIELD", mult=2, rows=10, every=0.17, part=0.2,
             c="#ff9d4d",
         ),
     ],

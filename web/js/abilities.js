@@ -41,10 +41,10 @@ const CAST={
     for(let o=t;o&&hit.length<=S.jumps;){hit.push(o);pts.push({x:o.x,y:o.y});const near=fs.filter(f=>!hit.includes(f)&&reaches(o,f,S.jump));o=nearest(o,near)}
     hit.forEach((f,i)=>hurt(f,dmg*S.fade**i,crit&&!i,u));fx.push({type:'bolt',x:u.x,y:u.y,pts,c:S.c,life:.3,max:.3});return true},
   ice(u,t,S,dmg,crit){return addZone(S,t,dmg,crit,u)},
-  blackest(u,t,S,dmg,crit,us,fs){ // for the ally with the least health among those with an enemy close by, herself included
+  blackest(u,t,S,dmg,crit,us,fs){ // for the allies with the least health among those with an enemy close by, herself included
     const near=a=>Math.min(...fs.map(f=>dist(a,f))),l=us.filter(a=>near(a)<45);if(!l.length)return false;
-    const a=l.sort((a,b)=>a.hp-b.hp||near(a)-near(b))[0],v=a.maxhp*S.part*winged(u);if(!worthShield(a,v))return false;
-    giveShield(a,v);if(u.passives.darkarts)a.night=u;fx.push({type:'blackest',on:a,life:.9,max:.9,real:true});return true},
+    const v=a=>a.maxhp*S.part*winged(u),on=l.filter(a=>worthShield(a,v(a))).sort((a,b)=>a.hp-b.hp||near(a)-near(b)).slice(0,S.most);if(!on.length)return false;
+    for(const a of on){giveShield(a,v(a));if(u.passives.darkarts)a.night=u;fx.push({type:'blackest',on:a,life:.9,max:.9,real:true})}return true},
   drain(u,t,S,dmg,crit){ // saved for when she is hurt, but not for too long
     if(u.hp>=u.maxhp*.9&&!isFull(u))return false;
     const got=Math.min(dmg*(u.deals||1),t.hp);hurt(t,dmg,crit,u);healUp(u,got*S.part);fx.push({type:'drain',x:t.x,y:t.y,to:u,life:.6,max:.6});return true},
@@ -102,8 +102,8 @@ const CAST={
     for(const f of near){hurt(f,f===t?dmg:dmg*S.rest,crit&&f===t,u);if(!f.dead){const p=f.boss?S.push/4:S.push;f.x=Math.max(5,Math.min(W-5,f.x+dx*p));f.y=Math.max(BAR-6,Math.min(VY-3,f.y+dy*p))}}
     fx.push({type:'dragonkick',...at,dx,dy,life:.8,max:.8,real:true});nova(at,S.r,FIRE_PAL,.5);return true},
   // ---- gunbreaker ----
-  burst(u,t,S,dmg,crit,us){ // the crystals that fly off cover the allies who stand in the blast
-    const at={x:t.x,y:t.y},r=S.r+(t.r||4)-4;blast(u,t,S.r,dmg,crit,t);for(const a of us)if(dist(a,at)<=r)giveShield(a,u.maxhp*S.part);
+  burst(u,t,S,dmg,crit,us){ // the crystals that fly off cover the allies around him
+    const at={x:t.x,y:t.y},r=S.r+(t.r||4)-4;blast(u,t,S.r,dmg,crit,t);for(const a of us)if(dist(a,u)<=S.radius){giveShield(a,u.maxhp*S.part);ring(a,9,S.c)}
     fx.push({type:'claw',on:at,n:0,c:WH,life:.25,max:.25},{type:'crystals',...at,r,life:.7,max:.7,real:true});return true},
   crystalcover(u,t,S,dmg,crit,us){ // a healing shot for the hurt ally with the least health. Enemies leave them alone for a while, see seen in battle.js
     const a=lowest(us.filter(a=>low(a)<S.below));if(!a)return false;
@@ -112,8 +112,9 @@ const CAST={
   fang(u,t,S,dmg,crit){ // three cuts, each stronger than the last. Those around the target get a share of each
     [1,1.4,1.9].forEach((m,n)=>soon(n*.2,()=>{if(u.dead||t.dead)return;for(const f of foes)if(f!==t&&!f.dead&&reaches(t,f,S.r))hurt(f,dmg*m*S.splash,false,u);hurt(t,dmg*m,crit&&n===2,u);
       fx.push({type:'claw',on:t,n,c:S.c,life:.3,max:.3},{type:'boom',x:t.x,y:t.y,r:S.r,c:S.c,life:.2,max:.2})}));return true},
-  iron(u,t,S){if(u.hp>=u.maxhp*S.below)return false;
-    u.guard=S.guard;u.guardT=S.time;u.regen=u.maxhp*S.part;u.regenT=S.time;ring(u,14,S.c);return true},
+  iron(u,t,S,dmg,crit,us){if(u.hp>=u.maxhp*S.below)return false; // the ally with the least health gets a share of it
+    u.guard=S.guard;u.guardT=S.time;u.regen=u.maxhp*S.part;u.regenT=S.time;ring(u,14,S.c);
+    const a=lowest(us.filter(a=>a!==u&&isHurt(a)));if(a){a.guard=1-(1-S.guard)*S.share;a.guardT=S.time;a.regen=Math.max(a.regenT>0?a.regen:0,a.maxhp*S.part*S.share);a.regenT=S.time;ring(a,14,S.c)}return true},
   // ---- machinist ----
   drill(u,t,S,dmg,crit,us,fs){t=toughest(u,t,fs);shots.push({x:u.x,y:u.y-4,t,dmg,crit,by:u,kind:'drill',spd:230,dx:0,dy:-1});return true},
   scatter(u,t,S,dmg,crit,us,fs){
@@ -272,7 +273,7 @@ Object.assign(CAST,{ // ---- the level 70 abilities ----
   passage(u,t,S,dmg,crit,us,fs){
     if(!crowd(t,fs)||us.filter(a=>dist(a,u)<=S.radius).length<2)return false;
     u.wings=S;u.passageT=S.time;fx.push({type:'feathers',on:u,r:S.radius,life:1,max:1,real:true});return true},
-  salted(u,t,S,dmg,crit,us,fs){if(!crowd(t,fs))return false;addZone(S,t,dmg,crit,u);zones[zones.length-1].pull=S.pull;nova(t,S.r,DARK,.5);return true},
+  salted(u,t,S,dmg,crit,us,fs){if(!crowd(t,fs))return false;addZone(S,t,dmg,crit,u);Object.assign(zones[zones.length-1],{pull:S.pull,meek:S.meek});nova(t,S.r,DARK,.5);return true},
   light(u,t,S,dmg,crit,us,fs){
     const near=us.filter(a=>dist(a,u)<=S.radius);if(!crowd(t,fs)||(near.length<2&&us.length>1))return false;
     for(const a of near){a.light=S.less;a.lightT=S.time;giveShield(a,a.maxhp*S.part)}fx.push({type:'heartlight',on:u,r:S.radius,life:.9,max:.9,real:true});return true},

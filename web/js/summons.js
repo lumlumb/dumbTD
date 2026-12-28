@@ -133,6 +133,7 @@ function updateZones(dt){
       return(z.life-=dt)>0}
     if(z.id==='earthly'){if((z.life-=dt)>0)return true;starBurst(z);return false}
     if(z.on){if(z.on.dead)return false;z.x=z.on.x;z.y=z.on.y}
+    if(z.meek)for(const f of foes)if(!f.dead&&reaches(z,f,z.r)){f.meek=f.meekT>0?Math.min(f.meek,z.meek):z.meek;f.meekT=Math.max(f.meekT||0,.3);f.meekBy=z.by.hero}
     if(z.pull)for(const f of foes){const d=dist(f,z);if(!f.dead&&d<z.pull&&d>7){const st=Math.min(d-7,(f.boss?z.id==='graviga'?0:8:38)*dt);f.x+=(z.x-f.x)/d*st;f.y+=(z.y-f.y)/d*st}} // SALTED EARTH drags everyone to its middle, bosses only a little. GRAVIGA leaves them where they are
     const over=foes.filter(f=>!f.dead&&reaches(z,f,z.r));
     if(z.slow)over.forEach(f=>{f.slow=z.slow;f.slowT=Math.max(f.slowT||0,.25)});
