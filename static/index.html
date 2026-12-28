@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Pixel Defense</title>
-<meta name="claude:search" content="A minimal pixel-art idle tower defense game in portrait view. Recruit pixel heroes from a shop sorted by job (tanks, melee, ranged, casters, healers), raise their level by buying them again to unlock new abilities and passives, send up to eight of them out from squares above a camp with a campfire, a tent, a wagon and two big yellow riding birds while the others rest at the campfire, swap them at any time, then press Start: heroes march up the field to fight waves of goblins, joined later by trolls, orcs, the undead, giants with their wolves, golems and elementals, soldiers and war machines, demons, creatures of the void and at last dragons, some of them archers and spell casters, that drop coins: copper at first, then silver, gold, platinum and diamond, which pay for the levels of the heroes. There is no way to lose: when the camp is overrun the heroes fall back one round, and nothing is taken away. An auto switch starts the rounds by itself, progress is saved, and the team earns money while the game is closed.">
+<meta name="claude:search" content="A minimal pixel-art idle tower defense game in portrait view. Recruit pixel heroes from a shop sorted by job (tanks, melee, ranged, casters, healers), raise their level by buying them again to unlock new abilities and passives, send up to eight of them out from squares above a camp with a campfire, a tent, a wagon and two big yellow riding birds while the others rest at the campfire, swap them at any time, then press Start: heroes march up the field to fight waves of goblins, joined later by trolls, orcs, the undead, giants with their wolves, golems and elementals, soldiers and war machines, demons, creatures of the void and at last dragons, some of them archers and spell casters, that drop coins: copper at first, then silver, gold, platinum and diamond, which pay for the levels of the heroes. There is no way to lose: when the camp is overrun the heroes fall back one round, and nothing is taken away. A map opens any stage that was beaten again. An auto switch starts the rounds by itself, progress is saved, and the team earns money while the game is closed.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#e8eaf0;--fg:#1a1c2c;--mut:#566c86;--btn:#fff;--bd:#566c86;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -166,16 +166,16 @@ const CARDS=[
   {"id":"moon","name":"THE MOON","c":"#8fa3ff","foe":true,"t":25,"less":0.75},
   {"id":"wheel","name":"WHEEL OF FORTUNE","c":"#7ed957","t":30,"cut":0.25}];
 const MAPS=[
-  {"id":"night","who":"goblins","from":1,"ground":"#21263d","shade":"#171a2a","soil":"#4e4038","soil2":"#43362f","road":"#6b5a4a","road2":"#7d6a58","tree":"#257179","sq":{"ring":"#191c30","away":"#22273f","face":"#2c3352","rim":"#3f4870","hi":"#363e60","crack":"#252b47","plus":"#4a5578"}},
-  {"id":"forest","who":"trolls and goblins","from":11,"ground":"#1c3329","shade":"#0f1d18","soil":"#3f3b2c","soil2":"#353224","road":"#5b5340","road2":"#6d644c","tree":"#1f6046","sq":{"ring":"#101f19","away":"#1b2f27","face":"#2b4038","rim":"#4a6b52","hi":"#38534a","crack":"#22342d","plus":"#5d8268"}},
-  {"id":"barrens","who":"orcs, trolls and goblins","from":21,"light":true,"ground":"#b08a56","shade":"#7d5d38","soil":"#8f6d45","soil2":"#80603b","road":"#a58253","road2":"#b89463","tree":"#7f8038","sq":{"ring":"#3b2a20","away":"#8f6e45","face":"#54402f","rim":"#cfa873","hi":"#665040","crack":"#443325","plus":"#9c7c58"}},
-  {"id":"graveyard","who":"undead","from":31,"fog":true,"ground":"#2f2b3b","shade":"#17141f","soil":"#3d3640","soil2":"#322c36","road":"#575060","road2":"#6a6273","tree":"#4a4152","sq":{"ring":"#17141f","away":"#292534","face":"#3b3848","rim":"#666079","hi":"#4a465a","crack":"#2d2a38","plus":"#7d7693"}},
-  {"id":"mountains","who":"giants and wolves","from":41,"light":true,"air":{"n":70,"c":["#f4f8ff","#dcecfa"],"vx":-9,"vy":26,"sway":7},"ground":"#8ba6c4","shade":"#5f7a9c","soil":"#7a6f73","soil2":"#6b6166","road":"#96898a","road2":"#aa9d9c","tree":"#2f6460","sq":{"ring":"#2c3c58","away":"#7590b0","face":"#465d80","rim":"#c4d9ec","hi":"#58719a","crack":"#374c6c","plus":"#9db8d6"}},
-  {"id":"ruins","who":"golems and elementals","from":51,"air":{"n":34,"c":["#ffe38a","#8ff0dc"],"vx":3,"vy":-7,"sway":10,"alpha":0.7},"ground":"#35504f","shade":"#1c302f","soil":"#4c4a40","soil2":"#413f37","road":"#6a6554","road2":"#7d7763","tree":"#4a7a48","sq":{"ring":"#162827","away":"#2d4645","face":"#46605c","rim":"#86a394","hi":"#58746d","crack":"#364d4a","plus":"#8fb0a0"}},
-  {"id":"city","who":"soldiers and war machines","from":61,"air":{"n":46,"c":["#ff9d4d","#ffcd75","#ff5a3d","#8a7f86"],"vx":6,"vy":-20,"sway":8,"alpha":0.8},"ground":"#3b343c","shade":"#1d181f","soil":"#40353a","soil2":"#352b30","road":"#5d4c4c","road2":"#725d58","tree":"#6b7488","sq":{"ring":"#17131a","away":"#332c34","face":"#4c444e","rim":"#8a7a78","hi":"#5f5560","crack":"#383139","plus":"#a08a80"}},
-  {"id":"lava","who":"demons","from":71,"air":{"n":50,"c":["#ff7a3d","#ffcd75","#ff5a3d"],"vx":4,"vy":-24,"sway":9,"alpha":0.85},"ground":"#3b2326","shade":"#1d1013","soil":"#46302c","soil2":"#392622","road":"#6a4a3c","road2":"#83604a","tree":"#2c1c22","sq":{"ring":"#180c10","away":"#331e21","face":"#4a2f31","rim":"#a5623f","hi":"#5e3b3a","crack":"#371f22","plus":"#c07a4a"}},
-  {"id":"islands","who":"creatures of the void","from":81,"air":{"n":44,"c":["#c58aff","#ff8ff0","#7dffe0","#f4f8ff"],"vx":-4,"vy":-9,"sway":14,"alpha":0.8},"ground":"#51497a","shade":"#231c42","soil":"#4a4164","soil2":"#3d3556","road":"#6d6190","road2":"#857aa8","tree":"#7a4fc0","sq":{"ring":"#1c1638","away":"#453d6b","face":"#5d5488","rim":"#a89ada","hi":"#6f659c","crack":"#443b68","plus":"#b8aae6"}},
-  {"id":"peak","who":"dragons and their cult","from":91,"air":{"n":60,"c":["#c9bfc0","#8f8488","#ff9d4d","#e8e0dc"],"vx":-6,"vy":15,"sway":10,"alpha":0.75},"ground":"#574a50","shade":"#2a2126","soil":"#54463f","soil2":"#473a35","road":"#75635a","road2":"#8c786c","tree":"#6b5a5f","sq":{"ring":"#211a20","away":"#4b3f45","face":"#5f525a","rim":"#c0a08a","hi":"#74656c","crack":"#483c43","plus":"#cbb09a"}}];
+  {"id":"night","name":"Night Field","who":"goblins","from":1,"ground":"#21263d","shade":"#171a2a","soil":"#4e4038","soil2":"#43362f","road":"#6b5a4a","road2":"#7d6a58","tree":"#257179","sq":{"ring":"#191c30","away":"#22273f","face":"#2c3352","rim":"#3f4870","hi":"#363e60","crack":"#252b47","plus":"#4a5578"}},
+  {"id":"forest","name":"Troll Forest","who":"trolls and goblins","from":11,"ground":"#1c3329","shade":"#0f1d18","soil":"#3f3b2c","soil2":"#353224","road":"#5b5340","road2":"#6d644c","tree":"#1f6046","sq":{"ring":"#101f19","away":"#1b2f27","face":"#2b4038","rim":"#4a6b52","hi":"#38534a","crack":"#22342d","plus":"#5d8268"}},
+  {"id":"barrens","name":"Barrens","who":"orcs, trolls and goblins","from":21,"light":true,"ground":"#b08a56","shade":"#7d5d38","soil":"#8f6d45","soil2":"#80603b","road":"#a58253","road2":"#b89463","tree":"#7f8038","sq":{"ring":"#3b2a20","away":"#8f6e45","face":"#54402f","rim":"#cfa873","hi":"#665040","crack":"#443325","plus":"#9c7c58"}},
+  {"id":"graveyard","name":"Graveyard","who":"undead","from":31,"fog":true,"ground":"#2f2b3b","shade":"#17141f","soil":"#3d3640","soil2":"#322c36","road":"#575060","road2":"#6a6273","tree":"#4a4152","sq":{"ring":"#17141f","away":"#292534","face":"#3b3848","rim":"#666079","hi":"#4a465a","crack":"#2d2a38","plus":"#7d7693"}},
+  {"id":"mountains","name":"Frozen Mountains","who":"giants and wolves","from":41,"light":true,"air":{"n":70,"c":["#f4f8ff","#dcecfa"],"vx":-9,"vy":26,"sway":7},"ground":"#8ba6c4","shade":"#5f7a9c","soil":"#7a6f73","soil2":"#6b6166","road":"#96898a","road2":"#aa9d9c","tree":"#2f6460","sq":{"ring":"#2c3c58","away":"#7590b0","face":"#465d80","rim":"#c4d9ec","hi":"#58719a","crack":"#374c6c","plus":"#9db8d6"}},
+  {"id":"ruins","name":"Ancient Ruins","who":"golems and elementals","from":51,"air":{"n":34,"c":["#ffe38a","#8ff0dc"],"vx":3,"vy":-7,"sway":10,"alpha":0.7},"ground":"#35504f","shade":"#1c302f","soil":"#4c4a40","soil2":"#413f37","road":"#6a6554","road2":"#7d7763","tree":"#4a7a48","sq":{"ring":"#162827","away":"#2d4645","face":"#46605c","rim":"#86a394","hi":"#58746d","crack":"#364d4a","plus":"#8fb0a0"}},
+  {"id":"city","name":"Burning City","who":"soldiers and war machines","from":61,"air":{"n":46,"c":["#ff9d4d","#ffcd75","#ff5a3d","#8a7f86"],"vx":6,"vy":-20,"sway":8,"alpha":0.8},"ground":"#3b343c","shade":"#1d181f","soil":"#40353a","soil2":"#352b30","road":"#5d4c4c","road2":"#725d58","tree":"#6b7488","sq":{"ring":"#17131a","away":"#332c34","face":"#4c444e","rim":"#8a7a78","hi":"#5f5560","crack":"#383139","plus":"#a08a80"}},
+  {"id":"lava","name":"Lava Fields","who":"demons","from":71,"air":{"n":50,"c":["#ff7a3d","#ffcd75","#ff5a3d"],"vx":4,"vy":-24,"sway":9,"alpha":0.85},"ground":"#3b2326","shade":"#1d1013","soil":"#46302c","soil2":"#392622","road":"#6a4a3c","road2":"#83604a","tree":"#2c1c22","sq":{"ring":"#180c10","away":"#331e21","face":"#4a2f31","rim":"#a5623f","hi":"#5e3b3a","crack":"#371f22","plus":"#c07a4a"}},
+  {"id":"islands","name":"Broken Islands","who":"creatures of the void","from":81,"air":{"n":44,"c":["#c58aff","#ff8ff0","#7dffe0","#f4f8ff"],"vx":-4,"vy":-9,"sway":14,"alpha":0.8},"ground":"#51497a","shade":"#231c42","soil":"#4a4164","soil2":"#3d3556","road":"#6d6190","road2":"#857aa8","tree":"#7a4fc0","sq":{"ring":"#1c1638","away":"#453d6b","face":"#5d5488","rim":"#a89ada","hi":"#6f659c","crack":"#443b68","plus":"#b8aae6"}},
+  {"id":"peak","name":"Volcano Peak","who":"dragons and their cult","from":91,"air":{"n":60,"c":["#c9bfc0","#8f8488","#ff9d4d","#e8e0dc"],"vx":-6,"vy":15,"sway":10,"alpha":0.75},"ground":"#574a50","shade":"#2a2126","soil":"#54463f","soil2":"#473a35","road":"#75635a","road2":"#8c786c","tree":"#6b5a5f","sq":{"ring":"#211a20","away":"#4b3f45","face":"#5f525a","rim":"#c0a08a","hi":"#74656c","crack":"#483c43","plus":"#cbb09a"}}];
 const GOBLIN={"hp":20,"dmg":4,"cd":1,"range":10,"spd":14};
 const FOES={
   goblin:{"hp":1,"dmg":1,"drop":1},
@@ -1066,12 +1066,12 @@ function gainCoins(v,x,y,z=1,draw=true){ // coins and numbers in one line, with 
 function priceTag(v,x,y,c){const[t,n]=tiersOf(v)[0];coin(t,x,y);text(String(n),x+6,y,c)} // a shop price: always one kind of coin
 const priceTagW=v=>6+tw(String(tiersOf(v)[0][1]));
 const gainW=(v,z=1)=>gainCoins(v,0,0,z,false);
-function drawMoney(){ // one line in the top bar, highest tier first, ending just left of the SHOP button
-  const parts=split(copper),wide=t=>6+tw(String(parts[t])),gap=5,room=SB.x-6-163; // 163: clear of the round and wave text in the middle
+function drawMoney(){ // one line in the top bar, highest tier first, ending just left of the MAP button
+  const parts=split(copper),wide=t=>6+tw(String(parts[t])),gap=5,room=MB.x-6-163; // 163: clear of the round and wave text in the middle
   let tiers=[];for(let t=TIERS.length-1;t>=0;t--)if(parts[t])tiers.push(t);if(!tiers.length)tiers=[0];
   tiers=tiers.slice(0,3); // show the three highest tiers you have, fewer if the numbers get too long
   const total=()=>tiers.reduce((w,t)=>w+wide(t)+gap,-gap);while(tiers.length>1&&total()>room)tiers.pop();
-  let x=SB.x-6-total();for(const t of tiers){coin(t,x,11);text(String(parts[t]),x+6,11,TIERS[t].h);x+=wide(t)+gap}
+  let x=MB.x-6-total();for(const t of tiers){coin(t,x,11);text(String(parts[t]),x+6,11,TIERS[t].h);x+=wide(t)+gap}
 }
 // Heroes start at level 1; rebuying one raises its level for the price in game/economy.py. The cap is MAX_LEVEL in game/rules.py.
 // ups[i] counts the levels bought, so level = ups + 1. Saves hold ups, which keeps the strength of heroes from before levels.
@@ -1087,17 +1087,19 @@ const soonAt=p=>shopOpen?JOBS.findIndex((_,j)=>!inJob(j).length&&inR(p,slotRect(
 const inR=(p,r)=>p.x>=r.x&&p.x<r.x+r.w&&p.y>=r.y&&p.y<r.y+r.h;
 const cardAt=p=>shopOpen?HEROES.findIndex((_,i)=>inR(p,cardRect(i))):-1;
 const onAuto=p=>inR(p,{x:AUB.x-4,y:AUB.y-4,w:AUB.w+6,h:AUB.h+8}); // a bit larger than it looks, for fingers
-const overShop=p=>shopOpen&&inR(p,PANEL); // the open shop is in the way
-const uiAt=p=>inR(p,SB)||(QB()&&!overShop(p)&&inR(p,QB()))||inR(p,STB)||onAuto(p)||cardAt(p)>=0;
+const overShop=p=>(shopOpen||mapOpen)&&inR(p,PANEL); // the open shop or map is in the way
+const uiAt=p=>inR(p,SB)||inR(p,MB)||reached(stageAt(p))||(QB()&&!overShop(p)&&inR(p,QB()))||inR(p,STB)||onAuto(p)||cardAt(p)>=0;
 const tw=t=>t.length*4-1;
 function uiClick(p){
   const q=QB();if(q&&!overShop(p)&&inR(p,{x:q.x-4,y:q.y-4,w:q.w+8,h:q.h+6})){quickMove(sel);return true}
-  if(inR(p,SB)){shopOpen=!shopOpen;return true}
+  if(inR(p,SB)){shopOpen=!shopOpen;mapOpen=false;return true}
+  if(inR(p,MB)){mapOpen=!mapOpen;shopOpen=false;return true}
   if(inR(p,STB)){startRound();return true}
+  const s=stageAt(p);if(s>=0){goToStage(s);return true}
   const i=cardAt(p);if(i>=0){buyHero(i);return true}
   if(onAuto(p)){setAuto(!auto);return true}
   const j=soonAt(p);if(j>=0){msg.textContent='The first '+JOBS[j].id+' hero is coming soon.';return true}
-  return shopOpen&&inR(p,PANEL);
+  return overShop(p);
 }
 function buyHero(i){
   const h=HEROES[i],c=price(i),first=!boughtAny;
@@ -1338,7 +1340,7 @@ function strengthen(i){for(const u of units)if(u.hero===i){const st=heroStats(i)
 function startRound(byAuto=false){
   if(phase!=='idle')return;
   units=[];grid.forEach((sq,k)=>{if(sq.hero!=null)units.push(fighter(k))});
-  foes=[];shots=[];zones=[];fx=[];graves=[];fires=[];wave=0;change=0;campHp=VMAX;phase='battle';regroup=false;if(!byAuto)shopOpen=false;if(sel<MAX)sel=-1;drag=null;nextWave();
+  foes=[];shots=[];zones=[];fx=[];graves=[];fires=[];wave=0;change=0;campHp=VMAX;phase='battle';regroup=false;if(!byAuto)shopOpen=mapOpen=false;if(sel<MAX)sel=-1;drag=null;nextWave();
   msg.textContent=units.length?'Round '+round+': defend the camp!':'No heroes placed. The '+WHO()+' head straight for the camp!';
 }
 function nextWave(){regroup=false;for(const u of units){u.warm=0;if(u.encore)u.encore=true}wave++;waveT=0;
@@ -1357,6 +1359,40 @@ function spawnRank(){const{rank}=queue[spawnQ-1];while(spawnQ>0&&queue[spawnQ-1]
 function spawnFoe(kind,x=16+Math.random()*(W-32)){const st=foeStats(),{imgs,...K}=FOES[kind];
   Object.assign(st,K,{hp:st.hp*K.hp*ARMY_HP,dmg:st.dmg*K.dmg*ARMY_DMG*easing()});if(K.guarded)st.shield=st.whole=st.hp*K.guarded; // whole: its shield before anyone hit it
   foes.push({kind,r:4,gap:5.5,...st,maxhp:st.hp,x:x+Math.random()*4-2,y:BAR-6-Math.random()*5,cdT:Math.random()*.5,hit:0,dead:false,img:imgs[Math.floor(Math.random()*imgs.length)]})}
+// ======== web/js/stage-map.js ========
+// ---- the map: every stage that was reached can be picked again. Toggled by the button left of SHOP, opens in the shop's place ----
+// Going back takes nothing away: best (the highest round ever beaten) stays, so the newest stage always goes on where the player got to.
+let mapOpen=false;
+const MB={x:SB.x-3-27,y:SB.y,w:27,h:SB.h},MAP_COLS=2,MAP_W=Math.floor((PANEL.w-PAD*2-CG)/MAP_COLS); // whole pixels, or the text blurs
+const stageRect=s=>({x:PANEL.x+PAD+s%MAP_COLS*(MAP_W+CG),y:PANEL.y+PAD+Math.floor(s/MAP_COLS)*(CH+CG),w:MAP_W,h:CH}); // s is a MAPS index
+const stageAt=p=>mapOpen?MAPS.findIndex((_,s)=>inR(p,stageRect(s))):-1;
+const lastOf=s=>s+1<MAPS.length?MAPS[s+1].from-1:MAX_ROUND,beaten=s=>best>=lastOf(s),reached=s=>s>=0&&best>=MAPS[s].from-1;
+const entry=s=>beaten(s)?MAPS[s].from:best+1; // the round a stage starts with: its first one, or where the player got to in the newest stage
+function goToStage(s){
+  if(!reached(s)){say('Beat round '+(MAPS[s].from-1)+' to unlock stage '+(s+1)+'.');return}
+  mapOpen=false;round=entry(s);autoT=0;
+  if(phase==='battle')headHome(); // the round being fought is given up; what it paid so far stays
+  banner={t:'STAGE '+(s+1),life:1.8};say('Off to stage '+(s+1)+', round '+round+'.');
+}
+function drawMapButton(){
+  const b=MB;rr(b.x,b.y,b.w,b.h,C.ink);rr(b.x+1,b.y+1,b.w-2,b.h-2,mapOpen?C.gold:C.stone);rr(b.x+2,b.y+2,b.w-4,b.h-4,C.night);
+  text('MAP',b.x+8,b.y+6,mapOpen?C.gold:C.mist);
+}
+function drawStages(){
+  if(!mapOpen)return;
+  const P=PANEL,now=mapAt(round),over=aim&&!aim.until?stageAt(aim):-1;rr(P.x,P.y,P.w,P.h,C.ink);rr(P.x+1,P.y+1,P.w-2,P.h-2,C.stone);rr(P.x+2,P.y+2,P.w-4,P.h-4,C.night);
+  MAPS.forEach((M,s)=>{
+    const r=stageRect(s),open=reached(s),here=s===now,x=r.x+37,pw=30,ph=r.h-6;
+    rr(r.x,r.y,r.w,r.h,here?C.gold:!open?C.dot:s===over?C.mist:beaten(s)?'#38b764':C.stone);rr(r.x+1,r.y+1,r.w-2,r.h-2,here?'#4a3f35':open?C.slate:C.night);
+    rect(r.x+3,r.y+3,pw,ph,C.ink);
+    if(open)ctx.drawImage(M.img,0,s?BAR:H-ph*2,pw*2,ph*2,r.x+3,r.y+3,pw,ph); // a corner of its map at half size: top left, or the tent for the first one, which is bare up there
+    else text('?',r.x+3+((pw-5)>>1),r.y+3+((ph-10)>>1),C.stone,2);
+    text('STAGE '+(s+1),x,r.y+4,open?C.gold:C.stone);
+    if(open)text(M.name.toUpperCase(),x,r.y+12,WH);
+    text(open?'ROUND '+entry(s):'ROUNDS '+M.from+'-'+lastOf(s),x,r.y+(open?20:12),open?C.mist:C.stone);
+    text(here?'YOU ARE HERE':!open?'LOCKED':beaten(s)?'BEATEN':'NEWEST',x,r.y+(open?29:20),here?C.gold:!open?C.stone:beaten(s)?'#a7f070':C.mist);
+  });
+}
 // ======== web/js/enemy-powers.js ========
 // ---- shooting enemies and the spells of the undead ----
 const holdY=()=>meetY()-60; // enemies that shoot march on to here before they stop, so fights stay in the middle of the field
@@ -2601,9 +2637,12 @@ function drop(f){
 function sep(list){for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const a=list[i],b=list[j];if(a.haunt!==b.haunt)continue; // ghosts float through the others
   const d=dist(a,b);  const m=(a.gap||a.r||4)+(b.gap||b.r||4);if(d<m&&d>0){const push=(m-d)/2,nx=(a.x-b.x)/d,ny=(a.y-b.y)/d;a.x+=nx*push;a.y+=ny*push;b.x-=nx*push;b.y-=ny*push}else if(d===0){a.x+=.5}}}
 // ======== web/js/battle.js ========
-function endRound(win){
+function headHome(){ // the fight is over: the field is cleared and everyone walks back
   foes=[];shots=[];zones=[];fires=[];phase='return';{const u=units.find(u=>u.passives.lily);if(u)garden={bloom:u.bloom,lilies:u.lilies}}
   for(const u of units){if(u.dead){const h=home(u.k);u.dead=false;u.x=h.x;u.y=h.y}u.hp=u.maxhp;u.mp=u.maxmp;u.shield=0;u.anim=0;u.hit=0;u.face=null;u.leap=null;u.push=null;u.focus=null;u.bird=null;u.partner=null;u.foretold=false;u.canvas=null;for(const k of TIMERS)u[k]=0}
+}
+function endRound(win){
+  headHome();
   banner=win?{t:'ROUND CLEAR',life:1.8,win}:{t:'REGROUP',life:1.8};
   if(win)best=Math.max(best,round);
   if(win&&round>=MAX_ROUND){banner={t:'VICTORY',life:2.2,win:true};msg.textContent='You beat round '+MAX_ROUND+', the last one there is. You can play it again.'}
@@ -3598,7 +3637,7 @@ let last=performance.now();
 function frame(now=performance.now()){
   const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;clockIn();if(!paused&&!elsewhere)for(let i=0;i<speed;i++)update(dt);
   drawMap(dt);
-  spots.forEach((_,k)=>drawSpot(k));drawBench();drawMark();drawLabels();drawBanner();drawTarget();drawBattle();drawName();drawShop();drawHud();drawMoney();drawShopButton();drawTip();drawCamp();drawGift();drawElsewhere();
+  spots.forEach((_,k)=>drawSpot(k));drawBench();drawMark();drawLabels();drawBanner();drawTarget();drawBattle();drawName();drawShop();drawStages();drawHud();drawMoney();drawShopButton();drawMapButton();drawTip();drawCamp();drawGift();drawElsewhere();
   if(drag&&drag.moved){const sl=at(drag.from),to=spots[hover];drawSquare(to?to.x:Math.round(drag.x-SIZE/2),to?to.y-1:Math.round(drag.y-SIZE/2),C.gold,true,sl&&sl.hero)}
   show();requestAnimationFrame(frame);
 }
@@ -3648,7 +3687,7 @@ function setAuto(on){auto=on;autoT=0;$('aut')?.setAttribute('aria-pressed',on);s
 function openAdmin(){ // adds the admin menu to the page and makes its buttons work
   if($('adm'))return;$('admin-side').append($('admin').content.cloneNode(true));
   $('addM').onclick=()=>{const a=Math.max(1,Math.floor(+$('amt').value||0)),t=+$('cur').value;copper+=a*1000**t};
-  $('rst').onclick=()=>{reset();copper=START_COPPER;shopOpen=false;sel=-1;phase='idle';regroup=false;round=1;best=0;units=[];foes=[];shots=[];zones=[];fx=[];banner=null;campHp=VMAX;setAuto(false);elsewhere=false;mark=seen=Date.now();playedFor=0;gift=null;save();pushOnline(true);info()};
+  $('rst').onclick=()=>{reset();copper=START_COPPER;shopOpen=mapOpen=false;sel=-1;phase='idle';regroup=false;round=1;best=0;units=[];foes=[];shots=[];zones=[];fx=[];banner=null;campHp=VMAX;setAuto(false);elsewhere=false;mark=seen=Date.now();playedFor=0;gift=null;save();pushOnline(true);info()};
   for(let r=1;r<=MAX_ROUND;r++)$('rnd').add(new Option('Round '+r,r));
   $('goR').onclick=()=>{if(phase!=='idle'){msg.textContent='Finish the current round first.';return}round=+$('rnd').value;msg.textContent='Jumped to round '+round+(BOSSES[round]?' ('+BOSSES[round].tag.toLowerCase()+': '+BOSSES[round].name.toLowerCase()+')':'')+'.'};
   const toggle=(id,f)=>{$(id).onclick=()=>$(id).setAttribute('aria-pressed',f())};

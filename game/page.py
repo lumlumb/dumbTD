@@ -22,6 +22,7 @@ SCRIPTS = [
     "shop",
     "hero-stats",
     "rounds",
+    "stage-map",
     "enemy-powers",
     "hero-effects",
     "hits",
