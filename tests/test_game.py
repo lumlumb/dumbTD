@@ -13,6 +13,7 @@ from game.economy import (
     LEVEL_PRICES,
     STAGE_HOURS,
     TIERS,
+    fair_pay,
     level_price,
     round_coin,
     round_copper,
@@ -106,9 +107,16 @@ class Money(unittest.TestCase):
             rounds = range(stage * 10 + 1, stage * 10 + 11)
             # each level at the round it is meant for: its price for the whole team, over what that round earns a second
             for r in rounds:
-                if round_copper(r) > LEAST_COPPER:  # short copper rounds pay extra
-                    seconds = FULL_TEAM * level_price(r) / (round_copper(r) * BOSS_EXTRA / round_seconds(r))
-                    self.assertAlmostEqual(seconds / 3600 / hours * 10, 1, delta=0.1)
+                seconds = FULL_TEAM * level_price(r) / (fair_pay(r) * BOSS_EXTRA / round_seconds(r))
+                self.assertAlmostEqual(seconds / 3600 / hours * 10, 1)
+                if round_copper(r) > LEAST_COPPER:  # short copper rounds pay extra, the others whole coins
+                    self.assertLessEqual(abs(round_copper(r) - max(fair_pay(r), round_coin(r))), round_coin(r) / 2)
+
+    def test_every_coin_starts_small(self):
+        for coin in range(1, len(TIERS)):
+            prices = [level_price(20 * coin + step) // 1000**coin for step in range(1, 21)]
+            self.assertEqual((prices[0], prices[-1]), (50, 950))
+            self.assertEqual(prices, sorted(prices))
 
 
 class Page(unittest.TestCase):

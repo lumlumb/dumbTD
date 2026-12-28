@@ -24,8 +24,10 @@ FULL_TEAM = 8
 STAGE = 10  # rounds in a stage, and the levels a team gains there
 
 # THE PACE (james): hours of play at the normal speed that it takes to earn the ten levels of each stage for a full team.
-# Drops follow from this. It is the one place to make the game faster or slower.
-STAGE_HOURS = [15, 17, 27, 27, 27, 27, 27, 27, 27, 27]  # more than a stage lasts: teams beat its boss a level or so early
+# Drops follow from this. It is the one place to make the game faster or slower. A stage is over sooner than this (stage 1
+# in about 8 hours, 2 in 14, the others in 24): its first levels are bought with what its last rounds drop, most of all
+# where a new coin starts small, and teams beat the boss a level or so early.
+STAGE_HOURS = [15, 17, 36, 28, 36, 28, 36, 28, 36, 28]
 # How long a round takes on average: the walk home and the pause, and then every wave. Measured
 WALK_SECONDS = 4
 WAVE_SECONDS = 11.5
@@ -39,6 +41,7 @@ MINUTE = 60_000
 AWAY_MIN = 1 * MINUTE
 AWAY_MAX = 8 * 60 * MINUTE
 AWAY_SPEED = 0.5
+AWAY_LEVEL = AWAY_MAX / 1.5  # from the second coin on: a whole night is worth 1.5 levels for the full team (james)
 
 
 def waves_in(r):
@@ -60,8 +63,9 @@ def level_price(level):
     """What it costs to reach this level from the one before: always less than 1000, so it stays one kind of coin."""
     unit, step = in_tier(level)
     if unit == 1:
-        return 40 * step  # copper starts small, for new teams: 80 for level 2, 800 for level 20
-    return (475 + 25 * step) * unit  # 500 for the first level of a tier, 975 for the last
+        return 40 * step  # 80 for level 2, 800 for level 20
+    # every other coin starts small too (james): 50 for its first level, 240 for the 5th, 475 for the 10th, 950 for the last
+    return 5 * round((50 + 900 * (step - 1) / (PER_TIER - 1)) / 5) * unit
 
 
 def round_coin(r):
@@ -69,18 +73,24 @@ def round_coin(r):
     return in_tier(r)[0]
 
 
-def round_copper(r):
-    """What the enemies of round r pay together, in copper. A boss comes on top."""
-    unit, _ = in_tier(r)
+def fair_pay(r):
+    """What round r is worth at THE PACE, in copper, before it is made whole coins."""
     rounds = STAGE_HOURS[(r - 1) // STAGE] * 3600 / round_seconds(r) * BOSS_EXTRA
-    pay = level_price(r) * FULL_TEAM * STAGE / rounds
-    return max(round(pay / unit) * unit, LEAST_COPPER)
+    return level_price(r) * FULL_TEAM * STAGE / rounds
+
+
+def round_copper(r):
+    """What the enemies of round r pay together, in copper: at least one coin. A boss comes on top."""
+    unit = round_coin(r)
+    return max(round(fair_pay(r) / unit), LEAST_COPPER if unit == 1 else 1) * unit
 
 
 def away_time(r):
     """The time away, in milliseconds, that pays for round r once."""
+    if round_coin(r) > 1:
+        return round(round_copper(r) / (level_price(r) * FULL_TEAM) * AWAY_LEVEL)
     seconds = round_seconds(r)
-    if round_copper(r) == LEAST_COPPER:  # short rounds that pay more than their time is worth: not over and over for a whole night
+    if round_copper(r) == LEAST_COPPER:  # short copper rounds pay new teams more than their time is worth, but not all night long
         seconds = max(seconds, LEAST_SECONDS)
     return round(seconds * 1000 / AWAY_SPEED)
 

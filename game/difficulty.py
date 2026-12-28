@@ -12,7 +12,7 @@ from .rules import MAX_ROUND
 # than the +8% a round and its kind say, measured with mixed teams of eight at that level, and blended for the rounds
 # in between. It goes down because the later kinds and the bigger waves are already harder.
 TOUGH = {
-    1: 1, 5: 1.6, 10: 2.79, 15: 1.3, 20: 1.3, 25: 1.07, 30: 0.88, 35: 0.7, 40: 0.55, 45: 0.66, 50: 0.53,
+    1: 1, 5: 1.6, 10: 2.6, 15: 1.3, 20: 1.3, 25: 1.07, 30: 0.88, 35: 0.7, 40: 0.55, 45: 0.66, 50: 0.53,
     51: 0.66, 55: 0.74, 60: 0.66, 61: 0.7, 65: 0.7, 70: 0.61, 71: 0.7, 75: 0.65, 80: 0.58, 81: 0.65, 85: 0.86,
     90: 0.95, 91: 0.88, 95: 1.1, 100: 0.82,
 }  # fmt: skip
@@ -26,8 +26,8 @@ TOUGH = {
 # A stronger boss instead would hold weak teams at 20, 40, 60 and 80 for good: levels beyond those cost coins that only the
 # next stage drops.
 BOSS_POWER = {
-    5: 2.5, 10: 0.78, 15: 1.05, 20: 1.02, 25: 0.9, 30: 1.08, 35: 1, 40: 0.98, 45: 0.9, 50: 0.77, 55: 0.6, 60: 0.62,
-    65: 0.72, 70: 0.9, 75: 0.9, 80: 0.82, 85: 0.72, 90: 0.8, 95: 0.85, 100: 1,
+    5: 2.5, 10: 0.8, 15: 1.05, 20: 1.02, 25: 0.9, 30: 1, 35: 1, 40: 0.98, 45: 0.9, 50: 0.72, 55: 0.6, 60: 0.54,
+    65: 0.72, 70: 0.9, 75: 0.9, 80: 0.76, 85: 0.72, 90: 0.75, 95: 0.85, 100: 0.97,
 }  # fmt: skip
 LOW_LEVEL = 1.15
 FIRST_LEVELED = 10  # the boss of round 5 doesn't look at levels: new teams meet it at level 1
