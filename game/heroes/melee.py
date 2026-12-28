@@ -160,9 +160,10 @@ NINJA = hero(
             10, "poison", "POISON BLADES", "POISON. FOES DEAL 15% LESS", wait=22, quick=0.5, time=10, part=0.03,
             boss=0.003, last=4, meek=0.85, c="#a7f070",
         ),
-        # more: damage the target takes afterwards, from everyone
+        # more: damage the target and the enemies within r of it take, from everyone
+        # a soft hit on purpose: a dead target can't be weakened (the same for TOAD JUTSU)
         ability(
-            20, "backstab", "BACKSTAB", "STAB. IT TAKES +15% DMG 10S", wait=20, mult=11, more=1.15, time=10, c="#8fa3ff",
+            20, "backstab", "BACKSTAB", "STAB. FOES NEAR TAKE +20% DMG", wait=14, mult=4, more=1.2, time=10, r=70, c="#8fa3ff",
         ),
         # once a round: 1 health left, and enemies attack the log. part: its health, of the ninja's
         passive(30, "decoy", "SUBSTITUTION", "LOG TAKES 1 FATAL HIT A WAVE", time=5, part=0.8),
@@ -176,7 +177,7 @@ NINJA = hero(
         passive(60, "shadowstep", "SHADOW STEP", "HITS MARK. +2% DMG TAKEN TO 10%", gain=0.02, most=5, time=10),
         # bosses: a third of the time, like a stun. more: damage a frog takes
         big_ability(
-            70, "toad", "TOAD JUTSU", "FROGS ALL. THEY TAKE +25% DMG", wait=35, mult=14, r=44, time=3, more=1.25, c="#7ed957",
+            70, "toad", "TOAD JUTSU", "FROGS ALL. THEY TAKE +25% DMG", wait=30, mult=3, r=60, time=5, more=1.25, c="#7ed957",
         ),
         # part: of the damage dealt
         big_ability(

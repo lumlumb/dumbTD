@@ -28,9 +28,11 @@ SPEED = 2  # normal game speed; the admin menu can change it until the page is r
 FAST = 10  # total speed once one side is wiped out
 
 # ---- walking ----
-HERO_PACE = 0.92  # walking speed of every hero towards the enemies, on top of agility
-FOE_PACE = 1.32  # walking speed of every enemy and boss, on top of its own spd
-MEET = 0.58  # how far down the field heroes want to meet a wave: 0 = top, 1 = the camp. After the first blow they go anywhere
+# Heroes set off as soon as a wave starts, and the fighting starts in the middle of the field (james).
+MARCH = dict(hero=18, foe=27)  # pixels a second until the first blow of a wave, the same for everyone on a side, so that they meet in the middle
+HERO_PACE = 0.65  # walking speed of every hero after that, on top of the agility it starts with: levels don't make anyone walk faster
+FOE_PACE = 2.2  # walking speed of every enemy and boss after that, on top of its own spd
+MEET = 0.58  # enemies that shoot, and helpers of the heroes, stay around here: 0 = top, 1 = the camp
 BEHIND = dict(melee=8, ranged=14, caster=20, healer=26)  # pixels behind the foremost hero of the front
 CHARGE = 60  # an enemy marches straight down until a hero is this close, then goes for that hero
 TANK_PULL = 40  # an enemy goes for a tank instead of the nearest hero, unless the tank is this many pixels further away (james)

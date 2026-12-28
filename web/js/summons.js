@@ -27,14 +27,14 @@ const PETS={
     draw(z){const x=Math.round(z.x)+(z.anim>0&&z.face?Math.sign(z.face.x-z.x)*2:0),y=Math.round(z.y)+(z.moving&&Math.floor(T*8)%2?-1:0);rect(x-7,y+8,14,2,map().shade);
       if(z.life<2&&Math.floor(T*10)%2){rect(x-8,y-11,17,1,'#ff5a5f');rect(x-8,y+9,17,1,'#ff5a5f')} // about to blow up
       ctx.drawImage(ROBOT_IMG,x-7,y-9)}},
-  twintania:{ // the scholar's fairy queen, in place of the small fairy
+  twintania:{ // SUMMON SERAPHIM of the scholar
     update(z,dt){const u=z.by;z.x+=(u.x+z.side-z.x)*Math.min(1,dt*6);z.y+=(u.y-26-z.y)*Math.min(1,dt*6);if((z.cdT-=dt)>0)return;z.cdT=2;
       const l=units.filter(a=>!a.dead).sort((a,b)=>a.hp-b.hp),n=z.S.most; // by points of health, not by share
-      for(const a of l.slice(-n)){giveShield(a,z.dmg*bulwark(u));fx.push({type:'fairydust',x:z.x,y:z.y,to:a,c:'#ffd6f5',life:.6,max:.6})}
+      for(const a of l.slice(-n)){giveShield(a,z.dmg*bulwark(u));fx.push({type:'fairydust',x:z.x,y:z.y,to:a,c:'#ffe9a8',life:.6,max:.6})}
       for(const a of l.filter(isHurt).slice(0,n)){healUp(a,z.dmg*z.S.heal);fx.push({type:'fairydust',x:z.x,y:z.y,to:a,c:'#a7f070',life:.6,max:.6})}},
     draw(z){const x=Math.round(z.x),y=Math.round(z.y+Math.sin(T*3)*2);ctx.globalAlpha=Math.min(1,z.life,(z.S.time-z.life)*3+.2);
-      for(let i=0;i<14;i++){const p=(T*.5+i/14)%1;spot(x+Math.sin(i*2.4+T)*(6+p*9),y+6+p*14,p<.5?2:1,i%2?'#ffd6f5':'#c8fff0')} // dust falls from her wings
-      ctx.drawImage(QUEEN_IMG[Math.floor(T*6)%2],x-15,y-15);ctx.globalAlpha=1}},
+      for(let i=0;i<14;i++){const p=(T*.5+i/14)%1;spot(x+Math.sin(i*2.4+T)*(6+p*9),y+6+p*14,p<.5?2:1,i%2?'#ffe9a8':WH)} // light falls from her wings
+      ctx.drawImage(SERAPH_IMG[Math.floor(T*3)%2],x-17,y-16);ctx.globalAlpha=1}},
 };
 Object.assign(PETS,{
   chakram:{ // the dancer's: flies to the group, spins there, and returns
@@ -110,11 +110,11 @@ Object.assign(PETS,{ // the level 100 abilities that stay for a while
       for(const f of onField()){hurt(f,z.dmg,false,u);if(f.dead)continue;if(cold){f.slow=z.S.slow;f.slowT=1.5}else ignite(f,u,u.dmg*power(u)*z.S.burn,1.5)}},
     draw(z){const e=(T-z.at)/z.S.every;for(let i=0;i<44;i++){const p=(T*(1.1+rnd2(i)*.5)+rnd2(i+7))%1,x=(rnd2(i+13)*W+p*70)%W,y=BAR+p*(VY-BAR);if(i%2)for(let q=0;q<3;q++)spot(x-q*2,y-q*4,q?2:3,q?'#ff7a3d':C.gold);else{rect(Math.round(x),Math.round(y)-3,1,7,'#c9f0ff');rect(Math.round(x)-2,Math.round(y),5,1,WH)}}
       if(e<1&&z.hits)for(const h of z.hits){const g=Math.round(Math.sin(e*3.1416)*24);for(let i=-2;i<=2;i++){const q=Math.round(g*(1-Math.abs(i)*.28));if(q>0)rect(Math.round(h.x+i*3)-1,Math.round(h.y+6-q),3,q,z.cold?i%2?'#73eff7':WH:i%2?'#ff7a3d':C.gold)}}}},
-  seraph:{ // the scholar's fairy, giant: whoever is alive is under her wings
-    update(z,dt){const u=z.by,us=units.filter(a=>!a.dead),n=us.length||1,x=us.reduce((s,a)=>s+a.x,0)/n,y=us.reduce((s,a)=>s+a.y,0)/n-34;moveTo(Object.assign(z,{spd:90}),x,Math.max(BAR+26,y),dt);for(const a of us){a.sera=z.S.less;a.seraT=.25;healUp(a,a.maxhp*z.S.heal*dt)}},
-    draw(z){const I=ANGEL_IMG[Math.floor(T*3)%2],g=Math.min(1,(z.S.time-z.life)*3,z.life*3),w=Math.round(I.width*3*g),h=Math.round(I.height*3*g),x=Math.round(z.x),y=Math.round(z.y+Math.sin(T*2)*3);if(w<2)return;
-      for(let i=0;i<26;i++){const a=i/26*6.283+T;spot(x+Math.cos(a)*42*g,y+Math.sin(a)*32*g,i%3?1:2,i%3?'#4fc3a8':WH)}ctx.drawImage(I,x-(w>>1),y-(h>>1),w,h);
-      for(let i=0;i<16;i++){const p=(T*.5+rnd2(i))%1;rect(Math.round(x+(rnd2(i+5)-.5)*130+Math.sin(p*8+i)*4),Math.round(y-8+p*66),i%2?3:2,1,i%3?WH:'#c8fff0')}}},
+  seraph:{ // SUMMON TITANIA of the scholar, the fae queen: whoever is alive is under her wings
+    update(z,dt){const u=z.by,us=units.filter(a=>!a.dead),n=us.length||1,x=us.reduce((s,a)=>s+a.x,0)/n,y=us.reduce((s,a)=>s+a.y,0)/n-50;moveTo(Object.assign(z,{spd:90}),x,Math.max(BAR+34,y),dt);for(const a of us){a.sera=z.S.less;a.seraT=.25;healUp(a,a.maxhp*z.S.heal*dt)}},
+    draw(z){const I=QUEEN_IMG[Math.floor(T*4)%2],g=Math.min(1,(z.S.time-z.life)*3,z.life*3),w=Math.round(I.width*2*g),h=Math.round(I.height*2*g),x=Math.round(z.x),y=Math.round(z.y+Math.sin(T*2)*3);if(w<2)return;
+      for(let i=0;i<26;i++){const a=i/26*6.283+T;spot(x+Math.cos(a)*44*g,y+Math.sin(a)*38*g,i%3?1:2,i%3?'#ff9be0':WH)}const soft=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;ctx.drawImage(I,x-(w>>1),y-(h>>1),w,h);ctx.imageSmoothingEnabled=soft;
+      for(let i=0;i<16;i++){const p=(T*.5+rnd2(i))%1;rect(Math.round(x+(rnd2(i+5)-.5)*130+Math.sin(p*8+i)*4),Math.round(y-8+p*66),2,i%2?2:1,i%3?'#ffd6f5':'#c8fff0')}}},
 });
 function drawFirebird(x,y,s,b){ // wings of flame, a long tail and a small head; s = size, b = how far the wings are up
   for(const[g,c]of[[4,'#b13e53'],[2,'#ff7a3d'],[0,'#ffcd75'],[-2,'#fff3c4']]){

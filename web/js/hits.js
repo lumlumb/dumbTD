@@ -82,7 +82,7 @@ function slip(u){
   if(S.id==='darkshroud'){u.hideT=u.shroudT=S.time;nova(u,16,DARK,.5)} // enemies look for someone else, see aims in battle.js. The healing is in tickHero
   else if(S.id==='elusive'){
     const h=nearest(u,units.filter(a=>a!==u&&jobOf(a)==='healer')),from={x:u.x,y:u.y};
-    u.x=Math.max(8,Math.min(W-8,h?h.x+(from.x<h.x?-12:12):u.x));u.y=Math.min(VY-8,h?h.y:u.y+60);u.hop={...from,t:.6,max:.6,id:'elusive',high:44};u.goal=null;giveShield(u,u.maxhp*S.part);fx.push({type:'slam',...from,life:.3,max:.3})}
+    u.x=Math.max(8,Math.min(W-8,h?h.x+(from.x<h.x?-12:12):u.x));u.y=Math.min(VY-8,h?h.y:u.y+60);u.hop={...from,t:.6,max:.6,id:'elusive',high:44};giveShield(u,u.maxhp*S.part);fx.push({type:'slam',...from,life:.3,max:.3})}
   else{const l=foes.filter(f=>!f.dead&&f.aim===u&&dist(f,u)<=f.range+(f.r||4)+4);if(!l.length)return;
     for(const f of l){stun(f,S.stun);healUp(u,u.maxhp*S.part)}fx.push({type:'innerpeace',on:u,to:l,life:1,max:1,real:true})}
   u.slip=wave;popup(S.name,{darkshroud:'#b77dff',elusive:'#73eff7',innerpeace:C.gold}[S.id],u.x,u.y-21,{life:1.2,by:u,name:true})}
