@@ -62,7 +62,7 @@ SCHOLAR = hero(
     kit=[
         # mult: the shield. heal: how much of that it heals
         ability(
-            1, "ward", "WARD", "HEALS AND SHIELDS WHO NEEDS IT", cost=20, wait=9, mult=3.04, heal=0.9,
+            1, "ward", "WARD", "HEALS AND SHIELDS WHO NEEDS IT", cost=20, wait=9, mult=2.1, heal=0.9,
             below=0.8, heals=True, c="#4fc3a8",
         ),
         ability(
@@ -71,20 +71,20 @@ SCHOLAR = hero(
         ),
         # mult: each of the two
         ability(
-            20, "twinward", "TWIN SHIELD", "SHIELDS THE TWO LOWEST ALLIES", cost=22, wait=16, mult=4.4,
+            20, "twinward", "TWIN SHIELD", "SHIELDS THE TWO LOWEST ALLIES", cost=22, wait=16, mult=2.7,
             heals=True, c="#8fe3d0",
         ),
         # heal: times damage, every 2 seconds
-        passive(30, "fairy", "FAIRY", "A FAIRY HEALS THE WOUNDED", heal=0.576),
+        passive(30, "fairy", "FAIRY", "A FAIRY HEALS THE WOUNDED", heal=0.38),
         # mult: healed every second
         ability(
-            40, "haven", "SAFE HAVEN", "WHEN HURT ALLIES STAND TOGETHER", cost=25, wait=28, mult=0.432, r=36,
+            40, "haven", "SAFE HAVEN", "WHEN HURT ALLIES STAND TOGETHER", cost=25, wait=28, mult=0.29, r=36,
             life=8, below=0.85, heals=True, c="#73eff7",
         ),
         # james: the fairy queen. Every 2 seconds she shields the most allies with the highest health and heals
         # the most with the lowest. mult: the shield. heal: how much of that it heals
         big_ability(
-            50, "twintania", "TITANIA", "SHIELDS TOP 4 HP. HEALS LOWEST 4", cost=40, wait=50, mult=1.76,
+            50, "twintania", "TITANIA", "SHIELDS TOP 4 HP. HEALS LOWEST 4", cost=40, wait=50, mult=1.0,
             heal=0.9, most=4, time=15, heals=True, c="#c8fff0",
         ),
         passive(60, "bulwark", "STRONG WARDS", "OWN SHIELDS ARE 25% STRONGER", amp=1.25),
@@ -99,7 +99,7 @@ SCHOLAR = hero(
         passive(90, "reread", "REREAD", "EVERY 10S A SPELL IS CAST TWICE", wait=10),
         # heal: share of each ally's health a second
         ultimate(
-            100, "seraph", "ANGEL FEATHERS", "A GIANT FAIRY GUARDS ALL 10S", cost=30, part=0.16, less=0.7,
+            100, "seraph", "ANGEL FEATHERS", "A GIANT FAIRY GUARDS ALL 10S", cost=30, part=0.11, less=0.8,
             heal=0.0144, time=10, c="#c8fff0",
         ),
     ],

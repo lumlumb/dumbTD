@@ -3,7 +3,7 @@ const TIMERS=['regenT','rageT','darkT','songT','hasteT','heatT','guardT','havenT
 TIMERS.push('fateT','wakeT','wallT','wingT','clonesT','vividT','seraT'); // level 100
 TIMERS.push('whetT','stealT','hideT','zealT','oblT','veilT','cryT','bloodT','stretchT','passageT','armsT','lightT','agesT','danceT','channelT'); // the level 70 and 80 abilities
 TIMERS.push('keraT','holosT','cardT','circleT','partnerT','tangoT','treatT');
-TIMERS.push('coverT','litT','broT','poisT','minneT','hyperT','expT','augurT'); // level 10
+TIMERS.push('coverT','litT','broT','poisT','minneT','hyperT','expT','augurT','shroudT'); // level 10
 const winged=u=>u.wingT>0?u.wing:1; // ONE WINGED ANGEL: more damage, and with it more healing, which goes by damage. Shields that go by health ask for it themselves
 const boons=u=>(u.circleT>0?1.15:1)*(u.cardT>0?1.25:1)*(u.partnerT>0?1.2:1)*(treat(u,'DAMAGE UP')?1.25:1)*(u.agesT>0?1.1:1)*(u.cryT>0?u.cry:1)*(u.bloodT>0?u.rush:1)*winged(u)*(u.vividT>0?u.vivid:1)*(u.broT>0?u.bro:1)*(u.augurT>0?u.augur:1);
 const tempo=u=>(u.partnerT>0?1.2:1)*(treat(u,'SPEED UP')?1.25:1)*(1+(u.warm||0))*(u.stretchT>0?u.stretch:1)*(u.expT>0?u.exp:1)*(u.zealT>0?kitOf(u,'companion').zeal:1)*(u.passives.bloodlust&&u.face&&!u.face.dead?1+kitOf(u,'bloodlust').gain*(1-low(u.face)):1);
@@ -109,7 +109,7 @@ function stalk(u,fs){ // SHADOW STEP: stays on one enemy until it falls, then ap
   const seen=fs.filter(f=>f.y>meetY()-30||f.fought);if(!seen.length)return nearest(u,fs);
   const f=u.focus=seen.reduce((m,o)=>o.hp<m.hp?o:m);if(!reaches(u,f,u.range+6))vanish(u,f.x,f.y+(f.r||4)+6);return f}
 const lured=f=>nearest(f,zones.filter(z=>!z.dead&&dist(z,f)<(z.log?75:z.taunt||0))); // the ninja's log or the clay golem this enemy goes for, if any
-function tickHero(u,dt,song){
+function tickHero(u,dt){
   if(u.passives.culling)u.cullT=(u.cullT??CULL())-dt;
   if(u.passives.warmed||u.passives.partner)tickDancer(u,dt);
   if(HEROES[u.hero].falcon)tickFalcon(u,dt);
@@ -117,8 +117,9 @@ function tickHero(u,dt,song){
   if(u.passives.tarot)tickTarot(u,dt);
   if(u.passives.party)u.partyT=(u.partyT??kitOf(u,'party').wait)-dt; // PARTY LIKE KARDI is ready at 0
   u.restT-=dt;
-  u.mp=Math.min(u.maxmp,u.mp+MP_REGEN*song*(u.passives.manaflow?1.5:1)*dt);
+  u.mp=Math.min(u.maxmp,u.mp+MP_REGEN*(u.passives.manaflow?1.5:1)*dt);
   if(u.regenT>0)healUp(u,u.regen*dt);
+  if(u.shroudT>0)healUp(u,u.maxhp*kitOf(u,'darkshroud').part*dt);
   prolong(u,dt);for(const k of TIMERS)if(u[k]>0)u[k]-=dt;
   if(u.passageT>0)for(const a of units)if(!a.dead&&dist(a,u)<=u.wings.radius){a.arms=u.wings.less;a.armsT=.25}
   if(u.boost&&!(u.danceT>0)){u.maxhp/=u.boost;u.hp/=u.boost;u.boost=0} // DANCE OF THE AGES is over: the same share of health as before

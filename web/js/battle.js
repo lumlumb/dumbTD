@@ -17,7 +17,7 @@ function update(dt){
   if(phase!=='battle'||regroup)dt=real; // only the fighting is sped up: walking home is already FAST, and the pause between rounds leaves time to move heroes
   T+=dt;if(banner&&(banner.life-=real)<=0)banner=null;
   fx=fx.filter(f=>(f.life-=f.type==='pop'||f.real?real:dt)>0); // words and the big level 50 effects stay up equally long at any game speed
-  if(phase==='battle'){const song=units.some(u=>!u.dead&&u.passives.manasong)?1.5:1;for(const u of units)if(!u.dead)tickHero(u,dt,song)}
+  if(phase==='battle')for(const u of units)if(!u.dead)tickHero(u,dt);
   if(phase==='battle'&&regroup){
     let all=true;for(const u of units)if(!u.dead){u.anim=0;u.hit=0;u.face=null;u.leap=null;const h=home(u.k);if(!moveTo(u,h.x,h.y,dt,FAST))all=false}
     for(const u of units)if(!u.dead&&jobOf(u)==='healer')tend(u,dt);
@@ -41,11 +41,11 @@ function update(dt){
     }
     const seen=liveU.filter(u=>!(u.hideT>0)),aims=seen.length?seen:liveU; // CRYSTAL COVER: enemies pick someone else, if there is anyone
     for(const f of liveF){
-      if(f.tauntT>0)f.tauntT-=dt;f.weakT=Math.max(0,(f.weakT||0)-dt);f.meekT=Math.max(0,(f.meekT||0)-dt);f.slowT=Math.max(0,(f.slowT||0)-dt);const fdt=f.slowT>0?dt*f.slow:dt; // slowed enemies move and attack slower
-      f.cdT-=fdt;f.hit=Math.max(0,f.hit-dt);
-      if(f.reel){const u=f.reel,d=dist(u,f);if(u.dead||d<15){f.reel=null;stun(f,f.reelStun)}else{const n=Math.min(d-13,360*dt);f.x+=(u.x-f.x)/d*n;f.y+=(u.y-f.y)/d*n;f.cdT+=fdt;continue}} // HARPOON
-      if(f.frogT>0){f.frogT-=dt;f.cdT+=fdt;continue} // a frog only hops on the spot
-      if(f.stunT>0){f.stunT-=dt;f.cdT+=fdt;continue}
+      if(f.tauntT>0)f.tauntT-=dt;f.weakT=Math.max(0,(f.weakT||0)-dt);f.meekT=Math.max(0,(f.meekT||0)-dt);f.slowT=Math.max(0,(f.slowT||0)-dt);f.calmT=Math.max(0,(f.calmT||0)-dt);const fdt=f.slowT>0?dt*f.slow:dt,adt=f.calmT>0?fdt*f.calm:fdt; // slowed enemies move and attack slower, calmed ones (SOOTHING SONG) only attack slower
+      f.cdT-=adt;f.hit=Math.max(0,f.hit-dt);
+      if(f.reel){const u=f.reel,d=dist(u,f);if(u.dead||d<15){f.reel=null;stun(f,f.reelStun)}else{const n=Math.min(d-13,360*dt);f.x+=(u.x-f.x)/d*n;f.y+=(u.y-f.y)/d*n;f.cdT+=adt;continue}} // HARPOON
+      if(f.frogT>0){f.frogT-=dt;f.cdT+=adt;continue} // a frog only hops on the spot
+      if(f.stunT>0){f.stunT-=dt;f.cdT+=adt;continue}
       if(f.born>0){f.born-=fdt;continue} // still climbing out of the ground
       if(f.dash){ // a boss charging through
         const D=f.dash,n=Math.min(D.left,280*fdt);f.x=Math.max(8,Math.min(W-8,f.x+D.dx*n));f.y=Math.max(BAR+12,Math.min(VY-14,f.y+D.dy*n));

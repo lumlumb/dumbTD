@@ -123,7 +123,7 @@ function breathe(f,t){ // a dragon's fire: everyone in the cone towards its targ
 function act(f,dt,liveU){if(f.y<BAR+40)return;for(const k in f.acts)if((f.actT[k]-=dt)<=0)f.actT[k]=ACTS[k](f,liveU)?f.acts[k]:.5}
 // A shield takes damage before health does. It has no timer: it stays until it is broken or the round ends. A new one tops up the old one
 // instead of adding to it, so the bigger of the two counts. worthShield: enough of it is gone for a new shield of size v.
-const giveShield=(a,v)=>{a.shield=Math.max(a.shield,v*(a.boost||1))},worthShield=(a,v)=>a.shield<v*.5;
+const giveShield=(a,v)=>{a.shield=Math.max(a.shield,v*(a.boost||1)*(a.minneT>0?a.minne:1))},worthShield=(a,v)=>a.shield<v*.5;
 const bulwark=u=>{const p=(u.copying?u.partner:u).passives.bulwark;return p?kitOf(u.copying?u.partner:u,'bulwark').amp:1}; // STRONG WARDS: the scholar's own shields, copied ones too
 const healUp=(a,v)=>{a.hp=Math.min(a.maxhp,a.hp+v*(a.minneT>0?a.minne:1))}; // NATURE'S MINNE
 // what the timed effects and passives do to a hero's damage and speed

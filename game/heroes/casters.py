@@ -8,7 +8,7 @@ from ..model import ability, big_ability, hero, passive, ultimate
 BLACK_MAGE = hero(
     id="mage", name="Black Mage", job="caster",
     # area damage
-    stats=dict(role="ranged", hp=30, mp=50, dmg=6, cd=1.4, range=80, agi=26, shot="orb", splash=14, crit=0.1),
+    stats=dict(role="ranged", hp=30, mp=50, dmg=10.5, cd=1.3, range=80, agi=26, shot="orb", splash=18, crit=0.1),
     kit=[
         ability(
             1, "fire", "FIREBALL", "FOR BOSSES AND PAIRS", cost=20, wait=12, mult=7.5, splash=31,
@@ -151,7 +151,7 @@ PICTOMANCER = hero(
     id="pictomancer", name="Pictomancer", job="caster", card="PICTO- MANCER",
     # what is drawn comes to life
     stats=dict(
-        role="ranged", hp=33, mp=50, dmg=6.6, cd=1.35, range=80, agi=26, shot="paint", splash=10, crit=0.1,
+        role="ranged", hp=33, mp=50, dmg=6.3, cd=1.35, range=80, agi=26, shot="paint", splash=10, crit=0.1,
     ),
     kit=[
         # the pictomancer's kit is james's design. area: how much of mult a sketch for several
@@ -180,9 +180,9 @@ PICTOMANCER = hero(
         # hp: times the pictomancer's own. mult: its hits, times 2.5
         big_ability(
             50, "golem", "CLAY SCULPTOR", "A CLAY GOLEM TAUNTS ENEMIES", cost=42, wait=50, mult=1.05,
-            time=25, hp=5.25, taunt=95, c="#d9a066",
+            time=25, hp=4, taunt=95, c="#d9a066",
         ),
-        passive(60, "painter", "THE PAINTER", "SAME TARGET - +10% A HIT TO +50%", gain=0.1, most=5),
+        passive(60, "painter", "THE PAINTER", "SAME TARGET +10% TO +50% FOR ALL", gain=0.1, most=5),
         big_ability(
             70, "agemog", "MOG OF THE AGES", "A LASER AFTER THE 3 OTHERS", cost=40, wait=30, mult=31.5,
             len=220, wide=13, needs=["doodle", "draft", "colors"], c="#ffb3c6",
@@ -191,7 +191,7 @@ PICTOMANCER = hero(
             80, "pictoperfect", "PICTO PERFECT", "THE NEXT 3 SPELLS ARE SURE CRITS", cost=15, wait=45,
             quick=0.5, free=3, c="#ffd76e",
         ),
-        passive(90, "high", "PAINTER'S HIGH", "COOLDOWNS -3% A CAST UP TO 15%", gain=0.03, most=5),
+        passive(90, "high", "PAINTER'S HIGH", "TEAM WAITS -3% A CAST UP TO 15%", gain=0.03, most=5),
         ultimate(
             100, "chromatic", "PAINTED WORLD", "STUNS ALL. ALLIES +21% DAMAGE", cost=40, stun=4, more=1.21,
             time=12, c="#ffd76e",

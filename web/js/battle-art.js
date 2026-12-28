@@ -33,7 +33,7 @@ function drawLeap(u){ // in the air (leap), or skipping back afterwards (hop)
     for(let i=7;i>0;i--){const L={...u.leap,t:Math.min(u.leap.max,u.leap.t+i*.09)},q=flyPos({leap:L});ctx.globalAlpha=1-i/8;spot(q.x,q.y,6-(i>>1),i%2?'#f4d58a':'#c8793c')}ctx.globalAlpha=1;drawHero(u.hero,x-7,y-7,true);return}
   const L=u.leap||u.hop,k=1-L.t/L.max;let x,y,h;
   if(u.leap){const s=Math.min(1,Math.max(0,(k-.3)/.45)),e=s*s*(3-2*s);x=u.x+(L.at.x-u.x)*e;y=u.y+(L.at.y-u.y)*e;h=L.high*Math.min(1,Math.sin(Math.min(1,k/.5)*1.571),(1-k)/.3)}
-  else{x=L.x+(u.x-L.x)*k;y=L.y+(u.y-L.y)*k;h=Math.sin(k*3.1416)*16}
+  else{x=L.x+(u.x-L.x)*k;y=L.y+(u.y-L.y)*k;h=Math.sin(k*3.1416)*(L.high||16)}
   x=Math.round(x);y=Math.round(y);h=Math.round(h);const w=Math.max(2,5-(h>>5));rect(x-w,y+5,w*2,2,map().shade);
   const down=u.leap&&k>.7,pal=L.id==='star'?COMET:L.id==='dive'?FIRE_PAL:null,dash=L.id==='finale'||L.id==='engarde'||L.id==='fell'||L.id==='deusvault';
   if(pal&&down)for(let i=16;i>0;i--)if(y-h-i*4>BAR)spot(x+Math.sin(i*2+T*40)*2,y-h-i*4,Math.max(2,(L.id==='star'?15:10)-i),pal[Math.min(3,i>>2)]);
@@ -41,6 +41,7 @@ function drawLeap(u){ // in the air (leap), or skipping back afterwards (hop)
   if(!pal&&!dash&&u.leap)for(let i=1;i<7;i++)if(y-h+(down?-i*3:i*3)>BAR)rect(x-3+i%3*3,y-h+(down?-i*3-6:i*3+4),1,3,'#73eff7');
   if(y-h-9<BAR)return; // higher than the field
   if(pal&&down){spot(x,y-h,18,pal[2]);spot(x,y-h,15,pal[1])}
+  if(L.id==='elusive'){ctx.save();ctx.translate(x,Math.max(BAR+9,y-h-2));ctx.rotate((L.x<u.x?-1:1)*Math.floor(k*8)*Math.PI/4);drawHero(u.hero,-7,-7);ctx.restore();return} // a backflip, high over everyone
   if(L.id==='fell'&&u.leap&&k>.25){ctx.save();ctx.translate(x,y-h-2);ctx.rotate((L.at.x<u.x?-1:1)*Math.floor(Math.min(1,(k-.25)/.7)*8)*Math.PI/2);drawHero(u.hero,-7,-7);ctx.restore();return} // two flips in the air
   if(L.id==='deusvault'){
     if(u.leap){if(k>.28&&k<.8){const d=dist(u,L.at)||1,dx=(L.at.x-u.x)/d,dy=(L.at.y-u.y)/d;for(let i=0;i<20;i+=2){const w=i<14?3:2;spot(x+dx*(6+i),y-h-2+dy*(6+i),w+1,'#e5484d')}for(let i=0;i<22;i++)spot(x+dx*(6+i),y-h-2+dy*(6+i),1,WH);
@@ -85,7 +86,7 @@ function drawAura(u,x,y,front){ // signs of a hero's timed effects, behind (fron
   auraTen(u,x,y,rise);
   if(u.stealT>0)rise(4,['#e5484d','#ff9d4d'],15,2); // BLOODWHETTING
   if(u.whetT>0){const b=y-2+Math.floor(T*2)%2;rect(x+8,b,5,5,C.ink);rect(x+9,b+4,3,2,C.ink);rect(x+9,b+1,3,3,'#e5484d');rect(x+10,b+4,1,1,'#e5484d');rect(x+9,b+1,1,2,'#ffb3b3')} // a small red shield: takes less damage
-  if(u.hideT>0)for(let i=0;i<6;i++){const q=T*1.5+i*1.047,X=Math.round(x+Math.cos(q)*12),Y=Math.round(y-3+Math.sin(q)*10);rect(X-1,Y-2,3,5,C.ink);rect(X,Y-2,1,5,'#8fe3ff');rect(X-1,Y-1,3,2,'#4fb4e8');rect(X,Y-1,1,1,WH)} // CRYSTAL COVER: crystals circle whoever the enemies leave alone
+  if(u.hideT>0&&!(u.shroudT>0))for(let i=0;i<6;i++){const q=T*1.5+i*1.047,X=Math.round(x+Math.cos(q)*12),Y=Math.round(y-3+Math.sin(q)*10);rect(X-1,Y-2,3,5,C.ink);rect(X,Y-2,1,5,'#8fe3ff');rect(X-1,Y-1,3,2,'#4fb4e8');rect(X,Y-1,1,1,WH)} // CRYSTAL COVER: crystals circle whoever the enemies leave alone
   if(u.bloodT>0)rise(5,['#e5484d','#8a1c2b','#ff6b81'],16,2);
   if(u.agesT>0)note(x-12,y-5+(Math.floor(T*4+1)%2),'#ff8fd8');
   if(u.danceT>0)for(let i=0;i<8;i++){const q=i/8*3.1416+T*4;spot(x+Math.cos(q)*9,y+5+Math.sin(q)*3,i%3?1:2,i%2?C.gold:'#ff8fb3')}

@@ -20,7 +20,7 @@ function cast(u,t,liveU,liveF){
     if(S.top){if(!S.save)topAt=T;fx.push({type:'limit',on:u,c:S.c,life:.5,max:.5,real:true})}
     else if(!regroup){if(u.encore===true)again(u,S,t);if(u.clonesT>0)shadows(u,S,t)}
     if(link){u.linked=null;const L=u.leap;if(L){const land=L.land;L.land=()=>{u.leech=link.part;land();u.leech=0}}}
-    if(u.passives.fifth&&S.mult&&!S.hits)countHit(u);
+    if(u.passives.chakra&&S.mult&&!S.hits)countHit(u);
     if(crit)calm(u);
     if(!(u.passives.luck&&Math.random()<.25))u.mp-=cost;
     if(perfect)u.perfect--;if(gift&&!S.free)u.gratis--;if(flower)u.lilies++;if(S.lilies)u.lilies=0;else u.bloom++;if(S.needs)u.did={};else u.did[S.id]=true;

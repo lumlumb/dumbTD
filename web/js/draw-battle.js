@@ -15,6 +15,7 @@ function drawBattle(){
     if(units.some(u=>u.passives.eyes&&!u.dead&&u.face===f)){const b=y-hh-7;rect(x-4,b,9,5,C.ink);rect(x-3,b+1,7,3,'#ffcd75');rect(x,b+1,1,3,'#b13e53');rect(x-3,b+1,1,1,C.ink);rect(x+3,b+1,1,1,C.ink);rect(x-3,b+3,1,1,C.ink);rect(x+3,b+3,1,1,C.ink)} // EYES OF THE DRAGON: the weak spot
     if(f.looseT>0){const a=x+hw-1,b=y+hh-6;rect(a,b,5,5,C.ink);rect(a+1,b+1,3,3,'#ff9d4d');rect(a+(Math.floor(T*4)%2?1:2),b+2,2,1,C.ink)} // DISMANTLE: a loose bolt
     if(f.weakT>0){rect(x+hw,y-hh,3,1,'#b77dff');rect(x+hw+1,y-hh-2,1,4,'#b77dff')} // takes more damage: small purple arrow pointing down
+    if(f.calmT>0)note(x+hw+1,y-hh+(Math.floor(T*3)%2),'#a7f070'); // SOOTHING SONG
     if(f.meekT>0){rect(x-hw-3,y-hh,3,1,'#ff9d4d');rect(x-hw-2,y-hh-2,1,4,'#ff9d4d')} // deals less: an orange one on the other side
     for(const u of units)if(u.canvas===f&&u.coats>0&&!u.dead)for(let i=0;i<u.coats;i++)spot(x-6+i*3,y+hh+3,2,PAINT[i%4]) // THE PAINTER: one dab of paint for each coat
     if(f.burnT>0)for(let i=0;i<4;i++){const p=(T*1.6+i/4)%1;rect(x-5+i*3,Math.round(y+hh-3-p*9),2,p<.5?3:2,p<.4?C.gold:p<.7?'#ff7a3d':'#b13e53')} // on fire

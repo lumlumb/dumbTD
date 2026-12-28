@@ -14,7 +14,7 @@ TANK_DAMAGE = 0.85 * 0.9 * 0.9
 WARRIOR = hero(
     id="axe", name="Warrior", job="tank",
     # the most health of the tanks (james)
-    stats=dict(role="melee", hp=120, dmg=13, cd=0.9, range=11, agi=30, crit=0.1, late=0.2, deals=TANK_DAMAGE),
+    stats=dict(role="melee", hp=120, dmg=13, cd=0.9, range=11, agi=30, crit=0.1, late=0.2, deals=TANK_DAMAGE * 0.62),
     kit=[
         # james: for the lowest ally. less: only for them. steal: share of damage dealt, for both
         ability(
@@ -102,7 +102,7 @@ PALADIN = hero(
 DARK_KNIGHT = hero(
     id="darkknight", name="Dark Knight", job="tank",
     # heavy hits
-    stats=dict(role="melee", hp=100, dmg=18, cd=1.2, range=12, agi=26, crit=0.15, late=0.2, deals=TANK_DAMAGE),
+    stats=dict(role="melee", hp=100, dmg=18, cd=1.2, range=12, agi=26, crit=0.15, late=0.2, deals=TANK_DAMAGE * 0.52),
     kit=[
         ability(
             1, "blackest", "THE BLACKEST NIGHT", "SHIELDS THE LOWEST ALLY", wait=10, part=0.25, c="#b77dff",
@@ -148,12 +148,12 @@ DARK_KNIGHT = hero(
 GUNBREAKER = hero(
     id="gunbreaker", name="Gunbreaker", job="tank",
     # the most damage of the tanks (james)
-    stats=dict(role="melee", hp=100, dmg=17.84, cd=0.95, range=12, agi=28, crit=0.15, deals=TANK_DAMAGE),
+    stats=dict(role="melee", hp=100, dmg=17.84, cd=0.95, range=12, agi=28, crit=0.15, deals=TANK_DAMAGE * 0.34),
     kit=[
         # part: of his own max HP, for allies in the blast
         ability(
             1, "burst", "CRYSTAL BURST", "HITS A GROUP AND SHIELDS ALLIES IN IT", wait=16, mult=5.25, r=18,
-            part=0.1, c="#8fe3ff",
+            part=0.16, c="#8fe3ff",
         ),
         # james: for the lowest ally. part: of the ally's own max HP. time: how long enemies look for someone else
         ability(
@@ -187,7 +187,7 @@ GUNBREAKER = hero(
         ),
         passive(90, "locked", "LOCKED AND LOADED", "FIRST ABILITY ON A NEW TARGET CRITS"),
         ultimate(
-            100, "gunmetal", "GUNMETAL SOUL", "BLASTS MARCH ACROSS THE FIELD", mult=24, rows=10, every=0.17,
+            100, "gunmetal", "GUNMETAL SOUL", "BLASTS MARCH ACROSS THE FIELD", mult=2, rows=10, every=0.17,
             c="#ff9d4d",
         ),
     ],

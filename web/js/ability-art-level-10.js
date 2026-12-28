@@ -11,6 +11,9 @@ Object.assign(HERO_FX,{
   harpoon(f,k){ // a barbed head on a chain, that follows the enemy back
     const a=f.from,b=f.on,d=dist(a,b)||1,q=Math.min(1,k*5),n=d*q,dx=(b.x-a.x)/d,dy=(b.y-a.y)/d;fade(k,.8);for(let i=6;i<n;i+=3){spot(a.x+dx*i,a.y-3+dy*i,3,C.ink);spot(a.x+dx*i,a.y-3+dy*i,i%2?2:1,i%2?'#8b9bb4':'#c9f0ff')}
     for(let i=0;i<7;i++){const x=a.x+dx*(n-i),y=a.y-3+dy*(n-i),w=i<4?i:1;for(let e=-w;e<=w;e++)spot(x-dy*e,y+dx*e,2,i<2?WH:'#73c7ff')}ctx.globalAlpha=1},
+  innerpeace(f,k){ // a calm golden lotus opens, and rings of light go through the attackers
+    const o=f.on;fade(k);for(let i=0;i<8;i++){const a=i/8*6.283+k,r=18*Math.min(1,k*4);for(let j=4;j<r;j+=2)spot(o.x+Math.cos(a)*j,o.y+4+Math.sin(a)*j*.6,j>r-5?2:3,i%2?'#fff3c4':C.gold)}ripples(o,k,['#73eff7','#fff3c4'],36);for(const t of f.to)if(!t.dead)circle(t.x,t.y-12,5,8,[C.gold,WH],2,k*8,.4);ctx.globalAlpha=1},
+  soothe(f,k){if(f.on.dead)return;ripples(f.on,k,['#a7f070','#c9f7b0'],40);for(const t of f.to)if(!t.dead)streak(f.on,t,k,['#a7f070','#73eff7',WH],6)}, // SOOTHING SONG
   tauntshout(f,k){const o=f.on;fade(k);ripples(o,k,['#ff9d4d','#e5484d',C.gold],f.r);for(const t of f.to)if(!t.dead){const y=Math.round(t.y)-16-(k<.2?Math.round(k*20):4);rect(t.x-1,y-1,4,9,C.ink);rect(t.x,y,2,4,'#ff5a5f');rect(t.x,y+5,2,2,'#ff5a5f')}ctx.globalAlpha=1},
   cover(f,k){ // a golden shield flies over and stands before the ally
     const o=f.on;if(o.dead)return;streak(f.from,o,k*1.2,[C.gold,'#fff3c4']);if(k<.45)return;fade(k);const g=Math.min(1,(k-.45)*6),x=Math.round(o.x),y=Math.round(o.y)-3;
@@ -47,6 +50,7 @@ function drawMarks(f,x,y,hw,hh){ // what the level 10 abilities left on an enemy
   if(D.bleed)for(let i=0;i<3;i++){const p=(T*1.7+i/3)%1;rect(x-3+i*3,Math.round(y-2+p*9),1,2,i%2?'#e5484d':'#8a1c2b')}
   if(D.shock&&Math.floor(T*10)%3===0)for(let i=0;i<4;i++)spot(x+(rnd2(i+Math.floor(T*10))-.5)*hw*2.4,y+(rnd2(i+9+Math.floor(T*10))-.5)*hh*2.2,2,i%2?'#ffe14d':WH)}
 function auraTen(u,x,y,rise){ // what they do to a hero
+  if(u.shroudT>0)for(let i=0;i<16;i++){const p=(T*.8+rnd2(i))%1,q=rnd2(i+20)*6.283+T;spot(x+Math.cos(q)*(6+p*8),y+5-p*20,p<.6?4:2,i%3?'#1a1030':i%2?'#5b2a8c':'#3a2a5c')} // ENSHROUD: wrapped in darkness
   if(u.coverT>0&&u.coverBy&&!u.coverBy.dead){const b=y-3;rect(x-13,b,5,6,C.ink);rect(x-12,b+1,3,3,C.gold);rect(x-11,b+4,1,1,C.gold);rect(x-11,b+1,1,3,'#fff3c4')}
   if(u.broT>0)rise(2,[C.gold,'#ff9d4d'],13,1.8);
   if(u.litT>0)for(const d of[-1,1])rect(x+d*10,y-8+Math.floor(T*3)%2,1,6,d>0?'#41a6f6':'#73eff7');

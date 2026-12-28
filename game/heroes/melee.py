@@ -8,7 +8,7 @@ from ..model import ability, big_ability, hero, passive, ultimate
 DRAGOON = hero(
     id="dragoon", name="Dragoon", job="melee",
     # leaps, long reach
-    stats=dict(role="melee", hp=60, dmg=17.25, cd=1, range=16, agi=32, crit=0.15),
+    stats=dict(role="melee", hp=60, dmg=19.84, cd=1, range=16, agi=32, crit=0.15),
     kit=[
         # time: in the air, where nothing can hit
         ability(
@@ -24,7 +24,8 @@ DRAGOON = hero(
             20, "harpoon", "HARPOON", "HOOKS AND REELS IN THE FURTHEST ENEMY", wait=22, mult=16, share=0.4, len=150,
             wide=9, stun=1, c="#c9f0ff",
         ),
-        passive(30, "dragoneye", "DRAGON EYE", "+15% CRIT CHANCE"),
+        # james: once a wave. below: his health when it happens. part: shield, of his max HP
+        passive(30, "elusive", "ELUSIVE JUMP", "FLIPS TO A HEALER. ONCE A WAVE", below=0.4, part=0.2),
         ability(
             40, "dive", "FIRE DIVE", "LANDS IN FLAMES AND BURNS A GROUP", wait=30, mult=7.5, r=28, time=0.9,
             high=90, c="#ff9d4d",
@@ -33,7 +34,7 @@ DRAGOON = hero(
             50, "star", "DRAGON STAR", "FALLS FROM THE SKY LIKE A COMET", wait=50, mult=15, r=46, time=1.8,
             high=260, c="#73eff7",
         ),
-        passive(60, "dragonblood", "DRAGON BLOOD", "ATTACKS 50% FASTER AFTER A LEAP"),
+        passive(60, "dragonblood", "DRAGON BLOOD", "+15% CRIT. FASTER AFTER A LEAP", crit=0.15),
         big_ability(
             70, "geirskogul", "GEIRSKOGUL", "A DRAGON BEAM THROUGH A LINE", wait=60, mult=22, len=170,
             wide=11, c="#73eff7",
@@ -55,7 +56,7 @@ DRAGOON = hero(
 MONK = hero(
     id="monk", name="Monk", job="melee",
     # very fast fists
-    stats=dict(role="melee", hp=75, dmg=11.4, cd=0.6, range=11, agi=36, crit=0.15),
+    stats=dict(role="melee", hp=75, dmg=13.11, cd=0.6, range=11, agi=36, crit=0.15),
     kit=[
         ability(1, "palm", "PALM STRIKE", "ONE STRONG HIT AT CLOSE RANGE", wait=14, mult=8, c="#73eff7"),
         ability(
@@ -69,7 +70,8 @@ MONK = hero(
         ),
         # punches and abilities both count. crit: replaces CRIT_MULT for that hit. part: of max HP,
         # healed by it
-        passive(30, "fifth", "PERFECT FORM", "EVERY 5TH HIT CRITS X3 AND HEALS", crit=3, part=0.06),
+        # james: once a wave. below: his health when it happens. part: healed for each attacker, of his max HP
+        passive(30, "innerpeace", "INNER PEACE", "STUNS ATTACKERS 5S. ONCE A WAVE", below=0.4, stun=5, part=0.15),
         ability(
             40, "mantra", "THUNDER CLAP", "A SHOCKWAVE HITS EVERYONE AROUND", wait=28, mult=5.6, r=30,
             c="#fff3c4",
@@ -79,7 +81,7 @@ MONK = hero(
             50, "dragonkick", "DRAGON KICK", "A HUGE KICK THAT KNOCKS ENEMIES BACK", wait=50, mult=19,
             rest=0.5, r=30, push=45, c="#ff9d4d",
         ),
-        passive(60, "chakra", "CHAKRA", "EVERY 3 HITS -3S ON ONE COOLDOWN", cut=3),
+        passive(60, "chakra", "CHAKRA", "3 HITS CUT A WAIT. 5TH CRITS X3", cut=3, crit=3, part=0.06),
         # mult: each clone
         big_ability(
             70, "meditate", "MEDITATE", "SENDS OUT 7 CLONES THAT DASH", wait=45, mult=6, hits=7, every=0.7,
@@ -102,7 +104,7 @@ MONK = hero(
 REAPER = hero(
     id="reaper", name="Reaper", job="melee",
     # slow, wide swings
-    stats=dict(role="melee", hp=56, dmg=13.23, cd=1.1, range=15, agi=28, crit=0.1),
+    stats=dict(role="melee", hp=74, dmg=22, cd=1.1, range=15, agi=28, crit=0.1),
     kit=[
         ability(
             1, "slice", "REAPING SLICE", "A WIDE SWING HITS ALL IN FRONT", wait=16, mult=6.25, reach=30,
@@ -116,9 +118,8 @@ REAPER = hero(
             20, "souldrain", "SOUL DRAIN", "HITS ONE AND HEALS FOR 40% OF IT", wait=22, mult=10.6, part=0.4,
             c="#3fd6a0",
         ),
-        # james: this shield adds up, unlike all others. part: of max health, for each enemy that
-        # falls, whoever killed it. most: where it stops
-        passive(30, "enshroud", "ENSHROUD", "2% SHIELD PER FALLEN ENEMY. UP TO 50%", part=0.02, most=0.5),
+        # james: once a wave. below: his health when it happens. part: healed every second, of his max HP
+        passive(30, "darkshroud", "ENSHROUD", "HIDES AND HEALS. ONCE A WAVE", below=0.4, part=0.03, time=10),
         ability(
             40, "circle", "ARCANE CIRCLE", "NEARBY ALLIES DEAL +15% DAMAGE", wait=20, radius=60, time=10,
             c="#a9f0d6",
@@ -159,7 +160,7 @@ NINJA = hero(
             20, "backstab", "BACKSTAB", "APPEARS BEHIND AN ENEMY AND STABS", wait=20, mult=11, c="#8fa3ff",
         ),
         # once a round: 1 health left, and enemies attack the log. part: its health, of the ninja's
-        passive(30, "decoy", "SUBSTITUTION", "A LOG TAKES ONE FATAL HIT", time=5, part=0.8),
+        passive(30, "decoy", "SUBSTITUTION", "A LOG TAKES A FATAL HIT EACH WAVE", time=5, part=0.8),
         # any other one the ninja knows, cooldown or not
         ability(40, "signs", "HAND SIGNS", "CASTS ANOTHER ABILITY AT RANDOM", wait=28, c="#ffcd75"),
         big_ability(

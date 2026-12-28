@@ -7,14 +7,14 @@ from ..model import ability, big_ability, hero, passive, ultimate
 
 BARD = hero(
     id="elf", name="Bard", job="ranged",
-    stats=dict(role="ranged", hp=35, dmg=6.3, cd=0.7, range=95, agi=28, shot="arrow", crit=0.2),
+    stats=dict(role="ranged", hp=35, dmg=6.3, cd=0.7, range=95, agi=28, shot="arrow", crit=0.2, deals=0.87),
     kit=[
         ability(
             1, "rain", "RAIN OF ARROWS", "ARROWS KEEP FALLING ON AN AREA", wait=16, mult=0.8, r=24, life=3,
             every=0.5, c="#a7f070",
         ),
         ability(
-            10, "minne", "NATURE'S MINNE", "ONE ALLY GETS 20% MORE HEALING", wait=20, quick=0.5, more=1.2, time=10,
+            10, "minne", "NATURE'S MINNE", "HEALS AND SHIELDS ON ONE ALLY +20%", wait=20, quick=0.5, more=1.2, time=10,
             c="#a7f070",
         ),
         ability(20, "focus", "FOCUS SHOT", "ONE BIG HIT ON ONE ENEMY", wait=22, mult=14, c="#73eff7"),
@@ -27,7 +27,11 @@ BARD = hero(
         big_ability(
             50, "song", "BATTLE SONG", "WHOLE TEAM DEALS +25% DAMAGE FOR 15S", wait=50, time=15, c="#ffcd75",
         ),
-        passive(60, "manasong", "MANA SONG", "CASTERS REGAIN MANA 50% FASTER"),
+        # james. The closest enemies attack slower. slow: the attack speed they keep. boss: the same for bosses
+        passive(
+            60, "soothing", "SOOTHING SONG", "5 ENEMIES ATTACK 50% SLOWER", wait=20, time=8, most=5, slow=0.5,
+            boss=0.75, far=130,
+        ),
         big_ability(
             70, "agesong", "SONG OF THE AGES", "TEAM GETS +10% CRIT AND DAMAGE", wait=60, time=20,
             c="#ff8fd8",
