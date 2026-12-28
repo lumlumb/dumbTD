@@ -11,12 +11,15 @@ function drawName(){
   rr(x,y,w,21,C.ink);rr(x+1,y+1,w-2,19,C.stone);rr(x+2,y+2,w-4,17,C.night);
   text(a,x+((w-tw(a))>>1),y+5,C.gold);text(b,x+((w-tw(b))>>1),y+12,C.mist);
 }
+// Enlarges the finished picture by whole steps; the browser then shrinks it to the size fit() chose, so every dot looks equally big at any size.
+function zoom(k){if(cv.width!==W*k){cv.width=W*k;cv.height=H*k}show()}
+function show(){view.imageSmoothingEnabled=false;view.drawImage(field,0,0,cv.width,cv.height)}
 let last=performance.now();
 function frame(now=performance.now()){
   const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;clockIn();if(!paused&&!elsewhere)for(let i=0;i<speed;i++)update(dt);
   drawMap(dt);
   spots.forEach((_,k)=>drawSpot(k));drawBench();drawMark();drawLabels();drawBanner();drawBattle();drawName();drawShop();drawHud();drawMoney();drawShopButton();drawTip();drawCamp();drawGift();drawElsewhere();
   if(drag&&drag.moved){const sl=at(drag.from),to=spots[hover];drawSquare(to?to.x:Math.round(drag.x-SIZE/2),to?to.y-1:Math.round(drag.y-SIZE/2),C.gold,true,sl&&sl.hero)}
-  requestAnimationFrame(frame);
+  show();requestAnimationFrame(frame);
 }
 frame();

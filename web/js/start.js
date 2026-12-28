@@ -5,10 +5,19 @@ const cannotSave=()=>{if(blocked&&!online)say('This browser blocks saving here.'
     online=db.doc('data/users/'+id+'/game');await pullOnline();
     online.onSnapshot(s=>{if(s.exists&&!s.metadata.fromCache&&!s.metadata.hasPendingWrites&&onlineOk)taken(s.data())},()=>{})}catch(e){}
 })();
-// crisp pixels: scale the canvas by whole device pixels only
-const room=()=>innerHeight-8-[...document.body.children].reduce((h,el)=>el===cv||!el.offsetHeight?h:h+el.offsetHeight+8,8);
-// Sizes come in whole screen pixels, except below full size: there a small phone needs all of its width.
-function fit(){const d=window.devicePixelRatio||1,step=v=>v<1?v:Math.floor(v*d)/d,wide=(innerWidth-8)/W,s=Math.max(1/d,step(Math.min(wide,room()/H)),step(Math.min(wide,1,(innerHeight-120)/H)));cv.style.width=W*s+'px';cv.style.height=H*s+'px'}
+// The game takes all the room the window has, in width or in height, whichever runs out first.
+const side=$('admin-side'),MENU_W=276; // the admin menu stands beside the game where that much room is left, otherwise below it
+function fit(){
+  const px=window.devicePixelRatio||1,edge=cv.offsetWidth-cv.clientWidth,safe=getComputedStyle(document.documentElement);
+  const wide=document.documentElement.clientWidth-edge,high=innerHeight-parseFloat(safe.paddingTop)-parseFloat(safe.paddingBottom)-edge-msg.offsetHeight-GAPS;
+  const size=h=>Math.min(wide/W,h/H),beside=(wide-W*size(high))/2>=MENU_W;
+  const below=side.childElementCount&&!beside?$('adm').offsetHeight+8:0; // an open menu below the game doesn't shrink it: the page scrolls
+  const s=Math.max(.5,size(high-below));
+  side.classList.toggle('beside',beside);
+  cv.style.width=Math.floor(W*s*px)/px+'px';cv.style.height=Math.floor(H*s*px)/px+'px';
+  zoom(Math.min(4,Math.max(1,Math.ceil(s*px-.05))));
+}
+const GAPS=12; // above the game, and between the game and the line of text
 addEventListener('resize',fit);fit();
 // ---- who sees the admin menu ----
 // Only the owner of the claude.ai page, and anyone running the game from their own computer (localhost or the file itself), where
