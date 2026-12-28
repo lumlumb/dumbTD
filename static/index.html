@@ -2054,7 +2054,7 @@ const CAST={
     const l=fs.filter(f=>f.y>BAR+6&&!f.reel&&reaches(u,f,S.len)).sort((a,b)=>!!b.boss-!!a.boss||dist(u,b)-dist(u,a)),at=l[0];if(!at||(!at.boss&&dist(u,at)<30&&!isFull(u)))return false;
     const hooked=l.slice(0,S.most),passed=new Set();u.face=at;
     for(const h of hooked){for(const f of line(u,h,{len:dist(u,h),wide:S.wide},fs).hits)if(!hooked.includes(f))passed.add(f);fx.push({type:'harpoon',from:u,on:h,life:.7,max:.7})}
-    for(const h of hooked){hurt(h,dmg,crit,u);if(!h.dead&&!h.boss){h.reel=u;h.reelStun=S.stun}}
+    for(const h of hooked){if(h.boss)hurt(h,dmg,crit,u);else{h.reel=u;h.reelHit={dmg,crit,stun:S.stun}}} // the hit comes when they arrive, or it would kill them before they move
     for(const f of passed)hurt(f,dmg*S.share,false,u);return true},
   dive(u,t,S,dmg,crit,us,fs){
     return(isFull(u)||!!t.boss||fs.filter(f=>reaches(t,f,S.r)).length>=2)&&leap(u,t,S,p=>{blast(u,p,S.r,dmg,crit,t);nova(p,S.r,FIRE_PAL,.35)})},
@@ -2703,7 +2703,7 @@ function update(dt){
     for(const f of liveF){
       if(f.tauntT>0)f.tauntT-=dt;f.weakT=Math.max(0,(f.weakT||0)-dt);f.meekT=Math.max(0,(f.meekT||0)-dt);f.slowT=Math.max(0,(f.slowT||0)-dt);f.calmT=Math.max(0,(f.calmT||0)-dt);const fdt=f.slowT>0?dt*f.slow:dt,adt=f.calmT>0?fdt*f.calm:fdt; // slowed enemies move and attack slower, calmed ones (SOOTHING SONG) only attack slower
       f.cdT-=adt;f.hit=Math.max(0,f.hit-dt);
-      if(f.reel){const u=f.reel,d=dist(u,f);if(u.dead||d<15){f.reel=null;stun(f,f.reelStun)}else{const n=Math.min(d-13,360*dt);f.x+=(u.x-f.x)/d*n;f.y+=(u.y-f.y)/d*n;f.cdT+=adt;continue}} // HARPOON
+      if(f.reel){const u=f.reel,d=dist(u,f);if(u.dead||d<15){const H=f.reelHit;f.reel=null;if(!u.dead)hurt(f,H.dmg,H.crit,u);if(!f.dead)stun(f,H.stun);if(f.dead)continue}else{const n=Math.min(d-13,360*dt);f.x+=(u.x-f.x)/d*n;f.y+=(u.y-f.y)/d*n;f.cdT+=adt;continue}} // HARPOON
       if(f.frogT>0){f.frogT-=dt;f.cdT+=adt;continue} // a frog only hops on the spot
       if(f.stunT>0){f.stunT-=dt;f.cdT+=adt;continue}
       if(f.born>0){f.born-=fdt;continue} // still climbing out of the ground

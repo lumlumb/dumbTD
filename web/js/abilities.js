@@ -84,7 +84,7 @@ const CAST={
     const l=fs.filter(f=>f.y>BAR+6&&!f.reel&&reaches(u,f,S.len)).sort((a,b)=>!!b.boss-!!a.boss||dist(u,b)-dist(u,a)),at=l[0];if(!at||(!at.boss&&dist(u,at)<30&&!isFull(u)))return false;
     const hooked=l.slice(0,S.most),passed=new Set();u.face=at;
     for(const h of hooked){for(const f of line(u,h,{len:dist(u,h),wide:S.wide},fs).hits)if(!hooked.includes(f))passed.add(f);fx.push({type:'harpoon',from:u,on:h,life:.7,max:.7})}
-    for(const h of hooked){hurt(h,dmg,crit,u);if(!h.dead&&!h.boss){h.reel=u;h.reelStun=S.stun}}
+    for(const h of hooked){if(h.boss)hurt(h,dmg,crit,u);else{h.reel=u;h.reelHit={dmg,crit,stun:S.stun}}} // the hit comes when they arrive, or it would kill them before they move
     for(const f of passed)hurt(f,dmg*S.share,false,u);return true},
   dive(u,t,S,dmg,crit,us,fs){
     return(isFull(u)||!!t.boss||fs.filter(f=>reaches(t,f,S.r)).length>=2)&&leap(u,t,S,p=>{blast(u,p,S.r,dmg,crit,t);nova(p,S.r,FIRE_PAL,.35)})},
