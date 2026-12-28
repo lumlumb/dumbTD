@@ -25,8 +25,8 @@ TOUGH = {
 # Without it teams that try a boss hundreds of times on AUTO get lucky long before, or, with a stronger boss, weak teams
 # never get past 20, 40, 60 and 80: levels beyond those cost coins that only the next stage drops.
 BOSS_POWER = {
-    5: 3, 10: 1.4, 15: 1.3, 20: 1.4, 25: 1.3, 30: 1.1, 35: 1.55, 40: 1.35, 45: 1.3, 50: 1.5, 55: 1.3, 60: 1.25,
-    65: 1.5, 70: 1.6, 75: 1.4, 80: 1.32, 85: 1.4, 90: 1.2, 95: 1.35, 100: 1.5,
+    5: 3, 10: 1.4, 15: 1.3, 20: 1.4, 25: 1.3, 30: 1.1, 35: 1.55, 40: 1.2, 45: 1.3, 50: 1.5, 55: 1.3, 60: 1.17,
+    65: 1.5, 70: 1.6, 75: 1.4, 80: 1.2, 85: 1.4, 90: 1.2, 95: 1.35, 100: 1.2,
 }  # fmt: skip
 LOW_LEVEL = 1.08
 FIRST_LEVELED = 10  # the boss of round 5 doesn't look at levels: new teams meet it at level 1
