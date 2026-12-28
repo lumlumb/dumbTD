@@ -10,7 +10,7 @@ const tempo=u=>(u.partnerT>0?1.2:1)*(treat(u,'SPEED UP')?1.25:1)*(1+(u.warm||0))
 const critOf=u=>(u.passives.culling&&u.cullT<=0)||(u.passives.hawkeye&&u.hawkT<=0)?1:u.crit+(treat(u,'CRIT UP')?.25:0)+(u.agesT>0?.1:0)+(u.litT>0?u.lit:0)+(u.tai||0);
 const kitOf=(u,id)=>SPELLS[u.hero].find(S=>S.id===id);
 // ---- astrologian: the tarot cards ----
-// Three from TAROT READER, three more with DECK BUILDER, and the last three with LOADED DECK (level 90). james: who gets a card is random.
+// Three from TAROT READER, three more with DECK BUILDER, and the last three with LOADED DECK (level 90). james: who gets a card is random, only STRENGTH always goes to a damage dealer.
 // The cards and their numbers are in game/heroes/tarot.py. use(target, base, u): base is the damage of the one who draws, `this` is the card.
 const CARD_USE={
   death(f,base,u){burning=true;hurt(f,f.maxhp*this.part,false,u);burning=false},
@@ -25,8 +25,8 @@ const CARD_USE={
 for(const card of CARDS)card.use=CARD_USE[card.id];
 const deckOf=u=>u.passives.loadeddeck?9:u.passives.deck?6:3;
 function drawCard(u,base,deck,n=0,but=null){ // deck: how many cards there are. n: how many came before it in the same burst, so they don't cover each other. but: a card to leave out, unless it is the only one of use. Returns what is shown
-  const us=units.filter(a=>!a.dead),fs=foes.filter(f=>!f.dead&&f.y>BAR+4),bare=us.filter(a=>worthShield(a,base*3.5)),small=fs.filter(f=>!f.boss);
-  const who=C=>C.id==='death'?small:C.id==='chariot'?bare:C.foe?fs:us,all=CARDS.slice(0,deck).filter(C=>who(C).length),rest=all.filter(C=>C!==but),l=rest.length?rest:all;if(!l.length)return null; // a card that is of no use to anyone isn't drawn
+  const us=units.filter(a=>!a.dead),fs=foes.filter(f=>!f.dead&&f.y>BAR+4),bare=us.filter(a=>worthShield(a,base*CARDS.find(C=>C.id==='chariot').mult)),small=fs.filter(f=>!f.boss),dps=us.filter(a=>['melee','ranged','caster'].includes(jobOf(a)));
+  const who=C=>C.id==='death'?small:C.id==='chariot'?bare:C.id==='strength'?dps:C.foe?fs:us,all=CARDS.slice(0,deck).filter(C=>who(C).length),rest=all.filter(C=>C!==but),l=rest.length?rest:all;if(!l.length)return null; // a card that is of no use to anyone isn't drawn
   const C=l[Math.floor(Math.random()*l.length)],to=who(C)[Math.floor(Math.random()*who(C).length)];C.use(to,base,u);
   const shown={type:'tarot',from:{x:u.x,y:u.y},to,card:C,n,life:1.3,max:1.3,real:true};fx.push(shown);popup(C.name,C.c,to.x,to.y-34,{life:1.2});return shown}
 function tickTarot(u,dt){if(regroup||!foes.some(f=>!f.dead))return;if((u.tarotT=(u.tarotT??1)-dt)<=0){

@@ -108,16 +108,17 @@ SCHOLAR = hero(
 ASTROLOGIAN = hero(
     id="astrologian", name="Astrologian", job="healer", card="ASTRO- LOGIAN",
     # heals by the stars, and draws cards
-    stats=dict(role="healer", hp=33, mp=50, dmg=5, cd=1.3, range=75, agi=26, shot="star", crit=0.05, deals=HEALER_DAMAGE),
+    stats=dict(role="healer", hp=33, mp=50, dmg=5, cd=1.3, range=75, agi=26, shot="star", crit=0.05,
+               deals=HEALER_DAMAGE * 0.5),
     kit=[
         # the astrologian's kit is james's design
         ability(
-            1, "signal", "SIGNAL OF STARS", "HEALS ALL AROUND A HURT ALLY", cost=24, wait=10, mult=3.7, r=34,
+            1, "signal", "SIGNAL OF STARS", "HEALS ALL AROUND A HURT ALLY", cost=24, wait=10, mult=2.9, r=34,
             below=0.78, heals=True, c="#bfe3ff",
         ),
         ability(
-            10, "divination", "DIVINATION", "TEAM DEALS 5% MORE DAMAGE FOR 20S", cost=14, wait=40, quick=0.5,
-            more=1.05, time=20, c="#ffcd75",
+            10, "divination", "DIVINATION", "TEAM DEALS 10% MORE DAMAGE FOR 20S", cost=14, wait=40, quick=0.5,
+            more=1.1, time=20, c="#ffcd75",
         ),
         # quick: the rest after it, short, so the heal follows at once
         ability(
@@ -129,7 +130,7 @@ ASTROLOGIAN = hero(
         # part: of all the damage, for each ally in radius
         ability(
             40, "nocturnal", "NOCTURNAL STANCE", "HURTS A GROUP AND HEALS ALLIES", cost=28, wait=26, mult=7,
-            r=32, radius=75, part=0.11, heals=True, c="#5f86ea",
+            r=32, radius=75, part=0.085, heals=True, c="#5f86ea",
         ),
         big_ability(
             50, "cosmo", "COSMO CALLING", "DRAWS TEN CARDS IN A ROW", cost=42, wait=50, mult=1, cards=10,
@@ -154,7 +155,8 @@ ASTROLOGIAN = hero(
 SAGE = hero(
     id="sage", name="Sage", job="healer",
     # shields, so that less has to be healed
-    stats=dict(role="healer", hp=34, mp=50, dmg=5, cd=1, range=80, agi=26, shot="laser", crit=0.05, deals=HEALER_DAMAGE),
+    stats=dict(role="healer", hp=34, mp=50, dmg=5, cd=1, range=80, agi=26, shot="laser", crit=0.05,
+               deals=HEALER_DAMAGE * 0.78),
     kit=[
         # the sage's kit is james's design
         ability(
