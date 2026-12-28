@@ -1959,6 +1959,12 @@ function tend(u,dt){
   cast(u,u,units,[])}
 const crowd=(t,fs)=>!!t.boss||fs.length>=3; // enough of a fight for a big ability
 // A leap: up, over and down on t, where land(point) happens; then back to where it started. Nothing can hit a hero in the air.
+// where hooked enemies end up: before u, on the side they came from, with room between two of them. reelTo is counted from u, who may walk on
+function inFront(u,l){
+  const far=f=>18+(f.r||4)*1.5,way=f=>Math.atan2(f.y-u.y,f.x-u.x),turn=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));let at=l.map(way);
+  if(l.length===2){const gap=turn(at[0],at[1]),need=Math.min(2,((l[0].r||4)+(l[1].r||4)+8)*1.2/Math.min(far(l[0]),far(l[1])));if(Math.abs(gap)<need){const mid=at[0]+gap/2,s=gap<0?-1:1;at=[mid-s*need/2,mid+s*need/2]}}
+  l.forEach((f,i)=>f.reelTo={x:Math.cos(at[i])*far(f),y:Math.sin(at[i])*far(f)});
+}
 function leap(u,t,S,land){
   const L=u.leap={t:S.time,max:S.time,at:t,high:S.high,id:S.id};
   L.land=()=>{const p={x:t.x,y:t.y};land(p);u.hop={x:p.x,y:p.y,t:.35,max:.35};if(u.passives.dragonblood)u.hasteT=5};return true;
@@ -2054,7 +2060,7 @@ const CAST={
     const l=fs.filter(f=>f.y>BAR+6&&!f.reel&&reaches(u,f,S.len)).sort((a,b)=>!!b.boss-!!a.boss||dist(u,b)-dist(u,a)),at=l[0];if(!at||(!at.boss&&dist(u,at)<30&&!isFull(u)))return false;
     const hooked=l.slice(0,S.most),passed=new Set();u.face=at;
     for(const h of hooked){for(const f of line(u,h,{len:dist(u,h),wide:S.wide},fs).hits)if(!hooked.includes(f))passed.add(f);fx.push({type:'harpoon',from:u,on:h,life:.7,max:.7})}
-    for(const h of hooked){hurt(h,dmg,crit,u);if(!h.dead&&!h.boss){h.reel=u;h.reelStun=S.stun}}
+    for(const h of hooked){if(h.boss)hurt(h,dmg,crit,u);else{h.reel=u;h.reelHit={dmg,crit,stun:S.stun}}}inFront(u,hooked.filter(h=>h.reel)); // the hit comes when they arrive, or it would kill them before they move
     for(const f of passed)hurt(f,dmg*S.share,false,u);return true},
   dive(u,t,S,dmg,crit,us,fs){
     return(isFull(u)||!!t.boss||fs.filter(f=>reaches(t,f,S.r)).length>=2)&&leap(u,t,S,p=>{blast(u,p,S.r,dmg,crit,t);nova(p,S.r,FIRE_PAL,.35)})},
@@ -2703,7 +2709,7 @@ function update(dt){
     for(const f of liveF){
       if(f.tauntT>0)f.tauntT-=dt;f.weakT=Math.max(0,(f.weakT||0)-dt);f.meekT=Math.max(0,(f.meekT||0)-dt);f.slowT=Math.max(0,(f.slowT||0)-dt);f.calmT=Math.max(0,(f.calmT||0)-dt);const fdt=f.slowT>0?dt*f.slow:dt,adt=f.calmT>0?fdt*f.calm:fdt; // slowed enemies move and attack slower, calmed ones (SOOTHING SONG) only attack slower
       f.cdT-=adt;f.hit=Math.max(0,f.hit-dt);
-      if(f.reel){const u=f.reel,d=dist(u,f);if(u.dead||d<15){f.reel=null;stun(f,f.reelStun)}else{const n=Math.min(d-13,360*dt);f.x+=(u.x-f.x)/d*n;f.y+=(u.y-f.y)/d*n;f.cdT+=adt;continue}} // HARPOON
+      if(f.reel){const u=f.reel,to={x:u.x+f.reelTo.x,y:u.y+f.reelTo.y},d=dist(to,f);if(u.dead||d<2){const H=f.reelHit;f.reel=null;if(!u.dead)hurt(f,H.dmg,H.crit,u);if(!f.dead)stun(f,H.stun);if(f.dead)continue}else{const n=Math.min(d,360*dt);f.x+=(to.x-f.x)/d*n;f.y+=(to.y-f.y)/d*n;f.cdT+=adt;continue}} // HARPOON
       if(f.frogT>0){f.frogT-=dt;f.cdT+=adt;continue} // a frog only hops on the spot
       if(f.stunT>0){f.stunT-=dt;f.cdT+=adt;continue}
       if(f.born>0){f.born-=fdt;continue} // still climbing out of the ground
