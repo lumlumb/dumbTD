@@ -51,7 +51,7 @@ BARD = hero(
 MACHINIST = hero(
     id="machinist", name="Machinist", job="ranged",
     # fast shots
-    stats=dict(role="ranged", hp=42, dmg=4.7, cd=0.5, range=90, agi=26, shot="bullet", crit=0.15),
+    stats=dict(role="ranged", hp=43, dmg=4.95, cd=0.5, range=90, agi=26, shot="bullet", crit=0.15),
     kit=[
         ability(1, "drill", "DRILL SHOT", "DRILLS INTO ONE ENEMY", wait=16, mult=14, c="#73eff7"),
         # more: added to the speed, like OVERHEAT's

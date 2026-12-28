@@ -109,11 +109,11 @@ ASTROLOGIAN = hero(
     id="astrologian", name="Astrologian", job="healer", card="ASTRO- LOGIAN",
     # heals by the stars, and draws cards
     stats=dict(role="healer", hp=33, mp=50, dmg=5, cd=1.3, range=75, agi=26, shot="star", crit=0.05,
-               deals=HEALER_DAMAGE * 0.45),
+               deals=HEALER_DAMAGE * 0.4),
     kit=[
         # the astrologian's kit is james's design
         ability(
-            1, "signal", "SIGNAL OF STARS", "HEALS ALL AROUND A HURT ALLY", cost=24, wait=10, mult=2.7, r=34,
+            1, "signal", "SIGNAL OF STARS", "HEALS ALL AROUND A HURT ALLY", cost=24, wait=10, mult=2.2, r=34,
             below=0.78, heals=True, c="#bfe3ff",
         ),
         ability(
