@@ -75,16 +75,16 @@ SCHOLAR = hero(
             heals=True, c="#8fe3d0",
         ),
         # heal: times damage, every 2 seconds
-        passive(30, "fairy", "FAIRY", "A FAIRY HEALS THE WOUNDED", heal=0.38),
+        passive(30, "fairy", "SUMMON FAE", "A FAE HEALS THE WOUNDED", heal=0.38),
         # mult: healed every second
         ability(
             40, "haven", "SAFE HAVEN", "WHEN HURT ALLIES ARE CLOSE", cost=25, wait=28, mult=0.29, r=36,
             life=8, below=0.85, heals=True, c="#73eff7",
         ),
-        # james: the fairy queen. Every 2 seconds she shields the most allies with the highest health and heals
+        # james: a seraph (the id is from an older name). Every 2 seconds she shields the most allies with the highest health and heals
         # the most with the lowest. mult: the shield. heal: how much of that it heals
         big_ability(
-            50, "twintania", "TITANIA", "SHIELDS TOP 4. HEALS LOWEST 4", cost=40, wait=50, mult=1.0,
+            50, "twintania", "SUMMON SERAPHIM", "SHIELDS TOP 4. HEALS LOWEST 4", cost=40, wait=50, mult=1.0,
             heal=0.9, most=4, time=15, heals=True, c="#c8fff0",
         ),
         passive(60, "bulwark", "STRONG WARDS", "OWN SHIELDS ARE 25% STRONGER", amp=1.25),
@@ -97,9 +97,9 @@ SCHOLAR = hero(
             cut=5, c="#ffcd75",
         ),
         passive(90, "reread", "REREAD", "EVERY 10S A SPELL IS CAST TWICE", wait=10),
-        # heal: share of each ally's health a second
+        # james: Titania, the fae queen (the id is from an older name). heal: share of each ally's health a second
         ultimate(
-            100, "seraph", "ANGEL FEATHERS", "A GIANT FAIRY GUARDS ALL 10S", cost=30, part=0.11, less=0.8,
+            100, "seraph", "SUMMON TITANIA", "THE FAE QUEEN GUARDS ALL 10S", cost=30, part=0.11, less=0.8,
             heal=0.0144, time=10, c="#c8fff0",
         ),
     ],
@@ -109,11 +109,11 @@ ASTROLOGIAN = hero(
     id="astrologian", name="Astrologian", job="healer", card="ASTRO- LOGIAN",
     # heals by the stars, and draws cards
     stats=dict(role="healer", hp=33, mp=50, dmg=5, cd=1.3, range=75, agi=26, shot="star", crit=0.05,
-               deals=HEALER_DAMAGE * 0.45),
+               deals=HEALER_DAMAGE * 0.4),
     kit=[
         # the astrologian's kit is james's design
         ability(
-            1, "signal", "SIGNAL OF STARS", "HEALS ALL AROUND A HURT ALLY", cost=24, wait=10, mult=2.7, r=34,
+            1, "signal", "SIGNAL OF STARS", "HEALS ALL AROUND A HURT ALLY", cost=24, wait=10, mult=1.75, r=34,
             below=0.78, heals=True, c="#bfe3ff",
         ),
         ability(
@@ -130,7 +130,7 @@ ASTROLOGIAN = hero(
         # part: of all the damage, for each ally in radius
         ability(
             40, "nocturnal", "NOCTURNAL STANCE", "HURTS A GROUP AND HEALS ALLIES", cost=28, wait=26, mult=7,
-            r=32, radius=75, part=0.085, heals=True, c="#5f86ea",
+            r=32, radius=75, part=0.07, heals=True, c="#5f86ea",
         ),
         big_ability(
             50, "cosmo", "COSMO CALLING", "DRAWS TEN CARDS IN A ROW", cost=42, wait=50, mult=1, cards=10,

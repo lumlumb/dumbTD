@@ -9,7 +9,7 @@ stats
   hp, dmg   at level 1. How they grow is in game/rules.py (UP).
   late      share of the usual damage each level above LATE (game/rules.py) adds, for heroes who fade late. 1 when left out.
   deals     share of all damage that gets through: attacks, abilities and helpers. Not for heals and shields. 1 when left out.
-  agi       agility: the walking speed, and it also scales attack speed.
+  agi       agility: attack speed, and at its starting value also the walking speed (levels make nobody walk faster).
   cd        seconds between attacks at the starting agility, so twice the agility means twice the attacks.
   crit      chance of a hit that does CRIT_MULT times the damage.
   mp        mana, for casters and healers only. Everyone else has cooldowns only.

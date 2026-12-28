@@ -106,7 +106,8 @@ const CULL=()=>SPELLS[HEROES.findIndex(h=>h.id==='reaper')].find(S=>S.id==='cull
 function vanish(u,x,y){nova(u,8,SMOKE,.35);u.x=Math.max(5,Math.min(W-5,x));u.y=Math.max(BAR+15,Math.min(VY-8,y));nova(u,8,SMOKE,.35)} // teleports in a puff of smoke
 function stalk(u,fs){ // SHADOW STEP: stays on one enemy until it falls, then appears next to the one with the least health
   if(u.focus&&!u.focus.dead&&fs.includes(u.focus))return u.focus;
-  const seen=fs.filter(f=>f.y>meetY()-30||f.fought||clashed());if(!seen.length)return nearest(u,fs);
+  // only enemies around the front: never alone into the middle of the army
+  const line=Math.min(...units.filter(a=>!a.dead&&a!==u).map(a=>a.y)),seen=fs.filter(f=>f.fought||f.y>Math.min(meetY(),clashed()?line:Infinity)-30);if(!seen.length)return nearest(u,fs);
   const f=u.focus=seen.reduce((m,o)=>o.hp<m.hp?o:m);if(!reaches(u,f,u.range+6))vanish(u,f.x,f.y+(f.r||4)+6);return f}
 const lured=f=>nearest(f,zones.filter(z=>!z.dead&&dist(z,f)<(z.log?75:z.taunt||0))); // the ninja's log or the clay golem this enemy goes for, if any
 function tickHero(u,dt){

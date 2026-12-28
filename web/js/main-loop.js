@@ -18,7 +18,7 @@ let last=performance.now();
 function frame(now=performance.now()){
   const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;clockIn();if(!paused&&!elsewhere)for(let i=0;i<speed;i++)update(dt);
   drawMap(dt);
-  spots.forEach((_,k)=>drawSpot(k));drawBench();drawMark();drawLabels();drawBanner();drawTarget();drawBattle();drawName();drawShop();drawHud();drawMoney();drawShopButton();drawTip();drawCamp();drawGift();drawElsewhere();
+  spots.forEach((_,k)=>drawSpot(k));drawBench();drawMark();drawLabels();drawBanner();drawTarget();drawBattle();drawName();drawShop();drawStages();drawHud();drawMoney();drawShopButton();drawMapButton();drawTip();drawCamp();drawGift();drawElsewhere();
   if(drag&&drag.moved){const sl=at(drag.from),to=spots[hover];drawSquare(to?to.x:Math.round(drag.x-SIZE/2),to?to.y-1:Math.round(drag.y-SIZE/2),C.gold,true,sl&&sl.hero)}
   show();requestAnimationFrame(frame);
 }

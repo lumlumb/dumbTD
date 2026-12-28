@@ -57,14 +57,11 @@ const home=k=>k<MAX?{x:spots[k].x+SIZE/2,y:spots[k].y+SIZE/2}:benchSpot(k-MAX);
 const isOut=k=>phase!=='idle'&&units.some(u=>u.k===k);
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function nearest(from,list){let best=null,bd=1e9;for(const o of list){if(o.dead)continue;const d=dist(from,o);if(d<bd){bd=d;best=o}}return best}
-// Before the first blow of a wave, heroes set off for an enemy when the two would run into each other at MEET or further down; until then they wait.
-// All of them reckon with the pace of the slowest, so they set off at the same moment. Once anyone has struck they go for every enemy on the field,
-// wherever it is: nobody stands and waits in the middle of a fight. Once off they don't turn back.
 const meetY=()=>BAR+(VY-BAR)*MEET;
 const clashed=()=>units.some(u=>u.struck===wave);
-const worthIt=(u,f)=>{if(f.fought||u.goal===f||clashed())return true;
-  const foe=f.spd*FOE_PACE,pace=Math.min(...units.filter(a=>!a.dead).map(a=>a.spd))*HERO_PACE;return f.y+(u.y-f.y)*foe/(foe+pace)>=meetY()};
-// Heroes go wherever the nearest of those enemies is, but they set off in order: tanks, then melee, then ranged, casters and healers. The others wait
+// Until the first blow of a wave both sides march at a fixed speed, everyone the same, so that they meet in the middle whoever they are. After it each has its own.
+const heroPace=u=>clashed()?HERO_PACE:MARCH.hero/u.spd,foePace=f=>clashed()?FOE_PACE:MARCH.foe/f.spd;
+// Heroes set off as soon as a wave starts (james) and go wherever the nearest enemy is, but in order: tanks, then melee, then ranged, casters and healers. The others wait
 // until someone in front of them is on the way and past them, and walk up no further than BEHIND that hero. Whoever has nobody in front goes freely,
 // and an enemy that got through to someone's own height is always fair game. Leaps and teleports are not walking.
 const jobOf=u=>HEROES[u.hero].job,rankOf=u=>({tank:0,melee:1})[jobOf(u)]??2;
@@ -72,11 +69,11 @@ const jobOf=u=>HEROES[u.hero].job,rankOf=u=>({tank:0,melee:1})[jobOf(u)]??2;
 function foeAim(f,list){const n=nearest(f,list);if(!n||f.haunt||f.any||!rankOf(n))return n;const k=nearest(f,list.filter(u=>!rankOf(u)));return k&&dist(f,k)<dist(f,n)+TANK_PULL?k:n}
 function chase(u,t,dt){
   const r=rankOf(u),ahead=u.passives.shadowstep?[]:units.filter(a=>!a.dead&&rankOf(a)<r&&!a.passives.shadowstep);
-  if(!ahead.length||t.y>u.y-12){u.out=wave;moveTo(u,t.x,t.y,dt,HERO_PACE);return}
+  if(!ahead.length||t.y>u.y-12){u.out=wave;moveTo(u,t.x,t.y,dt,heroPace(u));return}
   const top=Math.min(...ahead.map(rankOf)),front=ahead.filter(a=>rankOf(a)===top),struck=front.some(a=>a.struck===wave);
   const lead=front.reduce((a,b)=>b.y<a.y?b:a),y=Math.max(t.y,Math.min(u.y,lead.y+(r===1&&struck?-6:BEHIND[jobOf(u)]))); // -6: just enough to reach around the tank
   const last=Math.max(...ahead.map(rankOf));if(!struck&&(y>=u.y||!ahead.some(a=>rankOf(a)===last&&a.out===wave))){u.moving=false;return} // not their turn yet
-  u.out=wave;moveTo(u,t.x,y,dt,HERO_PACE);if(lead.moving)u.moving=true}
+  u.out=wave;moveTo(u,t.x,y,dt,heroPace(u));if(lead.moving)u.moving=true}
 function moveTo(o,tx,ty,dt,mul=1){const dx=tx-o.x,dy=ty-o.y,d=Math.hypot(dx,dy);if(d<.6){o.x=tx;o.y=ty;o.moving=false;return true}
   const st=Math.min(d,o.spd*mul*(o.expT>0?o.exp:1)*dt);o.x+=dx/d*st;o.y+=dy/d*st;o.moving=true;return false}
 const fighter=k=>{const i=grid[k].hero,st=heroStats(i),h=home(k);return{k,hero:i,...st,maxhp:st.hp,maxmp:st.mp,spells:abilities(i),passives:passives(i),next:Math.floor(Math.random()*3),casts:0,bloom:0,hits:0,did:{},lilies:0,gratis:0,met:new Set(),ready:{},restT:Math.random()*4,castAt:T,shield:0,x:h.x,y:h.y,cdT:0,anim:0,hit:0,moving:false,dead:false,face:null,...(passives(i).lily?garden:{})}};
@@ -86,7 +83,7 @@ function strengthen(i){for(const u of units)if(u.hero===i){const st=heroStats(i)
 function startRound(byAuto=false){
   if(phase!=='idle')return;
   units=[];grid.forEach((sq,k)=>{if(sq.hero!=null)units.push(fighter(k))});
-  foes=[];shots=[];zones=[];fx=[];graves=[];fires=[];wave=0;change=0;campHp=VMAX;phase='battle';regroup=false;if(!byAuto)shopOpen=false;if(sel<MAX)sel=-1;drag=null;nextWave();
+  foes=[];shots=[];zones=[];fx=[];graves=[];fires=[];wave=0;change=0;campHp=VMAX;phase='battle';regroup=false;if(!byAuto)shopOpen=mapOpen=false;if(sel<MAX)sel=-1;drag=null;nextWave();
   msg.textContent=units.length?'Round '+round+': defend the camp!':'No heroes placed. The '+WHO()+' head straight for the camp!';
 }
 function nextWave(){regroup=false;for(const u of units){u.warm=0;if(u.encore)u.encore=true}wave++;waveT=0;
@@ -96,7 +93,7 @@ function nextWave(){regroup=false;for(const u of units){u.warm=0;if(u.encore)u.e
   const lead=ranks.findLastIndex(q=>!FOES[q.kind].shot);ranks.push(...ranks.splice(lead,1)); // the last one comes first: never a rank that shoots
   queue=ranks.flatMap(({kind,n},rank)=>Array.from({length:n},(_,i)=>({kind,rank,x:W/2+(i-(n-1)/2)*Math.min(30,(W-30)/n)})));spawnQ=queue.length; // spawnQ: how many are still to come
   spawnT=.6;banner={t:'WAVE '+wave,life:1.1};
-  const B=BOSSES[round];if(B&&wave===lastWave()){spawnBoss(B);banner={t:B.tag,life:1.6,boss:true,low:true}}}
+  const B=BOSSES[round];if(B&&wave===lastWave())spawnBoss(B)} // the top bar says that it is a boss round, see bossNote()
 // How much stronger the boss of this round is than its round: more for every level the team is short of the round's (game/difficulty.py)
 function bossPower(){const{boss=1,low=1}=thisRound(),n=units.length;return n?boss*low**Math.max(0,round-units.reduce((s,u)=>s+level(u.hero),0)/n):boss}
 function spawnBoss(B){if(B.twin){const{twin,...A}=B;spawnBoss(A);spawnBoss({...A,...twin});foes.slice(-2).forEach((f,i)=>{f.twin=true;f.x=W/2+(i?55:-55)});return}

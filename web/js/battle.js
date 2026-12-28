@@ -1,6 +1,9 @@
-function endRound(win){
+function headHome(){ // the fight is over: the field is cleared and everyone walks back
   foes=[];shots=[];zones=[];fires=[];phase='return';{const u=units.find(u=>u.passives.lily);if(u)garden={bloom:u.bloom,lilies:u.lilies}}
   for(const u of units){if(u.dead){const h=home(u.k);u.dead=false;u.x=h.x;u.y=h.y}u.hp=u.maxhp;u.mp=u.maxmp;u.shield=0;u.anim=0;u.hit=0;u.face=null;u.leap=null;u.push=null;u.focus=null;u.bird=null;u.partner=null;u.foretold=false;u.canvas=null;for(const k of TIMERS)u[k]=0}
+}
+function endRound(win){
+  headHome();
   banner=win?{t:'ROUND CLEAR',life:1.8,win}:{t:'REGROUP',life:1.8};
   if(win)best=Math.max(best,round);
   if(win&&round>=MAX_ROUND){banner={t:'VICTORY',life:2.2,win:true};msg.textContent='You beat round '+MAX_ROUND+', the last one there is. You can play it again.'}
@@ -32,11 +35,10 @@ function update(dt){
       if(u.push)slide(u,dt); // knocked back: still fights on
       u.cdT-=dt*haste(u);u.anim=Math.max(0,u.anim-dt);u.hit=Math.max(0,u.hit-dt);
       if(u.channelT>0){u.moving=false;continue} // MEDITATE
-      const t=u.passives.shadowstep?stalk(u,liveF):nearest(u,liveF.filter(f=>worthIt(u,f)||reaches(u,f,u.range)));if(!t){u.moving=false;continue}
+      const t=u.passives.shadowstep?stalk(u,liveF):nearest(u,liveF);if(!t){u.moving=false;continue}
       if(dist(u,t)<=u.range+(t.r||4)-4){u.moving=false;u.face=t;
         if(u.cdT<=0){u.cdT=u.cd;u.anim=.16;u.struck=wave;if(cast(u,t,liveU,liveF))continue;attack(u,t)}}
-      else if(worthIt(u,t)){u.goal=t;chase(u,t,dt)}
-      else u.moving=false;
+      else chase(u,t,dt);
       u.x=Math.max(5,Math.min(W-5,u.x));u.y=Math.max(BAR+15,u.y);
     }
     const seen=liveU.filter(u=>!(u.hideT>0)),aims=seen.length?seen:liveU; // CRYSTAL COVER: enemies pick someone else, if there is anyone
@@ -53,8 +55,8 @@ function update(dt){
         if((D.lay-=n)<=0){D.lay=14;scorch(f,hitOf(f)*.3)}if((D.left-=n)<=0)f.dash=null;continue}
       if(f.acts)act(f,fdt,liveU);
       const t=f.aim=(f.tauntT>0&&!f.taunter.dead&&f.taunter)||lured(f)||(f.haunt&&nearest(f,aims.filter(u=>rankOf(u))))||foeAim(f,aims);
-      if(t){const d=dist(f,t);if(d<=f.range+(f.r||4)-4&&mayShoot(f,d)){if(f.cdT<=0){f.cdT=f.cd;f.fought=true;if(f.shot)foeShoot(f,t,aims);else{if(f.breath)breathe(f,t);else hurt(t,hitOf(f));if(f.burns)scorch(t,hitOf(f)*.25);if(f.knock)shove(t,f,f.knock)}}}else moveTo(f,d<CHARGE||f.y>t.y-20?t.x:f.x,t.y,fdt,FOE_PACE)}
-      else if(f.y<VY-3)moveTo(f,f.x,VY-3,fdt,FOE_PACE);
+      if(t){const d=dist(f,t);if(d<=f.range+(f.r||4)-4&&mayShoot(f,d)){if(f.cdT<=0){f.cdT=f.cd;f.fought=true;if(f.shot)foeShoot(f,t,aims);else{if(f.breath)breathe(f,t);else hurt(t,hitOf(f));if(f.burns)scorch(t,hitOf(f)*.25);if(f.knock)shove(t,f,f.knock)}}}else moveTo(f,d<CHARGE||f.y>t.y-20?t.x:f.x,t.y,fdt,foePace(f))}
+      else if(f.y<VY-3)moveTo(f,f.x,VY-3,fdt,foePace(f));
       else if(f.cdT<=0){f.cdT=f.cd;if(!noDamage)campHp=Math.max(0,campHp-hitOf(f));fx.push({type:'hit',x:f.x,y:VY+2,life:.2,max:.2})}
     }
     sep(liveU);sep(liveF);updateZones(dt);burnGround(dt);
