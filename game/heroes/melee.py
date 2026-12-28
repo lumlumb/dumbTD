@@ -167,10 +167,11 @@ NINJA = hero(
         ),
         # once a round: 1 health left, and enemies attack the log. part: its health, of the ninja's
         passive(30, "decoy", "SUBSTITUTION", "LOG TAKES 1 FATAL HIT A WAVE", time=5, part=0.8),
-        # any other one the ninja knows, cooldown or not
-        ability(40, "signs", "HAND SIGNS", "CASTS A RANDOM ABILITY", wait=28, c="#ffcd75"),
+        # any others the ninja knows, cooldown or not; james: two different ones. gap: seconds between them
+        ability(40, "signs", "HAND SIGNS", "CASTS 2 RANDOM ABILITIES", wait=28, most=2, gap=0.5, c="#ffcd75"),
+        # james: what is left of the hit after a kill jumps on, up to `jumps` times, to the healthiest enemy within r
         big_ability(
-            50, "fatal", "FATAL STRIKE", "ONE DEADLY HIT ON ONE ENEMY", wait=50, mult=32, far=60,
+            50, "fatal", "FATAL STRIKE", "LEFTOVER DAMAGE JUMPS ON", wait=50, mult=32, far=60, jumps=4, r=50,
             c="#e5484d",
         ),
         # gain: damage an enemy takes for each mark, every hit leaves one. most: marks. time: they last this long after a hit
