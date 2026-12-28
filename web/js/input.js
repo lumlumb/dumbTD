@@ -5,13 +5,13 @@ const dropAt=(p,d=drag)=>{const k=placeAt(p);return d.from<MAX&&k>=MAX?-1:k}; //
 let tapped={hero:-1,at:0}; // the last hero tapped, to notice a second tap
 function info(){
   const q=at(sel),i=q?q.hero:null;
-  say(!q&&target>=0?HEROES[target].name+' level '+level(target)+'. Tap the card to close it.':!q?'Recruit heroes in the shop, arrange them on the squares, then press START.':i==null?'Empty square. The next one you buy goes here.':
+  (q||target>=0?say:hush)(!q&&target>=0?HEROES[target].name+' level '+level(target)+'. Tap the card to close it.':!q?'Recruit heroes in the shop, arrange them on the squares, then press START.':i==null?'Empty square. The next one you buy goes here.':
     HEROES[i].name+' level '+level(i)+(sel>=MAX?'. Tap twice to send in, or drag anywhere.':'. Tap twice to rest, or drag to move.'))}
 cv.addEventListener('pointerdown',e=>{
   if(elsewhere){resume();return}
   if(gift){gift=null;return}
   const p=pos(e),card=cardAt(p),peek=e.pointerType==='touch'&&card>=0&&card!==tip;tip=card;
-  if(peek){msg.textContent=HEROES[card].name+(owned[card]?(ups[card]<MAX_UPS?': tap again for the next level, '+moneyWords(upPrice(card))+'.':' is at the top level.'):': tap again to recruit for '+(price(card)?moneyWords(price(card))+'.':'free.'));return} // no hover on touch: first tap shows stats
+  if(peek){say(HEROES[card].name+(owned[card]?(ups[card]<MAX_UPS?': tap again for the next level, '+moneyWords(upPrice(card))+'.':' is at the top level.'):': tap again to recruit for '+(price(card)?moneyWords(price(card))+'.':'free.')));return} // no hover on touch: first tap shows stats
   if(target>=0&&tip<0&&onCard(p)){target=-1;info();return} // a click on the card closes it, and does nothing to what is behind it
   const who=heroAt(p);aim=e.pointerType!=='touch'?p:who==null?null:{hero:who,until:performance.now()+4000};
   if(uiClick(p))return;const k=placeAt(p);

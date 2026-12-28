@@ -6,10 +6,10 @@ function endRound(win){
   headHome();
   banner=win?{t:'ROUND CLEAR',life:1.8,win}:{t:'REGROUP',life:1.8};
   if(win)best=Math.max(best,round);
-  if(win&&round>=MAX_ROUND){banner={t:'VICTORY',life:2.2,win:true};msg.textContent='You beat round '+MAX_ROUND+', the last one there is. You can play it again.'}
-  else if(win){msg.textContent='Round '+round+' cleared! Heroes are heading home.';round++}
-  else if(round>1){round--;msg.textContent='Fell back to round '+round+'. You keep everything.'} // no way to lose: only the round number moves
-  else msg.textContent='Fell back. Round 1 again, nothing is lost.';
+  if(win&&round>=MAX_ROUND){banner={t:'VICTORY',life:2.2,win:true};say('You beat round '+MAX_ROUND+', the last one there is. You can play it again.')}
+  else if(win){hush('Round '+round+' cleared! Heroes are heading home.');round++}
+  else if(round>1){round--;say('Fell back to round '+round+'. You keep everything.')} // no way to lose: only the round number moves
+  else say('Fell back. Round 1 again, nothing is lost.');
 }
 const walksHome=z=>z.pet&&!z.log&&!z.stays&&!z.by.dead; // summoned helpers go home with their hero between waves, everything else in zones stays behind
 function update(dt){
@@ -71,6 +71,6 @@ function update(dt){
     else if(spawnQ===0&&foes.every(f=>f.dead)){if(wave>=lastWave())endRound(true);else{regroup=true;waveT=0;fires=[];shots=[];zones.filter(z=>z.id==='earthly').forEach(starBurst);zones=zones.filter(walksHome)}} // the ninja's log and the dancer's chakram stay behind
   }else if(phase==='return'){
     let all=true;for(const u of units){const h=home(u.k);if(!moveTo(u,h.x,h.y,dt,FAST))all=false}
-    if(all&&!banner){phase='idle';units=[];campHp=VMAX;msg.textContent='Round '+round+' ready. Press START when you are.'}
+    if(all&&!banner){phase='idle';units=[];campHp=VMAX;(auto?hush:say)('Round '+round+' ready. Press START when you are.')}
   }else if(auto&&!drag&&grid.some(q=>q.hero!=null)){if((autoT+=dt)>1){autoT=0;startRound(true)}}
 }

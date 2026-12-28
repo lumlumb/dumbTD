@@ -168,12 +168,15 @@ Object.assign(CAST,{
     for(let i=0;i<S.stars;i++){const a=Math.atan2(t.y-u.y,t.x-u.x)+(i-(S.stars-1)/2)*S.spread;shots.push({x:u.x,y:u.y-4,free:S.far,dmg,crit,by:u,kind:'shuriken',spd:190,dx:Math.cos(a),dy:Math.sin(a)})}return true},
   backstab(u,t,S,dmg,crit,us,fs){vanish(u,t.x+(t.x-u.x>0?1:-1)*3,t.y-(t.r||4)-6);hurt(t,dmg,crit,u);for(const f of fs)if(!f.dead&&dist(f,t)<=S.r){f.stab=S.more;f.stabT=S.time}ring(t,S.r,S.c);fx.push({type:'claw',on:{x:t.x,y:t.y},n:0,c:S.c,life:.35,max:.35});return true},
   signs(u,t,S){
-    const know=u.spells.filter(A=>A!==S&&!A.top),A=know[Math.floor(Math.random()*know.length)];fx.push({type:'signs',on:u,life:.7,max:.7,real:true});
-    soon(.3,()=>{const fs=foes.filter(f=>!f.dead),to=t.dead?nearest(u,fs):t;if(u.dead||!to)return;const crit=Math.random()<critOf(u);if(A.mult)tally(u,crit);
-      u.weaving=true;CAST[A.id](u,to,A,u.dmg*power(u)*(A.mult||0)*(crit?CRIT_MULT:1),crit,units.filter(a=>!a.dead),fs);u.weaving=false;popup(A.name,A.c,u.x,u.y-21,{life:1,by:u,name:true})});return true},
+    const know=u.spells.filter(A=>A!==S&&!A.top);fx.push({type:'signs',on:u,life:.7,max:.7,real:true});
+    for(let n=0;n<S.most&&know.length;n++){const A=know.splice(Math.floor(Math.random()*know.length),1)[0];soon(.3+n*S.gap,()=>{const fs=foes.filter(f=>!f.dead),to=t.dead?nearest(u,fs):t;if(u.dead||!to)return;const crit=Math.random()<critOf(u);if(A.mult)tally(u,crit);
+      u.weaving=true;CAST[A.id](u,to,A,u.dmg*power(u)*(A.mult||0)*(crit?CRIT_MULT:1),crit,units.filter(a=>!a.dead),fs);u.weaving=false;popup(A.name,A.c,u.x,u.y-21,{life:1,by:u,name:true})})}return true},
   fatal(u,t,S,dmg,crit,us,fs){ // goes to the enemy nearby with the most health, so it is not spent on someone nearly dead
     t=fs.filter(f=>f===t||reaches(u,f,S.far)).reduce((m,f)=>f.hp>m.hp?f:m,t);if(!reaches(u,t,u.range+6))vanish(u,t.x,t.y+(t.r||4)+6);u.face=t;
-    hurt(t,dmg,crit,u);fx.push({type:'fatal',x:t.x,y:t.y,life:.8,max:.8,real:true});return true},
+    for(let n=0;t&&n<=S.jumps;n++){
+      const used=(t.hp+(t.shield||0))/(u.deals||1),p=t;hurt(p,dmg,crit&&!n,u);fx.push({type:'fatal',x:p.x,y:p.y,life:.8,max:.8,real:true});dmg-=used;if(!p.dead||dmg<=0)break;
+      const near=fs.filter(f=>!f.dead&&reaches(p,f,S.r));t=near.length?near.reduce((m,f)=>f.hp>m.hp?f:m):null}
+    return true},
   // ---- dancer ----
   chakram(u,t,S,dmg,crit,us,fs){ // flies out, spins in the middle of a group, and comes back to her hand
     t=inReach(u,fs).reduce((m,f)=>around(f,fs,S.r)>around(m,fs,S.r)?f:m,t);if(around(t,fs,S.r)<2&&!t.boss&&!isFull(u))return false;

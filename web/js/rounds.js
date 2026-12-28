@@ -84,7 +84,7 @@ function startRound(byAuto=false){
   if(phase!=='idle')return;
   units=[];grid.forEach((sq,k)=>{if(sq.hero!=null)units.push(fighter(k))});
   foes=[];shots=[];zones=[];fx=[];graves=[];fires=[];wave=0;change=0;campHp=VMAX;phase='battle';regroup=false;if(!byAuto)shopOpen=mapOpen=false;if(sel<MAX)sel=-1;drag=null;nextWave();
-  msg.textContent=units.length?'Round '+round+': defend the camp!':'No heroes placed. The '+WHO()+' head straight for the camp!';
+  if(units.length)hush('Round '+round+': defend the camp!');else say('No heroes placed. The '+WHO()+' head straight for the camp!'); // the WAVE banner is enough
 }
 function nextWave(){regroup=false;for(const u of units){u.warm=0;if(u.encore)u.encore=true}wave++;waveT=0;
   foes=foes.filter(f=>!f.dead);

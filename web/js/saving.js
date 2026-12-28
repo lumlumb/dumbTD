@@ -33,7 +33,7 @@ function load(d){ // puts a save into the game; anything missing or unknown fall
   best=whole(d.best,0,MAX_ROUND);round=whole(d.round,1,MAX_ROUND);if(round===(whole(d.cap,0)||20)&&best===round&&round<MAX_ROUND)round++; // it had beaten the last round there was (saves without a cap are from when that was 20): go on to the new ones
   seen=mark=whole(d.at,0);playedFor=0;gift=null;
   phase='idle';regroup=false;units=[];foes=[];shots=[];zones=[];fx=[];banner=null;campHp=VMAX;sel=-1;drag=null;setAuto(!!d.auto);
-  msg.textContent=paidBack?PAID_BACK():'Welcome back. Round '+round+' is ready.';return true;
+  say(paidBack?PAID_BACK():'Welcome back. Round '+round+' is ready.');return true;
 }
 function readLocal(){try{return JSON.parse(localStorage.getItem(SAVE_KEY))}catch(e){return null}}
 function save(){if(elsewhere)return;try{localStorage.setItem(SAVE_KEY,JSON.stringify(state()))}catch(e){blocked=true}pushOnline()}

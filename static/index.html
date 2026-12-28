@@ -12,7 +12,7 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--fg);font:14px ui-monospace,"Courier New",monospace;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;overflow:hidden}
 canvas{display:block;box-sizing:content-box;touch-action:none;border:4px solid #1a1c2c;outline:2px solid #566c86;outline-offset:-2px}
 @media (max-width:600px){canvas{border-width:0;outline:none}} /* a phone needs every pixel of its width */
-#msg{color:var(--mut);min-height:20px;text-align:center;padding:0 12px}
+#msg{position:absolute;top:0;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} /* for screen readers: the game draws this text on the field, see drawNote */
 .bar{display:flex;gap:8px}
 .bar{flex-wrap:wrap;justify-content:center}
 #admin-side{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:100%}#admin-side:empty{display:none}
@@ -27,7 +27,7 @@ button{font:inherit;color:var(--fg);background:var(--btn);border:2px solid var(-
 button:disabled{opacity:.4;cursor:default}
 </style></head><body>
 <canvas id="c" aria-label="Game field"></canvas>
-<div id="msg">Tap a square.</div>
+<div id="msg" role="status">Recruit a hero in the shop.</div>
 <div id="admin-side"></div>
 <template id="admin"> <!-- testing tools: not part of the page until openAdmin() puts them there, see "who sees the admin menu" below -->
 <button id="adm" aria-controls="menu" aria-expanded="true">Admin menu</button>
@@ -148,7 +148,7 @@ const SPELLS=[
   [{"id":"ward","name":"WARD","info":"HEALS AND SHIELDS WHO NEEDS IT","wait":9,"cost":20,"mult":1.1,"heal":0.9,"below":0.8,"heals":true,"c":"#4fc3a8"},{"id":"expedient","name":"EXPEDIENT","info":"MOVE AND ATTACK 10% FASTER","wait":24,"cost":14,"quick":0.5,"more":1.1,"time":8,"c":"#73eff7"},{"id":"twinward","name":"TWIN SHIELD","info":"SHIELDS THE TWO LOWEST ALLIES","wait":16,"cost":22,"mult":1.35,"heals":true,"c":"#8fe3d0"},{"id":"fairy","name":"SUMMON FAE","info":"A FAE HEALS THE WOUNDED","passive":true,"c":"#ffcd75","heal":0.25},{"id":"haven","name":"SAFE HAVEN","info":"WHEN HURT ALLIES ARE CLOSE","wait":28,"cost":25,"mult":0.23,"r":36,"life":6,"below":0.85,"heals":true,"c":"#73eff7"},{"id":"twintania","name":"SUMMON SERAPHIM","info":"SHIELDS TOP 4. HEALS LOWEST 4","wait":50,"big":true,"cost":40,"mult":0.55,"heal":0.9,"most":4,"time":15,"heals":true,"c":"#c8fff0"},{"id":"bulwark","name":"STRONG WARDS","info":"OWN SHIELDS ARE 25% STRONGER","passive":true,"c":"#ffcd75","amp":1.25},{"id":"nerd","name":"BOOK NERD","info":"NEXT 2 SPELLS COST NO MANA","wait":45,"big":true,"quick":0.5,"free":2,"c":"#c8fff0"},{"id":"bookfair","name":"STUDY SESSION","info":"ALL COOLDOWNS OF TEAM -4S","wait":45,"big":true,"cost":20,"quick":0.5,"cut":4,"c":"#ffcd75"},{"id":"reread","name":"REREAD","info":"EVERY 10S A SPELL IS CAST TWICE","passive":true,"c":"#ffcd75","wait":10},{"id":"seraph","name":"SUMMON TITANIA","info":"THE FAE QUEEN GUARDS ALL 10S","wait":120,"big":true,"top":true,"cost":30,"part":0.07,"less":0.87,"heal":0.0144,"time":10,"c":"#c8fff0"}],
   [{"id":"palm","name":"PALM STRIKE","info":"ONE STRONG HIT AT CLOSE RANGE","wait":14,"mult":8,"c":"#73eff7"},{"id":"brotherhood","name":"BROTHERHOOD","info":"TEAM DEALS +10% DMG FOR 15S","wait":24,"quick":0.5,"more":1.1,"time":15,"c":"#ffcd75"},{"id":"flurry","name":"FLURRY OF BLOWS","info":"FIVE QUICK PUNCHES ON ONE ENEMY","wait":20,"mult":2.2,"hits":5,"c":"#ffcd75"},{"id":"innerpeace","name":"INNER PEACE","info":"STUNS FOES 5S. ONCE A WAVE","passive":true,"c":"#ffcd75","below":0.4,"stun":5,"part":0.15},{"id":"mantra","name":"THUNDER CLAP","info":"HITS. ALLIES 15% FASTER 8S","wait":28,"mult":5.6,"r":30,"faster":1.15,"radius":70,"time":8,"c":"#fff3c4"},{"id":"dragonkick","name":"DRAGON KICK","info":"HUGE KICK. KNOCKS FOES BACK","wait":50,"big":true,"mult":19,"rest":0.5,"r":30,"push":45,"c":"#ff9d4d"},{"id":"chakra","name":"CHAKRA","info":"3 HITS CUT A WAIT. 5TH CRITS X3","passive":true,"c":"#ffcd75","cut":3,"crit":3,"part":0.06},{"id":"meditate","name":"MEDITATE","info":"SENDS OUT 7 CLONES THAT DASH","wait":45,"big":true,"mult":6,"hits":7,"every":0.7,"far":110,"c":"#73eff7"},{"id":"innermantra","name":"MANTRA","info":"25% HEAL + SHIELD. ALLIES HALF","wait":45,"big":true,"part":0.25,"share":0.5,"radius":70,"below":0.75,"c":"#fff3c4"},{"id":"thirdeye","name":"THIRD EYE","info":"3RD HITS CUT A TEAM WAIT 2S","passive":true,"c":"#ffcd75","cut":2},{"id":"finalheaven","name":"FINAL HEAVEN","info":"ONE PUNCH AND A SHOCKWAVE","wait":120,"big":true,"top":true,"mult":60,"share":0.35,"len":170,"wide":62,"c":"#73eff7"}],
   [{"id":"slice","name":"REAPING SLICE","info":"A WIDE SWING HITS ALL IN FRONT","wait":16,"mult":6.25,"reach":30,"c":"#c9d6dd"},{"id":"design","name":"DEATH'S DESIGN","info":"A GROUP TAKES 10% MORE DAMAGE","wait":22,"quick":0.5,"more":1.1,"r":34,"time":10,"c":"#b77dff"},{"id":"souldrain","name":"SOUL DRAIN","info":"HITS ONE AND HEALS 40% OF IT","wait":22,"mult":10.6,"part":0.4,"c":"#3fd6a0"},{"id":"darkshroud","name":"ENSHROUD","info":"HIDES AND HEALS. ONCE A WAVE","passive":true,"c":"#ffcd75","below":0.5,"part":0.03,"time":10},{"id":"circle","name":"ARCANE CIRCLE","info":"NEARBY ALLIES DEAL +15% DAMAGE","wait":20,"radius":60,"time":10,"c":"#a9f0d6"},{"id":"communio","name":"COMMUNIO","info":"A HUGE BLAST OF SOULS","wait":30,"big":true,"mult":20,"r":46,"c":"#3fd6a0"},{"id":"culling","name":"CULLING TIME","info":"SURE CRIT EVERY 10S. KILLS -1S","passive":true,"c":"#ffcd75","wait":10},{"id":"execute","name":"EXECUTE","info":"UP TO X3 DAMAGE ON LOW HEALTH","wait":40,"big":true,"mult":16,"more":2,"far":30,"c":"#3fd6a0"},{"id":"crest","name":"ARCANE CREST","info":"A SHIELD OF 35% OF HIS HEALTH","wait":45,"big":true,"part":0.35,"c":"#a9f0d6"},{"id":"reapsow","name":"REAP AND SOW","info":"FALLEN ENEMIES EXPLODE","passive":true,"c":"#ffcd75","mult":1.8,"r":20},{"id":"theend","name":"THE END","info":"REAPS ALL UNDER 30% HEALTH","wait":120,"big":true,"top":true,"mult":10,"below":0.3,"c":"#3fd6a0"}],
-  [{"id":"shuriken","name":"SHURIKEN","info":"THROWS A FAN OF FIVE SHURIKEN","wait":14,"mult":4.2,"stars":5,"spread":0.22,"far":75,"c":"#f4f4f4"},{"id":"poison","name":"POISON BLADES","info":"POISON. FOES DEAL 15% LESS","wait":22,"quick":0.5,"time":10,"part":0.03,"boss":0.003,"last":4,"meek":0.85,"c":"#a7f070"},{"id":"backstab","name":"BACKSTAB","info":"STAB. FOES NEAR TAKE +20% DMG","wait":14,"mult":4,"more":1.2,"time":10,"r":70,"c":"#8fa3ff"},{"id":"decoy","name":"SUBSTITUTION","info":"LOG TAKES 1 FATAL HIT A WAVE","passive":true,"c":"#ffcd75","time":5,"part":0.8},{"id":"signs","name":"HAND SIGNS","info":"CASTS A RANDOM ABILITY","wait":28,"c":"#ffcd75"},{"id":"fatal","name":"FATAL STRIKE","info":"ONE DEADLY HIT ON ONE ENEMY","wait":50,"big":true,"mult":32,"far":60,"c":"#e5484d"},{"id":"shadowstep","name":"SHADOW STEP","info":"HITS MARK. +2% DMG TAKEN TO 10%","passive":true,"c":"#ffcd75","gain":0.02,"most":5,"time":10},{"id":"toad","name":"TOAD JUTSU","info":"FROGS ALL. THEY TAKE +25% DMG","wait":30,"big":true,"mult":3,"r":60,"time":5,"more":1.25,"c":"#7ed957"},{"id":"blood","name":"BLOOD FOR BLOOD","info":"+50% DMG THAT HEALS FOR 10S","wait":45,"big":true,"quick":0.5,"part":0.2,"more":1.5,"below":1,"time":10,"c":"#e5484d"},{"id":"taijutsu","name":"TAIJUTSU","info":"+8% CRIT PER MISS UNTIL A CRIT","passive":true,"c":"#ffcd75","gain":0.08},{"id":"chimatsuri","name":"CHIMATSURI","info":"3 CLONES COPY HIM FOR 10S","wait":120,"big":true,"top":true,"time":10,"share":1,"clones":3,"c":"#8fa3ff"}],
+  [{"id":"shuriken","name":"SHURIKEN","info":"THROWS A FAN OF FIVE SHURIKEN","wait":14,"mult":4.2,"stars":5,"spread":0.22,"far":75,"c":"#f4f4f4"},{"id":"poison","name":"POISON BLADES","info":"POISON. FOES DEAL 15% LESS","wait":22,"quick":0.5,"time":10,"part":0.03,"boss":0.003,"last":4,"meek":0.85,"c":"#a7f070"},{"id":"backstab","name":"BACKSTAB","info":"STAB. FOES NEAR TAKE +20% DMG","wait":14,"mult":4,"more":1.2,"time":10,"r":70,"c":"#8fa3ff"},{"id":"decoy","name":"SUBSTITUTION","info":"LOG TAKES 1 FATAL HIT A WAVE","passive":true,"c":"#ffcd75","time":5,"part":0.8},{"id":"signs","name":"HAND SIGNS","info":"CASTS 2 RANDOM ABILITIES","wait":28,"most":2,"gap":0.5,"c":"#ffcd75"},{"id":"fatal","name":"FATAL STRIKE","info":"LEFTOVER DAMAGE JUMPS ON","wait":50,"big":true,"mult":32,"far":60,"jumps":4,"r":50,"c":"#e5484d"},{"id":"shadowstep","name":"SHADOW STEP","info":"HITS MARK. +2% DMG TAKEN TO 10%","passive":true,"c":"#ffcd75","gain":0.02,"most":5,"time":10},{"id":"toad","name":"TOAD JUTSU","info":"FROGS ALL. THEY TAKE +25% DMG","wait":30,"big":true,"mult":3,"r":60,"time":5,"more":1.25,"c":"#7ed957"},{"id":"blood","name":"BLOOD FOR BLOOD","info":"+50% DMG THAT HEALS FOR 10S","wait":45,"big":true,"quick":0.5,"part":0.2,"more":1.5,"below":1,"time":10,"c":"#e5484d"},{"id":"taijutsu","name":"TAIJUTSU","info":"+8% CRIT PER MISS UNTIL A CRIT","passive":true,"c":"#ffcd75","gain":0.08},{"id":"chimatsuri","name":"CHIMATSURI","info":"3 CLONES COPY HIM FOR 10S","wait":120,"big":true,"top":true,"time":10,"share":1,"clones":3,"c":"#8fa3ff"}],
   [{"id":"chakram","name":"CHAKRAM WHIRL","info":"CHAKRAM SPINS IN A GROUP","wait":16,"mult":1.3,"r":24,"hits":5,"every":0.3,"c":"#ffcd75"},{"id":"waltz","name":"CURING WALTZ","info":"HEALS NEARBY ALLIES A LITTLE","wait":18,"part":0.1,"r":50,"quick":2,"c":"#ff8fb3"},{"id":"flashy","name":"FLASHY DANCE","info":"STUNS ALL ENEMIES IN A CONE","wait":22,"len":80,"wide":0.65,"time":4,"c":"#ff8fb3"},{"id":"partner","name":"DANCE PARTNER","info":"BOOSTS A RANDOM ALLY FOR 10S","passive":true,"c":"#ffcd75","wait":10,"less":0.92},{"id":"tango","name":"TANGO","info":"BOTH PARTNERS DODGE 1 IN 2","wait":30,"time":8,"c":"#ff6f91"},{"id":"finale","name":"FINALE","info":"DASHES INTO THE BIGGEST GROUP","wait":50,"big":true,"mult":24,"r":42,"time":0.8,"high":7,"far":150,"c":"#ff8fb3"},{"id":"warmed","name":"WARMED UP","info":"SPEEDS UP UNTIL THE WAVE ENDS","passive":true,"c":"#ffcd75","gain":0.02,"most":0.5},{"id":"agedance","name":"DANCE OF THE AGES","info":"TEAM GETS +10% DODGE HP SHIELD","wait":60,"big":true,"time":20,"more":1.1,"dodge":0.1,"c":"#ff8fb3"},{"id":"stretch","name":"DEEP STRETCH","info":"20S FASTER HITS AND COOLDOWNS","wait":60,"big":true,"quick":0.5,"time":20,"more":1.1,"cut":0.1,"c":"#ff8fb3"},{"id":"queen","name":"DANCING QUEEN","info":"TEAM BUFFS LAST 5S LONGER","passive":true,"c":"#ffcd75","more":5},{"id":"lotus","name":"CRIMSON LOTUS","info":"NEXT ABILITY OF ALL HITS TWICE","wait":120,"big":true,"top":true,"c":"#ff6f91"}],
   [{"id":"twin","name":"TWIN STRIKE","info":"BOLT AND FALCON HIT ONE ENEMY","wait":16,"mult":6,"c":"#f4ead2"},{"id":"rend","name":"REND","info":"CLAWS BLEED ONE FOR 8S","wait":18,"mult":1.3,"time":8,"c":"#e5484d"},{"id":"scout","name":"SCOUT","info":"ALL ENEMIES TAKE +20% DMG","wait":22,"time":12,"more":1.2,"c":"#c9f0ff"},{"id":"whistle","name":"WHISTLE","info":"A TREAT GIVES A RANDOM BUFF","passive":true,"c":"#ffcd75","wait":15,"time":10},{"id":"screech","name":"FALCON SCREECH","info":"FALCON STUNS ALL AROUND IT","wait":30,"r":36,"time":4,"c":"#f4ead2"},{"id":"armbow","name":"ARM BOW BLAST","info":"A CHARGED SHOT THROUGH A LINE","wait":50,"big":true,"mult":19,"len":220,"wide":9,"charge":2.5,"c":"#ff9d4d"},{"id":"hawkeye","name":"HAWKEYE","info":"CRIT EVERY 10S. SHOTS -0.5S","passive":true,"c":"#ffcd75","wait":10,"cut":0.5},{"id":"hawkshot","name":"HAWKSHOT","info":"THE HAWK PIERCES A WHOLE LINE","wait":60,"big":true,"mult":24,"len":230,"wide":10,"c":"#f4d58a"},{"id":"flyby","name":"FLYBY","info":"FLIES AND ATTACKS 8 TIMES","wait":60,"big":true,"mult":5,"hits":8,"r":12,"time":4,"far":150,"c":"#f4d58a"},{"id":"companion","name":"ANIMAL COMPANION","info":"FALCON HITS. CRITS SPEED BOTH","passive":true,"c":"#ffcd75","mult":0.6,"every":1.4,"fast":1.5,"zeal":1.3,"time":4},{"id":"skyhunt","name":"SKY HUNT","info":"A FLOCK DIVES ON EVERY ENEMY","wait":120,"big":true,"top":true,"mult":1.2,"boss":12,"c":"#f4d58a"}],
   [{"id":"carbuncle","name":"SUMMON CARBUNCLE","info":"A GEM BEAST FIGHTS FOR 15S","wait":18,"cost":15,"mult":1.8,"time":15,"c":"#73eff7"},{"id":"ruin","name":"RUIN","info":"A CHEAP AND QUICK BLAST","wait":9,"cost":8,"mult":6,"quick":3,"c":"#b77dff"},{"id":"garuda","name":"SUMMON GARUDA","info":"A STORM HITS GROUPS AND BOSSES","wait":24,"cost":22,"mult":1.45,"r":32,"life":4,"every":0.5,"c":"#7ff0b8"},{"id":"bookworm","name":"BOOK WORM","info":"SPELLS CUT OTHER WAITS BY 1S","passive":true,"c":"#ffcd75","cut":1},{"id":"titan","name":"SUMMON TITAN","info":"SHIELDS THE TWO LOWEST ALLIES","wait":30,"cost":25,"mult":2.5,"most":2,"c":"#e0b080"},{"id":"ifrit","name":"SUMMON IFRIT","info":"A FIRE BEAM THAT BURNS A LINE","wait":50,"big":true,"cost":35,"mult":26,"share":0.5,"burn":2,"time":8,"wide":9,"c":"#ff7a3d"},{"id":"grace","name":"SUMMONER'S GRACE","info":"NEXT SPELL COSTS 30% LESS MANA","passive":true,"c":"#ffcd75","cut":0.3},{"id":"bahamut","name":"SUMMON BAHAMUT","info":"A PROTO DRAGON CLEAVES GROUPS","wait":60,"big":true,"cost":40,"mult":4.5,"reach":46,"every":2.5,"time":15,"last":17,"wide":60,"c":"#8fa3ff"},{"id":"binge","name":"BINGE READ","info":"3 RANDOM SUMMONS AT ONCE","wait":90,"big":true,"cost":40,"mult":1,"picks":3,"c":"#ffcd75"},{"id":"special","name":"SPECIAL SUMMON","info":"EVERYTHING IS SUMMONED TWICE","passive":true,"c":"#ffcd75"},{"id":"firebird","name":"SUMMON PHOENIX","info":"BURNS ENEMIES. HEALS ALLIES","wait":120,"big":true,"top":true,"cost":40,"mult":5,"burn":0.8,"part":0.07,"every":2,"time":10,"c":"#ff9d4d"}],
@@ -1041,11 +1041,11 @@ const ANCIENT=painted(93,74,({R,M,O})=>{const s='#8c1f2c',l='#c8443a',d='#4f1020
   M(32,56,11,8,s);M(32,56,11,1,l);M(31,64,12,5,d);for(const x of[31,35,39])M(x,68,2,3,h);R(60,55,10,6,s);R(68,52,9,6,s);R(75,46,7,8,s);R(80,40,5,8,l);R(82,35,3,6,s);R(79,31,9,4,h);R(82,28,3,4,h);R(62,55,6,1,l);R(70,52,5,1,l);R(65,53,2,2,h);R(72,49,2,3,h);R(77,43,2,3,h)});
 // ======== web/js/field.js ========
 let hover=-1,sel=-1,drag=null;
-function drawSquare(x,y,edge,on,hero,out){
+function drawSquare(x,y,edge,hero,out){
   const s=SIZE,cx=x+s/2,cy=y+s/2,Q=map().sq;
   rr(x-1,y-1,s+2,s+3,C.ink);rr(x,y,s,s,edge);rr(x+1,y+1,s-2,s-2,Q.face);   // stone tile: shadow, rim, face
   rect(x+2,y+1,s-4,1,Q.hi);rect(x+s-5,y+s-6,2,1,Q.crack);rect(x+s-4,y+s-5,1,2,Q.crack);rect(x+4,y+5,1,1,Q.crack); // highlight + little cracks
-  if(out)return;if(hero!=null)drawHero(hero,x+INSET,y+INSET);else{const k=on?C.gold:Q.plus;rect(cx-2,cy-1,4,2,k);rect(cx-1,cy-2,2,4,k)}
+  if(out)return;if(hero!=null)drawHero(hero,x+INSET,y+INSET);else{rect(cx-2,cy-1,4,2,Q.plus);rect(cx-1,cy-2,2,4,Q.plus)}
 }
 function ghost(i,x,y,a=.4){ctx.globalAlpha=a;drawHero(i,x+INSET,y+INSET);ctx.globalAlpha=1} // a faint hero: it belongs here, or would land here
 const shopping=()=>shopOpen&&tip>=0&&!(drag&&drag.moved)?tip:-1; // the shop card being looked at, or -1
@@ -1054,7 +1054,7 @@ function drawSpot(k){
   if(dragging&&k===drag.from){ // the spot being left: shows who comes here if the drop is a swap
     const o=hover!==k&&at(hover);rr(x-1,y-1,s+2,s+2,Q.ring);rr(x,y,s,s,C.stone);rr(x+1,y+1,s-2,s-2,Q.away);if(o&&o.hero!=null)ghost(o.hero,x,y,.6);return}
   const out=isOut(k),next=sl.hero==null&&k===dest()&&!dragging;
-  drawSquare(x,y,out?Q.face:(shopOpen?next:k===sel)?C.gold:(dragging||k===hover||sel>=MAX)?C.mist:Q.rim,next,sl.hero,out||next&&shopping()>=0&&!owned[tip]);
+  drawSquare(x,y,out?Q.face:(shopOpen?next:k===sel)?C.gold:(dragging||k===hover||sel>=MAX)?C.mist:Q.rim,sl.hero,out||next&&shopping()>=0&&!owned[tip]);
   if(out)ghost(sl.hero,x,y,.25); // away fighting: this square is taken
 }
 function drawMark(){ // shop open: an arrow over the place the next purchase goes to, or over the hero an upgrade is for
@@ -1064,7 +1064,7 @@ function drawMark(){ // shop open: an arrow over the place the next purchase goe
   if(i>=0&&!up)ghost(i,x,y,.6);
   rect(cx-4,ay-1,8,3,C.ink);rect(cx-3,ay+2,6,1,C.ink);rect(cx-2,ay+3,4,1,C.ink);rect(cx-3,ay,6,1,c);rect(cx-2,ay+1,4,1,c);rect(cx-1,ay+2,2,1,c);
 }
-const FONT={A:'010101111101101',B:'110101110101110',C:'011100100100011',D:'110101101101110',E:'111100110100111',F:'111100110100100',G:'011100101101011',H:'101101111101101',I:'111010010010111',J:'001001001101010',K:'101101110101101',L:'100100100100111',M:'101111111101101',N:'110101101101101',O:'010101101101010',P:'110101110100100',Q:'010101101111011',R:'110101110101101',S:'011100010001110',T:'111010010010010',U:'101101101101111',V:'101101101101010',W:'101101101111101',X:'101101010101101',Y:'101101010010010',Z:'111001010100111','0':'111101101101111','1':'010110010010111','2':'110001010100111','3':'110001010001110','4':'101101111001001','5':'111100110001110','6':'011100111101111','7':'111001010100100','8':'111101111101111','9':'111101111001110','?':'111001010000010','/':'001001010100100','+':'000010111010000','-':'000000111000000','.':'000000000000010','%':'101001010100101',"'":'010010000000000'};
+const FONT={A:'010101111101101',B:'110101110101110',C:'011100100100011',D:'110101101101110',E:'111100110100111',F:'111100110100100',G:'011100101101011',H:'101101111101101',I:'111010010010111',J:'001001001101010',K:'101101110101101',L:'100100100100111',M:'101111111101101',N:'110101101101101',O:'010101101101010',P:'110101110100100',Q:'010101101111011',R:'110101110101101',S:'011100010001110',T:'111010010010010',U:'101101101101111',V:'101101101101010',W:'101101101111101',X:'101101010101101',Y:'101101010010010',Z:'111001010100111','0':'111101101101111','1':'010110010010111','2':'110001010100111','3':'110001010001110','4':'101101111001001','5':'111100110001110','6':'011100111101111','7':'111001010100100','8':'111101111101111','9':'111101111001110','?':'111001010000010','/':'001001010100100','+':'000010111010000','-':'000000111000000','.':'000000000000010','%':'101001010100101',"'":'010010000000000',':':'000010000010000','!':'010010010000010',',':'000000000010010','(':'010100100100010',')':'010001001001010'};
 let halo=false; // on: loose text gets a dark outline, for pale ground
 function text(s,x,y,c,z=1){if(halo){halo=false;for(const[a,b]of[[-1,0],[1,0],[0,-1],[0,1]])text(s,x+a,y+b,C.ink,z);halo=true}for(const ch of s){const g=FONT[ch];if(g)for(let i=0;i<15;i++)if(g[i]==='1')rect(x+(i%3)*z,y+(i/3|0)*z,z,z,c);x+=4*z}return x}
 // The slim font, for the one line that tells what an ability does: I . and ' are one dot wide and spaces are narrower, so more fits.
@@ -1113,23 +1113,23 @@ function uiClick(p){
   const s=stageAt(p);if(s>=0){goToStage(s);return true}
   const i=cardAt(p);if(i>=0){buyHero(i);return true}
   if(onAuto(p)){setAuto(!auto);return true}
-  const j=soonAt(p);if(j>=0){msg.textContent='The first '+JOBS[j].id+' hero is coming soon.';return true}
+  const j=soonAt(p);if(j>=0){say('The first '+JOBS[j].id+' hero is coming soon.');return true}
   return overShop(p);
 }
 function buyHero(i){
   const h=HEROES[i],c=price(i),first=!boughtAny;
   if(owned[i]){upgradeHero(i);return}
-  if(copper<c){msg.textContent='Not enough money: the '+h.name+' costs '+moneyWords(c)+'.';return}
+  if(copper<c){say('Not enough money: the '+h.name+' costs '+moneyWords(c)+'.');return}
   const k=dest();
   copper-=c;owned[i]=true;boughtAny=true;settle({hero:i,paid:c},k);sel=k;pick=-1;info();
   if(k>=MAX)say(h.name+' is at the camp. Tap a square to swap.');else if(phase==='battle')say(h.name+(joinFight(k)?' joins the fight!':' goes in after this round.'));
-  if(first)msg.textContent=h.name+' recruited. From now on heroes cost money.';
+  if(first)say(h.name+' recruited. From now on heroes cost money.');
 }
 function upgradeHero(i){
   const n=HEROES[i].name,c=upPrice(i);
   if(ups[i]>=MAX_UPS){say(n+' is at the top level, '+MAX_LEVEL+'.');return}
   if(copper<c){say('The next level for the '+n+' costs '+moneyWords(c)+'.');return}
-  copper-=c;ups[i]++;strengthen(i);const q=at(placeOf(i));q.paid=(q.paid||0)+c;const S=SPELLS[i][UNLOCK.indexOf(level(i))];say(n+(S?' level '+level(i)+' learned '+S.name.toLowerCase()+'!':' is now level '+level(i)+'. '+(ups[i]<MAX_UPS?'Next: '+moneyWords(upPrice(i))+'.':'That is the most.'))); // short: a second line would shift the page
+  copper-=c;ups[i]++;strengthen(i);const q=at(placeOf(i));q.paid=(q.paid||0)+c;const S=SPELLS[i][UNLOCK.indexOf(level(i))];say(n+(S?' level '+level(i)+' learned '+S.name.toLowerCase()+'!':' is now level '+level(i)+'. '+(ups[i]<MAX_UPS?'Next: '+moneyWords(upPrice(i))+'.':'That is the most.')));
 }
 // ======== web/js/camp.js ========
 // ---- the camp: heroes beyond the 8 on the squares rest around the campfire, and swap in and out ----
@@ -1195,7 +1195,7 @@ function drawCamp(){ // while a hero is dragged: show the free places, and for o
 }
 // ======== web/js/shop.js ========
 function drawShopButton(){
-  const b=SB,open=shopOpen;
+  const b=SB,open=shopOpen||newcomer();
   rr(b.x,b.y,b.w,b.h,C.ink);rr(b.x+1,b.y+1,b.w-2,b.h-2,open?C.gold:C.stone);rr(b.x+2,b.y+2,b.w-4,b.h-4,C.night);
   text('SHOP',b.x+8,b.y+6,open?C.gold:C.mist);
 }
@@ -1354,7 +1354,7 @@ function startRound(byAuto=false){
   if(phase!=='idle')return;
   units=[];grid.forEach((sq,k)=>{if(sq.hero!=null)units.push(fighter(k))});
   foes=[];shots=[];zones=[];fx=[];graves=[];fires=[];wave=0;change=0;campHp=VMAX;phase='battle';regroup=false;if(!byAuto)shopOpen=mapOpen=false;if(sel<MAX)sel=-1;drag=null;nextWave();
-  msg.textContent=units.length?'Round '+round+': defend the camp!':'No heroes placed. The '+WHO()+' head straight for the camp!';
+  if(units.length)hush('Round '+round+': defend the camp!');else say('No heroes placed. The '+WHO()+' head straight for the camp!'); // the WAVE banner is enough
 }
 function nextWave(){regroup=false;for(const u of units){u.warm=0;if(u.encore)u.encore=true}wave++;waveT=0;
   foes=foes.filter(f=>!f.dead);
@@ -2138,12 +2138,15 @@ Object.assign(CAST,{
     for(let i=0;i<S.stars;i++){const a=Math.atan2(t.y-u.y,t.x-u.x)+(i-(S.stars-1)/2)*S.spread;shots.push({x:u.x,y:u.y-4,free:S.far,dmg,crit,by:u,kind:'shuriken',spd:190,dx:Math.cos(a),dy:Math.sin(a)})}return true},
   backstab(u,t,S,dmg,crit,us,fs){vanish(u,t.x+(t.x-u.x>0?1:-1)*3,t.y-(t.r||4)-6);hurt(t,dmg,crit,u);for(const f of fs)if(!f.dead&&dist(f,t)<=S.r){f.stab=S.more;f.stabT=S.time}ring(t,S.r,S.c);fx.push({type:'claw',on:{x:t.x,y:t.y},n:0,c:S.c,life:.35,max:.35});return true},
   signs(u,t,S){
-    const know=u.spells.filter(A=>A!==S&&!A.top),A=know[Math.floor(Math.random()*know.length)];fx.push({type:'signs',on:u,life:.7,max:.7,real:true});
-    soon(.3,()=>{const fs=foes.filter(f=>!f.dead),to=t.dead?nearest(u,fs):t;if(u.dead||!to)return;const crit=Math.random()<critOf(u);if(A.mult)tally(u,crit);
-      u.weaving=true;CAST[A.id](u,to,A,u.dmg*power(u)*(A.mult||0)*(crit?CRIT_MULT:1),crit,units.filter(a=>!a.dead),fs);u.weaving=false;popup(A.name,A.c,u.x,u.y-21,{life:1,by:u,name:true})});return true},
+    const know=u.spells.filter(A=>A!==S&&!A.top);fx.push({type:'signs',on:u,life:.7,max:.7,real:true});
+    for(let n=0;n<S.most&&know.length;n++){const A=know.splice(Math.floor(Math.random()*know.length),1)[0];soon(.3+n*S.gap,()=>{const fs=foes.filter(f=>!f.dead),to=t.dead?nearest(u,fs):t;if(u.dead||!to)return;const crit=Math.random()<critOf(u);if(A.mult)tally(u,crit);
+      u.weaving=true;CAST[A.id](u,to,A,u.dmg*power(u)*(A.mult||0)*(crit?CRIT_MULT:1),crit,units.filter(a=>!a.dead),fs);u.weaving=false;popup(A.name,A.c,u.x,u.y-21,{life:1,by:u,name:true})})}return true},
   fatal(u,t,S,dmg,crit,us,fs){ // goes to the enemy nearby with the most health, so it is not spent on someone nearly dead
     t=fs.filter(f=>f===t||reaches(u,f,S.far)).reduce((m,f)=>f.hp>m.hp?f:m,t);if(!reaches(u,t,u.range+6))vanish(u,t.x,t.y+(t.r||4)+6);u.face=t;
-    hurt(t,dmg,crit,u);fx.push({type:'fatal',x:t.x,y:t.y,life:.8,max:.8,real:true});return true},
+    for(let n=0;t&&n<=S.jumps;n++){
+      const used=(t.hp+(t.shield||0))/(u.deals||1),p=t;hurt(p,dmg,crit&&!n,u);fx.push({type:'fatal',x:p.x,y:p.y,life:.8,max:.8,real:true});dmg-=used;if(!p.dead||dmg<=0)break;
+      const near=fs.filter(f=>!f.dead&&reaches(p,f,S.r));t=near.length?near.reduce((m,f)=>f.hp>m.hp?f:m):null}
+    return true},
   // ---- dancer ----
   chakram(u,t,S,dmg,crit,us,fs){ // flies out, spins in the middle of a group, and comes back to her hand
     t=inReach(u,fs).reduce((m,f)=>around(f,fs,S.r)>around(m,fs,S.r)?f:m,t);if(around(t,fs,S.r)<2&&!t.boss&&!isFull(u))return false;
@@ -2661,10 +2664,10 @@ function endRound(win){
   headHome();
   banner=win?{t:'ROUND CLEAR',life:1.8,win}:{t:'REGROUP',life:1.8};
   if(win)best=Math.max(best,round);
-  if(win&&round>=MAX_ROUND){banner={t:'VICTORY',life:2.2,win:true};msg.textContent='You beat round '+MAX_ROUND+', the last one there is. You can play it again.'}
-  else if(win){msg.textContent='Round '+round+' cleared! Heroes are heading home.';round++}
-  else if(round>1){round--;msg.textContent='Fell back to round '+round+'. You keep everything.'} // no way to lose: only the round number moves
-  else msg.textContent='Fell back. Round 1 again, nothing is lost.';
+  if(win&&round>=MAX_ROUND){banner={t:'VICTORY',life:2.2,win:true};say('You beat round '+MAX_ROUND+', the last one there is. You can play it again.')}
+  else if(win){hush('Round '+round+' cleared! Heroes are heading home.');round++}
+  else if(round>1){round--;say('Fell back to round '+round+'. You keep everything.')} // no way to lose: only the round number moves
+  else say('Fell back. Round 1 again, nothing is lost.');
 }
 const walksHome=z=>z.pet&&!z.log&&!z.stays&&!z.by.dead; // summoned helpers go home with their hero between waves, everything else in zones stays behind
 function update(dt){
@@ -2726,7 +2729,7 @@ function update(dt){
     else if(spawnQ===0&&foes.every(f=>f.dead)){if(wave>=lastWave())endRound(true);else{regroup=true;waveT=0;fires=[];shots=[];zones.filter(z=>z.id==='earthly').forEach(starBurst);zones=zones.filter(walksHome)}} // the ninja's log and the dancer's chakram stay behind
   }else if(phase==='return'){
     let all=true;for(const u of units){const h=home(u.k);if(!moveTo(u,h.x,h.y,dt,FAST))all=false}
-    if(all&&!banner){phase='idle';units=[];campHp=VMAX;msg.textContent='Round '+round+' ready. Press START when you are.'}
+    if(all&&!banner){phase='idle';units=[];campHp=VMAX;(auto?hush:say)('Round '+round+' ready. Press START when you are.')}
   }else if(auto&&!drag&&grid.some(q=>q.hero!=null)){if((autoT+=dt)>1){autoT=0;startRound(true)}}
 }
 // ======== web/js/health-bars.js ========
@@ -3547,6 +3550,28 @@ function drawLabels(){
   rr(a.x,a.y,a.w,a.h,C.ink);rr(a.x+1,a.y+1,a.w-2,a.h-2,auto?C.gold:C.stone);rr(a.x+2,a.y+2,a.w-4,a.h-4,C.night);
   text(t,a.x+((a.w-tw(t))>>1),a.y+3,auto?C.gold:C.mist);
 }
+// ---- the message on the field: what the game has to say, large, in the middle ----
+// say() shows a text for a few seconds; hush() is for what the field shows anyway. Both also go to the hidden line #msg, for screen readers.
+let told=null; // {t,until}
+const hush=t=>{msg.textContent=t;told=null};
+const say=t=>{msg.textContent=t;told={t:t.toUpperCase(),until:performance.now()+Math.max(3000,1500+t.length*60)}};
+const newcomer=()=>!owned.some(Boolean)&&!shopOpen&&!mapOpen; // nobody recruited yet: the way to the shop is pointed out until it is open
+function wrap(t,most){const lines=[''];for(const w of t.split(' ')){const l=lines.length-1,s=lines[l]?lines[l]+' '+w:w;if(s.length<=most)lines[l]=s;else lines.push(w)}return lines}
+function drawNote(){ // before the fighters, like the banner: nobody is hidden behind it
+  if(told&&performance.now()>told.until)told=null;
+  const t=told?told.t:newcomer()&&phase==='idle'?'RECRUIT A HERO IN THE SHOP':'';if(!t||gift)return;
+  const panel=shopOpen||mapOpen,x0=panel||shown()>=0?PANEL.x:6,w=W-6-x0; // beside an open hero card, below the open shop or map
+  let z=2,lines=wrap(t,Math.floor((w+z)/(4*z)));if(lines.length>3){z=1;lines=wrap(t,Math.floor((w+z)/(4*z)))}
+  const old=halo;halo=true;
+  lines.forEach((l,i)=>text(l,x0+((w-tw(l)*z)>>1),(panel?PANEL.y+PANEL.h+4:172)+i*(5*z+2),told?WH:C.gold,z)); // 172: right below the banner
+  halo=old;
+}
+function drawShopArrow(){ // a large arrow that bobs under the SHOP button
+  if(!newcomer())return;
+  const cx=SB.x+(SB.w>>1),y=BAR+5+Math.floor(performance.now()/250)%4;
+  const arrow=(g,c)=>{for(let i=0;i<9;i++)rect(cx-i-g,y+i-g,i*2+1+g*2,1+g*2,c);rect(cx-3-g,y+9-g,7+g*2,13+g*2,c)};
+  arrow(1,C.ink);arrow(0,C.gold);
+}
 function drawBanner(){
   if(banner){const z=2,t=banner.t,w=tw(t)*z,x=(W-w)>>1,y=banner.low?270:146; // the emptiest places: 146 is between the two sides as a wave starts, low is behind the team once it has reached a boss
     rr(x-6,y-6,w+12,10*z+2,C.ink);rr(x-5,y-5,w+10,10*z,C.night);
@@ -3588,7 +3613,7 @@ function load(d){ // puts a save into the game; anything missing or unknown fall
   best=whole(d.best,0,MAX_ROUND);round=whole(d.round,1,MAX_ROUND);if(round===(whole(d.cap,0)||20)&&best===round&&round<MAX_ROUND)round++; // it had beaten the last round there was (saves without a cap are from when that was 20): go on to the new ones
   seen=mark=whole(d.at,0);playedFor=0;gift=null;
   phase='idle';regroup=false;units=[];foes=[];shots=[];zones=[];fx=[];banner=null;campHp=VMAX;sel=-1;drag=null;setAuto(!!d.auto);
-  msg.textContent=paidBack?PAID_BACK():'Welcome back. Round '+round+' is ready.';return true;
+  say(paidBack?PAID_BACK():'Welcome back. Round '+round+' is ready.');return true;
 }
 function readLocal(){try{return JSON.parse(localStorage.getItem(SAVE_KEY))}catch(e){return null}}
 function save(){if(elsewhere)return;try{localStorage.setItem(SAVE_KEY,JSON.stringify(state()))}catch(e){blocked=true}pushOnline()}
@@ -3663,8 +3688,8 @@ let last=performance.now();
 function frame(now=performance.now()){
   const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;clockIn();if(!paused&&!elsewhere)for(let i=0;i<speed;i++)update(dt);
   drawMap(dt);
-  spots.forEach((_,k)=>drawSpot(k));drawBench();drawMark();drawLabels();drawBanner();drawTarget();drawBattle();drawName();drawShop();drawStages();drawHud();drawMoney();drawShopButton();drawMapButton();drawTip();drawCamp();drawGift();drawElsewhere();
-  if(drag&&drag.moved){const sl=at(drag.from),to=spots[hover];drawSquare(to?to.x:Math.round(drag.x-SIZE/2),to?to.y-1:Math.round(drag.y-SIZE/2),C.gold,true,sl&&sl.hero)}
+  spots.forEach((_,k)=>drawSpot(k));drawBench();drawMark();drawLabels();drawBanner();drawNote();drawTarget();drawBattle();drawName();drawShop();drawStages();drawHud();drawMoney();drawShopButton();drawShopArrow();drawMapButton();drawTip();drawCamp();drawGift();drawElsewhere();
+  if(drag&&drag.moved){const sl=at(drag.from),to=spots[hover];drawSquare(to?to.x:Math.round(drag.x-SIZE/2),to?to.y-1:Math.round(drag.y-SIZE/2),C.gold,sl&&sl.hero)}
   show();requestAnimationFrame(frame);
 }
 frame();
@@ -3676,13 +3701,13 @@ const dropAt=(p,d=drag)=>{const k=placeAt(p);return d.from<MAX&&k>=MAX?-1:k}; //
 let tapped={hero:-1,at:0}; // the last hero tapped, to notice a second tap
 function info(){
   const q=at(sel),i=q?q.hero:null;
-  say(!q&&target>=0?HEROES[target].name+' level '+level(target)+'. Tap the card to close it.':!q?'Recruit heroes in the shop, arrange them on the squares, then press START.':i==null?'Empty square. The next one you buy goes here.':
+  (q||target>=0?say:hush)(!q&&target>=0?HEROES[target].name+' level '+level(target)+'. Tap the card to close it.':!q?'Recruit heroes in the shop, arrange them on the squares, then press START.':i==null?'Empty square. The next one you buy goes here.':
     HEROES[i].name+' level '+level(i)+(sel>=MAX?'. Tap twice to send in, or drag anywhere.':'. Tap twice to rest, or drag to move.'))}
 cv.addEventListener('pointerdown',e=>{
   if(elsewhere){resume();return}
   if(gift){gift=null;return}
   const p=pos(e),card=cardAt(p),peek=e.pointerType==='touch'&&card>=0&&card!==tip;tip=card;
-  if(peek){msg.textContent=HEROES[card].name+(owned[card]?(ups[card]<MAX_UPS?': tap again for the next level, '+moneyWords(upPrice(card))+'.':' is at the top level.'):': tap again to recruit for '+(price(card)?moneyWords(price(card))+'.':'free.'));return} // no hover on touch: first tap shows stats
+  if(peek){say(HEROES[card].name+(owned[card]?(ups[card]<MAX_UPS?': tap again for the next level, '+moneyWords(upPrice(card))+'.':' is at the top level.'):': tap again to recruit for '+(price(card)?moneyWords(price(card))+'.':'free.')));return} // no hover on touch: first tap shows stats
   if(target>=0&&tip<0&&onCard(p)){target=-1;info();return} // a click on the card closes it, and does nothing to what is behind it
   const who=heroAt(p);aim=e.pointerType!=='touch'?p:who==null?null:{hero:who,until:performance.now()+4000};
   if(uiClick(p))return;const k=placeAt(p);
@@ -3708,14 +3733,14 @@ cv.addEventListener('pointerup',e=>{
 cv.addEventListener('pointercancel',()=>{drag=null});
 cv.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch'){tip=-1;aim=null}if(!drag)hover=-1});
 // ======== web/js/admin.js ========
-const $=id=>document.getElementById(id),say=t=>{msg.textContent=t},fighting=()=>phase==='battle'||(say('Press START first.'),false),resting=()=>phase==='idle'||(say('Finish the current round first.'),false);
+const $=id=>document.getElementById(id),fighting=()=>phase==='battle'||(say('Press START first.'),false),resting=()=>phase==='idle'||(say('Finish the current round first.'),false);
 function setAuto(on){auto=on;autoT=0;$('aut')?.setAttribute('aria-pressed',on);say(on?'Auto is on: rounds start by themselves.':'Auto is off.')} // the switch in the game and the admin button are the same thing
 function openAdmin(){ // adds the admin menu to the page and makes its buttons work
   if($('adm'))return;$('admin-side').append($('admin').content.cloneNode(true));
   $('addM').onclick=()=>{const a=Math.max(1,Math.floor(+$('amt').value||0)),t=+$('cur').value;copper+=a*1000**t};
   $('rst').onclick=()=>{reset();copper=START_COPPER;shopOpen=mapOpen=false;sel=-1;phase='idle';regroup=false;round=1;best=0;units=[];foes=[];shots=[];zones=[];fx=[];banner=null;campHp=VMAX;setAuto(false);elsewhere=false;mark=seen=Date.now();playedFor=0;gift=null;save();pushOnline(true);info()};
   for(let r=1;r<=MAX_ROUND;r++)$('rnd').add(new Option('Round '+r,r));
-  $('goR').onclick=()=>{if(phase!=='idle'){msg.textContent='Finish the current round first.';return}round=+$('rnd').value;msg.textContent='Jumped to round '+round+(BOSSES[round]?' ('+BOSSES[round].tag.toLowerCase()+': '+BOSSES[round].name.toLowerCase()+')':'')+'.'};
+  $('goR').onclick=()=>{if(phase!=='idle'){say('Finish the current round first.');return}round=+$('rnd').value;say('Jumped to round '+round+(BOSSES[round]?' ('+BOSSES[round].tag.toLowerCase()+': '+BOSSES[round].name.toLowerCase()+')':'')+'.')};
   const toggle=(id,f)=>{$(id).onclick=()=>$(id).setAttribute('aria-pressed',f())};
   toggle('pau',()=>paused=!paused);
   $('aut').onclick=()=>setAuto(!auto);
@@ -3749,7 +3774,7 @@ const cannotSave=()=>{if(blocked&&!online)say('This browser blocks saving here.'
 const side=$('admin-side'),MENU_W=276; // the admin menu stands beside the game where that much room is left, otherwise below it
 function fit(){
   const px=window.devicePixelRatio||1,edge=cv.offsetWidth-cv.clientWidth,safe=getComputedStyle(document.documentElement);
-  const wide=document.documentElement.clientWidth-edge,high=innerHeight-parseFloat(safe.paddingTop)-parseFloat(safe.paddingBottom)-edge-msg.offsetHeight-GAPS;
+  const wide=document.documentElement.clientWidth-edge,high=innerHeight-parseFloat(safe.paddingTop)-parseFloat(safe.paddingBottom)-edge-GAPS;
   const size=h=>Math.min(wide/W,h/H),beside=(wide-W*size(high))/2>=MENU_W;
   const below=side.childElementCount&&!beside?$('adm').offsetHeight+8:0; // an open menu below the game doesn't shrink it: the page scrolls
   const s=Math.max(.5,size(high-below));
@@ -3757,7 +3782,7 @@ function fit(){
   cv.style.width=Math.floor(W*s*px)/px+'px';cv.style.height=Math.floor(H*s*px)/px+'px';
   zoom(Math.min(4,Math.max(1,Math.ceil(s*px-.05))));
 }
-const GAPS=12; // above the game, and between the game and the line of text
+const GAPS=12; // above and below the game
 addEventListener('resize',fit);fit();
 // ---- who sees the admin menu ----
 // Only the owner of the claude.ai page, and anyone running the game from their own computer (localhost or the file itself), where
