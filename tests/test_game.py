@@ -9,6 +9,7 @@ from game.difficulty import BOSS_POWER, ROUNDS, wave_foes
 from game.economy import (
     BOSS_EXTRA,
     FULL_TEAM,
+    LEAST_COPPER,
     LEVEL_PRICES,
     STAGE_HOURS,
     TIERS,
@@ -104,9 +105,10 @@ class Money(unittest.TestCase):
         for stage, hours in enumerate(STAGE_HOURS):
             rounds = range(stage * 10 + 1, stage * 10 + 11)
             # each level at the round it is meant for: its price for the whole team, over what that round earns a second
-            seconds = sum(FULL_TEAM * level_price(r) / (round_copper(r) * BOSS_EXTRA / round_seconds(r)) for r in rounds)
-            if stage:  # rounds 1 to 10 pay extra at the start
-                self.assertAlmostEqual(seconds / 3600 / hours, 1, delta=0.1)
+            for r in rounds:
+                if round_copper(r) > LEAST_COPPER:  # short copper rounds pay extra
+                    seconds = FULL_TEAM * level_price(r) / (round_copper(r) * BOSS_EXTRA / round_seconds(r))
+                    self.assertAlmostEqual(seconds / 3600 / hours * 10, 1, delta=0.1)
 
 
 class Page(unittest.TestCase):
