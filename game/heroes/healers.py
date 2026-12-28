@@ -19,7 +19,7 @@ WHITE_MAGE = hero(
             c="#a7f070",
         ),
         ability(
-            10, "medica", "MEDICA", "A SMALL HEAL FOR ALL NEARBY ALLIES", cost=20, wait=14, mult=2.4, heals=True,
+            10, "medica", "MEDICA", "SMALL HEAL FOR NEARBY ALLIES", cost=20, wait=14, mult=2.4, heals=True,
             c="#a7f070",
         ),
         # mult: every second
@@ -27,7 +27,7 @@ WHITE_MAGE = hero(
             20, "regen", "REGEN", "HEALS ONE ALLY FOR 10S", cost=25, wait=20, mult=1.4, below=0.85, time=10,
             heals=True, c="#73eff7",
         ),
-        passive(30, "lily", "WHITE LILY", "EVERY THIRD SPELL COSTS NO MANA"),
+        passive(30, "lily", "WHITE LILY", "EVERY 3RD SPELL COSTS NO MANA"),
         # mult: each of the two
         ability(
             40, "cure2", "CURE II", "HEALS THE TWO LOWEST ALLIES", cost=35, wait=22, mult=9, below=0.8,
@@ -40,14 +40,14 @@ WHITE_MAGE = hero(
         passive(60, "raise", "RAISE", "ONCE A ROUND REVIVES A HERO"),
         # share: for those near the target
         big_ability(
-            70, "misery", "AFFLATUS MISERY", "A BIG BLAST AFTER 3 FREE SPELLS", wait=20, mult=26, share=0.5,
+            70, "misery", "AFFLATUS MISERY", "BIG BLAST AFTER 3 FREE SPELLS", wait=20, mult=26, share=0.5,
             r=36, quick=2, lilies=3, c="#ffb3c7",
         ),
         big_ability(
-            80, "aquaveil", "AQUAVEIL", "ONE ALLY - 15% SHIELD AND 15% LESS DAMAGE", cost=15, wait=30,
+            80, "aquaveil", "AQUAVEIL", "ALLY - 15% SHIELD. TAKES -15%", cost=15, wait=30,
             quick=0.5, part=0.15, less=0.85, time=15, c="#73c7ff",
         ),
-        passive(90, "phoenix", "PHOENIX DOWN", "ONCE A ROUND REVIVES A FALLEN TEAM", time=3, part=0.5),
+        passive(90, "phoenix", "PHOENIX DOWN", "ONCE A ROUND REVIVES THE TEAM", time=3, part=0.5),
         ultimate(
             100, "pulse", "PULSE OF LIFE", "HEALS ALL. REVIVES THE FALLEN", cost=30, save=True, heals=True,
             c="#ffb3c7",
@@ -66,7 +66,7 @@ SCHOLAR = hero(
             below=0.8, heals=True, c="#4fc3a8",
         ),
         ability(
-            10, "expedient", "EXPEDIENT", "TEAM MOVES AND ATTACKS 10% FASTER", cost=14, wait=24, quick=0.5, more=1.1,
+            10, "expedient", "EXPEDIENT", "MOVE AND ATTACK 10% FASTER", cost=14, wait=24, quick=0.5, more=1.1,
             time=8, c="#73eff7",
         ),
         # mult: each of the two
@@ -78,13 +78,13 @@ SCHOLAR = hero(
         passive(30, "fairy", "FAIRY", "A FAIRY HEALS THE WOUNDED", heal=0.38),
         # mult: healed every second
         ability(
-            40, "haven", "SAFE HAVEN", "WHEN HURT ALLIES STAND TOGETHER", cost=25, wait=28, mult=0.29, r=36,
+            40, "haven", "SAFE HAVEN", "WHEN HURT ALLIES ARE CLOSE", cost=25, wait=28, mult=0.29, r=36,
             life=8, below=0.85, heals=True, c="#73eff7",
         ),
         # james: the fairy queen. Every 2 seconds she shields the most allies with the highest health and heals
         # the most with the lowest. mult: the shield. heal: how much of that it heals
         big_ability(
-            50, "twintania", "TITANIA", "SHIELDS TOP 4 HP. HEALS LOWEST 4", cost=40, wait=50, mult=1.0,
+            50, "twintania", "TITANIA", "SHIELDS TOP 4. HEALS LOWEST 4", cost=40, wait=50, mult=1.0,
             heal=0.9, most=4, time=15, heals=True, c="#c8fff0",
         ),
         passive(60, "bulwark", "STRONG WARDS", "OWN SHIELDS ARE 25% STRONGER", amp=1.25),
@@ -93,7 +93,7 @@ SCHOLAR = hero(
         ),
         # not its own
         big_ability(
-            80, "bookfair", "STUDY SESSION", "ALL COOLDOWNS OF ALL ALLIES -5S", cost=20, wait=45, quick=0.5,
+            80, "bookfair", "STUDY SESSION", "ALL COOLDOWNS OF TEAM -5S", cost=20, wait=45, quick=0.5,
             cut=5, c="#ffcd75",
         ),
         passive(90, "reread", "REREAD", "EVERY 10S A SPELL IS CAST TWICE", wait=10),
@@ -116,7 +116,7 @@ ASTROLOGIAN = hero(
             below=0.78, heals=True, c="#bfe3ff",
         ),
         ability(
-            10, "divination", "DIVINATION", "TEAM DEALS 5% MORE DAMAGE FOR 20S", cost=14, wait=40, quick=0.5,
+            10, "divination", "DIVINATION", "TEAM DAMAGE +5% FOR 20S", cost=14, wait=40, quick=0.5,
             more=1.05, time=20, c="#ffcd75",
         ),
         # quick: the rest after it, short, so the heal follows at once
@@ -143,7 +143,7 @@ ASTROLOGIAN = hero(
         # james: healers do little damage. mult: every tick. pull: how far away it still drags
         # enemies, never bosses
         big_ability(
-            80, "graviga", "GRAVIGA", "PULLS A GROUP TOGETHER AND CRUSHES IT", cost=28, wait=45, mult=0.6,
+            80, "graviga", "GRAVIGA", "PULLS IN AND CRUSHES A GROUP", cost=28, wait=45, mult=0.6,
             r=26, pull=75, life=4, every=0.5, c="#a89bff",
         ),
         passive(90, "loadeddeck", "LOADED DECK", "3 MORE CARDS - 9 IN ALL"),
@@ -163,7 +163,7 @@ SAGE = hero(
         ),
         # mult: healed every second
         ability(
-            10, "physis", "PHYSIS", "HEALS NEARBY ALLIES SLOWLY FOR 10S", cost=18, wait=22, mult=0.3, time=10,
+            10, "physis", "PHYSIS", "HEALS NEARBY ALLIES FOR 10S", cost=18, wait=22, mult=0.3, time=10,
             quick=1, heals=True, c="#7fe3f5",
         ),
         ability(
@@ -192,7 +192,7 @@ SAGE = hero(
             80, "panhaima", "PANHAIMA", "A 10% SHIELD FOR ALL ALLIES", cost=20, wait=30, quick=0.5, part=0.1,
             c="#7fe3f5",
         ),
-        passive(90, "seamless", "SEAMLESS STREAM", "EVERY 20S A SHIELD IS 50% STRONGER", wait=20, amp=1.5),
+        passive(90, "seamless", "SEAMLESS STREAM", "EVERY 20S ONE SHIELD +50%", wait=20, amp=1.5),
         ultimate(
             100, "techne", "TECHNE MAKRE", "LASERS HIT ALL. 15% SHIELDS", cost=30, mult=7, part=0.15,
             c="#7fe3f5",

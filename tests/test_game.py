@@ -19,6 +19,7 @@ from game.economy import (
 )
 from game.enemies import FOE_SHOTS, FOES
 from game.heroes import HEROES, JOBS
+from game.model import INFO_WIDTH, info_width
 from game.rules import ARMY, MAX_LEVEL, MAX_ROUND, SHOT_SPD, UNLOCK, WAVES_PER_ROUND
 from game.stages import MAPS
 
@@ -52,6 +53,7 @@ class Heroes(unittest.TestCase):
                     self.assertIn(h["stats"]["shot"], {*SHOT_SPD, "orb", "light", "rune", "gem"})
                 for s in h["kit"]:
                     self.assertLessEqual(set(s["name"] + s["info"]) - {" "}, FONT, s["name"])
+                    self.assertLessEqual(info_width(s["info"]), INFO_WIDTH, f"{s['info']}: too long for one line")
 
 
 class Rounds(unittest.TestCase):
