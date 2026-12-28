@@ -26,8 +26,8 @@ TOUGH = {
 # A stronger boss instead would hold weak teams at 20, 40, 60 and 80 for good: levels beyond those cost coins that only the
 # next stage drops.
 BOSS_POWER = {
-    5: 2.5, 10: 0.95, 15: 0.95, 20: 0.95, 25: 0.95, 30: 0.95, 35: 0.95, 40: 0.9, 45: 0.95, 50: 0.85, 55: 0.65, 60: 0.75,
-    65: 0.75, 70: 0.95, 75: 0.85, 80: 0.82, 85: 0.78, 90: 0.85, 95: 0.85, 100: 1.1,
+    5: 2.5, 10: 0.85, 15: 1.05, 20: 1.02, 25: 0.9, 30: 1.08, 35: 1, 40: 0.98, 45: 0.9, 50: 0.8, 55: 0.6, 60: 0.67,
+    65: 0.72, 70: 0.9, 75: 0.9, 80: 0.82, 85: 0.72, 90: 0.8, 95: 0.85, 100: 1.08,
 }  # fmt: skip
 LOW_LEVEL = 1.15
 FIRST_LEVELED = 10  # the boss of round 5 doesn't look at levels: new teams meet it at level 1
