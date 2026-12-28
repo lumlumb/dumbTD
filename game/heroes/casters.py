@@ -107,14 +107,14 @@ SUMMONER = hero(
 RED_MAGE = hero(
     id="redmage", name="Red Mage", job="caster",
     # spells, a sword, and borrowed tricks
-    stats=dict(role="ranged", hp=36, mp=50, dmg=6, cd=1.3, range=75, agi=28, shot="duo", crit=0.1),
+    stats=dict(role="ranged", hp=36, mp=50, dmg=7.3, cd=1.3, range=75, agi=28, shot="duo", crit=0.1, late=0.6),
     kit=[
         # the red mage's kit is james's design. burn: times damage, every second
         ability(
-            1, "verfire", "VERFIRE", "BURNS ONE STRONG ENEMY FOR 6S", cost=22, wait=12, mult=6.5, burn=1,
+            1, "verfire", "VERFIRE", "BURNS ONE STRONG ENEMY FOR 6S", cost=20, wait=12, mult=9, burn=1.3,
             time=6, c="#ff9d4d",
         ),
-        ability(10, "verthunder", "VERTHUNDER", "LIGHTNING HITS ONE ENEMY HARD", cost=20, wait=14, mult=11, c="#c58cff"),
+        ability(10, "verthunder", "VERTHUNDER", "LIGHTNING HITS ONE ENEMY HARD", cost=20, wait=14, mult=15, c="#c58cff"),
         ability(
             20, "zslash", "Z SLASH", "A FLYING Z CUTS THROUGH A LINE", cost=31, wait=18, mult=7, len=115,
             wide=12, c="#e5484d",
@@ -151,7 +151,7 @@ PICTOMANCER = hero(
     id="pictomancer", name="Pictomancer", job="caster", card="PICTO- MANCER",
     # what is drawn comes to life
     stats=dict(
-        role="ranged", hp=33, mp=50, dmg=6.3, cd=1.35, range=80, agi=26, shot="paint", splash=10, crit=0.1,
+        role="ranged", hp=33, mp=50, dmg=6, cd=1.35, range=80, agi=26, shot="paint", splash=10, crit=0.1,
     ),
     kit=[
         # the pictomancer's kit is james's design. area: how much of mult a sketch for several

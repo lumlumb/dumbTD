@@ -95,7 +95,8 @@ const CAST={
     for(let n=0;n<S.hits;n++)soon(n*.12,()=>{if(u.dead||t.dead)return;const sure=countHit(u),c=sure||Math.random()<critOf(u);u.anim=.1;u.face=t;hurt(t,dmg*(sure?PERFECT():c?CRIT_MULT:1),c,u);fx.push({type:'punch',x:t.x+(rnd2(n+T)-.5)*12,y:t.y+(rnd2(n*3+T)-.5)*12,big:c,life:.25,max:.25})});return true},
   mantra(u,t,S,dmg,crit,us,fs){
     if(!isFull(u)&&!t.boss&&fs.filter(f=>reaches(u,f,S.r)).length<2)return false;
-    blast(u,u,S.r,dmg,crit,t);fx.push({type:'mantra',on:u.copying?{x:u.x,y:u.y}:u,r:S.r,life:.8,max:.8});return true},
+    blast(u,u,S.r,dmg,crit,t);for(const a of units)if(!a.dead&&dist(a,u)<=S.radius){a.clap=S.faster;a.clapT=S.time}
+    fx.push({type:'mantra',on:u.copying?{x:u.x,y:u.y}:u,r:S.r,life:.8,max:.8});return true},
   dragonkick(u,t,S,dmg,crit,us,fs){
     if(!crowd(t,fs))return false;
     const d=dist(u,t)||1,dx=(t.x-u.x)/d,dy=(t.y-u.y)/d,at={x:t.x,y:t.y},near=fs.filter(f=>reaches(at,f,S.r));
@@ -164,7 +165,7 @@ Object.assign(CAST,{
   shuriken(u,t,S,dmg,crit,us,fs){
     if(!u.weaving&&!isFull(u)&&!t.boss&&fs.filter(f=>reaches(u,f,S.far)).length<2)return false;
     for(let i=0;i<S.stars;i++){const a=Math.atan2(t.y-u.y,t.x-u.x)+(i-(S.stars-1)/2)*S.spread;shots.push({x:u.x,y:u.y-4,free:S.far,dmg,crit,by:u,kind:'shuriken',spd:190,dx:Math.cos(a),dy:Math.sin(a)})}return true},
-  backstab(u,t,S,dmg,crit){vanish(u,t.x+(t.x-u.x>0?1:-1)*3,t.y-(t.r||4)-6);hurt(t,dmg,crit,u);fx.push({type:'claw',on:{x:t.x,y:t.y},n:0,c:S.c,life:.35,max:.35});return true},
+  backstab(u,t,S,dmg,crit){vanish(u,t.x+(t.x-u.x>0?1:-1)*3,t.y-(t.r||4)-6);hurt(t,dmg,crit,u);if(!t.dead){t.stab=S.more;t.stabT=S.time}fx.push({type:'claw',on:{x:t.x,y:t.y},n:0,c:S.c,life:.35,max:.35});return true},
   signs(u,t,S){
     const know=u.spells.filter(A=>A!==S&&!A.top),A=know[Math.floor(Math.random()*know.length)];fx.push({type:'signs',on:u,life:.7,max:.7,real:true});
     soon(.3,()=>{const fs=foes.filter(f=>!f.dead),to=t.dead?nearest(u,fs):t;if(u.dead||!to)return;const crit=Math.random()<critOf(u);if(A.mult)tally(u,crit);
@@ -293,7 +294,7 @@ Object.assign(CAST,{ // ---- the level 70 abilities ----
     u.face=t;hurt(t,at(t),crit,u);fx.push({type:'execute',x:t.x,y:t.y,life:.8,max:.8,real:true});return true},
   toad(u,t,S,dmg,crit,us,fs){
     const near=fs.filter(f=>reaches(u,f,S.r)&&!(f.frogT>0));if(!near.length||(near.length<3&&!near.some(f=>f.boss)&&!u.weaving&&!u.copying))return false;
-    for(const f of near){hurt(f,dmg,crit&&f===t,u);if(!f.dead)f.frogT=f.boss?S.time/3:S.time}nova(u,S.r,FROGGY,.6);return true},
+    for(const f of near){hurt(f,dmg,crit&&f===t,u);if(!f.dead){f.frogT=f.boss?S.time/3:S.time;f.frog=S.more}}nova(u,S.r,FROGGY,.6);return true},
   agesong(u,t,S,dmg,crit,us,fs){if(!crowd(t,fs))return false;for(const a of us)a.agesT=S.time;fx.push({type:'ages',on:u,life:1.1,max:1.1,real:true});return true},
   chainsaw(u,t,S,dmg,crit,us,fs){
     if(!crowd(t,fs))return false;t=toughest(u,t,fs);zones.push({id:'chainsaw',pet:true,stays:true,by:u,S,dmg,x:u.x,y:u.y-4,t,left:S.targets,n:S.hits,tick:0,seen:[t],life:30});return true},
@@ -338,8 +339,9 @@ Object.assign(CAST,{ // ---- the level 80 abilities ----
   lifelink(u,t,S,dmg,crit,us,fs){ // kept for a big ability that is ready right after it
     if(u.linked||!crowd(t,fs)||(!u.copying&&!u.spells.some(A=>A.big&&A.id!==S.id&&!(u.ready[A.id]>T))))return false;
     u.linked=S;fx.push({type:'lifelink',on:u,life:.8,max:.8,real:true});return true},
-  innermantra(u,t,S){
-    if(low(u)>=S.below)return false;healUp(u,u.maxhp*S.part);giveShield(u,u.maxhp*S.part);
+  innermantra(u,t,S,dmg,crit,us){ // for the monk, and half as much for those around him
+    const near=us.filter(a=>a!==u&&dist(a,u)<=S.radius);if(low(u)>=S.below&&near.filter(a=>low(a)<S.below).length<2)return false;
+    healUp(u,u.maxhp*S.part);giveShield(u,u.maxhp*S.part);for(const a of near){healUp(a,a.maxhp*S.part*S.share);giveShield(a,a.maxhp*S.part*S.share);fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8});ring(a,12,S.c)}
     fx.push({type:'lotus',on:u,life:1,max:1,real:true},{type:'heal',x:u.x,y:u.y,life:.8,max:.8});return true},
   crest(u,t,S,dmg,crit,us,fs){
     if(!worthShield(u,u.maxhp*S.part)||!fs.some(f=>dist(u,f)<45))return false;

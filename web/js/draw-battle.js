@@ -13,6 +13,8 @@ function drawBattle(){
     if(f.preyT>0){const a=y-hh-3;rect(x-3,a,7,1,'#c9f0ff');rect(x-1,a-1,3,3,'#c9f0ff');rect(x,a,1,1,C.ink)} // marked by the falcon: an eye
     if(f.stunT>0)for(let i=0;i<3;i++){const q=T*5+i*2.094;spot(x+Math.cos(q)*(hw-1),y-hh+Math.sin(q)*2,i?2:3,i?C.gold:WH)} // stunned: stars go round its head
     if(units.some(u=>u.passives.eyes&&!u.dead&&u.face===f)){const b=y-hh-7;rect(x-4,b,9,5,C.ink);rect(x-3,b+1,7,3,'#ffcd75');rect(x,b+1,1,3,'#b13e53');rect(x-3,b+1,1,1,C.ink);rect(x+3,b+1,1,1,C.ink);rect(x-3,b+3,1,1,C.ink);rect(x+3,b+3,1,1,C.ink)} // EYES OF THE DRAGON: the weak spot
+    if(f.markT>0)for(let i=0;i<f.marks;i++)rect(x-7+i*3,y+hh+5,2,2,'#8fa3ff'); // SHADOW STEP: one for each mark
+    if(f.stabT>0){rect(x-hw-3,y+1,4,1,'#e5484d');rect(x-hw-1,y-1,1,5,'#e5484d')} // BACKSTAB: an open wound
     if(f.looseT>0){const a=x+hw-1,b=y+hh-6;rect(a,b,5,5,C.ink);rect(a+1,b+1,3,3,'#ff9d4d');rect(a+(Math.floor(T*4)%2?1:2),b+2,2,1,C.ink)} // DISMANTLE: a loose bolt
     if(f.weakT>0){rect(x+hw,y-hh,3,1,'#b77dff');rect(x+hw+1,y-hh-2,1,4,'#b77dff')} // takes more damage: small purple arrow pointing down
     if(f.calmT>0)note(x+hw+1,y-hh+(Math.floor(T*3)%2),'#a7f070'); // SOOTHING SONG

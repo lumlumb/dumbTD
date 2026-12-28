@@ -3,10 +3,10 @@ const TIMERS=['regenT','rageT','darkT','songT','hasteT','heatT','guardT','havenT
 TIMERS.push('fateT','wakeT','wallT','wingT','clonesT','vividT','seraT'); // level 100
 TIMERS.push('whetT','stealT','hideT','zealT','oblT','veilT','cryT','bloodT','stretchT','passageT','armsT','lightT','agesT','danceT','channelT'); // the level 70 and 80 abilities
 TIMERS.push('keraT','holosT','cardT','circleT','partnerT','tangoT','treatT');
-TIMERS.push('coverT','litT','broT','poisT','minneT','hyperT','expT','augurT','shroudT','sideT'); // level 10
+TIMERS.push('coverT','litT','broT','poisT','minneT','hyperT','expT','augurT','shroudT','sideT','clapT'); // level 10
 const winged=u=>u.wingT>0?u.wing:1; // ONE WINGED ANGEL: more damage, and with it more healing, which goes by damage. Shields that go by health ask for it themselves
 const boons=u=>(u.circleT>0?1.15:1)*(u.cardT>0?1.25:1)*(u.partnerT>0?1.2:1)*(treat(u,'DAMAGE UP')?1.25:1)*(u.agesT>0?1.1:1)*(u.cryT>0?u.cry:1)*(u.bloodT>0?u.rush:1)*winged(u)*(u.vividT>0?u.vivid:1)*(u.broT>0?u.bro:1)*(u.augurT>0?u.augur:1);
-const tempo=u=>(u.partnerT>0?1.2:1)*(treat(u,'SPEED UP')?1.25:1)*(1+(u.warm||0))*(u.stretchT>0?u.stretch:1)*(u.expT>0?u.exp:1)*(u.zealT>0?kitOf(u,'companion').zeal:1)*(u.passives.bloodlust&&u.face&&!u.face.dead?1+kitOf(u,'bloodlust').gain*(1-low(u.face)):1);
+const tempo=u=>(u.partnerT>0?1.2:1)*(treat(u,'SPEED UP')?1.25:1)*(1+(u.warm||0))*(u.stretchT>0?u.stretch:1)*(u.expT>0?u.exp:1)*(u.clapT>0?u.clap:1)*(u.zealT>0?kitOf(u,'companion').zeal:1)*(u.passives.bloodlust&&u.face&&!u.face.dead?1+kitOf(u,'bloodlust').gain*(1-low(u.face)):1);
 const critOf=u=>(u.passives.culling&&u.cullT<=0)||(u.passives.hawkeye&&u.hawkT<=0)?1:u.crit+(treat(u,'CRIT UP')?.25:0)+(u.agesT>0?.1:0)+(u.litT>0?u.lit:0)+(u.tai||0);
 const kitOf=(u,id)=>SPELLS[u.hero].find(S=>S.id===id);
 // ---- astrologian: the tarot cards ----
@@ -65,7 +65,7 @@ function stun(f,time){f.stunT=Math.max(f.stunT||0,f.boss?time/3:time)}
 // ---- dancer ----
 // DANCING QUEEN: every buff that a hero of the team gets lasts longer, whoever it comes from. Not the short ones of standing in a place, and not the
 // moments of LIVING DEAD, HOLY GUARD and PHOENIX DOWN. u.had: what was left after the last tick; anything else means that the buff was just given.
-const BUFFS=['whetT','stealT','regenT','rageT','darkT','songT','hasteT','heatT','guardT','keraT','holosT','cardT','circleT','partnerT','tangoT','treatT','zealT','oblT','veilT','cryT','bloodT','stretchT','passageT','lightT','agesT','danceT','fateT','wingT','litT','broT','poisT','minneT','hyperT','expT','augurT'];
+const BUFFS=['whetT','stealT','regenT','rageT','darkT','songT','hasteT','heatT','guardT','keraT','holosT','cardT','circleT','partnerT','tangoT','treatT','zealT','oblT','veilT','cryT','bloodT','stretchT','passageT','lightT','agesT','danceT','fateT','wingT','litT','broT','poisT','minneT','hyperT','expT','augurT','clapT'];
 function prolong(u,dt){const w=units.find(w=>w.passives.queen&&!w.dead),had=u.had||(u.had={});for(const k of BUFFS)if(u[k]>0){if(w&&u[k]>1&&u[k]!==had[k])u[k]+=kitOf(w,'queen').more;had[k]=u[k]-dt}}
 function tickDancer(u,dt){
   if(u.passives.warmed){const S=kitOf(u,'warmed');u.warm=Math.min(S.most,(u.warm||0)+S.gain*dt);for(const k in u.ready)u.ready[k]-=u.warm*dt} // back to 0 when a wave starts
