@@ -72,7 +72,7 @@ function flyPos(u){const L=u.leap,P=L.path,q=(1-L.t/L.max)*(P.length-1),i=Math.m
 // SPECIAL SUMMON: each of these comes twice. A second storm goes to another group, two Titans make a shield twice as big, Ifrit breathes a second time
 for(const id of['carbuncle','garuda','titan','ifrit','bahamut']){const one=CAST[id];CAST[id]=(u,t,S,dmg,crit,us,fs)=>{
   const two=!u.once&&!!(u.copying?u.partner:u).passives.special;if(!one(u,t,S,id==='titan'&&two?dmg*2:dmg,crit,us,fs))return false;if(!two)return true;
-  if(id==='titan')fx.push({type:'titan',x:u.x+20,y:u.y+2,life:1.1,max:1.1,real:true});
+  if(id==='titan')fx.push({type:'titan',x:u.x+26,y:u.y+2,life:1.1,max:1.1,real:true});
   else if(id==='ifrit')soon(.8,()=>{const l=foes.filter(f=>!f.dead),to=t.dead?nearest(u,l):t;if(!u.dead&&to)one(u,to,S,dmg,crit,units.filter(a=>!a.dead),l)});
   else if(id==='garuda'){const far=inReach(u,fs).filter(f=>dist(f,t)>S.r);one(u,far.length?far.reduce((m,f)=>around(f,fs,S.r)>around(m,fs,S.r)?f:m):t,S,dmg,crit,us,fs)}
   else one(u,t,S,dmg,crit,us,fs);

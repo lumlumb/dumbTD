@@ -14,7 +14,7 @@ Object.assign(CAST,{
     for(const f of l){taunt(f,u,S.time);f.meek=f.meekT>0?Math.min(f.meek,S.meek):S.meek;f.meekT=Math.max(f.meekT||0,S.time);f.meekBy=u.hero}
     fx.push({type:'whispers',on:u,to:l,life:.9,max:.9,real:true});return true},
   litany(u,t,S,dmg,crit,us,fs){return crowd(t,fs)&&calls(u,S,us,'lit',S.more)},
-  brotherhood(u,t,S,dmg,crit,us,fs){return crowd(t,fs)&&calls(u,S,us.filter(a=>dist(a,u)<=S.r),'bro',S.more)},
+  brotherhood(u,t,S,dmg,crit,us,fs){return crowd(t,fs)&&calls(u,S,us,'bro',S.more)},
   design(u,t,S,dmg,crit,us,fs){ // on the biggest group in reach that has no mark yet
     const free=fs.filter(f=>!(f.doomT>0)),near=free.filter(f=>reaches(u,f,u.range+30)),count=f=>around(f,free,S.r);if(!near.length)return false;
     const at=near.find(f=>f.boss)||near.reduce((m,f)=>count(f)>count(m)?f:m);if(!at.boss&&count(at)<3&&!isFull(u))return false;

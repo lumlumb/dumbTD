@@ -42,7 +42,8 @@ function hurt(t,d,crit,by){
   if(t.passives&&t.passives.divine&&!(t.divT>0)&&!scorching){t.divT=kitOf(t,'divine').wait;fx.push({type:'divine',on:t,life:.6,max:.6,real:true});return 0} // DIVINE GRACE. Burning ground doesn't use it up
   if(t.coverT>0&&!covering&&!t.coverBy.dead&&!scorching){const S=t.coverS;covering=true;hurt(t.coverBy,d*S.part);covering=false;d*=1-S.part;if(!(t.coverFx>T)){t.coverFx=T+.8;fx.push({type:'covered',from:t.coverBy,on:t,life:.35,max:.35})}} // COVER
   if(crit&&(t.boss||!t.img||fx.filter(f=>f.t==='CRIT').length<MOST_CRITS))popup('CRIT',C.gold,t.x,t.y-12,{life:.4,by:t});
-  if(t.weakT>0)d*=t.weak;if(t.preyT>0)d*=t.prey;if(t.looseT>0)d*=t.loose;if(t.doomT>0)d*=t.doom;if(by&&t.img){const p=units.find(a=>a.canvas===t&&!a.dead&&a.passives.painter);if(p)d*=1+p.coats*kitOf(p,'painter').gain} // THE PAINTER: for everyone who hits this enemy
+  if(t.weakT>0)d*=t.weak;if(t.preyT>0)d*=t.prey;if(t.looseT>0)d*=t.loose;if(t.doomT>0)d*=t.doom;if(t.stabT>0)d*=t.stab;if(t.frogT>0)d*=t.frog;if(t.markT>0)d*=1+t.marks*t.mark; // BACKSTAB, TOAD JUTSU, SHADOW STEP
+  if(by&&t.img){const p=units.find(a=>a.canvas===t&&!a.dead&&a.passives.painter);if(p)d*=1+p.coats*kitOf(p,'painter').gain} // THE PAINTER: for everyone who hits this enemy
   if(by&&by.passives.eyes&&by.face===t)d*=kitOf(by,'eyes').more;
   if(!t.img){if(t.whetT>0)d*=t.whet;if(t.guardT>0)d*=t.guard;if(t.havenT>0)d*=.75;if(t.partnerT>0)d*=.85;if(t.keraT>0)d*=t.kera;if(t.veilT>0)d*=t.veil;if(t.oblT>0)d*=t.obl;if(t.sideT>0)d*=t.side;if(t.armsT>0)d*=t.arms;if(t.lightT>0)d*=t.light;if(t.wallT>0)d*=t.wall;if(t.seraT>0)d*=t.sera;if(t.passives.block&&Math.random()<1/3){d*=.5;if(t.divT>0)t.divT-=kitOf(t,'divine').cut;fx.push({type:'block',x:t.x,y:t.y,life:.3,max:.3})}}
   if(crit&&by&&by.passives.culling&&by.cullT<=0)by.cullT=CULL();
@@ -52,7 +53,8 @@ function hurt(t,d,crit,by){
   if(t.shield>0){const a=Math.min(t.shield,d);t.shield-=a;d-=a;if(t.shield<=0&&t.night){const u=t.night;t.night=null;if(!u.dead){u.arts=true;fx.push({type:'arts',from:{x:t.x,y:t.y},on:u,life:.7,max:.7,real:true})}}} // DARK ARTS
   const got=Math.min(d,t.hp);t.hp-=d;t.hit=.12;
   if(by&&!by.dead){if(by.passives.bloodthirst)healUp(by,got*.1);if(by.undeadT>0)healUp(by,got*kitOf(by,'undying').steal);if(by.bloodT>0)healUp(by,got*by.blood);if(by.stealT>0)healUp(by,got*by.steal);if(by.leech)healUp(by,got*by.leech);if(crit&&by.passives.reload)for(const k in by.ready)by.ready[k]-=RELOAD;if(crit)critBy(by,t)}
-  if(by&&by.poisT>0&&t.img&&!burning){const S=by.venom;dot(t,'poison',by,t.maxhp*(t.boss?S.boss:S.part),S.last)} // POISON BLADES
+  if(by&&by.poisT>0&&t.img&&!burning){const S=by.venom;dot(t,'poison',by,t.maxhp*(t.boss?S.boss:S.part),S.last);t.meek=t.meekT>0?Math.min(t.meek,S.meek):S.meek;t.meekT=Math.max(t.meekT||0,S.last);t.meekBy=by.hero} // POISON BLADES
+  if(by&&by.passives.shadowstep&&t.img&&!burning){const S=kitOf(by,'shadowstep');t.mark=S.gain;t.marks=Math.min(S.most,(t.marks||0)+1);t.markT=S.time}
   if(t.hp<=0){if(!t.img&&saved(t))return got;t.hp=0;t.dead=true;if(t.bomb)explode(t);if(t.img){drop(t);for(const u of units)if(u.cullT>0)u.cullT--;sow(t)}else phoenix()}
   else if(!t.img&&t.passives)slip(t);
   return got;

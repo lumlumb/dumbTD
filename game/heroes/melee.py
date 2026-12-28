@@ -56,12 +56,12 @@ DRAGOON = hero(
 MONK = hero(
     id="monk", name="Monk", job="melee",
     # very fast fists
-    stats=dict(role="melee", hp=75, dmg=13.11, cd=0.6, range=11, agi=36, crit=0.15),
+    stats=dict(role="melee", hp=75, dmg=13.11, cd=0.6, range=11, agi=36, crit=0.15, deals=0.52),
     kit=[
         ability(1, "palm", "PALM STRIKE", "ONE STRONG HIT AT CLOSE RANGE", wait=14, mult=8, c="#73eff7"),
         ability(
-            10, "brotherhood", "BROTHERHOOD", "NEARBY ALLIES HIT +10% FOR 10S", wait=24, quick=0.5, more=1.1,
-            r=50, time=10, c="#ffcd75",
+            10, "brotherhood", "BROTHERHOOD", "TEAM DEALS +10% DMG FOR 15S", wait=24, quick=0.5, more=1.1,
+            time=15, c="#ffcd75",
         ),
         # mult: each punch
         ability(
@@ -72,8 +72,10 @@ MONK = hero(
         # healed by it
         # james: once a wave. below: his health when it happens. part: healed for each attacker, of his max HP
         passive(30, "innerpeace", "INNER PEACE", "STUNS FOES 5S. ONCE A WAVE", below=0.4, stun=5, part=0.15),
+        # faster: attack speed of the allies within radius afterwards (james: the Monk is a buffer)
         ability(
-            40, "mantra", "THUNDER CLAP", "A SHOCKWAVE HITS ALL AROUND", wait=28, mult=5.6, r=30,
+            40, "mantra", "THUNDER CLAP", "HITS. ALLIES 15% FASTER 8S", wait=28, mult=5.6, r=30,
+            faster=1.15, radius=70, time=8,
             c="#fff3c4",
         ),
         # rest: share of the damage for those near the target
@@ -87,8 +89,9 @@ MONK = hero(
             70, "meditate", "MEDITATE", "SENDS OUT 7 CLONES THAT DASH", wait=45, mult=6, hits=7, every=0.7,
             far=110, c="#73eff7",
         ),
+        # share: how much of both the allies within radius get, of their own max HP
         big_ability(
-            80, "innermantra", "MANTRA", "HEALS AND SHIELDS 25% OF HP", wait=45, part=0.25,
+            80, "innermantra", "MANTRA", "25% HEAL + SHIELD. ALLIES HALF", wait=45, part=0.25, share=0.5, radius=70,
             below=0.75, c="#fff3c4",
         ),
         # the longest one that is running
@@ -144,7 +147,7 @@ REAPER = hero(
 NINJA = hero(
     id="ninja", name="Ninja", job="melee",
     # the fastest, but fragile
-    stats=dict(role="melee", hp=58, dmg=10.35, cd=0.55, range=11, agi=40, crit=0.2),
+    stats=dict(role="melee", hp=58, dmg=10.35, cd=0.55, range=11, agi=40, crit=0.2, deals=0.78),
     kit=[
         # the ninja's kit is james's design
         ability(
@@ -152,12 +155,14 @@ NINJA = hero(
             spread=0.22, far=75, c="#f4f4f4",
         ),
         # part: of the enemy's max HP, every second. boss: the same for bosses. last: seconds after the last hit
+        # meek: the damage poisoned enemies still do (james: the Ninja is a debuffer)
         ability(
-            10, "poison", "POISON BLADES", "HITS POISON ENEMIES FOR 10S", wait=22, quick=0.5, time=10, part=0.03,
-            boss=0.003, last=4, c="#a7f070",
+            10, "poison", "POISON BLADES", "POISON. FOES DEAL 15% LESS", wait=22, quick=0.5, time=10, part=0.03,
+            boss=0.003, last=4, meek=0.85, c="#a7f070",
         ),
+        # more: damage the target takes afterwards, from everyone
         ability(
-            20, "backstab", "BACKSTAB", "STABS AN ENEMY FROM BEHIND", wait=20, mult=11, c="#8fa3ff",
+            20, "backstab", "BACKSTAB", "STAB. IT TAKES +15% DMG 10S", wait=20, mult=11, more=1.15, time=10, c="#8fa3ff",
         ),
         # once a round: 1 health left, and enemies attack the log. part: its health, of the ninja's
         passive(30, "decoy", "SUBSTITUTION", "LOG TAKES 1 FATAL HIT A WAVE", time=5, part=0.8),
@@ -167,10 +172,11 @@ NINJA = hero(
             50, "fatal", "FATAL STRIKE", "ONE DEADLY HIT ON ONE ENEMY", wait=50, mult=32, far=60,
             c="#e5484d",
         ),
-        passive(60, "shadowstep", "SHADOW STEP", "HUNTS THE WEAKEST ENEMY"),
-        # bosses: a third of the time, like a stun
+        # gain: damage an enemy takes for each mark, every hit leaves one. most: marks. time: they last this long after a hit
+        passive(60, "shadowstep", "SHADOW STEP", "HITS MARK. +2% DMG TAKEN TO 10%", gain=0.02, most=5, time=10),
+        # bosses: a third of the time, like a stun. more: damage a frog takes
         big_ability(
-            70, "toad", "TOAD JUTSU", "HURTS AND FROGS ALL NEARBY", wait=35, mult=14, r=44, time=3, c="#7ed957",
+            70, "toad", "TOAD JUTSU", "FROGS ALL. THEY TAKE +25% DMG", wait=35, mult=14, r=44, time=3, more=1.25, c="#7ed957",
         ),
         # part: of the damage dealt
         big_ability(

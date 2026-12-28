@@ -22,7 +22,7 @@ const PETS={
       for(let i=0;i<6;i++){const p=(T*1.3+i/6)%1;rect(x-7+i*3,Math.round(y+5-p*16),2,2,i%2?'#5b2a8c':'#8a1c2b')}
       ctx.globalAlpha=Math.min(1,z.life);ctx.drawImage(SHADOW_IMG,x-9,y-11);ctx.globalAlpha=1}},
   robot:{
-    update(z,dt){const u=z.by;petFight(z,dt,{spd:34,range:13,cd:.8},t=>{hurt(t,u.dmg*power(u)*2.5,false,u);fx.push({type:'boom',x:t.x,y:t.y,r:8,c:C.gold,life:.2,max:.2})})},
+    update(z,dt){const u=z.by;petFight(z,dt,{spd:34,range:13,cd:.8},t=>{hurt(t,u.dmg*power(u)*z.S.hit,false,u);fx.push({type:'boom',x:t.x,y:t.y,r:8,c:C.gold,life:.2,max:.2})})},
     end(z){blast(z.by,z,z.S.r,z.dmg);nova(z,z.S.r,GUN,.7)},
     draw(z){const x=Math.round(z.x)+(z.anim>0&&z.face?Math.sign(z.face.x-z.x)*2:0),y=Math.round(z.y)+(z.moving&&Math.floor(T*8)%2?-1:0);rect(x-7,y+8,14,2,map().shade);
       if(z.life<2&&Math.floor(T*10)%2){rect(x-8,y-11,17,1,'#ff5a5f');rect(x-8,y+9,17,1,'#ff5a5f')} // about to blow up
@@ -144,6 +144,7 @@ function updateZones(dt){
     if(f.preyT>0)f.preyT-=dt;
     if(f.looseT>0)f.looseT-=dt;
     if(f.doomT>0)f.doomT-=dt;
+    if(f.stabT>0)f.stabT-=dt;if(f.markT>0&&(f.markT-=dt)<=0)f.marks=0;
     for(const k in f.dots){const d=f.dots[k];if((d.t-=dt)<=0){delete f.dots[k];continue}burning=true;hurt(f,d.dps*dt,false,d.by);burning=false;f.hit=0;if(f.dead)break}
     if(f.dead)continue;
     if(f.burnT>0){f.burnT-=dt;burning=true;hurt(f,f.burn*dt,false,f.burnBy);burning=false;f.hit=0;if(f.dead)continue}

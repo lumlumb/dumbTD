@@ -24,7 +24,7 @@ Object.assign(HERO_FX,{
     const o=f.on;fade(k);for(const t of f.to){if(t.dead)continue;const d=dist(o,t)||1,n=Math.max(6,Math.round(d/3));for(let i=0;i<n*Math.min(1,k*2.5);i++){const e=i/n,w=Math.sin(e*9+T*8)*4*Math.sin(e*3.1416);spot(o.x+(t.x-o.x)*e-(t.y-o.y)/d*w,o.y-3+(t.y-o.y)*e+(t.x-o.x)/d*w,i%3?2:3,i%2?'#5b2a8c':'#b77dff')}
       if(k>.35)for(const q of[-3,2]){rect(t.x+q-1,t.y-12,3,3,C.ink);rect(t.x+q,t.y-11,1,1,'#e5484d')}}ctx.globalAlpha=1},
   litany(f,k){fade(k);ripples(f.on,k,['#41a6f6','#73eff7',WH]);rain(f.to,k,(x,y,i)=>{rect(x,y,1,5,i%2?'#41a6f6':WH);rect(x-1,y+1,3,1,'#73eff7')});ctx.globalAlpha=1}, // small lances
-  brotherhood(f,k){fade(k);ripples(f.on,k,[C.gold,'#ff9d4d'],f.r);for(const a of f.to)if(!a.dead&&a!==f.on)streak(f.on,a,k,[C.gold,'#ff9d4d'],6);ctx.globalAlpha=1},
+  brotherhood(f,k){fade(k);ripples(f.on,k,[C.gold,'#ff9d4d'],f.r||60);for(const a of f.to)if(!a.dead&&a!==f.on)streak(f.on,a,k,[C.gold,'#ff9d4d'],6);ctx.globalAlpha=1},
   design(f,k){ // a scythe of shadow sweeps around the group
     fade(k);circle(f.x,f.y,f.r,44,['#b77dff','#5b2a8c'],3,-k*3,.85);const a=-2.4+k*7;for(let i=0;i<20;i++){const q=a-i*.09,w=Math.max(1,6-(i>>2));for(let j=0;j<w;j+=2)spot(f.x+Math.cos(q)*(f.r-j),f.y+Math.sin(q)*(f.r-j)*.85,2,i<5?WH:i%2?'#b77dff':'#8d5fd6')}ctx.globalAlpha=1},
   poison(f,k){const o=f.on;fade(k);for(let i=0;i<16;i++){const p=(k*1.4+rnd2(i))%1,s=i%3?2:3;spot(o.x-10+rnd2(i+20)*20,o.y+8-p*24,s+1,C.ink);spot(o.x-10+rnd2(i+20)*20,o.y+8-p*24,s,i%2?'#a7f070':'#38b764')}ctx.globalAlpha=1},
@@ -52,6 +52,7 @@ function drawMarks(f,x,y,hw,hh){ // what the level 10 abilities left on an enemy
 function auraTen(u,x,y,rise){ // what they do to a hero
   if(u.shroudT>0)for(let i=0;i<16;i++){const p=(T*.8+rnd2(i))%1,q=rnd2(i+20)*6.283+T;spot(x+Math.cos(q)*(6+p*8),y+5-p*20,p<.6?4:2,i%3?'#1a1030':i%2?'#5b2a8c':'#3a2a5c')} // ENSHROUD: wrapped in darkness
   if(u.coverT>0&&u.coverBy&&!u.coverBy.dead){const b=y-3;rect(x-13,b,5,6,C.ink);rect(x-12,b+1,3,3,C.gold);rect(x-11,b+4,1,1,C.gold);rect(x-11,b+1,1,3,'#fff3c4')}
+  if(u.clapT>0)rise(3,['#73eff7','#fff3c4'],15,2.2); // THUNDER CLAP
   if(u.broT>0)rise(2,[C.gold,'#ff9d4d'],13,1.8);
   if(u.litT>0)for(const d of[-1,1])rect(x+d*10,y-8+Math.floor(T*3)%2,1,6,d>0?'#41a6f6':'#73eff7');
   if(u.augurT>0){const q=T*1.6;plus(x+Math.cos(q)*11,y-6+Math.sin(q)*5,C.gold)}

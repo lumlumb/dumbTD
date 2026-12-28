@@ -51,7 +51,7 @@ BARD = hero(
 MACHINIST = hero(
     id="machinist", name="Machinist", job="ranged",
     # fast shots
-    stats=dict(role="ranged", hp=38, dmg=4.5, cd=0.5, range=90, agi=26, shot="bullet", crit=0.15),
+    stats=dict(role="ranged", hp=42, dmg=4.7, cd=0.5, range=90, agi=26, shot="bullet", crit=0.15),
     kit=[
         ability(1, "drill", "DRILL SHOT", "DRILLS INTO ONE ENEMY", wait=16, mult=14, c="#73eff7"),
         # more: added to the speed, like OVERHEAT's
@@ -69,23 +69,24 @@ MACHINIST = hero(
             40, "bomb", "TIME BOMB", "STORES 4S OF DAMAGE. EXPLODES", wait=30, mult=11, part=0.3,
             time=4, r=24, c="#ff5a5f",
         ),
+        # hit: each of the robot's hits, times damage
         big_ability(
-            50, "robot", "AUTOMATON", "ROBOT FIGHTS 18S. EXPLODES", wait=50, mult=18, r=36,
-            time=18, c="#ffcd75",
+            50, "robot", "AUTOMATON", "ROBOT FIGHTS 25S. EXPLODES", wait=50, mult=18, r=36,
+            time=25, hit=5, c="#ffcd75",
         ),
         passive(60, "tuning", "FINE TUNING", "EVERY THIRD ABILITY CRITS"),
         # mult: each of its hits
         big_ability(
-            70, "chainsaw", "CHAINSAW", "SAWS THREE ENEMIES IN A ROW", wait=60, mult=1.9, hits=6, every=0.4,
-            targets=3, c="#ff9d4d",
+            70, "chainsaw", "CHAINSAW", "SAWS FIVE ENEMIES IN A ROW", wait=60, mult=2.6, hits=6, every=0.4,
+            targets=5, c="#ff9d4d",
         ),
         big_ability(
             80, "dismantle", "DISMANTLE", "ENEMY TAKES +25% DMG FOR 15S", wait=45, quick=0.5, time=15,
             more=1.25, c="#ff9d4d",
         ),
-        passive(90, "powder", "GUN POWDER SPECIAL", "CRITS EXPLODE ON THE TARGET", mult=0.6, r=14),
+        passive(90, "powder", "GUN POWDER SPECIAL", "CRITS EXPLODE ON THE TARGET", mult=1, r=24),
         ultimate(
-            100, "satellite", "SATELLITE BEAM", "A SKY LASER HUNTS ENEMIES", mult=1.7, r=20, every=0.25,
+            100, "satellite", "SATELLITE BEAM", "A SKY LASER HUNTS ENEMIES", mult=2.4, r=26, every=0.25,
             time=10, c="#73eff7",
         ),
     ],
