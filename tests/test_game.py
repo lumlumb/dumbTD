@@ -105,10 +105,10 @@ class Money(unittest.TestCase):
     def test_the_levels_of_a_stage_take_its_hours(self):
         for stage, hours in enumerate(STAGE_HOURS):
             rounds = range(stage * 10 + 1, stage * 10 + 11)
-            # each level at the round it is meant for: its price for the whole team, over what that round earns a second
-            for r in rounds:
-                seconds = FULL_TEAM * level_price(r) / (fair_pay(r) * BOSS_EXTRA / round_seconds(r))
-                self.assertAlmostEqual(seconds / 3600 / hours * 10, 1)
+            price = FULL_TEAM * sum(level_price(r) for r in rounds)
+            for r in rounds:  # every round of a stage pays the same for its time
+                seconds = price / (fair_pay(r) * BOSS_EXTRA / round_seconds(r))
+                self.assertAlmostEqual(seconds / 3600 / hours, 1)
                 if round_copper(r) > LEAST_COPPER:  # short copper rounds pay extra, the others whole coins
                     self.assertLessEqual(abs(round_copper(r) - max(fair_pay(r), round_coin(r))), round_coin(r) / 2)
 

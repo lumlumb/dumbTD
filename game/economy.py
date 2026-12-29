@@ -24,10 +24,11 @@ FULL_TEAM = 8
 STAGE = 10  # rounds in a stage, and the levels a team gains there
 
 # THE PACE (james): hours of play at the normal speed that it takes to earn the ten levels of each stage for a full team.
-# Drops follow from this. It is the one place to make the game faster or slower. A stage is over sooner than this (stage 1
-# in about 8 hours, 2 in 14, the others in 24): its first levels are bought with what its last rounds drop, most of all
-# where a new coin starts small, and teams beat the boss a level or so early.
-STAGE_HOURS = [15, 17, 36, 28, 36, 32, 44, 38, 36, 28]
+# Drops follow from this. It is the one place to make the game faster or slower. Within a stage every round pays the same
+# for the time it takes, because a lost round starts the stage over: going back must not cost a team its income.
+# A stage is over sooner than this (stage 1 in about 8 hours, 2 in 14, the others in 24) where teams beat its boss some
+# levels early, since the last levels cost the most.
+STAGE_HOURS = [12, 17, 26, 26, 25, 40, 42, 42, 32, 32]
 # How long a round takes on average: the walk home and the pause, and then every wave. Measured
 WALK_SECONDS = 4
 WAVE_SECONDS = 11.5
@@ -75,8 +76,10 @@ def round_coin(r):
 
 def fair_pay(r):
     """What round r is worth at THE PACE, in copper, before it is made whole coins."""
-    rounds = STAGE_HOURS[(r - 1) // STAGE] * 3600 / round_seconds(r) * BOSS_EXTRA
-    return level_price(r) * FULL_TEAM * STAGE / rounds
+    stage = (r - 1) // STAGE
+    rounds = STAGE_HOURS[stage] * 3600 / round_seconds(r) * BOSS_EXTRA
+    levels = range(stage * STAGE + 1, (stage + 1) * STAGE + 1)
+    return sum(level_price(level) for level in levels) * FULL_TEAM / rounds
 
 
 def round_copper(r):

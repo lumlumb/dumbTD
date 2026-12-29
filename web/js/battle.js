@@ -2,13 +2,15 @@ function headHome(){ // the fight is over: the field is cleared and everyone wal
   foes=[];shots=[];zones=[];fires=[];phase='return';{const u=units.find(u=>u.passives.lily);if(u)garden={bloom:u.bloom,lilies:u.lilies}}
   for(const u of units){if(u.dead){const h=home(u.k);u.dead=false;u.x=h.x;u.y=h.y}u.hp=u.maxhp;u.mp=u.maxmp;u.shield=0;u.anim=0;u.hit=0;u.face=null;u.leap=null;u.push=null;u.focus=null;u.bird=null;u.partner=null;u.foretold=false;u.canvas=null;for(const k of TIMERS)u[k]=0}
 }
+// A lost round starts its stage over (james), and one that is lost right there the stage before: a team that is far too weak finds rounds it can win.
+const stageStart=r=>{const first=q=>MAPS[mapAt(q)].from;return Math.max(1,first(r)<r?first(r):first(r-1))};
 function endRound(win){
   headHome();
   banner=win?{t:'ROUND CLEAR',life:1.8,win}:{t:'REGROUP',life:1.8};
   if(win)best=Math.max(best,round);
   if(win&&round>=MAX_ROUND){banner={t:'VICTORY',life:2.2,win:true};say('You beat round '+MAX_ROUND+', the last one there is. You can play it again.')}
   else if(win){hush('Round '+round+' cleared! Heroes are heading home.');round++}
-  else if(round>1){round--;say('Fell back to round '+round+'. You keep everything.')} // no way to lose: only the round number moves
+  else if(round>1){round=stageStart(round);say('Fell back to round '+round+'. You keep everything.')} // no way to lose: only the round number moves
   else say('Fell back. Round 1 again, nothing is lost.');
 }
 const walksHome=z=>z.pet&&!z.log&&!z.stays&&!z.by.dead; // summoned helpers go home with their hero between waves, everything else in zones stays behind
