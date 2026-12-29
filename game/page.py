@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 
-from . import bosses, difficulty, economy, enemies, rules, stages
+from . import bosses, difficulty, economy, enemies, music, rules, stages
 from .heroes import CARDS, HEROES, JOBS
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -42,6 +42,7 @@ SCRIPTS = [
     "hud",
     "saving",
     "offline-pay",
+    "music",
     "main-loop",
     "input",
     "admin",
@@ -67,6 +68,7 @@ def game_data():
         "SPELLS": [[{k: v for k, v in s.items() if k != "level"} for s in h["kit"]] for h in HEROES],
         "CARDS": CARDS,
         "MAPS": stages.MAPS,
+        "SONGS": music.SONGS,
         "GOBLIN": enemies.GOBLIN,
         "FOES": enemies.FOES,
         "FOE_SHOTS": enemies.FOE_SHOTS,

@@ -58,6 +58,7 @@ let phase='idle',round=1,wave=0,campHp=VMAX,units=[],foes=[],shots=[],zones=[],f
 const STB={x:W-8-35,y:ZT-15,w:35,h:11},AUB={x:STB.x-4-39,y:STB.y,w:39,h:STB.h}; // START button, and the auto-battle switch left of it
 const SPB={...STB,y:STB.y-15},RRB={...AUB,y:SPB.y}; // the row above (james): STOP over START, rerun over auto
 const SPDB={...STB,y:STB.y+15}; // the speed button, below START (james)
+const MUB={...AUB,y:SPDB.y}; // the mute button, left of the speed button (james)
 const canStop=()=>!paused&&(phase!=='idle'||auto); // is there anything to stop
 const home=k=>k<MAX?{x:spots[k].x+SIZE/2,y:spots[k].y+SIZE/2}:benchSpot(k-MAX);
 const isOut=k=>phase!=='idle'&&units.some(u=>u.k===k);

@@ -22,6 +22,7 @@ from game.economy import (
 from game.enemies import FOE_SHOTS, FOES
 from game.heroes import HEROES, JOBS
 from game.model import INFO_WIDTH, info_width
+from game.music import SONGS
 from game.rules import ARMY, MAX_LEVEL, MAX_ROUND, SHOT_SPD, UNLOCK
 from game.stages import MAPS
 
@@ -56,6 +57,25 @@ class Heroes(unittest.TestCase):
                 for s in h["kit"]:
                     self.assertLessEqual(set(s["name"] + s["info"]) - {" "}, FONT, s["name"])
                     self.assertLessEqual(info_width(s["info"]), INFO_WIDTH, f"{s['info']}: too long for one line")
+
+
+class Music(unittest.TestCase):
+    def test_every_stage_has_its_song(self):
+        self.assertEqual([s["stage"] for s in SONGS], [m["id"] for m in MAPS])
+
+    def test_songs_add_up(self):
+        for s in SONGS:
+            with self.subTest(s["stage"]):
+                for voice in ("bass", "arp", "kick", "snare", "hat"):
+                    self.assertEqual(len(s[voice]), s["bar"], voice)
+                self.assertLessEqual(set(s["order"].upper()), set(s["parts"]))
+                for name, part in s["parts"].items():
+                    at = 0
+                    for note, steps in part["lead"]:
+                        self.assertLessEqual(at % s["bar"] + steps, s["bar"], f"part {name}, bar {at // s['bar'] + 1}")
+                        self.assertTrue(note == 0 or 57 <= note <= 88, note)
+                        at += steps
+                    self.assertEqual(at, len(part["chords"]) * s["bar"], name)
 
 
 class Rounds(unittest.TestCase):

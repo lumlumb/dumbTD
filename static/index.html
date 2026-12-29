@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Pixel Defense</title>
-<meta name="claude:search" content="A minimal pixel-art idle tower defense game in portrait view. Recruit pixel heroes from a shop sorted by job (tanks, melee, ranged, casters, healers), raise their level by buying them again to unlock new abilities and passives, send up to eight of them out from squares above a camp with a campfire, a tent, a wagon and two big yellow riding birds while the others rest at the campfire, swap them at any time, then press Start: heroes march up the field to fight waves of goblins, joined later by trolls, orcs, the undead, giants with their wolves, golems and elementals, soldiers and war machines, demons, creatures of the void and at last dragons, some of them archers and spell casters, that drop coins: copper at first, then silver, gold, platinum and diamond, which pay for the levels of the heroes. There is no way to lose: when the camp is overrun the heroes fall back one round, and nothing is taken away. A map opens any stage that was beaten again. An auto switch starts the rounds by itself, another one plays the same round over and over, a stop button pauses the fight, a speed button makes fights two, three or five times as fast, progress is saved, and the team earns money while the game is closed.">
+<meta name="claude:search" content="A minimal pixel-art idle tower defense game in portrait view. Recruit pixel heroes from a shop sorted by job (tanks, melee, ranged, casters, healers), raise their level by buying them again to unlock new abilities and passives, send up to eight of them out from squares above a camp with a campfire, a tent, a wagon and two big yellow riding birds while the others rest at the campfire, swap them at any time, then press Start: heroes march up the field to fight waves of goblins, joined later by trolls, orcs, the undead, giants with their wolves, golems and elementals, soldiers and war machines, demons, creatures of the void and at last dragons, some of them archers and spell casters, that drop coins: copper at first, then silver, gold, platinum and diamond, which pay for the levels of the heroes. There is no way to lose: when the camp is overrun the heroes fall back one round, and nothing is taken away. A map opens any stage that was beaten again. An auto switch starts the rounds by itself, another one plays the same round over and over, a stop button pauses the fight, a speed button makes fights two, three or five times as fast, every stage has its own music, which a button turns off, progress is saved, and the team earns money while the game is closed.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#e8eaf0;--fg:#1a1c2c;--mut:#566c86;--btn:#fff;--bd:#566c86;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -178,6 +178,17 @@ const MAPS=[
   {"id":"lava","name":"Lava Fields","who":"demons","from":71,"air":{"n":50,"c":["#ff7a3d","#ffcd75","#ff5a3d"],"vx":4,"vy":-24,"sway":9,"alpha":0.85},"ground":"#3b2326","shade":"#1d1013","soil":"#46302c","soil2":"#392622","road":"#6a4a3c","road2":"#83604a","tree":"#2c1c22","sq":{"ring":"#180c10","away":"#331e21","face":"#4a2f31","rim":"#a5623f","hi":"#5e3b3a","crack":"#371f22","plus":"#c07a4a"}},
   {"id":"islands","name":"Broken Islands","who":"creatures of the void","from":81,"air":{"n":44,"c":["#c58aff","#ff8ff0","#7dffe0","#f4f8ff"],"vx":-4,"vy":-9,"sway":14,"alpha":0.8},"ground":"#51497a","shade":"#231c42","soil":"#4a4164","soil2":"#3d3556","road":"#6d6190","road2":"#857aa8","tree":"#7a4fc0","sq":{"ring":"#1c1638","away":"#453d6b","face":"#5d5488","rim":"#a89ada","hi":"#6f659c","crack":"#443b68","plus":"#b8aae6"}},
   {"id":"peak","name":"Volcano Peak","who":"dragons and their cult","from":91,"air":{"n":60,"c":["#c9bfc0","#8f8488","#ff9d4d","#e8e0dc"],"vx":-6,"vy":15,"sway":10,"alpha":0.75},"ground":"#574a50","shade":"#2a2126","soil":"#54463f","soil2":"#473a35","road":"#75635a","road2":"#8c786c","tree":"#6b5a5f","sq":{"ring":"#211a20","away":"#4b3f45","face":"#5f525a","rim":"#c0a08a","hi":"#74656c","crack":"#483c43","plus":"#cbb09a"}}];
+const SONGS=[
+  {"stage":"night","bpm":116,"bar":16,"order":"AABAaB","bass":"1-.18-.11-.15-8-","arp":"1.2.3.2.4.3.2.3.","kick":"x.....x.x.......","snare":"....x.......x..o","hat":"o.x.o.x.o.x.o.x.","duty":0.25,"parts":{"A":{"chords":[[45,3,7],[41,4,7],[48,4,7],[43,4,7],[45,3,7],[41,4,7],[43,4,7],[45,3,7]],"lead":[[69,4],[72,2],[76,2],[74,4],[72,2],[71,2],[69,4],[65,2],[69,2],[72,6],[0,2],[67,4],[72,2],[76,2],[74,4],[76,2],[72,2],[74,6],[71,2],[67,4],[71,4],[69,4],[72,2],[76,2],[81,4],[79,2],[76,2],[77,4],[76,2],[72,2],[69,6],[0,2],[71,2],[72,2],[74,4],[79,4],[74,2],[71,2],[69,12],[0,4]]},"B":{"chords":[[41,4,7],[43,4,7],[40,3,7],[45,3,7],[41,4,7],[43,4,7],[48,4,7],[40,4,7]],"lead":[[72,6],[69,2],[77,4],[76,2],[72,2],[74,6],[71,2],[79,4],[77,2],[74,2],[76,6],[79,2],[71,4],[76,4],[72,2],[71,2],[69,4],[76,8],[77,4],[76,2],[74,2],[72,4],[69,2],[72,2],[71,2],[74,2],[79,4],[77,2],[76,2],[74,2],[71,2],[76,4],[79,4],[72,6],[0,2],[71,4],[68,2],[71,2],[76,4],[74,2],[71,2]]}}},
+  {"stage":"forest","bpm":100,"bar":16,"order":"AABAaBA","bass":"1..1..5.1..1.35.","arp":"..2...3...2...4.","kick":"x.....x...x.....","snare":"....x.......x...","hat":"x.oox.oox.oox.oo","duty":0.5,"parts":{"A":{"chords":[[50,3,7],[50,3,7],[43,4,7],[50,3,7],[50,3,7],[48,4,7],[43,4,7],[50,3,7]],"lead":[[62,2],[0,2],[62,2],[65,2],[69,3],[0,1],[67,2],[65,2],[64,2],[65,2],[62,2],[0,2],[57,4],[0,4],[67,2],[0,2],[67,2],[71,2],[74,3],[0,1],[71,2],[67,2],[69,2],[65,2],[62,2],[0,2],[62,4],[0,4],[62,2],[0,2],[62,2],[65,2],[69,3],[0,1],[72,2],[69,2],[67,2],[64,2],[60,2],[64,2],[67,4],[0,4],[71,2],[69,2],[67,2],[71,2],[74,2],[71,2],[69,2],[67,2],[65,2],[64,2],[62,2],[0,2],[62,4],[0,4]]},"B":{"chords":[[46,4,7],[48,4,7],[50,3,7],[50,3,7],[46,4,7],[48,4,7],[45,4,7,10],[45,4,7,10]],"lead":[[74,4],[70,2],[74,2],[77,4],[74,2],[70,2],[76,4],[72,2],[76,2],[79,4],[76,2],[72,2],[77,2],[76,2],[74,2],[69,2],[74,4],[0,4],[69,2],[0,2],[65,2],[0,2],[62,4],[0,4],[74,4],[70,2],[74,2],[77,4],[74,2],[70,2],[76,2],[74,2],[72,2],[76,2],[79,6],[0,2],[81,4],[79,2],[76,2],[73,4],[76,2],[73,2],[69,2],[0,2],[73,2],[0,2],[76,4],[0,4]]}}},
+  {"stage":"barrens","bpm":124,"bar":16,"order":"AABBaAB","bass":"1..1..1.1..1.15.","arp":"1..2..3.4..3..2.","kick":"x..x..x.x..x..x.","snare":"....x.......x.xo","hat":"..x...x...x...x.","duty":0.125,"parts":{"A":{"chords":[[40,4,7],[40,4,7],[41,4,7],[40,4,7],[40,4,7],[50,3,7],[41,4,7],[40,4,7]],"lead":[[64,3],[65,3],[68,2],[69,3],[68,3],[65,2],[68,3],[65,3],[64,2],[64,4],[0,4],[65,3],[68,3],[69,2],[72,3],[71,3],[69,2],[71,3],[69,3],[68,2],[64,4],[0,4],[64,3],[68,3],[71,2],[72,3],[71,3],[68,2],[69,3],[65,3],[62,2],[65,4],[69,4],[72,3],[71,3],[69,2],[69,3],[68,3],[65,2],[64,10],[0,6]]},"B":{"chords":[[45,3,7],[43,4,7],[41,4,7],[40,4,7],[45,3,7],[43,4,7],[41,4,7],[40,4,7]],"lead":[[76,6],[74,2],[72,4],[71,2],[69,2],[74,6],[72,2],[71,4],[69,2],[67,2],[72,6],[71,2],[69,4],[68,2],[65,2],[68,2],[71,2],[76,4],[71,4],[68,4],[69,2],[72,2],[76,4],[76,2],[77,2],[76,2],[72,2],[74,2],[71,2],[67,4],[74,2],[76,2],[74,2],[71,2],[72,2],[69,2],[65,4],[72,2],[74,2],[72,2],[69,2],[71,3],[72,3],[71,2],[68,4],[64,4]]}}},
+  {"stage":"graveyard","bpm":138,"bar":12,"order":"AABACaBC","bass":"1---....5...","arp":"....2.3.4.3.","kick":"x...........","snare":"....o...o...","hat":"....x...x...","duty":0.5,"parts":{"A":{"chords":[[48,3,7],[43,4,7],[41,3,7],[43,4,7],[48,3,7],[44,4,7],[43,4,7],[48,3,7]],"lead":[[67,4],[72,4],[75,4],[74,4],[72,4],[71,4],[72,4],[68,4],[65,4],[67,8],[0,4],[67,4],[72,4],[75,4],[75,4],[74,2],[72,2],[68,4],[67,4],[71,4],[74,4],[72,8],[0,4]]},"B":{"chords":[[44,4,7],[46,4,7],[51,4,7],[48,3,7],[41,3,7],[48,3,7],[50,4,7,10],[43,4,7]],"lead":[[72,6],[70,2],[68,4],[74,6],[72,2],[70,4],[75,4],[79,4],[70,4],[72,8],[0,4],[68,2],[72,2],[77,4],[75,4],[67,2],[72,2],[75,4],[74,4],[78,4],[75,4],[72,4],[71,4],[74,4],[79,4]]},"C":{"chords":[[48,3,7],[43,4,7],[48,3,7],[43,4,7],[41,3,7],[48,3,7],[43,4,7],[48,3,7]],"lead":[[72,2],[71,2],[72,2],[74,2],[75,2],[72,2],[71,2],[69,2],[71,2],[74,2],[79,4],[75,2],[74,2],[75,2],[77,2],[79,2],[75,2],[74,2],[71,2],[67,2],[71,2],[74,4],[77,2],[75,2],[72,2],[68,2],[65,2],[68,2],[67,2],[72,2],[75,2],[79,2],[75,2],[72,2],[74,2],[77,2],[74,2],[71,2],[67,2],[71,2],[72,8],[0,4]]}}},
+  {"stage":"mountains","bpm":92,"bar":16,"order":"aAABaAB","bass":"1-------5---8---","arp":"1.2.3.4.5.4.3.2.","kick":"x.........x.....","snare":"........o.......","hat":"....o.......o...","duty":0.5,"parts":{"A":{"chords":[[50,4,7],[45,4,7],[47,3,7],[43,4,7],[50,4,7],[45,4,7],[43,4,7],[45,4,7]],"lead":[[78,6],[76,2],[74,8],[76,4],[73,4],[69,8],[74,6],[73,2],[71,4],[78,4],[74,4],[71,4],[67,8],[69,4],[74,4],[78,8],[76,4],[81,4],[76,4],[73,4],[71,4],[74,4],[79,4],[78,2],[74,2],[76,12],[0,4]]},"B":{"chords":[[43,4,7],[45,4,7],[42,3,7],[47,3,7],[40,3,7],[42,3,7],[43,4,7],[45,4,7]],"lead":[[83,6],[81,2],[79,4],[74,4],[81,6],[79,2],[76,4],[73,4],[81,4],[78,4],[73,4],[76,4],[74,8],[78,8],[79,6],[78,2],[76,4],[71,4],[78,6],[76,2],[73,4],[69,4],[71,4],[74,4],[79,4],[83,4],[81,8],[76,4],[0,4]]}}},
+  {"stage":"ruins","bpm":108,"bar":12,"order":"aAABaBA","bass":"1-----5-8-..","arp":"1.3.2.4.3.2.","kick":"x.....x.....","snare":"......o.....","hat":"x.o.x.o.x.o.","duty":0.25,"parts":{"A":{"chords":[[43,3,7,10],[43,3,7,10],[51,4,7,11],[41,4,7],[43,3,7,10],[48,3,7],[50,3,7],[43,3,7]],"lead":[[74,6],[0,2],[70,2],[72,2],[74,4],[77,2],[74,2],[70,4],[67,6],[0,2],[70,2],[74,2],[72,8],[69,4],[74,6],[0,2],[77,2],[79,2],[75,4],[74,2],[72,2],[67,4],[69,4],[72,2],[74,2],[65,4],[67,8],[0,4]]},"B":{"chords":[[48,3,7],[41,4,7],[46,4,7],[51,4,7],[48,3,7],[50,4,7,10],[43,3,7],[43,3,7]],"lead":[[75,2],[79,2],[72,4],[67,4],[77,2],[81,2],[72,4],[69,4],[74,2],[77,2],[82,4],[77,4],[79,8],[75,4],[79,4],[77,2],[75,2],[72,4],[78,4],[75,2],[74,2],[69,4],[70,2],[74,2],[79,4],[74,4],[79,8],[0,4]]}}},
+  {"stage":"city","bpm":140,"bar":16,"order":"AABAaBB","bass":"1.1.8.1.1.1.8.5.","arp":"1.1.2.1.3.1.2.1.","kick":"x...x...x...x...","snare":"....x.......x...","hat":"..x...x...x...xx","duty":0.25,"parts":{"A":{"chords":[[41,3,7],[41,3,7],[49,4,7],[51,4,7],[41,3,7],[41,3,7],[49,4,7],[48,4,7]],"lead":[[65,2],[65,2],[68,2],[65,2],[72,4],[70,2],[68,2],[67,2],[68,2],[65,2],[0,2],[60,4],[65,4],[73,2],[73,2],[72,2],[68,2],[65,4],[68,4],[70,2],[70,2],[67,2],[70,2],[75,6],[0,2],[77,2],[77,2],[75,2],[72,2],[68,4],[72,4],[65,2],[68,2],[72,2],[75,2],[77,6],[0,2],[73,2],[77,2],[80,4],[77,4],[73,4],[76,2],[72,2],[67,2],[72,2],[76,4],[0,4]]},"B":{"chords":[[46,3,7],[41,3,7],[46,3,7],[41,3,7],[49,4,7],[51,4,7],[48,4,7],[48,4,7]],"lead":[[77,6],[73,2],[70,4],[73,4],[72,6],[68,2],[65,4],[68,4],[77,4],[78,2],[77,2],[73,4],[70,4],[72,8],[68,2],[72,2],[77,4],[80,6],[77,2],[73,4],[77,4],[79,6],[75,2],[70,4],[75,4],[76,2],[79,2],[76,2],[72,2],[67,2],[72,2],[76,2],[79,2],[72,4],[73,2],[72,2],[70,2],[67,2],[64,4]]}}},
+  {"stage":"lava","bpm":152,"bar":16,"order":"AABAaBB","bass":"1.111.111.111.58","arp":"1.4.3.4.2.4.3.4.","kick":"x..xx.x.x..xx.x.","snare":"....x.......x..o","hat":"x.x.x.x.x.x.x.x.","duty":0.125,"parts":{"A":{"chords":[[40,3,7],[40,3,7],[41,4,7],[40,3,7],[40,3,7],[43,4,7],[42,4,7],[47,4,7]],"lead":[[64,2],[64,2],[67,2],[64,2],[70,4],[69,2],[67,2],[64,2],[64,2],[67,2],[69,2],[71,4],[0,4],[72,2],[72,2],[69,2],[65,2],[72,4],[69,2],[65,2],[67,2],[66,2],[64,2],[0,2],[64,4],[0,4],[76,2],[76,2],[74,2],[71,2],[67,4],[71,4],[74,2],[74,2],[71,2],[67,2],[74,4],[79,4],[78,4],[76,2],[73,2],[70,4],[73,4],[75,6],[71,2],[66,4],[71,4]]},"B":{"chords":[[48,4,7],[50,4,7],[40,3,7],[40,3,7],[48,4,7],[50,4,7],[47,4,7],[47,4,7]],"lead":[[79,6],[76,2],[72,4],[76,4],[78,6],[74,2],[69,4],[74,4],[76,2],[78,2],[79,2],[76,2],[83,4],[79,4],[76,8],[71,4],[0,4],[72,2],[76,2],[79,2],[76,2],[72,2],[76,2],[79,2],[81,2],[81,2],[78,2],[74,2],[78,2],[81,2],[78,2],[74,2],[69,2],[71,2],[75,2],[78,2],[75,2],[83,4],[81,4],[78,4],[75,4],[71,6],[0,2]]}}},
+  {"stage":"islands","bpm":112,"bar":12,"order":"aAABaAB","bass":"1-------5---","arp":"1.2.3.4.5.6.","kick":"x...........","snare":"......o.....","hat":"......o...o.","duty":0.5,"parts":{"A":{"chords":[[47,3,7,14],[43,4,7,11],[40,3,7,10],[42,5,7],[47,3,7,14],[43,4,7,11],[45,4,7],[42,4,7]],"lead":[[78,8],[73,4],[74,4],[71,8],[79,6],[78,2],[74,4],[73,8],[71,4],[78,8],[83,4],[81,2],[78,2],[74,8],[76,4],[73,4],[69,4],[70,8],[0,4]]},"B":{"chords":[[43,4,7,11],[50,4,7,11],[48,4,7,11],[47,3,7,10],[43,4,7,11],[50,4,7,11],[49,3,6],[42,4,7]],"lead":[[71,2],[74,2],[78,8],[69,2],[73,2],[78,8],[67,2],[71,2],[76,8],[74,4],[81,4],[78,4],[79,2],[78,2],[74,4],[71,4],[78,2],[76,2],[73,4],[69,4],[79,4],[76,4],[73,4],[78,8],[70,4]]}}},
+  {"stage":"peak","bpm":148,"bar":16,"order":"AACBaCAB","bass":"1.111.118.111.55","arp":"1.2.3.4.5.4.3.2.","kick":"x..x..x.x..x..xx","snare":"....x.......x..x","hat":"x.o.x.o.x.o.x.o.","duty":0.25,"parts":{"A":{"chords":[[50,3,7],[46,4,7],[48,4,7],[50,3,7],[50,3,7],[46,4,7],[43,3,7],[45,4,7]],"lead":[[74,6],[69,2],[74,4],[77,4],[77,3],[76,3],[74,2],[70,8],[76,6],[72,2],[76,4],[79,4],[77,3],[76,3],[72,2],[74,6],[0,2],[81,6],[77,2],[74,4],[77,4],[82,3],[81,3],[77,2],[74,8],[79,4],[82,2],[81,2],[79,4],[74,4],[76,4],[73,4],[69,6],[0,2]]},"B":{"chords":[[50,3,7],[46,4,7],[41,4,7],[48,4,7],[50,3,7],[46,4,7],[48,4,7],[50,3,7]],"lead":[[74,4],[77,2],[81,2],[79,4],[77,2],[76,2],[74,4],[70,2],[74,2],[77,6],[0,2],[72,4],[77,2],[81,2],[79,4],[81,2],[77,2],[79,6],[76,2],[72,4],[76,4],[74,4],[77,2],[81,2],[86,4],[84,2],[81,2],[82,4],[81,2],[77,2],[74,6],[0,2],[76,2],[77,2],[79,4],[84,4],[79,2],[76,2],[74,12],[0,4]]},"C":{"chords":[[46,4,7],[48,4,7],[45,3,7],[50,3,7],[43,3,7],[46,4,7],[45,4,7],[45,4,7]],"lead":[[74,2],[77,2],[82,4],[81,2],[77,2],[74,2],[77,2],[76,2],[79,2],[84,4],[82,2],[79,2],[76,2],[79,2],[72,2],[76,2],[81,4],[79,2],[76,2],[72,2],[76,2],[77,4],[81,4],[74,8],[82,6],[81,2],[79,4],[74,4],[77,6],[74,2],[70,4],[74,4],[76,2],[69,2],[73,2],[76,2],[81,2],[79,2],[76,2],[73,2],[81,8],[69,4],[0,4]]}}}];
 const GOBLIN={"hp":20,"dmg":4,"cd":1,"range":10,"spd":14};
 const FOES={
   goblin:{"hp":1,"dmg":1,"drop":1},
@@ -1104,7 +1115,7 @@ const inR=(p,r)=>p.x>=r.x&&p.x<r.x+r.w&&p.y>=r.y&&p.y<r.y+r.h;
 const cardAt=p=>shopOpen?HEROES.findIndex((_,i)=>inR(p,cardRect(i))):-1;
 const onButton=(p,b)=>inR(p,{x:b.x-2,y:b.y-(b.y<STB.y?6:2),w:b.w+4,h:b.h+(b.y===STB.y?4:8)}); // START, STOP and the auto switches: a bit larger than they look, for fingers, up to the row next to them
 const overShop=p=>(shopOpen||mapOpen)&&inR(p,PANEL); // the open shop or map is in the way
-const uiAt=p=>inR(p,SB)||inR(p,MB)||reached(stageAt(p))||(QB()&&!overShop(p)&&inR(p,QB()))||[STB,SPB,AUB,RRB,SPDB].some(b=>onButton(p,b))||cardAt(p)>=0;
+const uiAt=p=>inR(p,SB)||inR(p,MB)||reached(stageAt(p))||(QB()&&!overShop(p)&&inR(p,QB()))||[STB,SPB,AUB,RRB,SPDB,MUB].some(b=>onButton(p,b))||cardAt(p)>=0;
 const tw=t=>t.length*4-1;
 function uiClick(p){
   const q=QB();if(q&&!overShop(p)&&inR(p,{x:q.x-4,y:q.y-4,w:q.w+8,h:q.h+6})){quickMove(sel);return true}
@@ -1116,6 +1127,7 @@ function uiClick(p){
   const i=cardAt(p);if(i>=0){buyHero(i);return true}
   if(onButton(p,AUB)){setAuto(!auto);return true}
   if(onButton(p,SPDB)){nextSpeed();return true}
+  if(onButton(p,MUB)){setMuted(!muted);return true}
   if(onButton(p,RRB)){setRerun(!rerun);return true}
   const j=soonAt(p);if(j>=0){say('The first '+JOBS[j].id+' hero is coming soon.');return true}
   return overShop(p);
@@ -1332,6 +1344,7 @@ let phase='idle',round=1,wave=0,campHp=VMAX,units=[],foes=[],shots=[],zones=[],f
 const STB={x:W-8-35,y:ZT-15,w:35,h:11},AUB={x:STB.x-4-39,y:STB.y,w:39,h:STB.h}; // START button, and the auto-battle switch left of it
 const SPB={...STB,y:STB.y-15},RRB={...AUB,y:SPB.y}; // the row above (james): STOP over START, rerun over auto
 const SPDB={...STB,y:STB.y+15}; // the speed button, below START (james)
+const MUB={...AUB,y:SPDB.y}; // the mute button, left of the speed button (james)
 const canStop=()=>!paused&&(phase!=='idle'||auto); // is there anything to stop
 const home=k=>k<MAX?{x:spots[k].x+SIZE/2,y:spots[k].y+SIZE/2}:benchSpot(k-MAX);
 const isOut=k=>phase!=='idle'&&units.some(u=>u.k===k);
@@ -3564,6 +3577,7 @@ function drawLabels(){
   button(SPB,'STOP',stop?'#e5484d':C.slate,stop?'#ff8a8a':C.stone);
   button(AUB,auto?'AUTO ON':'AUTO OFF',auto?C.gold:C.stone,auto?C.gold:C.mist);
   button(SPDB,'X'+speed/SPEED,speed!==SPEED?C.gold:C.stone,speed!==SPEED?C.gold:C.mist);
+  button(MUB,'MUSIC '+(muted?'OFF':'ON'),muted?C.stone:C.gold,muted?C.mist:C.gold);
   button(RRB,'RERUN '+(rerun?'ON':'OFF'),rerun?C.gold:C.stone,rerun?C.gold:C.mist);
   if(q)button(q,q.t,C.gold,C.gold);
 }
@@ -3684,6 +3698,90 @@ function drawGift(){
   gainCoins(gift.v,(W-gainW(gift.v,2))>>1,b.y+35,2);
   mid('TAP TO CLOSE',b.y+51,C.stone);
 }
+// ======== web/js/music.js ========
+// ---- music: a song per stage, made of sound waves while the game runs, so there are no sound files ----
+// The songs are written down in game/music.py (SONGS). A browser lets a page make sound only after the first click, tap or key.
+// The mute button belongs to this device, not to the save: whoever mutes the phone still has music on the computer.
+const MUTE_KEY='pixel-defense-muted',MUSIC_LOUD=.32,SONG_FADE=.9; // seconds from one song to the next
+let muted=false;try{muted=localStorage.getItem(MUTE_KEY)==='1'}catch(e){}
+let snd=null; // {ac, out, noise, waves}: made at the first click
+let tune=null; // the song that plays: {song, bars, gain, at: when its next step sounds, bar, step}
+const hz=n=>440*2**((n-69)/12);
+function soundOn(){ // makes the sound output; only works during a click, a tap or a key press
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  let ac;try{ac=new AC()}catch(e){return}
+  const out=ac.createGain(),soft=ac.createBiquadFilter(),limit=ac.createDynamicsCompressor();
+  out.gain.value=MUSIC_LOUD;soft.type='lowpass';soft.frequency.value=7000;out.connect(soft).connect(limit).connect(ac.destination);
+  const noise=ac.createBuffer(1,ac.sampleRate>>1,ac.sampleRate),d=noise.getChannelData(0);
+  let v=0;const hold=Math.max(1,Math.round(ac.sampleRate/14000));for(let i=0;i<d.length;i++){if(i%hold===0)v=Math.random()<.5?-1:1;d[i]=v} // on or off, like the noise of an old console
+  const pulse=duty=>{const n=32,a=new Float32Array(n),b=new Float32Array(n);for(let k=1;k<n;k++)a[k]=2/(k*Math.PI)*Math.sin(k*Math.PI*duty);return ac.createPeriodicWave(a,b)};
+  snd={ac,out,noise,waves:Object.fromEntries([.125,.25,.5].map(w=>[w,pulse(w)]))};
+}
+// One note: n in MIDI numbers, at a time, for len seconds
+function tone(to,wave,n,at,len,vol,fall=.55){
+  const{ac,waves}=snd,o=ac.createOscillator(),g=ac.createGain();
+  if(wave==='triangle')o.type=wave;else o.setPeriodicWave(waves[wave]);
+  o.frequency.value=hz(n);g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(vol,at+.006);
+  g.gain.linearRampToValueAtTime(vol*fall,at+Math.max(.02,len*.7));g.gain.linearRampToValueAtTime(0,at+Math.max(.03,len*.96));
+  o.connect(g).connect(to);o.start(at);o.stop(at+len+.02);
+}
+function hiss(to,at,len,vol,low){ // snare and hi-hat
+  const{ac,noise}=snd,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
+  s.buffer=noise;f.type='highpass';f.frequency.value=low;g.gain.setValueAtTime(vol,at);g.gain.exponentialRampToValueAtTime(.001,at+len);
+  s.connect(f).connect(g).connect(to);s.start(at,Math.random()*.2);s.stop(at+len);
+}
+function thump(to,at,vol){ // bass drum: a tone that drops fast
+  const{ac}=snd,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';
+  o.frequency.setValueAtTime(170,at);o.frequency.exponentialRampToValueAtTime(42,at+.11);g.gain.setValueAtTime(vol,at);g.gain.exponentialRampToValueAtTime(.001,at+.17);
+  o.connect(g).connect(to);o.start(at);o.stop(at+.18);
+}
+// A song's bars in playing order: {chord, lead:{step:[note,steps]}, calm, again}. calm: no lead, softer drums. again: this part was heard before
+function songBars(S){
+  const bars=[],heard=new Set();
+  for(const c of S.order){
+    const name=c.toUpperCase(),calm=c!==name,part=S.parts[name],leads=part.chords.map(()=>({}));let t=0;
+    for(const[n,len]of part.lead){if(n)leads[Math.floor(t/S.bar)][t%S.bar]=[n,len];t+=len}
+    part.chords.forEach((chord,i)=>bars.push({chord,lead:calm?{}:leads[i],calm,again:heard.has(c),last:i===part.chords.length-1}));heard.add(c);
+  }
+  return bars;
+}
+const heldFor=(p,i)=>{let n=1;while(p[i+n]==='-')n++;return n}; // steps a note of the bass goes on
+const under=(chord,n)=>{let b=n-3;while(b>n-12&&![0,...chord.slice(1)].some(c=>(b-chord[0]-c)%12===0))b--;return b}; // the nearest chord note at least a third below: the second lead
+function playStep(t){ // everything that starts on one step
+  const{song:S,gain:to,bars,bar,step:i,at}=t,B=bars[bar],[root,...up]=B.chord,s=60/S.bpm/4,hit=(p,f)=>{const c=p[i];if(c==='x'||c==='o')f(c==='x'?1:.45)};
+  const l=B.lead[i];
+  if(l){tone(to,S.duty,l[0],at,l[1]*s,.23);tone(to,S.duty,l[0],at+s*3,l[1]*s*.8,.045); // the lead and its echo
+    if(B.again)tone(to,.5,under(B.chord,l[0]),at,l[1]*s,.075)}
+  const b=S.bass[i],low={1:0,3:up[0],5:up[1],8:12}[b];if(low!=null)tone(to,'triangle',root+low,at,heldFor(S.bass,i)*s*.95,.34,.8);
+  const a=S.arp[i];if(a>='1'){const all=[0,...up],k=a-1;tone(to,.125,root+24+all[k%all.length]+12*Math.floor(k/all.length),at,s*1.7,B.calm?.1:.06,.2)}
+  const loud=B.calm?.5:1;
+  hit(S.kick,v=>thump(to,at,.6*v*loud));
+  if(!B.calm||i%8===4)hit(S.snare,v=>hiss(to,at,.13,.2*v*loud,1100));
+  hit(S.hat,v=>hiss(to,at,.04,.07*v*loud,6000));
+  if(B.last&&!B.calm&&i>=S.bar-4&&i%2===0)hiss(to,at,.1,.13,900); // a small drum roll into the next part
+}
+function stopTune(){
+  if(!tune)return;const g=tune.gain,now=snd.ac.currentTime;tune=null;
+  g.gain.cancelScheduledValues(now);g.gain.setValueAtTime(g.gain.value,now);g.gain.linearRampToValueAtTime(0,now+SONG_FADE);setTimeout(()=>g.disconnect(),SONG_FADE*1000+300);
+}
+const quiet=()=>muted||document.hidden||elsewhere; // nobody listens, or another window plays
+function music(){ // several times a second: writes down the next half second, so that a slow picture never makes the music stumble
+  if(!snd)return;const{ac}=snd;
+  if(quiet()){if(ac.state==='running')ac.suspend().catch(()=>{});return}
+  if(ac.state!=='running'){ac.resume().catch(()=>{});return}
+  const S=SONGS[mapAt(round)];
+  if(!tune||tune.song!==S){const late=tune?SONG_FADE*.7:.08;stopTune();const gain=ac.createGain();gain.connect(snd.out);tune={song:S,bars:songBars(S),gain,at:ac.currentTime+late,bar:0,step:0}}
+  if(tune.at<ac.currentTime)tune.at=ac.currentTime+.05; // the page was held up: go on from here instead of playing everything missed at once
+  while(tune.at<ac.currentTime+.5){
+    playStep(tune);tune.at+=60/S.bpm/4;
+    if(++tune.step===S.bar){tune.step=0;tune.bar=(tune.bar+1)%tune.bars.length}
+  }
+}
+function setMuted(on){muted=on;try{localStorage.setItem(MUTE_KEY,on?'1':'0')}catch(e){}music();say(on?'Music is off.':'Music is on.')}
+const wakeSound=()=>{if(quiet()||snd&&snd.ac.state==='running')return;if(!snd)soundOn();if(snd)snd.ac.resume().then(music,()=>{})};
+for(const e of['pointerup','touchend','click','keydown'])addEventListener(e,wakeSound); // stays on: a phone call or another app can stop the sound later
+document.addEventListener('visibilitychange',music);
+setInterval(music,120);
 // ======== web/js/main-loop.js ========
 // Who is this? Pointing at a hero shows its name, job and level, wherever it stands; on a touch screen, tapping it does for a few seconds.
 let aim=null; // {x,y} of the mouse, or {hero,until} after a tap
