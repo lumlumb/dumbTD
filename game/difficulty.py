@@ -3,7 +3,7 @@
 import math
 from itertools import pairwise
 
-from .economy import away_time, round_coin, round_copper, waves_in
+from .economy import away_time, boss_prize, round_coin, round_copper, waves_in
 from .enemies import FOES
 from .rules import MAX_ROUND
 
@@ -118,6 +118,8 @@ def plan_round(r):
     )
     if r in BOSS_POWER:
         plan |= dict(boss=BOSS_POWER[r], low=LOW_LEVEL if r >= FIRST_LEVELED else 1)
+    if boss_prize(r):
+        plan |= dict(prize=boss_prize(r))
     return plan
 
 

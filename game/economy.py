@@ -88,6 +88,13 @@ def round_copper(r):
     return max(round(fair_pay(r) / unit), LEAST_COPPER if unit == 1 else 1) * unit
 
 
+def boss_prize(r):
+    """The boss of round 20, 40, 60 or 80 also drops the next coin (james): half the price of the first level that costs it."""
+    if r % PER_TIER or r >= MAX_LEVEL:
+        return 0
+    return level_price(r + 1) // round_coin(r + 1) // 2 * round_coin(r + 1)
+
+
 def away_time(r):
     """The time away, in milliseconds, that pays for round r once."""
     if round_coin(r) > 1:
