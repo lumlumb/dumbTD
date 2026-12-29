@@ -14,6 +14,7 @@ cv.addEventListener('pointerdown',e=>{
   if(peek){say(HEROES[card].name+(owned[card]?(ups[card]<MAX_UPS?': tap again for the next level, '+moneyWords(upPrice(card))+'.':' is at the top level.'):': tap again to recruit for '+(price(card)?moneyWords(price(card))+'.':'free.')));return} // no hover on touch: first tap shows stats
   if(target>=0&&tip<0&&onCard(p)){target=-1;info();return} // a click on the card closes it, and does nothing to what is behind it
   const who=heroAt(p);aim=e.pointerType!=='touch'?p:who==null?null:{hero:who,until:performance.now()+4000};
+  if(onSlider(p)){sliding=true;slideTo(p.x);cv.setPointerCapture(e.pointerId);return}
   if(uiClick(p))return;const k=placeAt(p);
   if(sel>=MAX&&k>=0&&k<MAX){target=-1;movePlace(sel,k);return} // a hero at the camp was tapped before: it goes to this square
   if(k<0){sel=-1;aimAt(who??-1);info();return}
@@ -21,12 +22,12 @@ cv.addEventListener('pointerdown',e=>{
   drag={from:k,x:p.x,y:p.y,sx:p.x,sy:p.y,moved:false,again,who};cv.setPointerCapture(e.pointerId);
 });
 cv.addEventListener('pointermove',e=>{
-  const p=pos(e);hover=drag?dropAt(p):placeAt(p);tip=cardAt(p);if(e.pointerType!=='touch')aim=p;
+  const p=pos(e);if(sliding){slideTo(p.x);return}hover=drag?dropAt(p):placeAt(p);tip=cardAt(p);if(e.pointerType!=='touch')aim=p;
   if(drag){drag.x=p.x;drag.y=p.y;if(!drag.moved&&Math.hypot(p.x-drag.sx,p.y-drag.sy)>3)drag.moved=true}
-  cv.style.cursor=uiAt(p)||(!drag&&isEmpty(hover))?'pointer':drag&&drag.moved?'grabbing':at(hover)?'grab':'default';
+  cv.style.cursor=uiAt(p)||onSlider(p)||(!drag&&isEmpty(hover))?'pointer':drag&&drag.moved?'grabbing':at(hover)?'grab':'default';
 });
 cv.addEventListener('pointerup',e=>{
-  if(!drag)return;const d=drag;drag=null;
+  slideEnd();  if(!drag)return;const d=drag;drag=null;
   if(d.moved){const p=pos(e),j=dropAt(p,d);hover=e.pointerType==='touch'?-1:j;
     if(d.from<MAX){if(j>=0?j!==d.from:inR(p,CAMP)){movePlace(d.from,j>=0?j:CAMP,p);return}}
     else{if(j>=0&&j!==d.from)movePlace(d.from,j);else if(inR(p,CAMP))movePlace(d.from,CAMP,p);else{sel=-1;info()}return}}
@@ -34,5 +35,5 @@ cv.addEventListener('pointerup',e=>{
   aimAt(d.who??-1);if(d.again)sel=-1; // tapping a chosen hero at the camp again lets go of it
   info();
 });
-cv.addEventListener('pointercancel',()=>{drag=null});
+cv.addEventListener('pointercancel',()=>{slideEnd();drag=null});
 cv.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch'){tip=-1;aim=null}if(!drag)hover=-1});

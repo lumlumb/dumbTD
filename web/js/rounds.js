@@ -59,6 +59,7 @@ const STB={x:W-8-35,y:ZT-15,w:35,h:11},AUB={x:STB.x-4-39,y:STB.y,w:39,h:STB.h}; 
 const SPB={...STB,y:STB.y-15},RRB={...AUB,y:SPB.y}; // the row above (james): STOP over START, rerun over auto
 const SPDB={...STB,y:STB.y+15}; // the speed button, below START (james)
 const MUB={...AUB,y:SPDB.y}; // the mute button, left of the speed button (james)
+const VOL={x:MUB.x,y:MUB.y+15,w:STB.x+STB.w-MUB.x,h:STB.h}; // the volume slider, below music (james); as wide as both buttons, for fingers
 const canStop=()=>!paused&&(phase!=='idle'||auto); // is there anything to stop
 const home=k=>k<MAX?{x:spots[k].x+SIZE/2,y:spots[k].y+SIZE/2}:benchSpot(k-MAX);
 const isOut=k=>phase!=='idle'&&units.some(u=>u.k===k);

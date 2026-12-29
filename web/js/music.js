@@ -1,8 +1,11 @@
 // ---- music: a song per stage, made of sound waves while the game runs, so there are no sound files ----
 // The songs are written down in game/music.py (SONGS). A browser lets a page make sound only after the first click, tap or key.
 // The mute button belongs to this device, not to the save: whoever mutes the phone still has music on the computer.
-const MUTE_KEY='pixel-defense-muted',MUSIC_LOUD=.032,SONG_FADE=.9; // MUSIC_LOUD: the volume; james had it halved twice (.32, .1, .032: each 10 dB down) and wants no volume control. SONG_FADE: seconds from one song to the next
+const MUTE_KEY='pixel-defense-muted',VOLUME_KEY='pixel-defense-volume',MUSIC_LOUD=.32,SONG_FADE=.9; // MUSIC_LOUD: with the slider all the way up. SONG_FADE: seconds from one song to the next
 let muted=false;try{muted=localStorage.getItem(MUTE_KEY)==='1'}catch(e){}
+let volume=.25; // the slider, 0 to 1, by ear: half of it sounds half as loud. It starts at a quarter, because james had the first version halved twice
+try{const v=parseFloat(localStorage.getItem(VOLUME_KEY));if(v>=0&&v<=1)volume=v}catch(e){}
+const loudness=()=>MUSIC_LOUD*volume**1.66; // half as loud to the ear is a tenth of the power, 10 dB down
 let snd=null; // {ac, out, noise, waves}: made at the first click
 let tune=null; // the song that plays: {song, bars, gain, at: when its next step sounds, bar, step}
 const hz=n=>440*2**((n-69)/12);
@@ -10,7 +13,7 @@ function soundOn(){ // makes the sound output; only works during a click, a tap 
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
   let ac;try{ac=new AC()}catch(e){return}
   const out=ac.createGain(),soft=ac.createBiquadFilter(),limit=ac.createDynamicsCompressor();
-  out.gain.value=MUSIC_LOUD;soft.type='lowpass';soft.frequency.value=7000;out.connect(soft).connect(limit).connect(ac.destination);
+  out.gain.value=loudness();soft.type='lowpass';soft.frequency.value=7000;out.connect(soft).connect(limit).connect(ac.destination);
   const noise=ac.createBuffer(1,ac.sampleRate>>1,ac.sampleRate),d=noise.getChannelData(0);
   let v=0;const hold=Math.max(1,Math.round(ac.sampleRate/14000));for(let i=0;i<d.length;i++){if(i%hold===0)v=Math.random()<.5?-1:1;d[i]=v} // on or off, like the noise of an old console
   const pulse=duty=>{const n=32,a=new Float32Array(n),b=new Float32Array(n);for(let k=1;k<n;k++)a[k]=2/(k*Math.PI)*Math.sin(k*Math.PI*duty);return ac.createPeriodicWave(a,b)};
@@ -77,6 +80,19 @@ function music(){ // several times a second: writes down the next half second, s
   }
 }
 function setMuted(on){muted=on;try{localStorage.setItem(MUTE_KEY,on?'1':'0')}catch(e){}music();say(on?'Music is off.':'Music is on.')}
+// The slider: its knob follows the finger until that lets go. Moving it turns muted music on again.
+let sliding=false;
+const onSlider=p=>!overShop(p)&&inR(p,{x:VOL.x-4,y:VOL.y-2,w:VOL.w+8,h:VOL.h+8}),KNOB=5;
+function slideTo(x){
+  volume=Math.min(1,Math.max(0,(x-VOL.x-2-KNOB/2)/(VOL.w-4-KNOB)));if(snd)snd.out.gain.setTargetAtTime(loudness(),snd.ac.currentTime,.03);
+  if(muted)setMuted(false);
+}
+function slideEnd(){if(!sliding)return;sliding=false;try{localStorage.setItem(VOLUME_KEY,volume.toFixed(3))}catch(e){}}
+function drawSlider(){
+  const b=VOL,x=b.x+2+Math.round(volume*(b.w-4-KNOB)),y=b.y+(b.h>>1)-1,c=muted?C.stone:C.gold;
+  rr(b.x,y-1,b.w,5,C.ink);rect(b.x+1,y,b.w-2,3,C.slate);rect(b.x+1,y,x-b.x,3,c);
+  rr(x-1,b.y,KNOB+2,b.h,C.ink);rect(x,b.y+1,KNOB,b.h-2,c);rect(x+1,b.y+2,KNOB-2,b.h-4,C.night);
+}
 const wakeSound=()=>{if(quiet()||snd&&snd.ac.state==='running')return;if(!snd)soundOn();if(snd)snd.ac.resume().then(music,()=>{})};
 for(const e of['pointerup','touchend','click','keydown'])addEventListener(e,wakeSound); // stays on: a phone call or another app can stop the sound later
 document.addEventListener('visibilitychange',music);
