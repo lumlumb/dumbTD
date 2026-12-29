@@ -112,6 +112,10 @@ class Money(unittest.TestCase):
                 if round_copper(r) > LEAST_COPPER:  # short copper rounds pay extra, the others whole coins
                     self.assertLessEqual(abs(round_copper(r) - max(fair_pay(r), round_coin(r))), round_coin(r) / 2)
 
+    def test_the_boss_before_a_new_coin_drops_half_a_level_of_it(self):
+        prizes = {r: plan["prize"] for r, plan in enumerate(ROUNDS, 1) if "prize" in plan}
+        self.assertEqual(prizes, {r: level_price(r + 1) / 2 for r in (20, 40, 60, 80)})
+
     def test_every_coin_starts_small(self):
         for coin in range(1, len(TIERS)):
             prices = [level_price(20 * coin + step) // 1000**coin for step in range(1, 21)]
