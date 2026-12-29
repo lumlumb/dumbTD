@@ -28,7 +28,7 @@ STAGE = 10  # rounds in a stage, and the levels a team gains there
 # for the time it takes, because a lost round starts the stage over: going back must not cost a team its income.
 # A stage is over sooner than this (stage 1 in about 8 hours, 2 in 14, the others in 24) where teams beat its boss some
 # levels early, since the last levels cost the most.
-STAGE_HOURS = [12, 17, 26, 26, 25, 40, 42, 42, 32, 32]
+STAGE_HOURS = [12, 17, 26, 26, 25, 34, 35, 42, 29, 32]
 # How long a round takes on average: the walk home and the pause, and then every wave. Measured
 WALK_SECONDS = 4
 WAVE_SECONDS = 11.5
