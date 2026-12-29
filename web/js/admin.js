@@ -1,5 +1,7 @@
 const $=id=>document.getElementById(id),fighting=()=>phase==='battle'||(say('Press START first.'),false),resting=()=>phase==='idle'||(say('Finish the current round first.'),false);
-function setAuto(on){auto=on;autoT=0;$('aut')?.setAttribute('aria-pressed',on);say(on?'Auto is on: rounds start by themselves.':'Auto is off.')} // the switch in the game and the admin button are the same thing
+function setPaused(on){paused=on;$('pau')?.setAttribute('aria-pressed',on)} // STOP and START in the game, and the admin button
+function setRerun(on){if(on)setAuto(true);rerun=on;say(on?'Auto re-run is on: this stage repeats.':'Auto re-run is off.')}
+function setAuto(on){auto=on;autoT=0;if(!on)rerun=false;$('aut')?.setAttribute('aria-pressed',on);say(on?'Auto is on: rounds start by themselves.':'Auto is off.')} // the switch in the game and the admin button are the same thing
 const MOST_MONEY=999999e12; // 999999 diamonds, five times what every hero at the top level costs. Without a limit a huge number would break the save
 function openMoney(){ // the one testing tool everyone has: adds money to the player's own wallet
   if($('money'))return;$('admin-side').append($('money-bar').content.cloneNode(true));
@@ -7,11 +9,11 @@ function openMoney(){ // the one testing tool everyone has: adds money to the pl
 }
 function openAdmin(){ // adds the admin menu to the page and makes its buttons work
   if($('adm'))return;$('admin-side').append($('admin').content.cloneNode(true));openMoney();$('menu').firstElementChild.after($('money')); // the money buttons move into the menu
-  $('rst').onclick=()=>{reset();copper=START_COPPER;shopOpen=mapOpen=false;sel=-1;phase='idle';regroup=false;round=1;best=0;units=[];foes=[];shots=[];zones=[];fx=[];banner=null;campHp=VMAX;setAuto(false);elsewhere=false;mark=seen=Date.now();playedFor=0;gift=null;save();pushOnline(true);info()};
+  $('rst').onclick=()=>{reset();copper=START_COPPER;shopOpen=mapOpen=false;sel=-1;phase='idle';regroup=false;round=1;best=0;units=[];foes=[];shots=[];zones=[];fx=[];banner=null;campHp=VMAX;setAuto(false);setPaused(false);elsewhere=false;mark=seen=Date.now();playedFor=0;gift=null;save();pushOnline(true);info()};
   for(let r=1;r<=MAX_ROUND;r++)$('rnd').add(new Option('Round '+r,r));
   $('goR').onclick=()=>{if(phase!=='idle'){say('Finish the current round first.');return}round=+$('rnd').value;say('Jumped to round '+round+(BOSSES[round]?' ('+BOSSES[round].tag.toLowerCase()+': '+BOSSES[round].name.toLowerCase()+')':'')+'.')};
   const toggle=(id,f)=>{$(id).onclick=()=>$(id).setAttribute('aria-pressed',f())};
-  toggle('pau',()=>paused=!paused);
+  $('pau').onclick=()=>setPaused(!paused);$('pau').setAttribute('aria-pressed',paused);
   $('aut').onclick=()=>setAuto(!auto);
   toggle('god',()=>{noDamage=!noDamage;say(noDamage?'Heroes and the camp take no damage.':'Damage is back to normal.');return noDamage});
   $('spd').value=speed;

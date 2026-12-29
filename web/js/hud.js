@@ -13,15 +13,15 @@ function drawHud(){
 // The buttons above the squares and the banner are drawn before the fighters, so nobody is ever hidden behind them
 function drawLabels(){
   halo=map().light;
-  if(paused||speed!==SPEED){const t=paused?'PAUSED':'SPEED X'+speed;text(t,W-tw(t)-6,ZT-24,C.gold)}
+  if(speed!==SPEED){const t='SPEED X'+speed;text(t,W-tw(t)-6,SPB.y-9,C.gold)}
   halo=false;
-  const b=STB,on=phase==='idle';
-  rr(b.x,b.y,b.w,b.h,C.ink);rr(b.x+1,b.y+1,b.w-2,b.h-2,on?'#38b764':C.slate);rr(b.x+2,b.y+2,b.w-4,b.h-4,C.night);
-  text(on?'START':'FIGHT',b.x+8,b.y+3,on?'#a7f070':C.stone);
-  const q=QB();if(q){rr(q.x,q.y,q.w,q.h,C.ink);rr(q.x+1,q.y+1,q.w-2,q.h-2,C.gold);rr(q.x+2,q.y+2,q.w-4,q.h-4,C.night);text(q.t,q.x+8,q.y+3,C.gold)}
-  const a=AUB,t=auto?'AUTO ON':'AUTO OFF';
-  rr(a.x,a.y,a.w,a.h,C.ink);rr(a.x+1,a.y+1,a.w-2,a.h-2,auto?C.gold:C.stone);rr(a.x+2,a.y+2,a.w-4,a.h-4,C.night);
-  text(t,a.x+((a.w-tw(t))>>1),a.y+3,auto?C.gold:C.mist);
+  const button=(b,t,edge,c)=>{rr(b.x,b.y,b.w,b.h,C.ink);rr(b.x+1,b.y+1,b.w-2,b.h-2,edge);rr(b.x+2,b.y+2,b.w-4,b.h-4,C.night);text(t,b.x+((b.w-tw(t))>>1),b.y+3,c)};
+  const go=paused||phase==='idle',stop=canStop(),q=QB();
+  button(STB,go?'START':'FIGHT',go?'#38b764':C.slate,go?'#a7f070':C.stone);
+  button(SPB,'STOP',stop?'#e5484d':C.slate,stop?'#ff8a8a':C.stone);
+  button(AUB,auto?'AUTO ON':'AUTO OFF',auto?C.gold:C.stone,auto?C.gold:C.mist);
+  button(RRB,'AUTO RE-RUN '+(rerun?'ON':'OFF'),rerun?C.gold:C.stone,rerun?C.gold:C.mist);
+  if(q)button(q,q.t,C.gold,C.gold);
 }
 // ---- the message on the field: what the game has to say, large, in the middle ----
 // say() shows a text for a few seconds; hush() is for what the field shows anyway. Both also go to the hidden line #msg, for screen readers.
@@ -32,11 +32,11 @@ const newcomer=()=>!owned.some(Boolean)&&!shopOpen&&!mapOpen; // nobody recruite
 function wrap(t,most){const lines=[''];for(const w of t.split(' ')){const l=lines.length-1,s=lines[l]?lines[l]+' '+w:w;if(s.length<=most)lines[l]=s;else lines.push(w)}return lines}
 function drawNote(){ // before the fighters, like the banner: nobody is hidden behind it
   if(told&&performance.now()>told.until)told=null;
-  const t=told?told.t:newcomer()&&phase==='idle'?'RECRUIT A HERO IN THE SHOP':'';if(!t||gift)return;
+  const t=told?told.t:paused?'STOPPED. PRESS START.':newcomer()&&phase==='idle'?'RECRUIT A HERO IN THE SHOP':'';if(!t||gift)return;
   const panel=shopOpen||mapOpen,x0=panel||shown()>=0?PANEL.x:6,w=W-6-x0; // beside an open hero card, below the open shop or map
-  let z=2,lines=wrap(t,Math.floor((w+z)/(4*z)));if(lines.length>3){z=1;lines=wrap(t,Math.floor((w+z)/(4*z)))}
+  let z=2,lines=wrap(t,Math.floor((w+z)/(4*z)));if(lines.length>(panel?2:3)){z=1;lines=wrap(t,Math.floor((w+z)/(4*z)))}
   const old=halo;halo=true;
-  lines.forEach((l,i)=>text(l,x0+((w-tw(l)*z)>>1),(panel?PANEL.y+PANEL.h+4:172)+i*(5*z+2),told?WH:C.gold,z)); // 172: right below the banner
+  lines.forEach((l,i)=>text(l,x0+((w-tw(l)*z)>>1),(panel?PANEL.y+PANEL.h+2:172)+i*(5*z+2),told?WH:C.gold,z)); // 172: right below the banner
   halo=old;
 }
 function drawShopArrow(){ // a large arrow that bobs under the SHOP button

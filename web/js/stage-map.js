@@ -8,7 +8,7 @@ const lastOf=s=>s+1<MAPS.length?MAPS[s+1].from-1:MAX_ROUND,beaten=s=>best>=lastO
 const entry=s=>beaten(s)?MAPS[s].from:best+1; // the round a stage starts with: its first one, or where the player got to in the newest stage
 function goToStage(s){
   if(!reached(s)){say('Beat round '+(MAPS[s].from-1)+' to unlock stage '+(s+1)+'.');return}
-  mapOpen=false;round=entry(s);autoT=0;
+  mapOpen=false;round=entry(s);autoT=0;setPaused(false);
   if(phase==='battle')headHome(); // the round being fought is given up; what it paid so far stays
   banner={t:'STAGE '+(s+1),life:1.8};say('Off to stage '+(s+1)+', round '+round+'.');
 }

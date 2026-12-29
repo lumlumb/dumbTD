@@ -27,18 +27,20 @@ const cardRect=i=>{const row=JOBS.findIndex(j=>j.id===HEROES[i].job);return slot
 const soonAt=p=>shopOpen?JOBS.findIndex((_,j)=>!inJob(j).length&&inR(p,slotRect(j,0))):-1; // the SOON card of a job without heroes
 const inR=(p,r)=>p.x>=r.x&&p.x<r.x+r.w&&p.y>=r.y&&p.y<r.y+r.h;
 const cardAt=p=>shopOpen?HEROES.findIndex((_,i)=>inR(p,cardRect(i))):-1;
-const onAuto=p=>inR(p,{x:AUB.x-4,y:AUB.y-4,w:AUB.w+6,h:AUB.h+8}); // a bit larger than it looks, for fingers
+const onButton=(p,b)=>inR(p,{x:b.x-2,y:b.y-(b.y<STB.y?6:2),w:b.w+4,h:b.h+8}); // START, STOP and the auto switches: a bit larger than they look, for fingers, up to the button next to them
 const overShop=p=>(shopOpen||mapOpen)&&inR(p,PANEL); // the open shop or map is in the way
-const uiAt=p=>inR(p,SB)||inR(p,MB)||reached(stageAt(p))||(QB()&&!overShop(p)&&inR(p,QB()))||inR(p,STB)||onAuto(p)||cardAt(p)>=0;
+const uiAt=p=>inR(p,SB)||inR(p,MB)||reached(stageAt(p))||(QB()&&!overShop(p)&&inR(p,QB()))||[STB,SPB,AUB,RRB].some(b=>onButton(p,b))||cardAt(p)>=0;
 const tw=t=>t.length*4-1;
 function uiClick(p){
   const q=QB();if(q&&!overShop(p)&&inR(p,{x:q.x-4,y:q.y-4,w:q.w+8,h:q.h+6})){quickMove(sel);return true}
   if(inR(p,SB)){shopOpen=!shopOpen;mapOpen=false;return true}
   if(inR(p,MB)){mapOpen=!mapOpen;shopOpen=false;return true}
-  if(inR(p,STB)){startRound();return true}
+  if(onButton(p,STB)){setPaused(false);startRound();return true} // goes on with a stopped fight, or starts the next one
+  if(onButton(p,SPB)){if(canStop())setPaused(true);return true}
   const s=stageAt(p);if(s>=0){goToStage(s);return true}
   const i=cardAt(p);if(i>=0){buyHero(i);return true}
-  if(onAuto(p)){setAuto(!auto);return true}
+  if(onButton(p,AUB)){setAuto(!auto);return true}
+  if(onButton(p,RRB)){setRerun(!rerun);return true}
   const j=soonAt(p);if(j>=0){say('The first '+JOBS[j].id+' hero is coming soon.');return true}
   return overShop(p);
 }

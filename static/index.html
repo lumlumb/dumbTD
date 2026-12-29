@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Pixel Defense</title>
-<meta name="claude:search" content="A minimal pixel-art idle tower defense game in portrait view. Recruit pixel heroes from a shop sorted by job (tanks, melee, ranged, casters, healers), raise their level by buying them again to unlock new abilities and passives, send up to eight of them out from squares above a camp with a campfire, a tent, a wagon and two big yellow riding birds while the others rest at the campfire, swap them at any time, then press Start: heroes march up the field to fight waves of goblins, joined later by trolls, orcs, the undead, giants with their wolves, golems and elementals, soldiers and war machines, demons, creatures of the void and at last dragons, some of them archers and spell casters, that drop coins: copper at first, then silver, gold, platinum and diamond, which pay for the levels of the heroes. There is no way to lose: when the camp is overrun the heroes fall back one round, and nothing is taken away. A map opens any stage that was beaten again. An auto switch starts the rounds by itself, progress is saved, and the team earns money while the game is closed.">
+<meta name="claude:search" content="A minimal pixel-art idle tower defense game in portrait view. Recruit pixel heroes from a shop sorted by job (tanks, melee, ranged, casters, healers), raise their level by buying them again to unlock new abilities and passives, send up to eight of them out from squares above a camp with a campfire, a tent, a wagon and two big yellow riding birds while the others rest at the campfire, swap them at any time, then press Start: heroes march up the field to fight waves of goblins, joined later by trolls, orcs, the undead, giants with their wolves, golems and elementals, soldiers and war machines, demons, creatures of the void and at last dragons, some of them archers and spell casters, that drop coins: copper at first, then silver, gold, platinum and diamond, which pay for the levels of the heroes. There is no way to lose: when the camp is overrun the heroes fall back one round, and nothing is taken away. A map opens any stage that was beaten again. An auto switch starts the rounds by itself, another one plays the same stage over and over, a stop button pauses the fight, progress is saved, and the team earns money while the game is closed.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#e8eaf0;--fg:#1a1c2c;--mut:#566c86;--btn:#fff;--bd:#566c86;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -1103,18 +1103,20 @@ const cardRect=i=>{const row=JOBS.findIndex(j=>j.id===HEROES[i].job);return slot
 const soonAt=p=>shopOpen?JOBS.findIndex((_,j)=>!inJob(j).length&&inR(p,slotRect(j,0))):-1; // the SOON card of a job without heroes
 const inR=(p,r)=>p.x>=r.x&&p.x<r.x+r.w&&p.y>=r.y&&p.y<r.y+r.h;
 const cardAt=p=>shopOpen?HEROES.findIndex((_,i)=>inR(p,cardRect(i))):-1;
-const onAuto=p=>inR(p,{x:AUB.x-4,y:AUB.y-4,w:AUB.w+6,h:AUB.h+8}); // a bit larger than it looks, for fingers
+const onButton=(p,b)=>inR(p,{x:b.x-2,y:b.y-(b.y<STB.y?6:2),w:b.w+4,h:b.h+8}); // START, STOP and the auto switches: a bit larger than they look, for fingers, up to the button next to them
 const overShop=p=>(shopOpen||mapOpen)&&inR(p,PANEL); // the open shop or map is in the way
-const uiAt=p=>inR(p,SB)||inR(p,MB)||reached(stageAt(p))||(QB()&&!overShop(p)&&inR(p,QB()))||inR(p,STB)||onAuto(p)||cardAt(p)>=0;
+const uiAt=p=>inR(p,SB)||inR(p,MB)||reached(stageAt(p))||(QB()&&!overShop(p)&&inR(p,QB()))||[STB,SPB,AUB,RRB].some(b=>onButton(p,b))||cardAt(p)>=0;
 const tw=t=>t.length*4-1;
 function uiClick(p){
   const q=QB();if(q&&!overShop(p)&&inR(p,{x:q.x-4,y:q.y-4,w:q.w+8,h:q.h+6})){quickMove(sel);return true}
   if(inR(p,SB)){shopOpen=!shopOpen;mapOpen=false;return true}
   if(inR(p,MB)){mapOpen=!mapOpen;shopOpen=false;return true}
-  if(inR(p,STB)){startRound();return true}
+  if(onButton(p,STB)){setPaused(false);startRound();return true} // goes on with a stopped fight, or starts the next one
+  if(onButton(p,SPB)){if(canStop())setPaused(true);return true}
   const s=stageAt(p);if(s>=0){goToStage(s);return true}
   const i=cardAt(p);if(i>=0){buyHero(i);return true}
-  if(onAuto(p)){setAuto(!auto);return true}
+  if(onButton(p,AUB)){setAuto(!auto);return true}
+  if(onButton(p,RRB)){setRerun(!rerun);return true}
   const j=soonAt(p);if(j>=0){say('The first '+JOBS[j].id+' hero is coming soon.');return true}
   return overShop(p);
 }
@@ -1312,8 +1314,10 @@ const FOE_IMGS={goblin:GOBIMG, troll:TROLLIMG, orc:ORCIMG, gobarcher:GOB_ARCHERI
   warmage:WARMAGEIMG, fiendarcher:FIEND_ARCHERIMG, cultarcher:CULT_ARCHERIMG};
 for(const kind in FOES)FOES[kind].imgs=FOE_IMGS[kind];
 let fastFwd=false;
-let paused=false,speed=SPEED,noDamage=false; // admin menu switches, all off in normal play
+let paused=false; // STOP was pressed: everything stands still until START
+let speed=SPEED,noDamage=false; // admin menu switches, both off in normal play
 let best=0; // highest round ever cleared
+let rerun=false; // auto re-run: auto-battle that starts the stage over after its last round. Never on without auto
 let auto=false,autoT=0; // auto-battle: the next round starts by itself, unless a hero is being dragged
 // ROUNDS holds one entry per round, worked out in game/difficulty.py: who comes in each wave (before ARMY), how strong they are, and the copper they pay
 const thisRound=()=>ROUNDS[round-1];
@@ -1325,6 +1329,8 @@ const easing=()=>thisRound().easing,dropValue=()=>thisRound().coin;
 let regroup=false; // between waves, surviving heroes walk back to their squares
 let phase='idle',round=1,wave=0,campHp=VMAX,units=[],foes=[],shots=[],zones=[],fx=[],spawnQ=0,queue=[],change=0,spawnT=0,waveT=0,banner=null,T=0;
 const STB={x:W-8-35,y:ZT-15,w:35,h:11},AUB={x:STB.x-4-39,y:STB.y,w:39,h:STB.h}; // START button, and the auto-battle switch left of it
+const SPB={...STB,y:STB.y-15},RRB={x:AUB.x+AUB.w-67,y:SPB.y,w:67,h:STB.h}; // the row above (james): STOP over START, auto re-run over auto
+const canStop=()=>!paused&&(phase!=='idle'||auto); // is there anything to stop
 const home=k=>k<MAX?{x:spots[k].x+SIZE/2,y:spots[k].y+SIZE/2}:benchSpot(k-MAX);
 const isOut=k=>phase!=='idle'&&units.some(u=>u.k===k);
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -1385,7 +1391,7 @@ const lastOf=s=>s+1<MAPS.length?MAPS[s+1].from-1:MAX_ROUND,beaten=s=>best>=lastO
 const entry=s=>beaten(s)?MAPS[s].from:best+1; // the round a stage starts with: its first one, or where the player got to in the newest stage
 function goToStage(s){
   if(!reached(s)){say('Beat round '+(MAPS[s].from-1)+' to unlock stage '+(s+1)+'.');return}
-  mapOpen=false;round=entry(s);autoT=0;
+  mapOpen=false;round=entry(s);autoT=0;setPaused(false);
   if(phase==='battle')headHome(); // the round being fought is given up; what it paid so far stays
   banner={t:'STAGE '+(s+1),life:1.8};say('Off to stage '+(s+1)+', round '+round+'.');
 }
@@ -2674,7 +2680,8 @@ function endRound(win){
   headHome();
   banner=win?{t:'ROUND CLEAR',life:1.8,win}:{t:'REGROUP',life:1.8};
   if(win)best=Math.max(best,round);
-  if(win&&round>=MAX_ROUND){banner={t:'VICTORY',life:2.2,win:true};say('You beat round '+MAX_ROUND+', the last one there is. You can play it again.')}
+  const s=mapAt(round);if(win&&rerun&&round===lastOf(s)){say('Stage '+(s+1)+' beaten! It starts again.');round=MAPS[s].from}
+  else if(win&&round>=MAX_ROUND){banner={t:'VICTORY',life:2.2,win:true};say('You beat round '+MAX_ROUND+', the last one there is. You can play it again.')}
   else if(win){hush('Round '+round+' cleared! Heroes are heading home.');round++}
   else if(round>1){round=stageStart(round);say('Fell back to round '+round+'. You keep everything.')} // no way to lose: only the round number moves
   else say('Fell back. Round 1 again, nothing is lost.');
@@ -3550,15 +3557,15 @@ function drawHud(){
 // The buttons above the squares and the banner are drawn before the fighters, so nobody is ever hidden behind them
 function drawLabels(){
   halo=map().light;
-  if(paused||speed!==SPEED){const t=paused?'PAUSED':'SPEED X'+speed;text(t,W-tw(t)-6,ZT-24,C.gold)}
+  if(speed!==SPEED){const t='SPEED X'+speed;text(t,W-tw(t)-6,SPB.y-9,C.gold)}
   halo=false;
-  const b=STB,on=phase==='idle';
-  rr(b.x,b.y,b.w,b.h,C.ink);rr(b.x+1,b.y+1,b.w-2,b.h-2,on?'#38b764':C.slate);rr(b.x+2,b.y+2,b.w-4,b.h-4,C.night);
-  text(on?'START':'FIGHT',b.x+8,b.y+3,on?'#a7f070':C.stone);
-  const q=QB();if(q){rr(q.x,q.y,q.w,q.h,C.ink);rr(q.x+1,q.y+1,q.w-2,q.h-2,C.gold);rr(q.x+2,q.y+2,q.w-4,q.h-4,C.night);text(q.t,q.x+8,q.y+3,C.gold)}
-  const a=AUB,t=auto?'AUTO ON':'AUTO OFF';
-  rr(a.x,a.y,a.w,a.h,C.ink);rr(a.x+1,a.y+1,a.w-2,a.h-2,auto?C.gold:C.stone);rr(a.x+2,a.y+2,a.w-4,a.h-4,C.night);
-  text(t,a.x+((a.w-tw(t))>>1),a.y+3,auto?C.gold:C.mist);
+  const button=(b,t,edge,c)=>{rr(b.x,b.y,b.w,b.h,C.ink);rr(b.x+1,b.y+1,b.w-2,b.h-2,edge);rr(b.x+2,b.y+2,b.w-4,b.h-4,C.night);text(t,b.x+((b.w-tw(t))>>1),b.y+3,c)};
+  const go=paused||phase==='idle',stop=canStop(),q=QB();
+  button(STB,go?'START':'FIGHT',go?'#38b764':C.slate,go?'#a7f070':C.stone);
+  button(SPB,'STOP',stop?'#e5484d':C.slate,stop?'#ff8a8a':C.stone);
+  button(AUB,auto?'AUTO ON':'AUTO OFF',auto?C.gold:C.stone,auto?C.gold:C.mist);
+  button(RRB,'AUTO RE-RUN '+(rerun?'ON':'OFF'),rerun?C.gold:C.stone,rerun?C.gold:C.mist);
+  if(q)button(q,q.t,C.gold,C.gold);
 }
 // ---- the message on the field: what the game has to say, large, in the middle ----
 // say() shows a text for a few seconds; hush() is for what the field shows anyway. Both also go to the hidden line #msg, for screen readers.
@@ -3569,11 +3576,11 @@ const newcomer=()=>!owned.some(Boolean)&&!shopOpen&&!mapOpen; // nobody recruite
 function wrap(t,most){const lines=[''];for(const w of t.split(' ')){const l=lines.length-1,s=lines[l]?lines[l]+' '+w:w;if(s.length<=most)lines[l]=s;else lines.push(w)}return lines}
 function drawNote(){ // before the fighters, like the banner: nobody is hidden behind it
   if(told&&performance.now()>told.until)told=null;
-  const t=told?told.t:newcomer()&&phase==='idle'?'RECRUIT A HERO IN THE SHOP':'';if(!t||gift)return;
+  const t=told?told.t:paused?'STOPPED. PRESS START TO GO ON.':newcomer()&&phase==='idle'?'RECRUIT A HERO IN THE SHOP':'';if(!t||gift)return;
   const panel=shopOpen||mapOpen,x0=panel||shown()>=0?PANEL.x:6,w=W-6-x0; // beside an open hero card, below the open shop or map
-  let z=2,lines=wrap(t,Math.floor((w+z)/(4*z)));if(lines.length>3){z=1;lines=wrap(t,Math.floor((w+z)/(4*z)))}
+  let z=2,lines=wrap(t,Math.floor((w+z)/(4*z)));if(lines.length>(panel?2:3)){z=1;lines=wrap(t,Math.floor((w+z)/(4*z)))}
   const old=halo;halo=true;
-  lines.forEach((l,i)=>text(l,x0+((w-tw(l)*z)>>1),(panel?PANEL.y+PANEL.h+4:172)+i*(5*z+2),told?WH:C.gold,z)); // 172: right below the banner
+  lines.forEach((l,i)=>text(l,x0+((w-tw(l)*z)>>1),(panel?PANEL.y+PANEL.h+2:172)+i*(5*z+2),told?WH:C.gold,z)); // 172: right below the banner
   halo=old;
 }
 function drawShopArrow(){ // a large arrow that bobs under the SHOP button
@@ -3596,7 +3603,7 @@ function drawBanner(){
 const SAVE_KEY='pixel-defense-save',SAVE_V=1,SID=Math.random().toString(36).slice(2); // SID: this open page
 let seen=Date.now(); // last moment the game was running here; hidden pages stand still
 let mark=0,playedFor=0,elsewhere=false; // mark: how recent the save we continued from is. playedFor: time played here since then. elsewhere: another open page took over the game
-const state=()=>({v:SAVE_V,sid:SID,at:seen,cols:COLS,cap:MAX_ROUND,copper,round,best,auto,ups:Object.fromEntries(HEROES.map((h,i)=>[h.id,ups[i]])),
+const state=()=>({v:SAVE_V,sid:SID,at:seen,cols:COLS,cap:MAX_ROUND,copper,round,best,auto,rerun,ups:Object.fromEntries(HEROES.map((h,i)=>[h.id,ups[i]])),
   squares:[...grid,...bench].map((q,k)=>({k,who:q.hero==null?null:HEROES[q.hero].id,paid:q.paid||0,...(k>=MAX&&{seat:seatOf(q)})}))}); // k from MAX up: resting at the camp, at SEATS[seat]
 const whole=(v,min,max=Infinity)=>Number.isFinite(v)?Math.min(max,Math.max(min,Math.floor(v))):min;
 let paidBack=0; // copper the last load() gave back for squares and units that are no longer in the game
@@ -3622,7 +3629,7 @@ function load(d){ // puts a save into the game; anything missing or unknown fall
   ups=ups.map((n,i)=>owned[i]?n:0);boughtAny=owned.some(Boolean);
   best=whole(d.best,0,MAX_ROUND);round=whole(d.round,1,MAX_ROUND);if(round===(whole(d.cap,0)||20)&&best===round&&round<MAX_ROUND)round++; // it had beaten the last round there was (saves without a cap are from when that was 20): go on to the new ones
   seen=mark=whole(d.at,0);playedFor=0;gift=null;
-  phase='idle';regroup=false;units=[];foes=[];shots=[];zones=[];fx=[];banner=null;campHp=VMAX;sel=-1;drag=null;setAuto(!!d.auto);
+  phase='idle';regroup=false;units=[];foes=[];shots=[];zones=[];fx=[];banner=null;campHp=VMAX;sel=-1;drag=null;setAuto(!!d.auto);rerun=auto&&!!d.rerun;
   say(paidBack?PAID_BACK():'Welcome back. Round '+round+' is ready.');return true;
 }
 function readLocal(){try{return JSON.parse(localStorage.getItem(SAVE_KEY))}catch(e){return null}}
@@ -3744,7 +3751,9 @@ cv.addEventListener('pointercancel',()=>{drag=null});
 cv.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch'){tip=-1;aim=null}if(!drag)hover=-1});
 // ======== web/js/admin.js ========
 const $=id=>document.getElementById(id),fighting=()=>phase==='battle'||(say('Press START first.'),false),resting=()=>phase==='idle'||(say('Finish the current round first.'),false);
-function setAuto(on){auto=on;autoT=0;$('aut')?.setAttribute('aria-pressed',on);say(on?'Auto is on: rounds start by themselves.':'Auto is off.')} // the switch in the game and the admin button are the same thing
+function setPaused(on){paused=on;$('pau')?.setAttribute('aria-pressed',on)} // STOP and START in the game, and the admin button
+function setRerun(on){if(on)setAuto(true);rerun=on;say(on?'Auto re-run is on: this stage plays over and over.':'Auto re-run is off: on to the next stage after this one.')}
+function setAuto(on){auto=on;autoT=0;if(!on)rerun=false;$('aut')?.setAttribute('aria-pressed',on);say(on?'Auto is on: rounds start by themselves.':'Auto is off.')} // the switch in the game and the admin button are the same thing
 const MOST_MONEY=999999e12; // 999999 diamonds, five times what every hero at the top level costs. Without a limit a huge number would break the save
 function openMoney(){ // the one testing tool everyone has: adds money to the player's own wallet
   if($('money'))return;$('admin-side').append($('money-bar').content.cloneNode(true));
@@ -3752,11 +3761,11 @@ function openMoney(){ // the one testing tool everyone has: adds money to the pl
 }
 function openAdmin(){ // adds the admin menu to the page and makes its buttons work
   if($('adm'))return;$('admin-side').append($('admin').content.cloneNode(true));openMoney();$('menu').firstElementChild.after($('money')); // the money buttons move into the menu
-  $('rst').onclick=()=>{reset();copper=START_COPPER;shopOpen=mapOpen=false;sel=-1;phase='idle';regroup=false;round=1;best=0;units=[];foes=[];shots=[];zones=[];fx=[];banner=null;campHp=VMAX;setAuto(false);elsewhere=false;mark=seen=Date.now();playedFor=0;gift=null;save();pushOnline(true);info()};
+  $('rst').onclick=()=>{reset();copper=START_COPPER;shopOpen=mapOpen=false;sel=-1;phase='idle';regroup=false;round=1;best=0;units=[];foes=[];shots=[];zones=[];fx=[];banner=null;campHp=VMAX;setAuto(false);setPaused(false);elsewhere=false;mark=seen=Date.now();playedFor=0;gift=null;save();pushOnline(true);info()};
   for(let r=1;r<=MAX_ROUND;r++)$('rnd').add(new Option('Round '+r,r));
   $('goR').onclick=()=>{if(phase!=='idle'){say('Finish the current round first.');return}round=+$('rnd').value;say('Jumped to round '+round+(BOSSES[round]?' ('+BOSSES[round].tag.toLowerCase()+': '+BOSSES[round].name.toLowerCase()+')':'')+'.')};
   const toggle=(id,f)=>{$(id).onclick=()=>$(id).setAttribute('aria-pressed',f())};
-  toggle('pau',()=>paused=!paused);
+  $('pau').onclick=()=>setPaused(!paused);$('pau').setAttribute('aria-pressed',paused);
   $('aut').onclick=()=>setAuto(!auto);
   toggle('god',()=>{noDamage=!noDamage;say(noDamage?'Heroes and the camp take no damage.':'Damage is back to normal.');return noDamage});
   $('spd').value=speed;
