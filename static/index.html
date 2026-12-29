@@ -1102,7 +1102,7 @@ const cardRect=i=>{const row=JOBS.findIndex(j=>j.id===HEROES[i].job);return slot
 const soonAt=p=>shopOpen?JOBS.findIndex((_,j)=>!inJob(j).length&&inR(p,slotRect(j,0))):-1; // the SOON card of a job without heroes
 const inR=(p,r)=>p.x>=r.x&&p.x<r.x+r.w&&p.y>=r.y&&p.y<r.y+r.h;
 const cardAt=p=>shopOpen?HEROES.findIndex((_,i)=>inR(p,cardRect(i))):-1;
-const onButton=(p,b)=>inR(p,{x:b.x-2,y:b.y-(b.y<STB.y?6:2),w:b.w+4,h:b.h+8}); // START, STOP and the auto switches: a bit larger than they look, for fingers, up to the button next to them
+const onButton=(p,b)=>inR(p,{x:b.x-2,y:b.y-(b.y<STB.y?6:2),w:b.w+4,h:b.h+(b.y===STB.y?4:8)}); // START, STOP and the auto switches: a bit larger than they look, for fingers, up to the row next to them
 const overShop=p=>(shopOpen||mapOpen)&&inR(p,PANEL); // the open shop or map is in the way
 const uiAt=p=>inR(p,SB)||inR(p,MB)||reached(stageAt(p))||(QB()&&!overShop(p)&&inR(p,QB()))||[STB,SPB,AUB,RRB,SPDB].some(b=>onButton(p,b))||cardAt(p)>=0;
 const tw=t=>t.length*4-1;
@@ -1331,7 +1331,7 @@ let regroup=false; // between waves, surviving heroes walk back to their squares
 let phase='idle',round=1,wave=0,campHp=VMAX,units=[],foes=[],shots=[],zones=[],fx=[],spawnQ=0,queue=[],change=0,spawnT=0,waveT=0,banner=null,T=0;
 const STB={x:W-8-35,y:ZT-15,w:35,h:11},AUB={x:STB.x-4-39,y:STB.y,w:39,h:STB.h}; // START button, and the auto-battle switch left of it
 const SPB={...STB,y:STB.y-15},RRB={...AUB,y:SPB.y}; // the row above (james): STOP over START, rerun over auto
-const SPDB={x:AUB.x-4-23,y:AUB.y,w:23,h:STB.h}; // the speed button, left of auto (james)
+const SPDB={...STB,y:STB.y+15}; // the speed button, below START (james)
 const canStop=()=>!paused&&(phase!=='idle'||auto); // is there anything to stop
 const home=k=>k<MAX?{x:spots[k].x+SIZE/2,y:spots[k].y+SIZE/2}:benchSpot(k-MAX);
 const isOut=k=>phase!=='idle'&&units.some(u=>u.k===k);
