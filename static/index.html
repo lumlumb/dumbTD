@@ -22,18 +22,20 @@ body{overflow-y:auto;justify-content:safe center}body>*{flex:none}
 #menu .bar{gap:6px}
 button[aria-pressed="true"]{background:#ffcd75;color:#1a1c2c}
 select,input{font:inherit;color:var(--fg);background:var(--btn);border:2px solid var(--bd);border-radius:0;padding:3px 6px}
-input{width:64px}
+input{width:64px}#admin-side.beside #amt{width:56px}
 button{font:inherit;color:var(--fg);background:var(--btn);border:2px solid var(--bd);border-radius:0;padding:4px 10px;cursor:pointer}
 button:disabled{opacity:.4;cursor:default}
 </style></head><body>
 <canvas id="c" aria-label="Game field"></canvas>
 <div id="msg" role="status">Recruit a hero in the shop.</div>
 <div id="admin-side"></div>
+<template id="money-bar"> <!-- everyone gets this one, so that testers can try any level: see openMoney() -->
+<div class="bar" id="money" aria-label="Add money (testing)"><input id="amt" type="number" min="1" value="100" aria-label="Amount"><select id="cur"><option value="0">Copper</option><option value="1">Silver</option><option value="2">Gold</option><option value="3">Platinum</option><option value="4">Diamond</option></select><button id="addM">+ Money</button></div>
+</template>
 <template id="admin"> <!-- testing tools: not part of the page until openAdmin() puts them there, see "who sees the admin menu" below -->
 <button id="adm" aria-controls="menu" aria-expanded="true">Admin menu</button>
 <div id="menu">
 <div class="bar"><button id="rst">Reset</button><select id="rnd" aria-label="Round (testing)"></select><button id="goR">Go</button></div>
-<div class="bar" aria-label="Add money (testing)"><input id="amt" type="number" min="1" value="100" aria-label="Amount"><select id="cur"><option value="0">Copper</option><option value="1">Silver</option><option value="2">Gold</option><option value="3">Platinum</option><option value="4">Diamond</option></select><button id="addM">+ Money</button></div>
 <div class="bar" aria-label="Game speed (testing)"><button id="pau" aria-pressed="false">Pause</button><select id="spd" aria-label="Game speed" autocomplete="off"><option value="1">1x</option><option value="2">2x</option><option value="5">5x</option><option value="10">10x</option></select><button id="aut" aria-pressed="false">Auto</button><button id="god" aria-pressed="false">No damage</button></div>
 <div class="bar" aria-label="Round shortcuts (testing)"><button id="winR">Win</button><button id="losR">Lose</button><button id="killW">Kill wave</button><button id="team">All heroes</button><button id="delH">- Hero</button></div>
 <div class="bar" aria-label="Spawn an enemy, raise hero levels (testing)"><select id="foe" aria-label="Enemy"><option value="goblin">Goblin</option><option value="5">Ogre</option><option value="10">Goblin King</option><option value="troll">Troll</option><option value="15">Troll Goblin</option><option value="20">Troll King</option><option value="orc">Orc</option><option value="25">Orc Rider</option><option value="30">Orc Chieftain</option><option value="gobarcher">Goblin Archer</option><option value="trollspear">Troll Spear Thrower</option><option value="orcarcher">Orc Archer</option><option value="skeleton">Skeleton</option><option value="skelarcher">Skeleton Archer</option><option value="ghoul">Ghoul</option><option value="bonemage">Bone Mage</option><option value="ghost">Ghost</option><option value="35">Orc Necromancer</option><option value="40">Undead Lich</option><option value="wolf">Wolf</option><option value="winterwolf">Winter Wolf</option><option value="giant">Giant</option><option value="rockgiant">Rock Giant</option><option value="frostarcher">Frost Archer</option><option value="frostshaman">Frost Shaman</option><option value="45">Two-Headed Giant</option><option value="50">Frost Giant King</option><option value="golem">Golem</option><option value="sentinel">Sentinel</option><option value="fireling">Fire Elemental</option><option value="waterling">Water Elemental</option><option value="windling">Wind Elemental</option><option value="55">Crystal Golem</option><option value="60">Elemental Lord</option><option value="trooper">Trooper</option><option value="rifleman">Rifleman</option><option value="walker">Walker</option><option value="drone">Drone</option><option value="cannon">Cannon</option><option value="warmage">War Mage</option><option value="65">Armored Mech</option><option value="70">Mad Emperor</option><option value="imp">Imp</option><option value="hexer">Hexer</option><option value="fiendarcher">Fiend Archer</option><option value="hound">Hellhound</option><option value="brute">Demon Brute</option><option value="gargoyle">Gargoyle</option><option value="75">Hellhound Rider</option><option value="80">Demon Prince</option><option value="voidling">Voidling</option><option value="voideye">Void Eye</option><option value="fallen">Fallen Knight</option><option value="voidmage">Void Mage</option><option value="echo">Void Echo</option><option value="echoshot">Void Echo Archer</option><option value="85">Corrupted Paladin</option><option value="90">Void Queen</option><option value="whelp">Whelp</option><option value="cultist">Dragon Cultist</option><option value="cultmage">Cult Mage</option><option value="cultarcher">Cult Archer</option><option value="wyvern">Wyvern</option><option value="drake">Drake</option><option value="95">Twin Wyverns</option><option value="100">Ancient Dragon</option></select><button id="spn">Spawn</button><button id="up5">+5 levels</button><select id="lvl" aria-label="Hero level"></select><button id="setL">Set level</button></div>
@@ -3741,9 +3743,13 @@ cv.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch'){tip=-1;aim=nu
 // ======== web/js/admin.js ========
 const $=id=>document.getElementById(id),fighting=()=>phase==='battle'||(say('Press START first.'),false),resting=()=>phase==='idle'||(say('Finish the current round first.'),false);
 function setAuto(on){auto=on;autoT=0;$('aut')?.setAttribute('aria-pressed',on);say(on?'Auto is on: rounds start by themselves.':'Auto is off.')} // the switch in the game and the admin button are the same thing
+const MOST_MONEY=999999e12; // 999999 diamonds, five times what every hero at the top level costs. Without a limit a huge number would break the save
+function openMoney(){ // the one testing tool everyone has: adds money to the player's own wallet
+  if($('money'))return;$('admin-side').append($('money-bar').content.cloneNode(true));
+  $('addM').onclick=()=>{const a=Math.max(1,Math.floor(+$('amt').value||0)),t=+$('cur').value;copper=Math.max(copper,Math.min(copper+a*1000**t,MOST_MONEY))};
+}
 function openAdmin(){ // adds the admin menu to the page and makes its buttons work
-  if($('adm'))return;$('admin-side').append($('admin').content.cloneNode(true));
-  $('addM').onclick=()=>{const a=Math.max(1,Math.floor(+$('amt').value||0)),t=+$('cur').value;copper+=a*1000**t};
+  if($('adm'))return;$('admin-side').append($('admin').content.cloneNode(true));openMoney();$('menu').firstElementChild.after($('money')); // the money buttons move into the menu
   $('rst').onclick=()=>{reset();copper=START_COPPER;shopOpen=mapOpen=false;sel=-1;phase='idle';regroup=false;round=1;best=0;units=[];foes=[];shots=[];zones=[];fx=[];banner=null;campHp=VMAX;setAuto(false);elsewhere=false;mark=seen=Date.now();playedFor=0;gift=null;save();pushOnline(true);info()};
   for(let r=1;r<=MAX_ROUND;r++)$('rnd').add(new Option('Round '+r,r));
   $('goR').onclick=()=>{if(phase!=='idle'){say('Finish the current round first.');return}round=+$('rnd').value;say('Jumped to round '+round+(BOSSES[round]?' ('+BOSSES[round].tag.toLowerCase()+': '+BOSSES[round].name.toLowerCase()+')':'')+'.')};
@@ -3782,7 +3788,7 @@ function fit(){
   const px=window.devicePixelRatio||1,edge=cv.offsetWidth-cv.clientWidth,safe=getComputedStyle(document.documentElement);
   const wide=document.documentElement.clientWidth-edge,high=innerHeight-parseFloat(safe.paddingTop)-parseFloat(safe.paddingBottom)-edge-GAPS;
   const size=h=>Math.min(wide/W,h/H),beside=(wide-W*size(high))/2>=MENU_W;
-  const below=side.childElementCount&&!beside?$('adm').offsetHeight+8:0; // an open menu below the game doesn't shrink it: the page scrolls
+  const below=side.childElementCount&&!beside?side.firstElementChild.offsetHeight+8:0; // an open menu below the game doesn't shrink it: the page scrolls
   const s=Math.max(.5,size(high-below));
   side.classList.toggle('beside',beside);
   cv.style.width=Math.floor(W*s*px)/px+'px';cv.style.height=Math.floor(H*s*px)/px+'px';
@@ -3791,8 +3797,10 @@ function fit(){
 const GAPS=12; // above and below the game
 addEventListener('resize',fit);fit();
 // ---- who sees the admin menu ----
-// Only the owner of the claude.ai page, and anyone running the game from their own computer (localhost or the file itself), where
-// the play-test scripts use it. Everyone else gets a page without it: the buttons are not there, not just hidden.
+// Everyone can add money (james, 2026-12-29). The rest of the menu is only for the owner of the claude.ai page, and for anyone running
+// the game from their own computer (localhost or the file itself), where the play-test scripts use it. For everyone else those buttons
+// are not there, not just hidden.
+openMoney();fit();
 if(location.protocol==='file:'||['localhost','127.0.0.1','[::1]'].includes(location.hostname))openAdmin();
 else(async()=>{try{const c=window.claude,user=c&&c.use&&await c.use('user');if(user&&await user.isOwner()===true)openAdmin()}catch(e){}})();
 </script></body></html>

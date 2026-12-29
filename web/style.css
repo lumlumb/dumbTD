@@ -16,6 +16,6 @@ body{overflow-y:auto;justify-content:safe center}body>*{flex:none}
 #menu .bar{gap:6px}
 button[aria-pressed="true"]{background:#ffcd75;color:#1a1c2c}
 select,input{font:inherit;color:var(--fg);background:var(--btn);border:2px solid var(--bd);border-radius:0;padding:3px 6px}
-input{width:64px}
+input{width:64px}#admin-side.beside #amt{width:56px}
 button{font:inherit;color:var(--fg);background:var(--btn);border:2px solid var(--bd);border-radius:0;padding:4px 10px;cursor:pointer}
 button:disabled{opacity:.4;cursor:default}
