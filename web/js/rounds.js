@@ -41,9 +41,10 @@ const FOE_IMGS={goblin:GOBIMG, troll:TROLLIMG, orc:ORCIMG, gobarcher:GOB_ARCHERI
 for(const kind in FOES)FOES[kind].imgs=FOE_IMGS[kind];
 let fastFwd=false;
 let paused=false; // STOP was pressed: everything stands still until START
-let speed=SPEED,noDamage=false; // admin menu switches, both off in normal play
+let speed=SPEED; // the speed button: SPEED times one of SPEEDS
+let noDamage=false; // admin menu switch
 let best=0; // highest round ever cleared
-let rerun=false; // auto re-run: auto-battle that starts the stage over after its last round. Never on without auto
+let rerun=false; // auto-battle that plays the same round again after a win (james). Never on without auto
 let auto=false,autoT=0; // auto-battle: the next round starts by itself, unless a hero is being dragged
 // ROUNDS holds one entry per round, worked out in game/difficulty.py: who comes in each wave (before ARMY), how strong they are, and the copper they pay
 const thisRound=()=>ROUNDS[round-1];
@@ -55,7 +56,8 @@ const easing=()=>thisRound().easing,dropValue=()=>thisRound().coin;
 let regroup=false; // between waves, surviving heroes walk back to their squares
 let phase='idle',round=1,wave=0,campHp=VMAX,units=[],foes=[],shots=[],zones=[],fx=[],spawnQ=0,queue=[],change=0,spawnT=0,waveT=0,banner=null,T=0;
 const STB={x:W-8-35,y:ZT-15,w:35,h:11},AUB={x:STB.x-4-39,y:STB.y,w:39,h:STB.h}; // START button, and the auto-battle switch left of it
-const SPB={...STB,y:STB.y-15},RRB={x:AUB.x+AUB.w-67,y:SPB.y,w:67,h:STB.h}; // the row above (james): STOP over START, auto re-run over auto
+const SPB={...STB,y:STB.y-15},RRB={...AUB,y:SPB.y}; // the row above (james): STOP over START, rerun over auto
+const SPDB={x:AUB.x-4-23,y:AUB.y,w:23,h:STB.h}; // the speed button, left of auto (james)
 const canStop=()=>!paused&&(phase!=='idle'||auto); // is there anything to stop
 const home=k=>k<MAX?{x:spots[k].x+SIZE/2,y:spots[k].y+SIZE/2}:benchSpot(k-MAX);
 const isOut=k=>phase!=='idle'&&units.some(u=>u.k===k);

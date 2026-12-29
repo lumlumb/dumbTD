@@ -20,9 +20,7 @@ function fit(){
 const GAPS=12; // above and below the game
 addEventListener('resize',fit);fit();
 // ---- who sees the admin menu ----
-// Everyone can add money (james, 2026-12-29). The rest of the menu is only for the owner of the claude.ai page, and for anyone running
-// the game from their own computer (localhost or the file itself), where the play-test scripts use it. For everyone else those buttons
-// are not there, not just hidden.
-openMoney();fit();
+// Only the owner of the claude.ai page, and anyone running the game from their own computer (localhost or the file itself), where
+// the play-test scripts use it. Everyone else gets a page without it, + Money included (james): the buttons are not there, not just hidden.
 if(location.protocol==='file:'||['localhost','127.0.0.1','[::1]'].includes(location.hostname))openAdmin();
 else(async()=>{try{const c=window.claude,user=c&&c.use&&await c.use('user');if(user&&await user.isOwner()===true)openAdmin()}catch(e){}})();

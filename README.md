@@ -19,7 +19,7 @@ game runs in a web page.
 | Prices, money, how long a stage lasts, pay while away | `game/economy.py` |
 | Speeds, levels, armies and other general rules | `game/rules.py` |
 | What an ability does, how fights work, drawing, saving | `web/js/` (the order is in `game/page.py`) |
-| The page around the game, admin menu, the + Money buttons everyone has | `web/page.html`, `web/style.css` |
+| The page around the game, admin menu | `web/page.html`, `web/style.css` |
 
 `static/index.html` is the finished page, the one that goes online. It is made from the files above: **don't edit it by
 hand**. After a change, build and check it:

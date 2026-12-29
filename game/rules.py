@@ -24,7 +24,8 @@ SHOT_SPD = dict(arrow=170, bullet=240, ring=150, quarrel=220, duo=140, star=130,
 # ---- rounds ----
 MAX_ROUND = 100  # ten stages of ten rounds
 VMAX = 100  # health of the camp
-SPEED = 2  # normal game speed; the admin menu can change it until the page is reloaded
+SPEED = 2  # normal game speed, shown to players as X1
+SPEEDS = [1, 2, 3, 5]  # what the speed button goes through, in times the normal speed (james). Only fighting is sped up
 FAST = 10  # total speed once one side is wiped out
 
 # ---- walking ----
