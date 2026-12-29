@@ -40,7 +40,7 @@ const FOE_IMGS={goblin:GOBIMG, troll:TROLLIMG, orc:ORCIMG, gobarcher:GOB_ARCHERI
   warmage:WARMAGEIMG, fiendarcher:FIEND_ARCHERIMG, cultarcher:CULT_ARCHERIMG};
 for(const kind in FOES)FOES[kind].imgs=FOE_IMGS[kind];
 let fastFwd=false;
-let paused=false; // STOP was pressed: everything stands still until START
+let paused=false; // PAUSE was pressed: everything stands still until START
 let speed=SPEED; // the speed button: SPEED times one of SPEEDS
 let noDamage=false; // admin menu switch
 let best=0; // highest round ever cleared
@@ -56,7 +56,7 @@ const easing=()=>thisRound().easing,dropValue=()=>thisRound().coin;
 let regroup=false; // between waves, surviving heroes walk back to their squares
 let phase='idle',round=1,wave=0,campHp=VMAX,units=[],foes=[],shots=[],zones=[],fx=[],spawnQ=0,queue=[],change=0,spawnT=0,waveT=0,banner=null,T=0;
 const STB={x:W-8-35,y:ZT-15,w:35,h:11},AUB={x:STB.x-4-39,y:STB.y,w:39,h:STB.h}; // START button, and the auto-battle switch left of it
-const SPB={...STB,y:STB.y-15},RRB={...AUB,y:SPB.y}; // the row above (james): STOP over START, rerun over auto
+const SPB={...STB,y:STB.y-15},RRB={...AUB,y:SPB.y}; // the row above (james): PAUSE over START, rerun over auto
 const SPDB={...STB,y:STB.y+15}; // the speed button, below START (james)
 const MUB={...AUB,y:SPDB.y}; // the mute button, left of the speed button (james)
 const VOL={x:MUB.x,y:MUB.y+15,w:STB.x+STB.w-MUB.x,h:STB.h}; // the volume slider, below music (james); as wide as both buttons, for fingers

@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id),fighting=()=>phase==='battle'||(say('Press START first.'),false),resting=()=>phase==='idle'||(say('Finish the current round first.'),false);
-function setPaused(on){paused=on;$('pau')?.setAttribute('aria-pressed',on)} // STOP and START in the game, and the admin button
+function setPaused(on){paused=on;$('pau')?.setAttribute('aria-pressed',on)} // PAUSE and START in the game, and the admin button
 function setSpeed(n){speed=n;const s=$('spd');if(s)s.value=n} // the speed button in the game, and the admin menu
 const nextSpeed=()=>setSpeed(SPEED*SPEEDS[(SPEEDS.indexOf(speed/SPEED)+1)%SPEEDS.length]);
 function setRerun(on){if(on)setAuto(true);rerun=on;say(on?'Rerun is on: this round repeats.':'Rerun is off.')}

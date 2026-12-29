@@ -15,7 +15,7 @@ function drawLabels(){
   const button=(b,t,edge,c)=>{rr(b.x,b.y,b.w,b.h,C.ink);rr(b.x+1,b.y+1,b.w-2,b.h-2,edge);rr(b.x+2,b.y+2,b.w-4,b.h-4,C.night);text(t,b.x+((b.w-tw(t))>>1),b.y+3,c)};
   const go=paused||phase==='idle',stop=canStop(),q=QB();
   button(STB,go?'START':'FIGHT',go?'#38b764':C.slate,go?'#a7f070':C.stone);
-  button(SPB,'STOP',stop?'#e5484d':C.slate,stop?'#ff8a8a':C.stone);
+  button(SPB,'PAUSE',stop?'#e5484d':C.slate,stop?'#ff8a8a':C.stone);
   button(AUB,auto?'AUTO ON':'AUTO OFF',auto?C.gold:C.stone,auto?C.gold:C.mist);
   button(SPDB,'X'+speed/SPEED,speed!==SPEED?C.gold:C.stone,speed!==SPEED?C.gold:C.mist);
   button(MUB,'MUSIC '+(muted?'OFF':'ON'),muted?C.stone:C.gold,muted?C.mist:C.gold);
@@ -32,7 +32,7 @@ const newcomer=()=>!owned.some(Boolean)&&!shopOpen&&!mapOpen; // nobody recruite
 function wrap(t,most){const lines=[''];for(const w of t.split(' ')){const l=lines.length-1,s=lines[l]?lines[l]+' '+w:w;if(s.length<=most)lines[l]=s;else lines.push(w)}return lines}
 function drawNote(){ // before the fighters, like the banner: nobody is hidden behind it
   if(told&&performance.now()>told.until)told=null;
-  const t=told?told.t:paused?'STOPPED. PRESS START.':newcomer()&&phase==='idle'?'RECRUIT A HERO IN THE SHOP':'';if(!t||gift)return;
+  const t=told?told.t:paused?'PAUSED. PRESS START.':newcomer()&&phase==='idle'?'RECRUIT A HERO IN THE SHOP':'';if(!t||gift)return;
   const panel=shopOpen||mapOpen,x0=panel||shown()>=0?PANEL.x:6,w=W-6-x0; // beside an open hero card, below the open shop or map
   let z=2,lines=wrap(t,Math.floor((w+z)/(4*z)));if(lines.length>(panel?2:3)){z=1;lines=wrap(t,Math.floor((w+z)/(4*z)))}
   const old=halo;halo=true;

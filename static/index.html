@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Pixel Defense</title>
-<meta name="claude:search" content="A minimal pixel-art idle tower defense game in portrait view. Recruit pixel heroes from a shop sorted by job (tanks, melee, ranged, casters, healers), raise their level by buying them again to unlock new abilities and passives, send up to eight of them out from squares above a camp with a campfire, a tent, a wagon and two big yellow riding birds while the others rest at the campfire, swap them at any time, then press Start: heroes march up the field to fight waves of goblins, joined later by trolls, orcs, the undead, giants with their wolves, golems and elementals, soldiers and war machines, demons, creatures of the void and at last dragons, some of them archers and spell casters, that drop coins: copper at first, then silver, gold, platinum and diamond, which pay for the levels of the heroes. There is no way to lose: when the camp is overrun the heroes fall back one round, and nothing is taken away. A map opens any stage that was beaten again. An auto switch starts the rounds by itself, another one plays the same round over and over, a stop button pauses the fight, a speed button makes fights two, three or five times as fast, every stage has its own music, with a mute button and a volume slider, progress is saved, and the team earns money while the game is closed.">
+<meta name="claude:search" content="A minimal pixel-art idle tower defense game in portrait view. Recruit pixel heroes from a shop sorted by job (tanks, melee, ranged, casters, healers), raise their level by buying them again to unlock new abilities and passives, send up to eight of them out from squares above a camp with a campfire, a tent, a wagon and two big yellow riding birds while the others rest at the campfire, swap them at any time, then press Start: heroes march up the field to fight waves of goblins, joined later by trolls, orcs, the undead, giants with their wolves, golems and elementals, soldiers and war machines, demons, creatures of the void and at last dragons, some of them archers and spell casters, that drop coins: copper at first, then silver, gold, platinum and diamond, which pay for the levels of the heroes. There is no way to lose: when the camp is overrun the heroes fall back one round, and nothing is taken away. A map opens any stage that was beaten again. An auto switch starts the rounds by itself, another one plays the same round over and over, a pause button stops the fight, a speed button makes fights two, three or five times as fast, every stage has its own music, with a mute button and a volume slider, progress is saved, and the team earns money while the game is closed.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#e8eaf0;--fg:#1a1c2c;--mut:#566c86;--btn:#fff;--bd:#566c86;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -1113,7 +1113,7 @@ const cardRect=i=>{const row=JOBS.findIndex(j=>j.id===HEROES[i].job);return slot
 const soonAt=p=>shopOpen?JOBS.findIndex((_,j)=>!inJob(j).length&&inR(p,slotRect(j,0))):-1; // the SOON card of a job without heroes
 const inR=(p,r)=>p.x>=r.x&&p.x<r.x+r.w&&p.y>=r.y&&p.y<r.y+r.h;
 const cardAt=p=>shopOpen?HEROES.findIndex((_,i)=>inR(p,cardRect(i))):-1;
-const onButton=(p,b)=>inR(p,{x:b.x-2,y:b.y-(b.y<STB.y?6:2),w:b.w+4,h:b.h+(b.y===STB.y?4:8)}); // START, STOP and the auto switches: a bit larger than they look, for fingers, up to the row next to them
+const onButton=(p,b)=>inR(p,{x:b.x-2,y:b.y-(b.y<STB.y?6:2),w:b.w+4,h:b.h+(b.y===STB.y?4:8)}); // START, PAUSE and the auto switches: a bit larger than they look, for fingers, up to the row next to them
 const overShop=p=>(shopOpen||mapOpen)&&inR(p,PANEL); // the open shop or map is in the way
 const uiAt=p=>inR(p,SB)||inR(p,MB)||reached(stageAt(p))||(QB()&&!overShop(p)&&inR(p,QB()))||[STB,SPB,AUB,RRB,SPDB,MUB].some(b=>onButton(p,b))||cardAt(p)>=0;
 const tw=t=>t.length*4-1;
@@ -1326,7 +1326,7 @@ const FOE_IMGS={goblin:GOBIMG, troll:TROLLIMG, orc:ORCIMG, gobarcher:GOB_ARCHERI
   warmage:WARMAGEIMG, fiendarcher:FIEND_ARCHERIMG, cultarcher:CULT_ARCHERIMG};
 for(const kind in FOES)FOES[kind].imgs=FOE_IMGS[kind];
 let fastFwd=false;
-let paused=false; // STOP was pressed: everything stands still until START
+let paused=false; // PAUSE was pressed: everything stands still until START
 let speed=SPEED; // the speed button: SPEED times one of SPEEDS
 let noDamage=false; // admin menu switch
 let best=0; // highest round ever cleared
@@ -1342,7 +1342,7 @@ const easing=()=>thisRound().easing,dropValue=()=>thisRound().coin;
 let regroup=false; // between waves, surviving heroes walk back to their squares
 let phase='idle',round=1,wave=0,campHp=VMAX,units=[],foes=[],shots=[],zones=[],fx=[],spawnQ=0,queue=[],change=0,spawnT=0,waveT=0,banner=null,T=0;
 const STB={x:W-8-35,y:ZT-15,w:35,h:11},AUB={x:STB.x-4-39,y:STB.y,w:39,h:STB.h}; // START button, and the auto-battle switch left of it
-const SPB={...STB,y:STB.y-15},RRB={...AUB,y:SPB.y}; // the row above (james): STOP over START, rerun over auto
+const SPB={...STB,y:STB.y-15},RRB={...AUB,y:SPB.y}; // the row above (james): PAUSE over START, rerun over auto
 const SPDB={...STB,y:STB.y+15}; // the speed button, below START (james)
 const MUB={...AUB,y:SPDB.y}; // the mute button, left of the speed button (james)
 const VOL={x:MUB.x,y:MUB.y+15,w:STB.x+STB.w-MUB.x,h:STB.h}; // the volume slider, below music (james); as wide as both buttons, for fingers
@@ -3575,7 +3575,7 @@ function drawLabels(){
   const button=(b,t,edge,c)=>{rr(b.x,b.y,b.w,b.h,C.ink);rr(b.x+1,b.y+1,b.w-2,b.h-2,edge);rr(b.x+2,b.y+2,b.w-4,b.h-4,C.night);text(t,b.x+((b.w-tw(t))>>1),b.y+3,c)};
   const go=paused||phase==='idle',stop=canStop(),q=QB();
   button(STB,go?'START':'FIGHT',go?'#38b764':C.slate,go?'#a7f070':C.stone);
-  button(SPB,'STOP',stop?'#e5484d':C.slate,stop?'#ff8a8a':C.stone);
+  button(SPB,'PAUSE',stop?'#e5484d':C.slate,stop?'#ff8a8a':C.stone);
   button(AUB,auto?'AUTO ON':'AUTO OFF',auto?C.gold:C.stone,auto?C.gold:C.mist);
   button(SPDB,'X'+speed/SPEED,speed!==SPEED?C.gold:C.stone,speed!==SPEED?C.gold:C.mist);
   button(MUB,'MUSIC '+(muted?'OFF':'ON'),muted?C.stone:C.gold,muted?C.mist:C.gold);
@@ -3592,7 +3592,7 @@ const newcomer=()=>!owned.some(Boolean)&&!shopOpen&&!mapOpen; // nobody recruite
 function wrap(t,most){const lines=[''];for(const w of t.split(' ')){const l=lines.length-1,s=lines[l]?lines[l]+' '+w:w;if(s.length<=most)lines[l]=s;else lines.push(w)}return lines}
 function drawNote(){ // before the fighters, like the banner: nobody is hidden behind it
   if(told&&performance.now()>told.until)told=null;
-  const t=told?told.t:paused?'STOPPED. PRESS START.':newcomer()&&phase==='idle'?'RECRUIT A HERO IN THE SHOP':'';if(!t||gift)return;
+  const t=told?told.t:paused?'PAUSED. PRESS START.':newcomer()&&phase==='idle'?'RECRUIT A HERO IN THE SHOP':'';if(!t||gift)return;
   const panel=shopOpen||mapOpen,x0=panel||shown()>=0?PANEL.x:6,w=W-6-x0; // beside an open hero card, below the open shop or map
   let z=2,lines=wrap(t,Math.floor((w+z)/(4*z)));if(lines.length>(panel?2:3)){z=1;lines=wrap(t,Math.floor((w+z)/(4*z)))}
   const old=halo;halo=true;
@@ -3868,7 +3868,7 @@ cv.addEventListener('pointercancel',()=>{slideEnd();drag=null});
 cv.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch'){tip=-1;aim=null}if(!drag)hover=-1});
 // ======== web/js/admin.js ========
 const $=id=>document.getElementById(id),fighting=()=>phase==='battle'||(say('Press START first.'),false),resting=()=>phase==='idle'||(say('Finish the current round first.'),false);
-function setPaused(on){paused=on;$('pau')?.setAttribute('aria-pressed',on)} // STOP and START in the game, and the admin button
+function setPaused(on){paused=on;$('pau')?.setAttribute('aria-pressed',on)} // PAUSE and START in the game, and the admin button
 function setSpeed(n){speed=n;const s=$('spd');if(s)s.value=n} // the speed button in the game, and the admin menu
 const nextSpeed=()=>setSpeed(SPEED*SPEEDS[(SPEEDS.indexOf(speed/SPEED)+1)%SPEEDS.length]);
 function setRerun(on){if(on)setAuto(true);rerun=on;say(on?'Rerun is on: this round repeats.':'Rerun is off.')}
