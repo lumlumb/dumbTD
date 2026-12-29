@@ -1,7 +1,7 @@
 // ---- music: a song per stage, made of sound waves while the game runs, so there are no sound files ----
 // The songs are written down in game/music.py (SONGS). A browser lets a page make sound only after the first click, tap or key.
 // The mute button belongs to this device, not to the save: whoever mutes the phone still has music on the computer.
-const MUTE_KEY='pixel-defense-muted',MUSIC_LOUD=.1,SONG_FADE=.9; // MUSIC_LOUD: the volume; james wanted it half as loud as the first version (.32), and no volume control. SONG_FADE: seconds from one song to the next
+const MUTE_KEY='pixel-defense-muted',MUSIC_LOUD=.032,SONG_FADE=.9; // MUSIC_LOUD: the volume; james had it halved twice (.32, .1, .032: each 10 dB down) and wants no volume control. SONG_FADE: seconds from one song to the next
 let muted=false;try{muted=localStorage.getItem(MUTE_KEY)==='1'}catch(e){}
 let snd=null; // {ac, out, noise, waves}: made at the first click
 let tune=null; // the song that plays: {song, bars, gain, at: when its next step sounds, bar, step}
