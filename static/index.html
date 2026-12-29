@@ -3576,7 +3576,7 @@ const newcomer=()=>!owned.some(Boolean)&&!shopOpen&&!mapOpen; // nobody recruite
 function wrap(t,most){const lines=[''];for(const w of t.split(' ')){const l=lines.length-1,s=lines[l]?lines[l]+' '+w:w;if(s.length<=most)lines[l]=s;else lines.push(w)}return lines}
 function drawNote(){ // before the fighters, like the banner: nobody is hidden behind it
   if(told&&performance.now()>told.until)told=null;
-  const t=told?told.t:paused?'STOPPED. PRESS START TO GO ON.':newcomer()&&phase==='idle'?'RECRUIT A HERO IN THE SHOP':'';if(!t||gift)return;
+  const t=told?told.t:paused?'STOPPED. PRESS START.':newcomer()&&phase==='idle'?'RECRUIT A HERO IN THE SHOP':'';if(!t||gift)return;
   const panel=shopOpen||mapOpen,x0=panel||shown()>=0?PANEL.x:6,w=W-6-x0; // beside an open hero card, below the open shop or map
   let z=2,lines=wrap(t,Math.floor((w+z)/(4*z)));if(lines.length>(panel?2:3)){z=1;lines=wrap(t,Math.floor((w+z)/(4*z)))}
   const old=halo;halo=true;
@@ -3752,7 +3752,7 @@ cv.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch'){tip=-1;aim=nu
 // ======== web/js/admin.js ========
 const $=id=>document.getElementById(id),fighting=()=>phase==='battle'||(say('Press START first.'),false),resting=()=>phase==='idle'||(say('Finish the current round first.'),false);
 function setPaused(on){paused=on;$('pau')?.setAttribute('aria-pressed',on)} // STOP and START in the game, and the admin button
-function setRerun(on){if(on)setAuto(true);rerun=on;say(on?'Auto re-run is on: this stage plays over and over.':'Auto re-run is off: on to the next stage after this one.')}
+function setRerun(on){if(on)setAuto(true);rerun=on;say(on?'Auto re-run is on: this stage repeats.':'Auto re-run is off.')}
 function setAuto(on){auto=on;autoT=0;if(!on)rerun=false;$('aut')?.setAttribute('aria-pressed',on);say(on?'Auto is on: rounds start by themselves.':'Auto is off.')} // the switch in the game and the admin button are the same thing
 const MOST_MONEY=999999e12; // 999999 diamonds, five times what every hero at the top level costs. Without a limit a huge number would break the save
 function openMoney(){ // the one testing tool everyone has: adds money to the player's own wallet
