@@ -11,7 +11,7 @@ function fit(){
   const px=window.devicePixelRatio||1,edge=cv.offsetWidth-cv.clientWidth,safe=getComputedStyle(document.documentElement);
   const wide=document.documentElement.clientWidth-edge,high=innerHeight-parseFloat(safe.paddingTop)-parseFloat(safe.paddingBottom)-edge-GAPS;
   const size=h=>Math.min(wide/W,h/H),beside=(wide-W*size(high))/2>=MENU_W;
-  const below=side.childElementCount&&!beside?$('adm').offsetHeight+8:0; // an open menu below the game doesn't shrink it: the page scrolls
+  const below=side.childElementCount&&!beside?side.firstElementChild.offsetHeight+8:0; // an open menu below the game doesn't shrink it: the page scrolls
   const s=Math.max(.5,size(high-below));
   side.classList.toggle('beside',beside);
   cv.style.width=Math.floor(W*s*px)/px+'px';cv.style.height=Math.floor(H*s*px)/px+'px';
@@ -20,7 +20,9 @@ function fit(){
 const GAPS=12; // above and below the game
 addEventListener('resize',fit);fit();
 // ---- who sees the admin menu ----
-// Only the owner of the claude.ai page, and anyone running the game from their own computer (localhost or the file itself), where
-// the play-test scripts use it. Everyone else gets a page without it: the buttons are not there, not just hidden.
+// Everyone can add money (james, 2026-12-29). The rest of the menu is only for the owner of the claude.ai page, and for anyone running
+// the game from their own computer (localhost or the file itself), where the play-test scripts use it. For everyone else those buttons
+// are not there, not just hidden.
+openMoney();fit();
 if(location.protocol==='file:'||['localhost','127.0.0.1','[::1]'].includes(location.hostname))openAdmin();
 else(async()=>{try{const c=window.claude,user=c&&c.use&&await c.use('user');if(user&&await user.isOwner()===true)openAdmin()}catch(e){}})();
