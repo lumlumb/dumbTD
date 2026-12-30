@@ -14,8 +14,8 @@ const kitOf=(u,id)=>SPELLS[u.hero].find(S=>S.id===id);
 // The cards and their numbers are in game/heroes/tarot.py. use(target, base, u): base is the damage of the one who draws, `this` is the card.
 const CARD_USE={
   death(f,base,u){burning=true;hurt(f,f.maxhp*this.part,false,u);burning=false},
-  lovers(a,base){healUp(a,base*this.mult)},
-  chariot(a,base){giveShield(a,base*this.mult)},
+  lovers(a,base,u){healUp(a,base*this.mult,u)},
+  chariot(a,base,u){giveShield(a,base*this.mult,u)},
   devil(f){f.weak=f.weakT>0?Math.max(f.weak,this.more):this.more;f.weakT=Math.max(f.weakT||0,this.t)},
   tower(f,base,u){blast(u,f,this.r,base*this.mult);nova(f,this.r,COMET,.5)},
   hanged(f){stun(f,this.stun)},
@@ -119,7 +119,7 @@ function tickHero(u,dt){
   if(u.passives.party)u.partyT=(u.partyT??kitOf(u,'party').wait)-dt; // PARTY LIKE KARDI is ready at 0
   u.restT-=dt;
   u.mp=Math.min(u.maxmp,u.mp+MP_REGEN*(u.passives.manaflow?1.5:1)*dt);
-  if(u.regenT>0)healUp(u,u.regen*dt);
+  if(u.regenT>0)healUp(u,u.regen*dt,u.regenBy);
   if(u.shroudT>0)healUp(u,u.maxhp*kitOf(u,'darkshroud').part*dt);
   prolong(u,dt);for(const k of TIMERS)if(u[k]>0)u[k]-=dt;
   if(u.passageT>0)for(const a of units)if(!a.dead&&dist(a,u)<=u.wings.radius){a.arms=u.wings.less;a.armsT=.25}
@@ -130,5 +130,5 @@ function tickHero(u,dt){
   if(u.haima)tickHaima(u);
   if(u.hop&&(u.hop.t-=dt)<=0)u.hop=null;
   if(u.passives.fairy&&(u.fairyT=(u.fairyT||0)-dt)<=0){ // the scholar's fairy looks after whoever needs it most
-    const a=lowest(units.filter(a=>!a.dead&&a.hp<a.maxhp*.95));if(a){healUp(a,u.dmg*kitOf(u,'fairy').heal);fx.push({type:'fairy',x:u.x+9,y:u.y-12,to:a,life:.5,max:.5});u.fairyT=2}else u.fairyT=.3}
+    const a=lowest(units.filter(a=>!a.dead&&a.hp<a.maxhp*.95));if(a){healUp(a,u.dmg*kitOf(u,'fairy').heal,u);fx.push({type:'fairy',x:u.x+9,y:u.y-12,to:a,life:.5,max:.5});u.fairyT=2}else u.fairyT=.3}
 }

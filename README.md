@@ -16,6 +16,7 @@ game runs in a web page.
 | Enemies and bosses | `game/enemies.py`, `game/bosses.py` |
 | Who comes in each round, difficulty | `game/difficulty.py` |
 | Stages and their colors | `game/stages.py` |
+| Damage meter left of the game | `web/js/meter.js` (heals and shields name their hero in `healUp` and `giveShield`) |
 | Music: a song per stage | `game/music.py` |
 | Prices, money, how long a stage lasts, pay while away | `game/economy.py` |
 | Speeds, levels, armies and other general rules | `game/rules.py` |

@@ -122,10 +122,10 @@ function breathe(f,t){ // a dragon's fire: everyone in the cone towards its targ
   for(const u of units)if(u!==t&&!u.dead&&inCone(c,u))hurt(u,hitOf(f)*.7);fx.push({type:'breath',...c,big:!!f.boss,life:.45,max:.45})}
 function act(f,dt,liveU){if(f.y<BAR+40)return;for(const k in f.acts)if((f.actT[k]-=dt)<=0)f.actT[k]=ACTS[k](f,liveU)?f.acts[k]:.5}
 // A shield takes damage before health does. It has no timer: it stays until it is broken or the round ends. A new one tops up the old one
-// instead of adding to it, so the bigger of the two counts. worthShield: enough of it is gone for a new shield of size v.
-const giveShield=(a,v)=>{a.shield=Math.max(a.shield,v*(a.boost||1)*(a.minneT>0?a.minne:1))},worthShield=(a,v)=>a.shield<v*.5;
+// instead of adding to it, so the bigger of the two counts. by: the hero whose heal or shield it is, for the meter. worthShield: enough of it is gone for a new shield of size v.
+const giveShield=(a,v,by=a)=>{v*=(a.boost||1)*(a.minneT>0?a.minne:1);if(v>a.shield){a.shield=v;a.shieldBy=by}},worthShield=(a,v)=>a.shield<v*.5;
 const bulwark=u=>{const p=(u.copying?u.partner:u).passives.bulwark;return p?kitOf(u.copying?u.partner:u,'bulwark').amp:1}; // STRONG WARDS: the scholar's own shields, copied ones too
-const healUp=(a,v)=>{a.hp=Math.min(a.maxhp,a.hp+v*(a.minneT>0?a.minne:1))}; // NATURE'S MINNE
+const healUp=(a,v,by=a)=>{const had=a.hp;a.hp=Math.min(a.maxhp,a.hp+v*(a.minneT>0?a.minne:1));if(!a.img)credit('heal',by,a.hp-had)}; // NATURE'S MINNE
 // what the timed effects and passives do to a hero's damage and speed
 const power=u=>(u.passives.lastrage?1+kitOf(u,'lastrage').gain*(1-u.hp/u.maxhp):1)*(u.darkT>0?1.2:1)*(u.songT>0?1.25:1)*boons(u);
 const haste=u=>(u.hasteT>0?1.5:1)*((u.heatT>0?2:1)+(u.hyperT>0?u.hyper:0))*(u.rageT>0?1.3:1)*tempo(u);

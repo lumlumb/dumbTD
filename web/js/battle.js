@@ -32,7 +32,7 @@ function update(dt){
     if(all&&(waveT+=dt)>.5)nextWave();
   }else if(phase==='battle'){
     if(spawnQ>0&&(spawnT-=dt)<=0){spawnRank();spawnT=RANK_GAP}
-    const liveU=units.filter(u=>!u.dead),liveF=foes.filter(f=>!f.dead);
+    const liveU=units.filter(u=>!u.dead),liveF=foes.filter(f=>!f.dead);if(liveU.length)meterClock(dt);
     for(const u of liveU){
       if(u.leap){if((u.leap.t-=dt)<=0){const L=u.leap;u.leap=null;L.land()}continue}
       if(u.push)slide(u,dt); // knocked back: still fights on

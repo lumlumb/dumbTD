@@ -5,7 +5,7 @@ const CAST={
     const near=a=>Math.min(...fs.map(f=>dist(a,f))),l=us.filter(a=>a!==u&&near(a)<45);if(!l.length&&near(u)>=45)return false;
     const to=l.sort((a,b)=>a.hp-b.hp||near(a)-near(b)).slice(0,S.most);if(!to.length)to.push(u);
     for(const a of to){a.whet=S.less;a.whetT=S.time;fx.push({type:'bloodwhetting',from:u,on:a,life:.8,max:.8,real:true})}
-    for(const o of new Set([u,...to])){o.steal=S.steal;o.stealT=S.time}return true},
+    for(const o of new Set([u,...to])){o.steal=S.steal;o.stealT=S.time;o.stealBy=u}return true},
   cleave(u,t,S,dmg,crit,us,fs){ // whoever it hits does less damage for a while
     const d=dist(u,t)||1,hits=fs.filter(f=>reaches(u,f,S.reach)&&(f===t||(f.x-u.x)*(t.x-u.x)/d+(f.y-u.y)*(t.y-u.y)/d>=0));
     if(hits.length<2&&!t.boss&&!isFull(u))return false;
@@ -14,21 +14,21 @@ const CAST={
   shield(u,t,S,dmg,crit,us,fs){ // only when someone nearby who lacks a good shield has an enemy close
     const near=us.filter(a=>dist(a,u)<=S.radius);
     if(!near.some(a=>worthShield(a,u.maxhp*S.part)&&fs.some(f=>dist(a,f)<30)))return false;
-    near.forEach(a=>giveShield(a,u.maxhp*S.part));ring(u,S.radius,S.c);return true},
+    near.forEach(a=>giveShield(a,u.maxhp*S.part,u));ring(u,S.radius,S.c);return true},
   heal(u,t,S,dmg,crit,us){
     const a=lowest(us.filter(a=>low(a)<S.below));if(!a)return false;
-    healUp(a,u.maxhp*S.part);fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8});return true},
+    healUp(a,u.maxhp*S.part,u);fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8});return true},
   cure(u,t,S,dmg,crit,us){ // the crit doubles the heal
     const need=us.filter(a=>dist(u,a)<=u.range&&low(a)<hurtBelow(S)&&(low(a)<.35||a.maxhp-a.hp>=dmg*.5));if(!need.length)return false; // not for a scratch
     const a=lowest(need);
-    healUp(a,dmg);fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8});return true},
+    healUp(a,dmg,u);fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8});return true},
   regen(u,t,S,dmg,crit,us){ // the ally with the least health of those who are hurt and don't have it yet
     const need=us.filter(a=>dist(u,a)<=u.range&&!(a.regenT>0)&&low(a)<hurtBelow(S)&&(low(a)<.35||a.maxhp-a.hp>=dmg*S.time*.3));if(!need.length)return false;
-    const a=lowest(need);a.regen=dmg;a.regenT=S.time;ring(a,12,S.c);return true},
+    const a=lowest(need);a.regen=dmg;a.regenT=S.time;a.regenBy=u;ring(a,12,S.c);return true},
   cure2(u,t,S,dmg,crit,us){ // for two who both need it, or when one is about to fall
     const two=us.filter(a=>dist(u,a)<=u.range&&isHurt(a)).sort((a,b)=>a.hp-b.hp).slice(0,2);
     if(!two.length||(low(two[0])>=.35&&!(two.length>1&&two.every(a=>low(a)<hurtBelow(S)&&a.maxhp-a.hp>=dmg*.35))))return false;
-    for(const a of two){healUp(a,dmg);fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8});ring(a,12,S.c)}return true},
+    for(const a of two){healUp(a,dmg,u);fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8});ring(a,12,S.c)}return true},
   holy(u,t,S,dmg,crit){return addZone(S,u,dmg,crit,u)},
   rain(u,t,S,dmg,crit,us,fs){return(isFull(u)||!!t.boss||fs.filter(f=>dist(f,t)<=S.r).length>=2)&&addZone(S,t,dmg,crit,u)},
   focus(u,t,S,dmg,crit,us,fs){t=toughest(u,t,fs);shots.push({x:u.x,y:u.y-4,t,dmg,crit,by:u,kind:'focus',c:S.c,spd:260,dx:0,dy:-1});return true},
@@ -44,7 +44,7 @@ const CAST={
   blackest(u,t,S,dmg,crit,us,fs){ // for the allies with the least health among those with an enemy close by, herself included
     const near=a=>Math.min(...fs.map(f=>dist(a,f))),l=us.filter(a=>near(a)<45);if(!l.length)return false;
     const v=a=>a.maxhp*S.part*winged(u),on=l.filter(a=>worthShield(a,v(a))).sort((a,b)=>a.hp-b.hp||near(a)-near(b)).slice(0,S.most);if(!on.length)return false;
-    for(const a of on){giveShield(a,v(a));if(u.passives.darkarts)a.night=u;fx.push({type:'blackest',on:a,life:.9,max:.9,real:true})}return true},
+    for(const a of on){giveShield(a,v(a),u);if(u.passives.darkarts)a.night=u;fx.push({type:'blackest',on:a,life:.9,max:.9,real:true})}return true},
   drain(u,t,S,dmg,crit){ // saved for when she is hurt, but not for too long
     if(u.hp>=u.maxhp*.9&&!isFull(u))return false;
     const got=Math.min(dmg*(u.deals||1),t.hp);hurt(t,dmg,crit,u);healUp(u,got*S.part);fx.push({type:'drain',x:t.x,y:t.y,to:u,life:.6,max:.6});return true},
@@ -58,7 +58,7 @@ const CAST={
   blades(u,t,S,dmg,crit,us,fs){
     if(!crowd(t,fs))return false;const at={x:t.x,y:t.y};
     fx.push({type:'swords',...at,r:S.r,life:.8,max:.8,real:true});
-    soon(.6,()=>{blast(u,at,S.r,dmg,crit,t);for(const a of units)if(!a.dead&&isHurt(a)){healUp(a,a.maxhp*S.part);fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8})}});return true},
+    soon(.6,()=>{blast(u,at,S.r,dmg,crit,t);for(const a of units)if(!a.dead&&isHurt(a)){healUp(a,a.maxhp*S.part,u);fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8})}});return true},
   song(u,t,S,dmg,crit,us,fs){
     if(!crowd(t,fs))return false;
     us.forEach(a=>{a.songT=S.time});fx.push({type:'song',on:u,life:1,max:1,real:true});return true},
@@ -70,7 +70,7 @@ const CAST={
     blast(u,u,S.r,dmg,crit,t);nova(u,S.r,DARK,.8);summon('shadow',u,S,-12);return true},
   bless(u,t,S,dmg,crit,us){ // for an emergency: someone is badly hurt
     const a=weakest(us,u);if(a.hp/a.maxhp>=S.below)return false;
-    us.forEach(o=>{healUp(o,o.maxhp*(o===a?S.main:S.part));fx.push({type:'petals',on:o,main:o===a,life:1,max:1,real:true})});return true},
+    us.forEach(o=>{healUp(o,o.maxhp*(o===a?S.main:S.part),u);fx.push({type:'petals',on:o,main:o===a,life:1,max:1,real:true})});return true},
   star(u,t,S,dmg,crit,us,fs){
     return crowd(t,fs)&&leap(u,t,S,p=>{blast(u,p,S.r,dmg,crit,t);nova(p,S.r,COMET,.8)})},
   barrel(u,t,S,dmg,crit,us,fs){
@@ -105,18 +105,18 @@ const CAST={
     fx.push({type:'dragonkick',...at,dx,dy,life:.8,max:.8,real:true});nova(at,S.r,FIRE_PAL,.5);return true},
   // ---- gunbreaker ----
   burst(u,t,S,dmg,crit,us){ // the crystals that fly off cover the allies around him
-    const at={x:t.x,y:t.y},r=S.r+(t.r||4)-4;blast(u,t,S.r,dmg,crit,t);for(const a of us)if(dist(a,u)<=S.radius){giveShield(a,u.maxhp*S.part);ring(a,9,S.c)}
+    const at={x:t.x,y:t.y},r=S.r+(t.r||4)-4;blast(u,t,S.r,dmg,crit,t);for(const a of us)if(dist(a,u)<=S.radius){giveShield(a,u.maxhp*S.part,u);ring(a,9,S.c)}
     fx.push({type:'claw',on:at,n:0,c:WH,life:.25,max:.25},{type:'crystals',...at,r,life:.7,max:.7,real:true});return true},
   crystalcover(u,t,S,dmg,crit,us){ // a healing shot for the hurt ally with the least health. Enemies leave them alone for a while, see seen in battle.js
     const a=lowest(us.filter(a=>low(a)<S.below));if(!a)return false;
-    healUp(a,a.maxhp*S.part);if(a!==u)a.hideT=S.time; // he does not hide himself: that would send everyone to the others
+    healUp(a,a.maxhp*S.part,u);if(a!==u)a.hideT=S.time; // he does not hide himself: that would send everyone to the others
     fx.push({type:'crystalcover',from:{x:u.x,y:u.y-4},on:a,life:.8,max:.8,real:true});return true},
   fang(u,t,S,dmg,crit){ // three cuts, each stronger than the last. Those around the target get a share of each
     [1,1.4,1.9].forEach((m,n)=>soon(n*.2,()=>{if(u.dead||t.dead)return;for(const f of foes)if(f!==t&&!f.dead&&reaches(t,f,S.r))hurt(f,dmg*m*S.splash,false,u);hurt(t,dmg*m,crit&&n===2,u);
       fx.push({type:'claw',on:t,n,c:S.c,life:.3,max:.3},{type:'boom',x:t.x,y:t.y,r:S.r,c:S.c,life:.2,max:.2})}));return true},
   iron(u,t,S,dmg,crit,us){if(u.hp>=u.maxhp*S.below)return false; // the ally with the least health gets a share of it
-    u.guard=S.guard;u.guardT=S.time;u.regen=u.maxhp*S.part;u.regenT=S.time;ring(u,14,S.c);
-    const a=lowest(us.filter(a=>a!==u&&isHurt(a)));if(a){a.guard=1-(1-S.guard)*S.share;a.guardT=S.time;a.regen=Math.max(a.regenT>0?a.regen:0,a.maxhp*S.part*S.share);a.regenT=S.time;ring(a,14,S.c)}return true},
+    u.guard=S.guard;u.guardT=S.time;u.regen=u.maxhp*S.part;u.regenT=S.time;u.regenBy=u;ring(u,14,S.c);
+    const a=lowest(us.filter(a=>a!==u&&isHurt(a)));if(a){a.guard=1-(1-S.guard)*S.share;a.guardT=S.time;a.regen=Math.max(a.regenT>0?a.regen:0,a.maxhp*S.part*S.share);a.regenT=S.time;a.regenBy=u;ring(a,14,S.c)}return true},
   // ---- machinist ----
   drill(u,t,S,dmg,crit,us,fs){t=toughest(u,t,fs);shots.push({x:u.x,y:u.y-4,t,dmg,crit,by:u,kind:'drill',spd:230,dx:0,dy:-1});return true},
   scatter(u,t,S,dmg,crit,us,fs){
@@ -128,14 +128,14 @@ const CAST={
   // ---- scholar ----
   ward(u,t,S,dmg,crit,us){
     const v=dmg*bulwark(u),need=us.filter(a=>dist(u,a)<=u.range&&low(a)<hurtBelow(S)&&(worthShield(a,v)||low(a)<.35||a.maxhp-a.hp>=dmg*S.heal*.5));if(!need.length)return false; // with a good shield only for real wounds
-    const a=lowest(need);healUp(a,dmg*S.heal);giveShield(a,v);fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8});return true},
+    const a=lowest(need);healUp(a,dmg*S.heal,u);giveShield(a,v,u);fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8});return true},
   twinward(u,t,S,dmg,crit,us,fs){ // the two with the least health among those with an enemy close by
     const v=dmg*bulwark(u),near=a=>Math.min(...fs.map(f=>dist(a,f))),two=us.filter(a=>dist(u,a)<=u.range&&near(a)<45).sort((a,b)=>a.hp-b.hp||near(a)-near(b)).slice(0,2);
     if(!two.some(a=>worthShield(a,v)))return false;
-    for(const a of two){giveShield(a,v);fx.push({type:'kardion',on:a,life:.7,max:.7,real:true})}return true},
+    for(const a of two){giveShield(a,v,u);fx.push({type:'kardion',on:a,life:.7,max:.7,real:true})}return true},
   haven(u,t,S,dmg,crit,us){
     const a=lowest(us.filter(a=>low(a)<S.below));if(!a||us.filter(o=>dist(o,a)<=S.r).length<2||zones.some(z=>z.id==='haven'))return false;
-    zones.push({id:'haven',x:a.x,y:a.y,r:S.r,life:S.life,heal:dmg});return true},
+    zones.push({id:'haven',x:a.x,y:a.y,r:S.r,life:S.life,heal:dmg,by:u});return true},
 };
 Object.assign(CAST,{
   // ---- reaper ----
@@ -156,7 +156,7 @@ Object.assign(CAST,{
   carbuncle(u,t,S){fx.push({type:'glyph',x:u.x+13,y:u.y+3,r:9,c:S.c,life:.6,max:.6,real:true});return summon('carbuncle',u,S,sideOf('carbuncle',u,[13,-13,26,-26]))},
   garuda(u,t,S,dmg,crit){fx.push({type:'glyph',x:t.x,y:t.y,r:S.r*.6,c:S.c,life:.6,max:.6,real:true});return addZone(S,t,dmg,crit,u)},
   titan(u,t,S,dmg,crit,us,fs){ // for the two with the least health, first of all those with an enemy close by
-    const safe=a=>!fs.some(f=>dist(a,f)<45);[...us].sort((a,b)=>safe(a)-safe(b)||a.hp-b.hp).slice(0,S.most).forEach(a=>{giveShield(a,dmg);fx.push({type:'rocks',on:a,life:.7,max:.7,real:true})});
+    const safe=a=>!fs.some(f=>dist(a,f)<45);[...us].sort((a,b)=>safe(a)-safe(b)||a.hp-b.hp).slice(0,S.most).forEach(a=>{giveShield(a,dmg,u);fx.push({type:'rocks',on:a,life:.7,max:.7,real:true})});
     fx.push({type:'titan',x:u.x-26,y:u.y+2,life:1.1,max:1.1,real:true});return true},
   ifrit(u,t,S,dmg,crit,us,fs){
     t=inReach(u,fs).find(f=>f.boss)||toughest(u,t,fs);u.face=t;const len=dist(u,t),{dx,dy,hits}=line(u,t,{len,wide:S.wide},fs);
@@ -215,13 +215,13 @@ Object.assign(CAST,{
   // ---- astrologian ----
   signal(u,t,S,dmg,crit,us){
     const a=lowest(us.filter(a=>dist(u,a)<=u.range&&low(a)<hurtBelow(S)));if(!a)return false;
-    for(const o of us)if(dist(a,o)<=S.r&&isHurt(o)){healUp(o,dmg);fx.push({type:'heal',x:o.x,y:o.y,life:.8,max:.8})}
+    for(const o of us)if(dist(a,o)<=S.r&&isHurt(o)){healUp(o,dmg,u);fx.push({type:'heal',x:o.x,y:o.y,life:.8,max:.8})}
     if(crit)popup('CRIT',C.gold,a.x,a.y-12,{life:.5,by:a});fx.push({type:'signal',on:a,r:S.r,crit,life:.8,max:.8,real:true});return true},
   constellation(u,t,S,dmg,crit,us){if(u.foretold||!us.some(a=>low(a)<.95))return false;u.foretold=true;fx.push({type:'constellation',on:u,life:.9,max:.9,real:true});return true},
   nocturnal(u,t,S,dmg,crit,us,fs){
     if(!fs.length)return false;t=inReach(u,fs).reduce((m,f)=>around(f,fs,S.r)>around(m,fs,S.r)?f:m,t);if(around(t,fs,S.r)<2&&!t.boss&&!isFull(u))return false;
     let sum=0;for(const f of fs)if(reaches(t,f,S.r))sum+=hurt(f,dmg,crit&&f===t,u);
-    for(const a of us)if(dist(a,u)<=S.radius&&isHurt(a)){healUp(a,sum/(u.deals||1)*S.part);fx.push({type:'moonlight',x:t.x,y:t.y,to:a,life:.7,max:.7,real:true})}
+    for(const a of us)if(dist(a,u)<=S.radius&&isHurt(a)){healUp(a,sum/(u.deals||1)*S.part,u);fx.push({type:'moonlight',x:t.x,y:t.y,to:a,life:.7,max:.7,real:true})}
     fx.push({type:'night',x:t.x,y:t.y,r:S.r,life:.9,max:.9,real:true});return true},
   cosmo(u,t,S,dmg,crit,us,fs){
     if(!crowd(t,fs))return false;const deck=deckOf(u.copying?u.partner:u); // a copy uses the deck it is copied from
@@ -230,7 +230,7 @@ Object.assign(CAST,{
   kardion(u,t,S,dmg,crit,us,fs){ // for whoever is in danger and has no shield; for everyone when PARTY LIKE KARDI is ready
     const v=dmg*holos(u),need=us.filter(a=>dist(u,a)<=u.range&&worthShield(a,v)&&fs.some(f=>dist(a,f)<(f.boss?45:30)));if(!need.length)return false;
     const a=lowest(need),all=!!u.passives.party&&u.partyT<=0;if(all)u.partyT=kitOf(u,'party').wait;u.kardions=(u.kardions||0)+1;
-    for(const o of all?us:[a]){giveShield(o,v);fx.push({type:'kardion',on:o,life:.7,max:.7,real:true})}
+    for(const o of all?us:[a]){giveShield(o,v,u);fx.push({type:'kardion',on:o,life:.7,max:.7,real:true})}
     if(all)popup('PARTY',C.gold,u.x,u.y-30,{life:1,by:u});return true},
   kera(u,t,S,dmg,crit,us,fs){
     if(us.every(a=>a.keraT>0)||!fs.some(f=>us.some(a=>dist(a,f)<40)))return false;
@@ -238,7 +238,7 @@ Object.assign(CAST,{
   prognosis(u,t,S,dmg,crit,us,fs){ // aimed where it does the most: enemies hit and wounded allies healed
     const L=fs.filter(f=>reaches(u,f,S.len)).map(f=>{const l=line(u,f,S,fs),al=us.filter(a=>{const x=a.x-u.x,y=a.y-u.y,q=x*l.dx+y*l.dy;return a===u||(q>=0&&q<=S.len&&Math.abs(x*l.dy-y*l.dx)<=S.wide+4)});return{...l,f,al,v:l.hits.length+(l.hits.some(h=>h.boss)?1:0)+al.filter(a=>low(a)<.85).length*1.5}});
     if(!L.length)return false;const b=L.reduce((m,l)=>l.v>m.v?l:m);if(b.v<2&&!isFull(u))return false;
-    u.face=b.f;b.hits.forEach(f=>hurt(f,dmg,crit&&f===b.f,u));b.al.filter(isHurt).forEach(a=>{healUp(a,dmg*S.heal*holos(u));fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8})});
+    u.face=b.f;b.hits.forEach(f=>hurt(f,dmg,crit&&f===b.f,u));b.al.filter(isHurt).forEach(a=>{healUp(a,dmg*S.heal*holos(u),u);fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8})});
     fx.push({type:'prognosis',x:u.x,y:u.y-4,dx:b.dx,dy:b.dy,len:S.len,r:S.wide,life:.7,max:.7,real:true});return true},
   holos(u,t,S,dmg,crit,us,fs){if(u.holosT>0||!(crowd(t,fs)||us.some(a=>low(a)<.6)))return false;u.holosT=S.time;u.holos=S.amp;fx.push({type:'holos',on:u,life:1.1,max:1.1,real:true});return true},
   // ---- pictomancer: each drawing takes a moment, then does its work ----
@@ -252,7 +252,7 @@ Object.assign(CAST,{
     for(let n=0;n<3;n++){const c=Math.floor(Math.random()*3);soon(n*1.2+.2,()=>{
       if(u.dead)return;const at=t.dead?nearest(t,foes):t,fs=foes.filter(f=>!f.dead),l=units.filter(a=>!a.dead);if(!at)return;drawn(u);
       if(c===0){coat(u,at);hurt(at,dmg*.7,crit,u);at.burnT=S.time;at.burn=dmg/S.mult*S.burn;at.burnBy=u;fx.push({type:'wash',from:{x:u.x,y:u.y},to:at,c:['#e5484d','#ff9d4d'],life:.9,max:.9,real:true})}
-      else if(c===1){const a=l[Math.floor(Math.random()*l.length)];healUp(a,dmg*S.heal);fx.push({type:'wash',from:{x:u.x,y:u.y},to:a,c:['#2f7fe0','#8fe3ff'],life:.9,max:.9,real:true},{type:'heal',x:a.x,y:a.y,life:.8,max:.8})}
+      else if(c===1){const a=l[Math.floor(Math.random()*l.length)];healUp(a,dmg*S.heal,u);fx.push({type:'wash',from:{x:u.x,y:u.y},to:a,c:['#2f7fe0','#8fe3ff'],life:.9,max:.9,real:true},{type:'heal',x:a.x,y:a.y,life:.8,max:.8})}
       else{let to=at;for(const f of inReach(u,fs))if(line(u,f,S,fs).hits.length>line(u,to,S,fs).hits.length)to=f;const{dx,dy,hits}=line(u,to,S,fs);hits.forEach(f=>hurt(f,dmg,crit&&f===to,u));fx.push({type:'stroke',x:u.x,y:u.y-3,dx,dy,len:S.len,r:S.wide,life:.9,max:.9,real:true})}})}return true},
   golem(u,t,S,dmg,crit,us,fs){
     if(!crowd(t,fs)||zones.some(z=>z.id==='golem'&&z.by===u))return false;const d=dist(u,t)||1,hp=u.maxhp*S.hp;
@@ -281,7 +281,7 @@ Object.assign(CAST,{ // ---- the level 70 abilities ----
   salted(u,t,S,dmg,crit,us,fs){if(!crowd(t,fs))return false;addZone(S,t,dmg,crit,u);Object.assign(zones[zones.length-1],{pull:S.pull,meek:S.meek});nova(t,S.r,DARK,.5);return true},
   light(u,t,S,dmg,crit,us,fs){
     const near=us.filter(a=>dist(a,u)<=S.radius);if(!crowd(t,fs)||(near.length<2&&us.length>1))return false;
-    for(const a of near){a.light=S.less;a.lightT=S.time;giveShield(a,a.maxhp*S.part)}fx.push({type:'heartlight',on:u,r:S.radius,life:.9,max:.9,real:true});return true},
+    for(const a of near){a.light=S.less;a.lightT=S.time;giveShield(a,a.maxhp*S.part,u)}fx.push({type:'heartlight',on:u,r:S.radius,life:.9,max:.9,real:true});return true},
   geirskogul(u,t,S,dmg,crit,us,fs){
     t=bestLine(u,t,S,fs);const{dx,dy,hits}=line(u,t,S,fs);if(hits.length<3&&!hits.some(f=>f.boss))return false;
     u.face=t;hits.forEach(f=>hurt(f,dmg,crit&&f===t,u));fx.push({type:'geirskogul',x:u.x,y:u.y-3,dx,dy,len:S.len,wide:S.wide,life:.8,max:.8,real:true});return true},
@@ -345,7 +345,7 @@ Object.assign(CAST,{ // ---- the level 80 abilities ----
     u.linked=S;fx.push({type:'lifelink',on:u,life:.8,max:.8,real:true});return true},
   innermantra(u,t,S,dmg,crit,us){ // for the monk, and half as much for those around him
     const near=us.filter(a=>a!==u&&dist(a,u)<=S.radius);if(low(u)>=S.below&&near.filter(a=>low(a)<S.below).length<2)return false;
-    healUp(u,u.maxhp*S.part);giveShield(u,u.maxhp*S.part);for(const a of near){healUp(a,a.maxhp*S.part*S.share);giveShield(a,a.maxhp*S.part*S.share);fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8});ring(a,12,S.c)}
+    healUp(u,u.maxhp*S.part);giveShield(u,u.maxhp*S.part);for(const a of near){healUp(a,a.maxhp*S.part*S.share,u);giveShield(a,a.maxhp*S.part*S.share,u);fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8});ring(a,12,S.c)}
     fx.push({type:'lotus',on:u,life:1,max:1,real:true},{type:'heal',x:u.x,y:u.y,life:.8,max:.8});return true},
   crest(u,t,S,dmg,crit,us,fs){
     if(!worthShield(u,u.maxhp*S.part)||!fs.some(f=>dist(u,f)<45))return false;
@@ -357,14 +357,14 @@ Object.assign(CAST,{ // ---- the level 80 abilities ----
     zones.push({id:'graviga',x:t.x,y:t.y,r:S.r,pull:S.pull,life:S.life,max:S.life,every:S.every,tick:S.every,slow:0,dmg,on:null,by:u});return true},
   aquaveil(u,t,S,dmg,crit,us,fs){ // for the one with the least health of those in the fight who have neither the veil nor a good shield
     const l=us.filter(a=>dist(u,a)<=u.range+20&&!(a.veilT>0)&&worthShield(a,a.maxhp*S.part)&&fs.some(f=>dist(a,f)<45));if(!l.length)return false;
-    const a=lowest(l);giveShield(a,a.maxhp*S.part);a.veil=S.less;a.veilT=S.time;fx.push({type:'aquaveil',on:a,life:1,max:1,real:true});return true},
+    const a=lowest(l);giveShield(a,a.maxhp*S.part,u);a.veil=S.less;a.veilT=S.time;fx.push({type:'aquaveil',on:a,life:1,max:1,real:true});return true},
   bookfair(u,t,S,dmg,crit,us,fs){ // once the team has enough to wait for
     let n=0;for(const a of us)for(const k in a.ready)if(k!==S.id&&a.ready[k]>T+S.cut)n++;if(!crowd(t,fs)||n<us.length)return false;
     for(const a of us)for(const k in a.ready)if(k!==S.id)a.ready[k]-=S.cut;
     fx.push({type:'bookfair',on:u,to:us.filter(a=>a!==u),life:1.2,max:1.2,real:true});return true},
   panhaima(u,t,S,dmg,crit,us,fs){ // tops up, so it is for when most have little or no shield left
     const v=a=>a.maxhp*S.part*holos(u);if(!fs.some(f=>us.some(a=>dist(a,f)<45))||us.filter(a=>worthShield(a,v(a))).length*2<us.length)return false;
-    for(const a of us){giveShield(a,v(a));fx.push({type:'panhaima',from:{x:u.x,y:u.y},on:a,life:.9,max:.9,real:true})}return true},
+    for(const a of us){giveShield(a,v(a),u);fx.push({type:'panhaima',from:{x:u.x,y:u.y},on:a,life:.9,max:.9,real:true})}return true},
   leylines(u,t,S,dmg,crit,us,fs){if(!crowd(t,fs)||zones.some(z=>z.id==='leylines'&&z.by===u))return false;zones.push({id:'leylines',by:u,S,x:u.x,y:u.y,r:S.r,life:S.time});return true},
   binge(u,t,S,dmg,crit,us,fs){ // three different ones, whatever their own cooldowns say. Each rolls its own crit
     if(!crowd(t,fs))return false;const once=u.once,l=shuffled(SPELLS[HEROES.findIndex(h=>h.id==='summoner')].filter(A=>A.name.startsWith('SUMMON ')&&!A.passive&&!A.top)).slice(0,S.picks),base=dmg/(crit?CRIT_MULT:1);

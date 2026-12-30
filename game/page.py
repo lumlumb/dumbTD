@@ -43,6 +43,7 @@ SCRIPTS = [
     "saving",
     "offline-pay",
     "music",
+    "meter",
     "main-loop",
     "input",
     "admin",

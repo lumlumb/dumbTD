@@ -19,3 +19,18 @@ select,input{font:inherit;color:var(--fg);background:var(--btn);border:2px solid
 input{width:64px}#admin-side.beside #amt{width:56px}
 button{font:inherit;color:var(--fg);background:var(--btn);border:2px solid var(--bd);border-radius:0;padding:4px 10px;cursor:pointer}
 button:disabled{opacity:.4;cursor:default}
+/* the meter: dark in both themes, like the game itself */
+#meter{width:260px;max-width:100%;background:#21263d;color:#f4f4f4;border:2px solid #566c86;font-size:11px;line-height:20px;font-variant-numeric:tabular-nums}
+#meter.beside{position:fixed;top:12px;left:8px;max-height:calc(100% - 24px);overflow-y:auto}
+#meter button{background:none;border:0;color:inherit;padding:0;line-height:inherit}
+#meter button:focus-visible{outline:2px solid #ffcd75;outline-offset:-2px}
+#meter .head{display:flex;justify-content:space-between;padding:2px 6px;background:#1a1c2c}
+#meter #meter-open{color:#ffcd75}#meter-time{color:#94b0c2}
+#meter .row{display:grid;grid-template-columns:16px minmax(0,1fr) 34px 34px 36px 20px;column-gap:4px;padding:1px 6px;align-items:center;margin-top:1px}
+#meter .row>*{white-space:nowrap;overflow:hidden}
+#meter .row>:nth-child(n+3){text-align:right}
+#meter .cols{color:#94b0c2}#meter .cols button[aria-pressed="true"]{color:#ffcd75;text-decoration:underline;text-underline-offset:3px}
+#meter .row canvas{width:16px;height:18px;border:0;outline:0;image-rendering:pixelated}
+#meter .team{border-top:1px solid #566c86;color:#94b0c2}
+#meter-body[hidden]{display:none}
+#meter .none{padding:4px 6px;color:#94b0c2}

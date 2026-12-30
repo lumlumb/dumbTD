@@ -19,7 +19,7 @@ function sow(t){for(const u of units)if(!u.dead&&u.passives.reapsow){const S=kit
   soon(.25,()=>{if(u.dead)return;blast(u,at,S.r,u.dmg*power(u)*S.mult);if(fx.filter(f=>f.type==='corpse').length<8)fx.push({type:'corpse',...at,r:S.r,life:.45,max:.45})})}}
 function phoenix(){ // PHOENIX DOWN: the whole team is down, the white mage too
   const w=units.every(u=>u.dead)&&units.find(u=>u.passives.phoenix&&!u.rose);if(!w)return;w.rose=true;
-  for(const u of units){u.dead=false;u.hp=u.maxhp*kitOf(w,'phoenix').part;u.leap=u.hop=u.push=null;u.holyT=kitOf(w,'phoenix').time}
+  for(const u of units){u.dead=false;u.hp=u.maxhp*kitOf(w,'phoenix').part;credit('heal',w,u.hp);u.leap=u.hop=u.push=null;u.holyT=kitOf(w,'phoenix').time}
   popup('PHOENIX DOWN','#ff9d4d',w.x,w.y-21,{life:1.4,by:w,name:true});fx.push({type:'phoenix',x:units.reduce((s,u)=>s+u.x,0)/units.length,y:units.reduce((s,u)=>s+u.y,0)/units.length,on:[...units],life:1.6,max:1.6,real:true})}
 // REREAD: the scholar's last spell once more, for allies who got nothing from it the first time if there are any. on: those who did
 function reread(u,S,t,on){soon(.6,()=>{
@@ -30,7 +30,7 @@ function reread(u,S,t,on){soon(.6,()=>{
 function haimaTo(u,H,list){
   const l=list.filter(a=>!a.dead&&!H.seen.has(a)&&a.shield<a.maxhp*H.S.part*.8),near=a=>Math.min(...foes.filter(f=>!f.dead).map(f=>dist(a,f)));if(!l.length)return false;
   const risk=l.filter(a=>near(a)<45),a=lowest(risk.length?risk:l),from=H.on||u;
-  H.on=a;H.seen.add(a);giveShield(a,a.maxhp*H.S.part*holos(u));fx.push({type:'haima',from:{x:from.x,y:from.y},on:a,life:.7,max:.7,real:true});return true}
+  H.on=a;H.seen.add(a);giveShield(a,a.maxhp*H.S.part*holos(u),u);fx.push({type:'haima',from:{x:from.x,y:from.y},on:a,life:.7,max:.7,real:true});return true}
 function tickHaima(u){const H=u.haima;if(H.on.shield>0&&!H.on.dead)return;if(H.left<=0||!units.some(a=>!a.dead&&!H.seen.has(a))){u.haima=null;return}if(haimaTo(u,H,units))H.left--}
 const lowest=list=>list.reduce((m,o)=>!m||o.hp<m.hp?o:m,null); // whom heals and shields go to: the least health in points, not the lowest share (james)
 const weakest=(list,u)=>list.reduce((m,o)=>o.hp/o.maxhp<m.hp/m.maxhp?o:m,u);
@@ -50,9 +50,9 @@ function hurt(t,d,crit,by){
   if(t.armor&&by&&!burning&&d<armorOf(t)){d*=SMALL_HIT;if(fx.filter(f=>f.type==='clink').length<6)fx.push({type:'clink',x:t.x,y:t.y,life:.25,max:.25})}
   if(by&&by.deals)d*=by.deals; // after the armor, so that a hit that got through before still does
   if(t.bomb)t.bomb.sum+=d;
-  if(t.shield>0){const a=Math.min(t.shield,d);t.shield-=a;d-=a;if(t.shield<=0&&t.night){const u=t.night;t.night=null;if(!u.dead){u.arts=true;fx.push({type:'arts',from:{x:t.x,y:t.y},on:u,life:.7,max:.7,real:true})}}} // DARK ARTS
-  const got=Math.min(d,t.hp);t.hp-=d;t.hit=.12;
-  if(by&&!by.dead){if(by.passives.bloodthirst)healUp(by,got*.1);if(by.undeadT>0)healUp(by,got*kitOf(by,'undying').steal);if(by.bloodT>0)healUp(by,got*by.blood);if(by.stealT>0)healUp(by,got*by.steal);if(by.leech)healUp(by,got*by.leech);if(crit&&by.passives.reload)for(const k in by.ready)by.ready[k]-=RELOAD;if(crit)critBy(by,t)}
+  if(t.shield>0){const a=Math.min(t.shield,d);t.shield-=a;d-=a;if(t.img)credit('dmg',by,a);else{credit('taken',t,a);credit('heal',t.shieldBy,a)}if(t.shield<=0&&t.night){const u=t.night;t.night=null;if(!u.dead){u.arts=true;fx.push({type:'arts',from:{x:t.x,y:t.y},on:u,life:.7,max:.7,real:true})}}} // DARK ARTS
+  const got=Math.min(d,t.hp);t.hp-=d;t.hit=.12;if(t.img)credit('dmg',by,got);else credit('taken',t,got);
+  if(by&&!by.dead){if(by.passives.bloodthirst)healUp(by,got*.1);if(by.undeadT>0)healUp(by,got*kitOf(by,'undying').steal);if(by.bloodT>0)healUp(by,got*by.blood);if(by.stealT>0)healUp(by,got*by.steal,by.stealBy);if(by.leech)healUp(by,got*by.leech);if(crit&&by.passives.reload)for(const k in by.ready)by.ready[k]-=RELOAD;if(crit)critBy(by,t)}
   if(by&&by.poisT>0&&t.img&&!burning){const S=by.venom;dot(t,'poison',by,t.maxhp*(t.boss?S.boss:S.part),S.last);t.meek=t.meekT>0?Math.min(t.meek,S.meek):S.meek;t.meekT=Math.max(t.meekT||0,S.last);t.meekBy=by.hero} // POISON BLADES
   if(by&&by.passives.shadowstep&&t.img&&!burning){const S=kitOf(by,'shadowstep');t.mark=S.gain;t.marks=Math.min(S.most,(t.marks||0)+1);t.markT=S.time}
   if(t.hp<=0){if(!t.img&&saved(t))return got;t.hp=0;t.dead=true;if(t.bomb)explode(t);if(t.img){drop(t);for(const u of units)if(u.cullT>0)u.cullT--;sow(t)}else phoenix()}
@@ -68,12 +68,12 @@ function saved(u){
   if(u.pet)return false;
   const say=(t,c)=>popup(t,c,u.x,u.y-21,{life:1,by:u,name:true});
   if(u.undeadT>0||u.wakeT>0){u.hp=1;return true}
-  if(!u.spent&&u.passives.holyguard){u.spent=true;u.hp=u.maxhp*.3;u.holyT=6;say('HOLY GUARD',C.gold);return true}
+  if(!u.spent&&u.passives.holyguard){u.spent=true;u.hp=u.maxhp*.3;credit('heal',u,u.hp);u.holyT=6;say('HOLY GUARD',C.gold);return true}
   if(!u.spent&&u.passives.undying){u.spent=true;u.hp=1;u.undeadT=kitOf(u,'undying').time;say('LIVING DEAD','#8fd694');fx.push({type:'nova',x:u.x,y:u.y,r:20,pal:DARK,life:.4,max:.4,real:true});return true} // hits heal her meanwhile
   if(u.slip!==wave&&u.passives.decoy){u.slip=wave;u.hp=1;const x=u.x,y=u.y,S=kitOf(u,'decoy');
     summon('log',u,S,0);Object.assign(zones[zones.length-1],{x,y,log:true,passives:{},hp:u.maxhp*S.part,maxhp:u.maxhp*S.part,hit:0});vanish(u,x,y+28);say('SUBSTITUTION','#8fa3ff');return true}
   const w=units.find(w=>w!==u&&!w.dead&&w.passives.raise&&!w.spent);
-  if(w){w.spent=true;u.hp=u.maxhp*kitOf(w,'raise').part;say('RAISE','#ffb3c7');fx.push({type:'raise',on:u,life:.9,max:.9,real:true});return true}
+  if(w){w.spent=true;u.hp=u.maxhp*kitOf(w,'raise').part;credit('heal',w,u.hp);say('RAISE','#ffb3c7');fx.push({type:'raise',on:u,life:.9,max:.9,real:true});return true}
   return false;
 }
 // ways out of trouble (james): when a melee hero gets low, once a wave. u.slip: the last wave it happened in

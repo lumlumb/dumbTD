@@ -27,7 +27,7 @@ Object.assign(CAST,{
   hyper(u,t,S,dmg,crit,us,fs){if(!crowd(t,fs))return false;u.hyper=S.more;u.hyperT=S.time;fx.push({type:'hyper',on:u,life:.7,max:.7,real:true});return true},
   waltz(u,t,S,dmg,crit,us){
     const l=us.filter(a=>dist(a,u)<=S.r),need=l.filter(a=>low(a)<.8);if(need.length<2&&!need.some(a=>low(a)<.5))return false;
-    for(const a of l)if(isHurt(a)){healUp(a,a.maxhp*S.part);fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8})}
+    for(const a of l)if(isHurt(a)){healUp(a,a.maxhp*S.part,u);fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8})}
     fx.push({type:'waltz',on:u,r:S.r,life:.9,max:.9,real:true});return true},
   rend(u,t,S,dmg,crit,us,fs){
     if(!u.bird||u.bird.job||u.bird.rest>0)return false;t=toughest(u,t,fs);
@@ -40,10 +40,10 @@ Object.assign(CAST,{
   smudge(u,t,S,dmg,crit,us,fs){return addZone(S,t,0,false,u)},
   medica(u,t,S,dmg,crit,us){
     const l=us.filter(a=>dist(u,a)<=u.range&&isHurt(a));if(!l.length)return false;
-    for(const a of l){healUp(a,dmg);fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8})}fx.push({type:'medica',on:u,to:l,life:.9,max:.9,real:true});return true},
+    for(const a of l){healUp(a,dmg,u);fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8})}fx.push({type:'medica',on:u,to:l,life:.9,max:.9,real:true});return true},
   physis(u,t,S,dmg,crit,us){ // for those without another healing effect: the two would not add up
     const l=us.filter(a=>dist(u,a)<=u.range&&isHurt(a)&&!(a.regenT>0));if(!l.length)return false;
-    for(const a of l){a.regen=dmg*holos(u);a.regenT=S.time}fx.push({type:'physis',on:u,to:l,life:.9,max:.9,real:true});return true},
+    for(const a of l){a.regen=dmg*holos(u);a.regenT=S.time;a.regenBy=u}fx.push({type:'physis',on:u,to:l,life:.9,max:.9,real:true});return true},
   expedient(u,t,S,dmg,crit,us){return calls(u,S,us,'exp',S.more)},
   divination(u,t,S,dmg,crit,us){return calls(u,S,us,'augur',S.more)},
 });

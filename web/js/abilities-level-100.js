@@ -23,7 +23,7 @@ Object.assign(CAST,{
   onewinged(u,t,S,dmg,crit,us,fs){ // hers alone
     if(!army(t,fs))return false;u.wing=S.more;u.wingT=S.time;fx.push({type:'onewinged',on:u,life:1,max:1,real:true});return true},
   gunmetal(u,t,S,dmg,crit,us,fs){ // row by row from the camp to the top; everyone is hit once
-    if(!army(t,fs))return false;const met=new Set(),step=(VY-BAR)/S.rows;for(const a of us){giveShield(a,a.maxhp*S.part);ring(a,12,S.c)}
+    if(!army(t,fs))return false;const met=new Set(),step=(VY-BAR)/S.rows;for(const a of us){giveShield(a,a.maxhp*S.part,u);ring(a,12,S.c)}
     for(let n=0;n<S.rows;n++)soon(.2+n*S.every,()=>{const y=VY-step*(n+.5);fx.push({type:'march',y,n,life:.5,max:.5});for(const f of onField())if(!met.has(f)&&f.y>=y-step/2){met.add(f);hurt(f,dmg,crit&&f===t,u)}});return true},
   dragonsong(u,t,S,dmg,crit,us,fs){
     if(!army(t,fs))return false;const part=u.leech||0;u.leap={t:S.time,max:S.time,id:S.id,at:{x:u.x,y:u.y},high:0,land(){}};
@@ -55,13 +55,13 @@ Object.assign(CAST,{
   chromatic(u,t,S,dmg,crit,us,fs){if(!army(t,fs))return false;for(const f of onField())stun(f,S.stun);for(const a of us){a.vivid=S.more;a.vividT=S.time}fx.push({type:'chromatic',life:1.8,max:1.8,real:true});return true},
   pulse(u,t,S,dmg,crit,us){ // the only spell for those who have fallen
     const gone=units.filter(a=>a.dead);if(!gone.length&&(regroup||!(us.filter(a=>low(a)<.4).length>=Math.max(2,us.length/3))))return false;
-    for(const a of gone){a.dead=false;a.hp=0;a.leap=a.hop=a.push=null}for(const a of units){a.hp=Math.min(a.maxhp,a.hp+a.maxhp*S.part); // the fallen start from nothing
+    for(const a of gone){a.dead=false;a.hp=0;a.leap=a.hop=a.push=null}for(const a of units){const b=a.hp;a.hp=Math.min(a.maxhp,a.hp+a.maxhp*S.part);credit('heal',u,a.hp-b); // the fallen start from nothing
       fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8})}
     fx.push({type:'pulse',on:u,to:gone,life:1.4,max:1.4,real:true});return true},
-  seraph(u,t,S,dmg,crit,us,fs){if(!army(t,fs)&&!us.some(a=>low(a)<.4))return false;for(const a of us)giveShield(a,a.maxhp*S.part);zones.push({id:'seraph',pet:true,stays:true,by:u,S,x:u.x,y:u.y-20,life:S.time});return true},
+  seraph(u,t,S,dmg,crit,us,fs){if(!army(t,fs)&&!us.some(a=>low(a)<.4))return false;for(const a of us)giveShield(a,a.maxhp*S.part,u);zones.push({id:'seraph',pet:true,stays:true,by:u,S,x:u.x,y:u.y-20,life:S.time});return true},
   stasis(u,t,S,dmg,crit,us,fs){if(!army(t,fs)||!fs.some(f=>us.some(a=>dist(a,f)<50)))return false;for(const f of onField())stun(f,S.time);stasisT=T+S.time;fx.push({type:'stasis',life:S.time,max:S.time});return true},
   techne(u,t,S,dmg,crit,us,fs){
-    if(!army(t,fs))return false;const l=onField();for(const a of us)giveShield(a,a.maxhp*S.part*holos(u));fx.push({type:'techne',on:u,to:l.map(f=>({x:f.x,y:f.y})),us,life:1.1,max:1.1,real:true});soon(.3,()=>{for(const f of l)hurt(f,dmg,crit&&f===t,u)});return true},
+    if(!army(t,fs))return false;const l=onField();for(const a of us)giveShield(a,a.maxhp*S.part*holos(u),u);fx.push({type:'techne',on:u,to:l.map(f=>({x:f.x,y:f.y})),us,life:1.1,max:1.1,real:true});soon(.3,()=>{for(const f of l)hurt(f,dmg,crit&&f===t,u)});return true},
 });
 const behind=(u,t,S,f)=>{const d=dist(u,t)||1,dx=(t.x-u.x)/d,dy=(t.y-u.y)/d,x=f.x-t.x,y=f.y-t.y,along=x*dx+y*dy;return f!==t&&along>-6&&along<S.len&&Math.abs(x*dy-y*dx)<14+S.wide*along/S.len}; // f stands in the widening wave behind t
 // FULL RELOAD and TUNING TIME, once everything big has been used. The ability's own cooldown stays, so it can't bring itself back

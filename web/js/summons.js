@@ -1,5 +1,5 @@
 function starBurst(z){ // EARTHLY STAR goes off: heals the allies and hurts the enemies inside
-  for(const a of units)if(!a.dead&&dist(a,z)<=z.r&&isHurt(a)){healUp(a,z.dmg);fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8})}
+  for(const a of units)if(!a.dead&&dist(a,z)<=z.r&&isHurt(a)){healUp(a,z.dmg,z.by);fx.push({type:'heal',x:a.x,y:a.y,life:.8,max:.8})}
   blast(z.by,z,z.r,z.dmg);nova(z,z.r,STARRY,.9)}
 // Summoned helpers of the big abilities. They can't be hit, they last S.time seconds and leave if their hero falls. side: which side of the hero they walk on.
 const sideOf=(id,u,l)=>l[zones.filter(z=>z.id===id&&z.by===u).length%l.length]; // the next free side for one more of the same kind
@@ -30,8 +30,8 @@ const PETS={
   twintania:{ // SUMMON SERAPHIM of the scholar
     update(z,dt){const u=z.by;z.x+=(u.x+z.side-z.x)*Math.min(1,dt*6);z.y+=(u.y-26-z.y)*Math.min(1,dt*6);if((z.cdT-=dt)>0)return;z.cdT=2;
       const l=units.filter(a=>!a.dead).sort((a,b)=>a.hp-b.hp),n=z.S.most; // by points of health, not by share
-      for(const a of l.slice(-n)){giveShield(a,z.dmg*bulwark(u));fx.push({type:'fairydust',x:z.x,y:z.y,to:a,c:'#ffe9a8',life:.6,max:.6})}
-      for(const a of l.filter(isHurt).slice(0,n)){healUp(a,z.dmg*z.S.heal);fx.push({type:'fairydust',x:z.x,y:z.y,to:a,c:'#a7f070',life:.6,max:.6})}},
+      for(const a of l.slice(-n)){giveShield(a,z.dmg*bulwark(u),u);fx.push({type:'fairydust',x:z.x,y:z.y,to:a,c:'#ffe9a8',life:.6,max:.6})}
+      for(const a of l.filter(isHurt).slice(0,n)){healUp(a,z.dmg*z.S.heal,u);fx.push({type:'fairydust',x:z.x,y:z.y,to:a,c:'#a7f070',life:.6,max:.6})}},
     draw(z){const x=Math.round(z.x),y=Math.round(z.y+Math.sin(T*3)*2);ctx.globalAlpha=Math.min(1,z.life,(z.S.time-z.life)*3+.2);
       for(let i=0;i<14;i++){const p=(T*.5+i/14)%1;spot(x+Math.sin(i*2.4+T)*(6+p*9),y+6+p*14,p<.5?2:1,i%2?'#ffe9a8':WH)} // light falls from her wings
       ctx.drawImage(SERAPH_IMG[Math.floor(T*3)%2],x-17,y-16);ctx.globalAlpha=1}},
@@ -102,7 +102,7 @@ Object.assign(PETS,{ // the level 100 abilities that stay for a while
       for(let i=0;i<14;i++){const p=(T*3+rnd2(i))%1,a=rnd2(i+9)*6.283;spot(x+Math.cos(a)*p*22,y+Math.sin(a)*p*14-p*8,p<.5?3:2,i%2?'#ff9d4d':C.gold)}}},
   firebird:{behind:true, // the summoner's Phoenix: every beat of its wings burns all enemies and heals all allies
     update(z,dt){const u=z.by,us=units.filter(a=>!a.dead),n=us.length||1,x=us.reduce((s,a)=>s+a.x,0)/n,y=us.reduce((s,a)=>s+a.y,0)/n-46;moveTo(Object.assign(z,{spd:90}),x,Math.max(BAR+40,y),dt);z.beat=Math.max(0,z.beat-dt);
-      if((z.tick-=dt)<=0){z.tick+=z.S.every;z.beat=.7;for(const f of onField()){hurt(f,z.dmg,false,u);if(!f.dead)ignite(f,u,u.dmg*power(u)*z.S.burn,z.S.every+.5)}for(const a of us)healUp(a,a.maxhp*z.S.part)}},
+      if((z.tick-=dt)<=0){z.tick+=z.S.every;z.beat=.7;for(const f of onField()){hurt(f,z.dmg,false,u);if(!f.dead)ignite(f,u,u.dmg*power(u)*z.S.burn,z.S.every+.5)}for(const a of us)healUp(a,a.maxhp*z.S.part,u)}},
     draw(z){const s=Math.min(1,(z.S.time-z.life)*2.5,z.life*2);if(z.beat>0){const r=(1-z.beat/.7)*190;for(let i=0;i<64;i++){const a=i/64*6.283;spot(z.x+Math.cos(a)*r,z.y+Math.sin(a)*r*.8,i%2?3:2,FIRE_PAL[1+i%3])}for(const a of units)if(!a.dead)for(let i=0;i<4;i++)spot(a.x-6+i*4,a.y+6-(1-z.beat/.7)*22-i%2*4,2,i%2?'#ffcd75':'#fff3c4')}
       drawFirebird(z.x,Math.max(BAR+52,z.y)+Math.sin(T*2)*2,s*1.9,Math.sin(T*6)*5+(z.beat>0?6:0));for(let i=0;i<12;i++){const p=(T*.8+rnd2(i))%1;spot(z.x+(rnd2(i+20)-.5)*135,z.y+p*70,p<.5?2:1,FIRE_PAL[1+i%3])}}},
   scourge:{ // the red mage's storm: fire, ice, fire, ice, on everyone
@@ -111,7 +111,7 @@ Object.assign(PETS,{ // the level 100 abilities that stay for a while
     draw(z){const e=(T-z.at)/z.S.every;for(let i=0;i<44;i++){const p=(T*(1.1+rnd2(i)*.5)+rnd2(i+7))%1,x=(rnd2(i+13)*W+p*70)%W,y=BAR+p*(VY-BAR);if(i%2)for(let q=0;q<3;q++)spot(x-q*2,y-q*4,q?2:3,q?'#ff7a3d':C.gold);else{rect(Math.round(x),Math.round(y)-3,1,7,'#c9f0ff');rect(Math.round(x)-2,Math.round(y),5,1,WH)}}
       if(e<1&&z.hits)for(const h of z.hits){const g=Math.round(Math.sin(e*3.1416)*24);for(let i=-2;i<=2;i++){const q=Math.round(g*(1-Math.abs(i)*.28));if(q>0)rect(Math.round(h.x+i*3)-1,Math.round(h.y+6-q),3,q,z.cold?i%2?'#73eff7':WH:i%2?'#ff7a3d':C.gold)}}}},
   seraph:{ // SUMMON TITANIA of the scholar, the fae queen: whoever is alive is under her wings
-    update(z,dt){const u=z.by,us=units.filter(a=>!a.dead),n=us.length||1,x=us.reduce((s,a)=>s+a.x,0)/n,y=us.reduce((s,a)=>s+a.y,0)/n-50;moveTo(Object.assign(z,{spd:90}),x,Math.max(BAR+34,y),dt);for(const a of us){a.sera=z.S.less;a.seraT=.25;healUp(a,a.maxhp*z.S.heal*dt)}},
+    update(z,dt){const u=z.by,us=units.filter(a=>!a.dead),n=us.length||1,x=us.reduce((s,a)=>s+a.x,0)/n,y=us.reduce((s,a)=>s+a.y,0)/n-50;moveTo(Object.assign(z,{spd:90}),x,Math.max(BAR+34,y),dt);for(const a of us){a.sera=z.S.less;a.seraT=.25;healUp(a,a.maxhp*z.S.heal*dt,u)}},
     draw(z){const I=QUEEN_IMG[Math.floor(T*4)%2],g=Math.min(1,(z.S.time-z.life)*3,z.life*3),w=Math.round(I.width*2*g),h=Math.round(I.height*2*g),x=Math.round(z.x),y=Math.round(z.y+Math.sin(T*2)*3);if(w<2)return;
       for(let i=0;i<26;i++){const a=i/26*6.283+T;spot(x+Math.cos(a)*44*g,y+Math.sin(a)*38*g,i%3?1:2,i%3?'#ff9be0':WH)}const soft=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;ctx.drawImage(I,x-(w>>1),y-(h>>1),w,h);ctx.imageSmoothingEnabled=soft;
       for(let i=0;i<16;i++){const p=(T*.5+rnd2(i))%1;rect(Math.round(x+(rnd2(i+5)-.5)*130+Math.sin(p*8+i)*4),Math.round(y-8+p*66),2,i%2?2:1,i%3?'#ffd6f5':'#c8fff0')}}},
@@ -126,7 +126,7 @@ function updateZones(dt){
   const keep=now.filter(z=>{
     if(z.run){if((z.life-=dt)>0)return true;z.run();return false}
     if(z.pet){if(z.by.dead)return false;PETS[z.id].update(z,dt);if((z.life-=dt)>0)return true;if(PETS[z.id].end)PETS[z.id].end(z);return false}
-    if(z.id==='haven'){for(const u of units)if(!u.dead&&dist(u,z)<=z.r){u.havenT=.25;healUp(u,z.heal*dt)}return(z.life-=dt)>0}
+    if(z.id==='haven'){for(const u of units)if(!u.dead&&dist(u,z)<=z.r){u.havenT=.25;healUp(u,z.heal*dt,z.by)}return(z.life-=dt)>0}
     if(z.id==='leylines'){const u=z.by;if(u.dead)return false;
       if(!u.leap){if(dist(u,z)>z.r-6&&foes.some(f=>!f.dead&&reaches(z,f,u.range-6)))moveTo(u,z.x,z.y,dt,HERO_PACE*1.5); // back in, if enemies are in reach from there
         if(dist(u,z)<=z.r)for(const k in u.ready)u.ready[k]-=dt*(1/(1-z.S.cut)-1)}
