@@ -108,5 +108,5 @@ function spawnBoss(B){if(B.twin){const{twin,...A}=B;spawnBoss(A);spawnBoss({...A
   const st=foeStats(),more=bossPower(),hp=st.hp*B.hp*more;foes.push({hp,maxhp:hp,dmg:st.dmg*B.dmg*more,cd:B.cd||1.3,range:B.range,spd:B.spd,r:B.r,x:W/2,y:BAR-12,cdT:1,hit:0,dead:false,img:B.img,boss:B.name,down:B.down,drop:B.drop,shot:B.shot,splash:B.splash,volley:B.volley,any:B.any,knock:B.knock,armor:B.armor,burns:B.burns,breath:B.breath,fly:B.fly,shield:hp*(B.guarded||0),acts:B.acts,actT:{...B.acts}})}
 function spawnRank(){const{rank}=queue[spawnQ-1];while(spawnQ>0&&queue[spawnQ-1].rank===rank){const q=queue[--spawnQ];spawnFoe(q.kind,q.x)}}
 function spawnFoe(kind,x=16+Math.random()*(W-32)){const st=foeStats(),{imgs,...K}=FOES[kind];
-  Object.assign(st,K,{hp:st.hp*K.hp*ARMY_HP,dmg:st.dmg*K.dmg*ARMY_DMG*easing()});if(K.guarded)st.shield=st.whole=st.hp*K.guarded; // whole: its shield before anyone hit it
+  Object.assign(st,K,{hp:st.hp*K.hp*ARMY_HP,dmg:st.dmg*K.dmg*ARMY_DMG*easing()});if(K.guarded)st.shield=st.hp*K.guarded;
   foes.push({kind,r:4,gap:5.5,...st,maxhp:st.hp,x:x+Math.random()*4-2,y:BAR-6-Math.random()*5,cdT:Math.random()*.5,hit:0,dead:false,img:imgs[Math.floor(Math.random()*imgs.length)]})}
