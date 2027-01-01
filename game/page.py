@@ -15,7 +15,7 @@ SCRIPTS = [
     "squares",
     "maps",
     "hero-art",
-    "enemy-art",
+    "enemy-art", "enemy-art-heavy",
     "field",
     "money",
     "camp",

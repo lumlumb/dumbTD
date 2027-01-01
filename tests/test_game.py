@@ -5,7 +5,7 @@ import unittest
 
 from game import page
 from game.bosses import BOSSES
-from game.difficulty import BOSS_POWER, ROUNDS, wave_foes
+from game.difficulty import BOSS_POWER, HEAVIES, ROUNDS, light_foes, wave_foes
 from game.economy import (
     BOSS_EXTRA,
     FULL_TEAM,
@@ -115,6 +115,17 @@ class Rounds(unittest.TestCase):
     def test_first_wave(self):
         self.assertEqual(wave_foes(1, 1), {"goblin": 3, "gobarcher": 1})
         self.assertGreater(ARMY, 0)
+
+    def test_heavies_take_the_place_of_others(self):
+        health = lambda wave: sum(n * FOES[kind]["hp"] for kind, n in wave.items())
+        for r, plan in enumerate(ROUNDS, 1):
+            before = [light_foes(r, wave) for wave in range(1, len(plan["waves"]) + 1)]
+            for old, new in zip(before, plan["waves"]):
+                heavies = sum(new.get(kind, 0) for kind in HEAVIES.values())
+                self.assertEqual(sum(new.values()) < sum(old.values()), heavies > 0, r)
+                self.assertGreater(sum(new.values()), 0.6 * sum(old.values()), r)
+                self.assertTrue(0.95 < health(new) / health(old) < 1.3, r)
+            self.assertTrue(r % 10 != 0 or any(HEAVIES[r - 9] in wave for wave in plan["waves"]))
 
     def test_enemies_have_pictures_and_shots(self):
         for kind, foe in [*FOES.items(), *BOSSES.items()]:

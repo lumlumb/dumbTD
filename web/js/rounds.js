@@ -37,7 +37,9 @@ const FOE_IMGS={goblin:GOBIMG, troll:TROLLIMG, orc:ORCIMG, gobarcher:GOB_ARCHERI
   fallen:FALLENIMG, voidmage:VOIDMAGEIMG, echo:ECHOIMG, echoshot:ECHO_SHOOTIMG,
   whelp:WHELPIMG, cultist:CULTISTIMG, cultmage:CULTMAGEIMG, wyvern:WYVERNIMG,
   drake:DRAKEIMG, frostarcher:FROST_ARCHERIMG, frostshaman:FROST_SHAMANIMG,
-  warmage:WARMAGEIMG, fiendarcher:FIEND_ARCHERIMG, cultarcher:CULT_ARCHERIMG};
+  warmage:WARMAGEIMG, fiendarcher:FIEND_ARCHERIMG, cultarcher:CULT_ARCHERIMG,
+  hobgoblin:HOBGOBLINIMG, stonetroll:STONETROLLIMG, ironclad:IRONCLADIMG, bonecolossus:BONECOLOSSUSIMG, mammoth:MAMMOTHIMG,
+  colossus:COLOSSUSIMG, juggernaut:JUGGERNAUTIMG, magmabeast:MAGMABEASTIMG, voidhulk:VOIDHULKIMG, dragonturtle:DRAGONTURTLEIMG};
 for(const kind in FOES)FOES[kind].imgs=FOE_IMGS[kind];
 let fastFwd=false;
 let paused=false; // PAUSE was pressed: everything stands still until START

@@ -35,7 +35,7 @@ FIRST_LEVELED = 10  # the boss of round 5 doesn't look at levels: new teams meet
 TROLL_ROUND, ORC_ROUND = 11, 21  # goblins from round 1. From 31 on every stage has its own enemies
 
 # Who comes from round 31 on, by the first round of the stage. first = how many in the first wave of that round, wave = how
-# many more in every other wave after it, kinds = the share of each kind.
+# many more in every other wave after it, kinds = the share of each kind. Before the heavies, see below.
 # Ranged enemies (james): stages 1 to 3 only have archers and spear throwers, 3 in 10. From stage 4 on every stage has
 # archers or the like and casters, and more of both as the stages go on: from 38% of a wave in stage 4 to 54% in stage 10.
 LATER = {
@@ -47,6 +47,18 @@ LATER = {
     81: dict(first=19, wave=6, kinds=dict(voidling=26, fallen=13, echo=9, echoshot=18, voideye=10, voidmage=24)),
     91: dict(first=20, wave=5, kinds=dict(whelp=24, cultist=12, drake=10, cultarcher=18, wyvern=10, cultmage=26)),
 }
+# The heavies (james: "units with more HP, to compensate, lower enemy count per wave a little"), by the first round of their stage.
+# HEAVY_SHARE of a wave become heavies, and each takes the place of the others that have 1 / HEAVY_EXTRA of its health together.
+# So a wave has about a fifth fewer enemies and about an eighth more health than before. The heavies also hit hard, to make up for
+# the blows of the missing ones: with weaker hits teams won 83% of the boss rounds, it was 76% before there were heavies.
+# The small waves of the first rounds have none: a heavy would take the place of more than HEAVY_ROOM of them.
+HEAVIES = {
+    1: "hobgoblin", 11: "stonetroll", 21: "ironclad", 31: "bonecolossus", 41: "mammoth",
+    51: "colossus", 61: "juggernaut", 71: "magmabeast", 81: "voidhulk", 91: "dragonturtle",
+}  # fmt: skip
+HEAVY_SHARE = 0.07
+HEAVY_ROOM = 0.45
+HEAVY_EXTRA = 1.45
 MORE = 1.1  # and how many more in every wave with each round
 
 
@@ -78,8 +90,8 @@ def easing(r):
     return min(1, 0.5 + 0.1 * r)
 
 
-def wave_foes(r, wave):
-    """How many of each kind come in a wave (1 to waves_in(r)) of round r, before ARMY."""
+def light_foes(r, wave):
+    """The wave before the heavies take their places."""
 
     grown = (wave - 1) // 2
 
@@ -106,6 +118,18 @@ def wave_foes(r, wave):
             **some("troll", 3 + more(TROLL_ROUND, 3), "trollspear"),
         }
     return some("goblin", 4 + math.floor((r - 1) * 0.7) + grown, "gobarcher")
+
+
+def wave_foes(r, wave):
+    """How many of each kind come in a wave (1 to waves_in(r)) of round r, before ARMY."""
+    foes = light_foes(r, wave)
+    heavy = HEAVIES[max(first for first in HEAVIES if first <= r)]
+    n = sum(foes.values())
+    places = FOES[heavy]["hp"] / HEAVY_EXTRA / (sum(FOES[kind]["hp"] * k for kind, k in foes.items()) / n)
+    heavies = min(max(1, math.floor(n * HEAVY_SHARE + 0.5)), math.floor(n * HEAVY_ROOM / places))
+    if not heavies:
+        return foes
+    return {**split(n - math.floor(heavies * places + 0.5), foes), heavy: heavies}
 
 
 def plan_round(r):
