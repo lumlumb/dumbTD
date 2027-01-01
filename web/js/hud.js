@@ -13,12 +13,12 @@ function drawHud(){
 // The buttons above the squares and the banner are drawn before the fighters, so nobody is ever hidden behind them
 function drawLabels(){
   const button=(b,t,edge,c)=>{rr(b.x,b.y,b.w,b.h,C.ink);rr(b.x+1,b.y+1,b.w-2,b.h-2,edge);rr(b.x+2,b.y+2,b.w-4,b.h-4,C.night);text(t,b.x+((b.w-tw(t))>>1),b.y+3,c)};
-  const go=paused||phase==='idle',stop=canStop(),q=QB();
-  button(STB,go?'START':'FIGHT',go?'#38b764':C.slate,go?'#a7f070':C.stone);
+  const go=paused||(phase==='idle'&&!(auto&&grid.some(q=>q.hero!=null))),stop=canStop(),q=QB(); // on AUTO the next round starts by itself: that counts as fighting too
+  button(STB,go?'START':'FIGHT',go?'#38b764':C.gold,go?'#a7f070':C.gold);
   button(SPB,'PAUSE',stop?'#e5484d':C.slate,stop?'#ff8a8a':C.stone);
   button(AUB,auto?'AUTO ON':'AUTO OFF',auto?C.gold:C.stone,auto?C.gold:C.mist);
   button(SPDB,'X'+speed/SPEED,speed!==SPEED?C.gold:C.stone,speed!==SPEED?C.gold:C.mist);
-  button(MUB,'MUSIC '+(muted?'OFF':'ON'),muted?C.stone:C.gold,muted?C.mist:C.gold);
+  button(SFB,'SFX '+(sfx?'ON':'OFF'),sfx?C.gold:C.stone,sfx?C.gold:C.mist);
   drawSlider();
   button(RRB,'RERUN '+(rerun?'ON':'OFF'),rerun?C.gold:C.stone,rerun?C.gold:C.mist);
   if(q)button(q,q.t,C.gold,C.gold);

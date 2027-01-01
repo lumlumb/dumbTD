@@ -58,8 +58,8 @@ let phase='idle',round=1,wave=0,campHp=VMAX,units=[],foes=[],shots=[],zones=[],f
 const STB={x:W-8-35,y:ZT-15,w:35,h:11},AUB={x:STB.x-4-39,y:STB.y,w:39,h:STB.h}; // START button, and the auto-battle switch left of it
 const SPB={...STB,y:STB.y-15},RRB={...AUB,y:SPB.y}; // the row above (james): PAUSE over START, rerun over auto
 const SPDB={...STB,y:STB.y+15}; // the speed button, below START (james)
-const MUB={...AUB,y:SPDB.y}; // the mute button, left of the speed button (james)
-const VOL={x:MUB.x,y:MUB.y+15,w:STB.x+STB.w-MUB.x,h:STB.h}; // the volume slider, below music (james); as wide as both buttons, for fingers
+const SFB={...AUB,y:SPDB.y}; // the switch for the sound effects, left of the speed button (james)
+const NOTE=10,VOL={x:SFB.x+NOTE,y:SFB.y+15,w:STB.x+STB.w-SFB.x-NOTE,h:STB.h}; // the volume slider of the music, in the row below (james), with a note in front of it; as wide as both buttons, for fingers
 const canStop=()=>!paused&&(phase!=='idle'||auto); // is there anything to stop
 const home=k=>k<MAX?{x:spots[k].x+SIZE/2,y:spots[k].y+SIZE/2}:benchSpot(k-MAX);
 const isOut=k=>phase!=='idle'&&units.some(u=>u.k===k);

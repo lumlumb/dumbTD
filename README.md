@@ -18,6 +18,7 @@ game runs in a web page.
 | Stages and their colors | `game/stages.py` |
 | Damage meter left of the game | `web/js/meter.js` (heals and shields name their hero in `healUp` and `giveShield`) |
 | Music: a song per stage | `game/music.py` |
+| Sound effects: what each ability sounds like | `game/sounds.py` (how they are made: `web/js/sfx.js`) |
 | Prices, money, how long a stage lasts, pay while away | `game/economy.py` |
 | Speeds, levels, armies and other general rules | `game/rules.py` |
 | What an ability does, how fights work, drawing, saving | `web/js/` (the order is in `game/page.py`) |

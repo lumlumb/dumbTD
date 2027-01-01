@@ -24,6 +24,7 @@ from game.heroes import HEROES, JOBS
 from game.model import INFO_WIDTH, info_width
 from game.music import SONGS
 from game.rules import ARMY, MAX_LEVEL, MAX_ROUND, SHOT_SPD, UNLOCK
+from game.sounds import KINDS, SOUNDS
 from game.stages import MAPS
 
 ART = (page.WEB / "js" / "hero-art.js").read_text(encoding="utf-8")
@@ -57,6 +58,21 @@ class Heroes(unittest.TestCase):
                 for s in h["kit"]:
                     self.assertLessEqual(set(s["name"] + s["info"]) - {" "}, FONT, s["name"])
                     self.assertLessEqual(info_width(s["info"]), INFO_WIDTH, f"{s['info']}: too long for one line")
+
+
+class Sounds(unittest.TestCase):
+    def test_every_ability_has_its_own_sound(self):
+        kit = [s for h in HEROES for s in h["kit"]]
+        self.assertEqual({s["id"] for s in kit if not s.get("passive")} - set(SOUNDS), set())
+        self.assertEqual(set(SOUNDS) - {s["id"] for s in kit}, set())
+        self.assertEqual(len({tuple(s) for s in SOUNDS.values()}), len(SOUNDS))
+        names = [s["name"] for s in kit if s["id"] in SOUNDS]  # the page finds the sound by the name that pops up
+        self.assertEqual(len(set(names)), len(names))
+
+    def test_every_kind_of_sound_exists(self):
+        code = (page.WEB / "js" / "sfx.js").read_text(encoding="utf-8")
+        self.assertEqual(KINDS, set(re.findall(r"^  (\w+)\(o,n,t\)", code, re.M)) - {"foe"})
+        self.assertLessEqual({kind for kind, _ in SOUNDS.values()}, KINDS)
 
 
 class Music(unittest.TestCase):

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Pixel Defense</title>
-<meta name="claude:search" content="A minimal pixel-art idle tower defense game in portrait view. Recruit pixel heroes from a shop sorted by job (tanks, melee, ranged, casters, healers), raise their level by buying them again to unlock new abilities and passives, send up to eight of them out from squares above a camp with a campfire, a tent, a wagon and two big yellow riding birds while the others rest at the campfire, swap them at any time, then press Start: heroes march up the field to fight waves of goblins, joined later by trolls, orcs, the undead, giants with their wolves, golems and elementals, soldiers and war machines, demons, creatures of the void and at last dragons, some of them archers and spell casters, that drop coins: copper at first, then silver, gold, platinum and diamond, which pay for the levels of the heroes. There is no way to lose: when the camp is overrun the heroes fall back one round, and nothing is taken away. A map opens any stage that was beaten again. An auto switch starts the rounds by itself, another one plays the same round over and over, a pause button stops the fight, a speed button makes fights two, three or five times as fast, every stage has its own music, with a mute button and a volume slider, a meter left of the game shows the damage and healing per second of every hero and the damage they take, progress is saved, and the team earns money while the game is closed.">
+<meta name="claude:search" content="A minimal pixel-art idle tower defense game in portrait view. Recruit pixel heroes from a shop sorted by job (tanks, melee, ranged, casters, healers), raise their level by buying them again to unlock new abilities and passives, send up to eight of them out from squares above a camp with a campfire, a tent, a wagon and two big yellow riding birds while the others rest at the campfire, swap them at any time, then press Start: heroes march up the field to fight waves of goblins, joined later by trolls, orcs, the undead, giants with their wolves, golems and elementals, soldiers and war machines, demons, creatures of the void and at last dragons, some of them archers and spell casters, that drop coins: copper at first, then silver, gold, platinum and diamond, which pay for the levels of the heroes. There is no way to lose: when the camp is overrun the heroes fall back one round, and nothing is taken away. A map opens any stage that was beaten again. An auto switch starts the rounds by itself, another one plays the same round over and over, a pause button stops the fight, a speed button makes fights two, three or five times as fast, every stage has its own music, with a volume slider, every ability of the heroes has its own sound, with a button that turns the sounds off, a meter left of the game shows the damage and healing per second of every hero and the damage they take, progress is saved, and the team earns money while the game is closed.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#e8eaf0;--fg:#1a1c2c;--mut:#566c86;--btn:#fff;--bd:#566c86;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -211,6 +211,7 @@ const SONGS=[
   {"stage":"lava","bpm":152,"bar":16,"order":"AABAaBB","bass":"1.111.111.111.58","arp":"1.4.3.4.2.4.3.4.","kick":"x..xx.x.x..xx.x.","snare":"....x.......x..o","hat":"x.x.x.x.x.x.x.x.","duty":0.125,"parts":{"A":{"chords":[[40,3,7],[40,3,7],[41,4,7],[40,3,7],[40,3,7],[43,4,7],[42,4,7],[47,4,7]],"lead":[[64,2],[64,2],[67,2],[64,2],[70,4],[69,2],[67,2],[64,2],[64,2],[67,2],[69,2],[71,4],[0,4],[72,2],[72,2],[69,2],[65,2],[72,4],[69,2],[65,2],[67,2],[66,2],[64,2],[0,2],[64,4],[0,4],[76,2],[76,2],[74,2],[71,2],[67,4],[71,4],[74,2],[74,2],[71,2],[67,2],[74,4],[79,4],[78,4],[76,2],[73,2],[70,4],[73,4],[75,6],[71,2],[66,4],[71,4]]},"B":{"chords":[[48,4,7],[50,4,7],[40,3,7],[40,3,7],[48,4,7],[50,4,7],[47,4,7],[47,4,7]],"lead":[[79,6],[76,2],[72,4],[76,4],[78,6],[74,2],[69,4],[74,4],[76,2],[78,2],[79,2],[76,2],[83,4],[79,4],[76,8],[71,4],[0,4],[72,2],[76,2],[79,2],[76,2],[72,2],[76,2],[79,2],[81,2],[81,2],[78,2],[74,2],[78,2],[81,2],[78,2],[74,2],[69,2],[71,2],[75,2],[78,2],[75,2],[83,4],[81,4],[78,4],[75,4],[71,6],[0,2]]}}},
   {"stage":"islands","bpm":112,"bar":12,"order":"aAABaAB","bass":"1-------5---","arp":"1.2.3.4.5.6.","kick":"x...........","snare":"......o.....","hat":"......o...o.","duty":0.5,"parts":{"A":{"chords":[[47,3,7,14],[43,4,7,11],[40,3,7,10],[42,5,7],[47,3,7,14],[43,4,7,11],[45,4,7],[42,4,7]],"lead":[[78,8],[73,4],[74,4],[71,8],[79,6],[78,2],[74,4],[73,8],[71,4],[78,8],[83,4],[81,2],[78,2],[74,8],[76,4],[73,4],[69,4],[70,8],[0,4]]},"B":{"chords":[[43,4,7,11],[50,4,7,11],[48,4,7,11],[47,3,7,10],[43,4,7,11],[50,4,7,11],[49,3,6],[42,4,7]],"lead":[[71,2],[74,2],[78,8],[69,2],[73,2],[78,8],[67,2],[71,2],[76,8],[74,4],[81,4],[78,4],[79,2],[78,2],[74,4],[71,4],[78,2],[76,2],[73,4],[69,4],[79,4],[76,4],[73,4],[78,8],[70,4]]}}},
   {"stage":"peak","bpm":148,"bar":16,"order":"AACBaCAB","bass":"1.111.118.111.55","arp":"1.2.3.4.5.4.3.2.","kick":"x..x..x.x..x..xx","snare":"....x.......x..x","hat":"x.o.x.o.x.o.x.o.","duty":0.25,"parts":{"A":{"chords":[[50,3,7],[46,4,7],[48,4,7],[50,3,7],[50,3,7],[46,4,7],[43,3,7],[45,4,7]],"lead":[[74,6],[69,2],[74,4],[77,4],[77,3],[76,3],[74,2],[70,8],[76,6],[72,2],[76,4],[79,4],[77,3],[76,3],[72,2],[74,6],[0,2],[81,6],[77,2],[74,4],[77,4],[82,3],[81,3],[77,2],[74,8],[79,4],[82,2],[81,2],[79,4],[74,4],[76,4],[73,4],[69,6],[0,2]]},"B":{"chords":[[50,3,7],[46,4,7],[41,4,7],[48,4,7],[50,3,7],[46,4,7],[48,4,7],[50,3,7]],"lead":[[74,4],[77,2],[81,2],[79,4],[77,2],[76,2],[74,4],[70,2],[74,2],[77,6],[0,2],[72,4],[77,2],[81,2],[79,4],[81,2],[77,2],[79,6],[76,2],[72,4],[76,4],[74,4],[77,2],[81,2],[86,4],[84,2],[81,2],[82,4],[81,2],[77,2],[74,6],[0,2],[76,2],[77,2],[79,4],[84,4],[79,2],[76,2],[74,12],[0,4]]},"C":{"chords":[[46,4,7],[48,4,7],[45,3,7],[50,3,7],[43,3,7],[46,4,7],[45,4,7],[45,4,7]],"lead":[[74,2],[77,2],[82,4],[81,2],[77,2],[74,2],[77,2],[76,2],[79,2],[84,4],[82,2],[79,2],[76,2],[79,2],[72,2],[76,2],[81,4],[79,2],[76,2],[72,2],[76,2],[77,4],[81,4],[74,8],[82,6],[81,2],[79,4],[74,4],[77,6],[74,2],[70,4],[74,4],[76,2],[69,2],[73,2],[76,2],[81,2],[79,2],[76,2],[73,2],[81,8],[69,4],[0,4]]}}}];
+const SOUNDS={"bloodwhetting":["drain",57],"tauntshout":["shout",57],"cleave":["slash",57],"whirl":["wind",57],"beast":["shout",50],"fell":["slam",45],"warcry":["shout",52],"landwaker":["slam",38],"shield":["shield",72],"cover":["shield",67],"heal":["heal",72],"holy":["chorus",60],"blades":["slashes",76],"holyguard":["shield",76],"passage":["shield",60],"judgment":["boom",48],"bastion":["chorus",55],"blackest":["dark",57],"whispers":["dark",64],"drain":["drain",64],"oblation":["shield",57],"shadow":["summon",45],"undying":["dark",50],"salted":["dark",53],"shadowbringer":["slash",50],"onewinged":["chorus",50],"burst":["ice",72],"crystalcover":["shield",81],"fang":["slashes",69],"iron":["metal",57],"barrel":["gun",45],"light":["chorus",64],"fullreload":["metal",64],"gunmetal":["gun",38],"jump":["leap",60],"litany":["buff",62],"harpoon":["metal",72],"elusive":["leap",69],"dive":["fire",60],"star":["leap",55],"geirskogul":["laser",62],"lifelink":["drain",69],"dragonsong":["leap",48],"palm":["punches",60],"brotherhood":["buff",55],"flurry":["punches",67],"innerpeace":["stars",60],"mantra":["slam",48],"dragonkick":["fire",55],"meditate":["chorus",57],"innermantra":["heal",65],"finalheaven":["boom",41],"slice":["slash",64],"design":["dark",60],"souldrain":["drain",60],"darkshroud":["wind",52],"circle":["buff",57],"communio":["laser",57],"execute":["slam",41],"crest":["shield",62],"theend":["dark",45],"shuriken":["slashes",84],"poison":["splash",60],"backstab":["slash",72],"decoy":["wind",72],"signs":["punches",72],"fatal":["slash",69],"toad":["frog",48],"blood":["drain",62],"chimatsuri":["slashes",67],"rain":["arrows",72],"minne":["song",72],"focus":["shot",72],"spread":["arrows",79],"song":["song",67],"soothing":["song",76],"agesong":["song",60],"tuningtime":["song",81],"sagittarius":["arrows",60],"drill":["drill",57],"hyper":["haste",57],"scatter":["gun",52],"bomb":["ticking",72],"robot":["summon",48],"chainsaw":["drill",52],"dismantle":["metal",60],"satellite":["laser",72],"chakram":["metal",79],"waltz":["song",74],"flashy":["stars",79],"tango":["song",69],"finale":["boom",57],"agedance":["song",65],"stretch":["haste",65],"lotus":["stars",57],"twin":["bird",88],"rend":["bird",81],"scout":["bird",91],"screech":["bird",84],"armbow":["gun",57],"hawkshot":["shot",67],"flyby":["wind",67],"skyhunt":["bird",76],"fire":["fire",64],"thunder":["thunder",69],"chain":["thunder",76],"ice":["ice",67],"meteor":["boom",45],"peridot":["stars",64],"leylines":["buff",64],"starfall":["boom",38],"carbuncle":["summon",72],"ruin":["shot",69],"garuda":["wind",60],"titan":["slam",52],"ifrit":["fire",48],"bahamut":["summon",52],"binge":["pages",60],"firebird":["fire",57],"verfire":["fire",69],"verthunder":["thunder",60],"zslash":["slashes",72],"verblizzard":["ice",64],"engarde":["slashes",74],"impact":["boom",52],"deusvault":["leap",64],"scourge":["thunder",57],"doodle":["splash",72],"smudge":["splash",67],"draft":["splash",76],"colors":["splash",69],"golem":["summon",55],"agemog":["laser",67],"pictoperfect":["buff",72],"chromatic":["stars",72],"cure":["heal",76],"medica":["heal",74],"regen":["heal",79],"cure2":["heal",69],"bless":["chorus",65],"raise":["heal",67],"misery":["boom",60],"aquaveil":["splash",74],"phoenix":["chorus",72],"pulse":["chorus",67],"ward":["shield",65],"expedient":["haste",60],"twinward":["shield",77],"haven":["heal",64],"twintania":["summon",67],"nerd":["pages",72],"bookfair":["pages",67],"seraph":["chorus",69],"signal":["stars",81],"divination":["stars",74],"constellation":["stars",76],"nocturnal":["stars",67],"cosmo":["stars",84],"earthly":["boom",55],"graviga":["dark",55],"stasis":["ice",57],"kardion":["laser",79],"physis":["heal",77],"kera":["shield",64],"prognosis":["heal",81],"holos":["chorus",62],"haima":["shield",79],"panhaima":["shield",74],"techne":["laser",64]};
 const GOBLIN={"hp":20,"dmg":4,"cd":1,"range":10,"spd":14};
 const FOES={
   goblin:{"hp":1,"dmg":1,"drop":1},
@@ -1137,7 +1138,7 @@ const inR=(p,r)=>p.x>=r.x&&p.x<r.x+r.w&&p.y>=r.y&&p.y<r.y+r.h;
 const cardAt=p=>shopOpen?HEROES.findIndex((_,i)=>inR(p,cardRect(i))):-1;
 const onButton=(p,b)=>inR(p,{x:b.x-2,y:b.y-(b.y<STB.y?6:2),w:b.w+4,h:b.h+(b.y===STB.y?4:8)}); // START, PAUSE and the auto switches: a bit larger than they look, for fingers, up to the row next to them
 const overShop=p=>(shopOpen||mapOpen)&&inR(p,PANEL); // the open shop or map is in the way
-const uiAt=p=>inR(p,SB)||inR(p,MB)||reached(stageAt(p))||(QB()&&!overShop(p)&&inR(p,QB()))||[STB,SPB,AUB,RRB,SPDB,MUB].some(b=>onButton(p,b))||cardAt(p)>=0;
+const uiAt=p=>inR(p,SB)||inR(p,MB)||reached(stageAt(p))||(QB()&&!overShop(p)&&inR(p,QB()))||[STB,SPB,AUB,RRB,SPDB,SFB].some(b=>onButton(p,b))||cardAt(p)>=0;
 const tw=t=>t.length*4-1;
 function uiClick(p){
   const q=QB();if(q&&!overShop(p)&&inR(p,{x:q.x-4,y:q.y-4,w:q.w+8,h:q.h+6})){quickMove(sel);return true}
@@ -1149,7 +1150,7 @@ function uiClick(p){
   const i=cardAt(p);if(i>=0){buyHero(i);return true}
   if(onButton(p,AUB)){setAuto(!auto);return true}
   if(onButton(p,SPDB)){nextSpeed();return true}
-  if(onButton(p,MUB)){setMuted(!muted);return true}
+  if(onButton(p,SFB)){setSfx(!sfx);return true}
   if(onButton(p,RRB)){setRerun(!rerun);return true}
   const j=soonAt(p);if(j>=0){say('The first '+JOBS[j].id+' hero is coming soon.');return true}
   return overShop(p);
@@ -1366,8 +1367,8 @@ let phase='idle',round=1,wave=0,campHp=VMAX,units=[],foes=[],shots=[],zones=[],f
 const STB={x:W-8-35,y:ZT-15,w:35,h:11},AUB={x:STB.x-4-39,y:STB.y,w:39,h:STB.h}; // START button, and the auto-battle switch left of it
 const SPB={...STB,y:STB.y-15},RRB={...AUB,y:SPB.y}; // the row above (james): PAUSE over START, rerun over auto
 const SPDB={...STB,y:STB.y+15}; // the speed button, below START (james)
-const MUB={...AUB,y:SPDB.y}; // the mute button, left of the speed button (james)
-const VOL={x:MUB.x,y:MUB.y+15,w:STB.x+STB.w-MUB.x,h:STB.h}; // the volume slider, below music (james); as wide as both buttons, for fingers
+const SFB={...AUB,y:SPDB.y}; // the switch for the sound effects, left of the speed button (james)
+const NOTE=10,VOL={x:SFB.x+NOTE,y:SFB.y+15,w:STB.x+STB.w-SFB.x-NOTE,h:STB.h}; // the volume slider of the music, in the row below (james), with a note in front of it; as wide as both buttons, for fingers
 const canStop=()=>!paused&&(phase!=='idle'||auto); // is there anything to stop
 const home=k=>k<MAX?{x:spots[k].x+SIZE/2,y:spots[k].y+SIZE/2}:benchSpot(k-MAX);
 const isOut=k=>phase!=='idle'&&units.some(u=>u.k===k);
@@ -1847,6 +1848,7 @@ function popup(t,c,x,y,{life,by=null,name=false,v=0}){
   const p={type:'pop',t,c,v,life,max:life,by,name,x:0,y:0,y0:0},w=popW(p),top=BAR+2+Math.ceil(RISE*life);
   const fresh=f=>f.type==='pop'&&f.by===by&&f.name&&f.max-f.life<.7;
   if(name&&fx.some(f=>fresh(f)&&f.t===t))return; // cast again so soon: the name is still up
+  if(name&&by)abilitySound(t,by);
   if(by)fx=fx.filter(f=>f.type!=='pop'||f.by!==by||f.name!==name||fresh(f));
   const busy=fx.filter(f=>f.type==='pop'&&!(name&&!f.name&&!f.v)).map(f=>({...f,y:popY(f)})),alive=[...units,...foes].filter(o=>!o.dead);
   let best=null,least=Infinity;const far=name?90:30;
@@ -3595,12 +3597,12 @@ function drawHud(){
 // The buttons above the squares and the banner are drawn before the fighters, so nobody is ever hidden behind them
 function drawLabels(){
   const button=(b,t,edge,c)=>{rr(b.x,b.y,b.w,b.h,C.ink);rr(b.x+1,b.y+1,b.w-2,b.h-2,edge);rr(b.x+2,b.y+2,b.w-4,b.h-4,C.night);text(t,b.x+((b.w-tw(t))>>1),b.y+3,c)};
-  const go=paused||phase==='idle',stop=canStop(),q=QB();
-  button(STB,go?'START':'FIGHT',go?'#38b764':C.slate,go?'#a7f070':C.stone);
+  const go=paused||(phase==='idle'&&!(auto&&grid.some(q=>q.hero!=null))),stop=canStop(),q=QB(); // on AUTO the next round starts by itself: that counts as fighting too
+  button(STB,go?'START':'FIGHT',go?'#38b764':C.gold,go?'#a7f070':C.gold);
   button(SPB,'PAUSE',stop?'#e5484d':C.slate,stop?'#ff8a8a':C.stone);
   button(AUB,auto?'AUTO ON':'AUTO OFF',auto?C.gold:C.stone,auto?C.gold:C.mist);
   button(SPDB,'X'+speed/SPEED,speed!==SPEED?C.gold:C.stone,speed!==SPEED?C.gold:C.mist);
-  button(MUB,'MUSIC '+(muted?'OFF':'ON'),muted?C.stone:C.gold,muted?C.mist:C.gold);
+  button(SFB,'SFX '+(sfx?'ON':'OFF'),sfx?C.gold:C.stone,sfx?C.gold:C.mist);
   drawSlider();
   button(RRB,'RERUN '+(rerun?'ON':'OFF'),rerun?C.gold:C.stone,rerun?C.gold:C.mist);
   if(q)button(q,q.t,C.gold,C.gold);
@@ -3722,16 +3724,96 @@ function drawGift(){
   gainCoins(gift.v,(W-gainW(gift.v,2))>>1,b.y+35,2);
   mid('TAP TO CLOSE',b.y+51,C.stone);
 }
+// ======== web/js/sfx.js ========
+// ---- sound effects: every hero ability is heard as its name pops up. Made of sound waves like the music, no sound files ----
+// Which ability sounds how is written down in game/sounds.py (SOUNDS). The SFX button belongs to this device, like the volume of the music.
+const SFX_KEY='pixel-defense-sfx',SFX_LOUD=.1; // the slider is for the music only, so that either can be off without the other
+let sfx=true;try{sfx=localStorage.getItem(SFX_KEY)!=='0'}catch(e){}
+const SOUND_OF=Object.fromEntries(SPELLS.flat().filter(S=>SOUNDS[S.id]).map(S=>[S.name,{kind:SOUNDS[S.id][0],n:SOUNDS[S.id][1],top:S.top}]));
+// A tone that slides from note a to note b
+function slideTone(to,wave,a,b,at,len,vol){
+  const{ac,waves}=snd,o=ac.createOscillator(),g=ac.createGain();
+  if(waves[wave])o.setPeriodicWave(waves[wave]);else o.type=wave;
+  o.frequency.setValueAtTime(hz(a),at);o.frequency.exponentialRampToValueAtTime(hz(b),at+len);
+  g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(vol,at+.008);g.gain.exponentialRampToValueAtTime(.001,at+len);
+  o.connect(g).connect(to);o.start(at);o.stop(at+len+.02);
+}
+// Noise that slides from a to b Hz. kind: what the filter lets through. slow: seconds until it is loudest
+function rush(to,kind,a,b,at,len,vol,slow=.005){
+  const{ac,noise}=snd,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
+  s.buffer=noise;s.loop=true;f.type=kind;f.Q.value=kind==='bandpass'?1.4:.7;f.frequency.setValueAtTime(a,at);f.frequency.exponentialRampToValueAtTime(b,at+len);
+  g.gain.setValueAtTime(.001,at);g.gain.linearRampToValueAtTime(vol,at+slow);g.gain.exponentialRampToValueAtTime(.001,at+len);
+  s.connect(f).connect(g).connect(to);s.start(at,Math.random()*.2);s.stop(at+len+.02);
+}
+const run=(to,wave,n,steps,at,gap,len,vol)=>steps.forEach((s,i)=>tone(to,wave,n+s,at+i*gap,len,vol,.25)); // notes one after the other
+const KINDS={ // o: where to, n: the note, t: when
+  slash(o,n,t){rush(o,'bandpass',hz(n)*14,hz(n)*3,t,.16,.9);slideTone(o,.125,n+24,n+7,t,.12,.12)},
+  slashes(o,n,t){for(let i=0;i<3;i++){rush(o,'bandpass',hz(n)*(8+i*2),hz(n)*2,t+i*.085,.09,.75);slideTone(o,.125,n+12+i*3,n+i*3,t+i*.085,.07,.12)}},
+  punches(o,n,t){for(let i=0;i<4;i++){slideTone(o,'triangle',n-5+i*2,n-24,t+i*.07,.08,.5);rush(o,'lowpass',2400,500,t+i*.07,.05,.5)}},
+  slam(o,n,t){slideTone(o,'triangle',n+19,n-7,t,.3,.9);rush(o,'lowpass',1800,120,t,.32,.8)},
+  boom(o,n,t){rush(o,'lowpass',hz(n)*26,70,t,.6,1);slideTone(o,'triangle',n+14,n-10,t,.45,.7)},
+  fire(o,n,t){rush(o,'bandpass',hz(n)*1.5,hz(n)*6,t,.42,1,.12);slideTone(o,.25,n-12,n+5,t,.2,.12);for(let i=0;i<4;i++)rush(o,'highpass',2500,2500,t+.14+i*.06,.025,.25)},
+  ice(o,n,t){run(o,.125,n+12,[19,12,16,7,0],t,.05,.16,.17);rush(o,'highpass',7000,3500,t,.3,.18)},
+  thunder(o,n,t){rush(o,'highpass',1200,500,t,.1,.6);for(let i=0;i<5;i++)slideTone(o,.5,n+12-i*5+(i%2)*7,n-i*5,t+i*.045,.055,.24);rush(o,'lowpass',900,90,t+.12,.42,.6)},
+  heal(o,n,t){run(o,'triangle',n,[0,4,7,12],t,.065,.22,.4);run(o,.5,n+12,[0,4,7,12],t+.03,.065,.12,.05)},
+  chorus(o,n,t){for(const s of[0,7,12,16])tone(o,s?.5:'triangle',n+s,t+s*.006,.75,s?.1:.35,.5);run(o,'triangle',n+24,[0,4,7],t+.15,.09,.2,.16)},
+  shield(o,n,t){tone(o,.5,n,t,.09,.22,.6);tone(o,.5,n+7,t+.07,.3,.24,.3);tone(o,'triangle',n+19,t+.07,.35,.2,.2)},
+  shout(o,n,t){for(let i=0;i<6;i++)slideTone(o,.25,n+(i<2?i*2:3-i),n-2-i,t+i*.05,.07,.28);rush(o,'bandpass',hz(n)*5,hz(n)*2,t,.34,.5,.05)},
+  buff(o,n,t){run(o,.25,n,[0,0,7],t,.08,.1,.2);tone(o,.25,n+12,t+.24,.28,.2,.3);tone(o,'triangle',n,t+.24,.28,.3,.3)},
+  haste(o,n,t){slideTone(o,.25,n,n+19,t,.18,.18);slideTone(o,.25,n+5,n+24,t+.12,.2,.18);rush(o,'highpass',2000,8000,t,.3,.2,.1)},
+  dark(o,n,t){for(const d of[0,.25,6])slideTone(o,.5,n+d,n-5+d,t,.5,.16);slideTone(o,'triangle',n-12,n-17,t,.55,.5);rush(o,'lowpass',300,900,t,.4,.3,.25)},
+  drain(o,n,t){for(let i=0;i<6;i++)slideTone(o,.5,n+12-i*3,n+8-i*3,t+i*.05,.06,.2);run(o,'triangle',n,[3,7,12],t+.3,.05,.12,.3)},
+  shot(o,n,t){slideTone(o,.25,n+19,n-5,t,.16,.3);rush(o,'highpass',3000,1500,t,.05,.4)},
+  gun(o,n,t){rush(o,'lowpass',7000,300,t,.2,1);slideTone(o,'triangle',n+19,n-5,t,.12,.8);rush(o,'lowpass',3000,200,t+.09,.22,.5)},
+  arrows(o,n,t){for(let i=0;i<5;i++){slideTone(o,.125,n+12+(i*5)%7,n-2,t+i*.06,.07,.18);rush(o,'bandpass',3000,1200,t+i*.06,.05,.35)}},
+  drill(o,n,t){for(let i=0;i<9;i++)tone(o,.25,n+(i%2)*3+i*.7,t+i*.032,.034,.22,1);rush(o,'highpass',2500,4500,t,.3,.25,.05)},
+  laser(o,n,t){slideTone(o,.25,n+24,n,t,.42,.24);slideTone(o,.5,n+24.2,n+.2,t,.42,.14);slideTone(o,'triangle',n,n-12,t,.45,.35)},
+  summon(o,n,t){run(o,.5,n,[0,3,7,10],t,.06,.1,.16);for(const s of[0,7,12])tone(o,s?.25:'triangle',n+s,t+.26,.4,s?.12:.45,.3);rush(o,'lowpass',200,1600,t,.3,.35,.25)},
+  song(o,n,t){run(o,.25,n,[0,4,2,7],t,.11,.14,.16);run(o,'triangle',n-12,[0,7],t,.22,.24,.3)},
+  stars(o,n,t){run(o,'triangle',n+12,[0,7,4,12,9,16],t,.055,.16,.28);run(o,.125,n+24,[0,7,4,12,9,16],t+.03,.055,.09,.05)},
+  splash(o,n,t){for(let i=0;i<4;i++)slideTone(o,'triangle',n-5+(i*5)%9,n+10+(i*5)%9,t+i*.06,.07,.42);rush(o,'bandpass',900,2600,t,.2,.3,.04)},
+  leap(o,n,t){slideTone(o,.5,n,n+19,t,.24,.22);rush(o,'bandpass',700,3500,t,.26,.4,.14)},
+  pages(o,n,t){for(let i=0;i<4;i++)rush(o,'bandpass',hz(n)*6+i*500,hz(n)*3,t+i*.07,.045,.6,.015);tone(o,'triangle',n+12,t+.28,.3,.4,.2)},
+  metal(o,n,t){for(const s of[0,5.6,13.3,18.7])tone(o,s?.125:.5,n+12+s,t,.34-s*.01,.13,.15);rush(o,'highpass',5000,3000,t,.06,.4)},
+  bird(o,n,t){slideTone(o,.5,n-3,n+4,t,.06,.18);slideTone(o,.5,n+4,n-5,t+.06,.2,.2);rush(o,'bandpass',hz(n)*2,hz(n)*1.4,t+.05,.2,.3,.02)},
+  frog(o,n,t){for(const d of[0,.17])for(let i=0;i<5;i++)slideTone(o,.25,n+i,n-4+i,t+d+i*.022,.024,.34)},
+  ticking(o,n,t){for(let i=0;i<4;i++)tone(o,.5,n+(i===3?12:i%2*5),t+i*.09,.03,.28,.5)},
+  wind(o,n,t){rush(o,'bandpass',hz(n)*2,hz(n)*7,t,.3,.9,.14);rush(o,'bandpass',hz(n)*7,hz(n)*2,t+.2,.35,.7,.1)},
+  foe(o,n,t){for(let i=0;i<4;i++)slideTone(o,.5,n+3-i,n-4-i,t+i*.07,.1,.26);rush(o,'lowpass',500,150,t,.35,.5,.04)}, // the abilities of bosses and other enemies: a growl
+};
+// Makes them equally loud, a bit above the music at its starting volume; blasts stick out a little more. Measured, not guessed.
+const LEVEL={drain:.8,shout:1.2,wind:.55,slam:.6,shield:.65,heal:.5,chorus:.55,slashes:.85,boom:.42,song:.8,shot:1.7,fire:.63,thunder:.65,stars:.7,buff:.7,dark:.55,summon:.5,splash:1.25,leap:.85,metal:1.25,laser:.8,gun:.5,drill:.8,ticking:1.2,pages:.65,punches:.8,frog:1.5,bird:.9};
+const roll=(o,n,t)=>{run(o,.25,n,[-12,-5,0,4,7],t,.05,.07,.18);rush(o,'lowpass',200,2500,t,.27,.4,.22)}; // in front of a level 100 ability
+// Eight heroes at five times the speed cast more than an ear can follow: the same sound waits a moment, and no more than a few play at once.
+const SFX_APART=.07,SFX_SAME=.3,SFX_MOST=5,SFX_SPAN=.5; // seconds between two sounds, between two of the same; at most so many in so many seconds
+let heard=[]; // {k,t}: the last sounds
+function abilitySound(name,by){
+  if(!sfx||!snd||asleep()||snd.ac.state!=='running')return;
+  const S=by.hero==null?{kind:'foe',n:45}:SOUND_OF[name];if(!S)return;
+  const now=snd.ac.currentTime,k=by.hero==null?'foe':name;heard=heard.filter(h=>now-h.t<SFX_SPAN);
+  if(heard.some(h=>now-h.t<(h.k===k?SFX_SAME:S.top?0:SFX_APART))||(heard.length>=SFX_MOST&&!S.top))return;
+  heard.push({k,t:now});const at=now+.01;
+  play(S,at,1/(1+.2*(heard.length-1)));
+}
+function play(S,at,part=1){ // part: softer when there is a lot going on
+  const g=snd.ac.createGain();g.gain.value=(LEVEL[S.kind]||1)*part;g.connect(snd.sfx);setTimeout(()=>g.disconnect(),3000);
+  if(S.top)roll(g,S.n,at);KINDS[S.kind](g,S.n,at+(S.top?.25:0));
+}
+function setSfx(on){
+  sfx=on;try{localStorage.setItem(SFX_KEY,on?'1':'0')}catch(e){}
+  if(snd)snd.sfx.gain.setTargetAtTime(on?SFX_LOUD:0,snd.ac.currentTime,.02);
+  wakeSound();say(on?'Sound effects are on.':'Sound effects are off.');
+}
 // ======== web/js/music.js ========
 // ---- music: a song per stage, made of sound waves while the game runs, so there are no sound files ----
 // The songs are written down in game/music.py (SONGS). A browser lets a page make sound only after the first click, tap or key.
-// The mute button belongs to this device, not to the save: whoever mutes the phone still has music on the computer.
+// The volume belongs to this device, not to the save: whoever silences the phone still has music on the computer. All the way down turns the music off.
 const MUTE_KEY='pixel-defense-muted',VOLUME_KEY='pixel-defense-volume',MUSIC_LOUD=.32,SONG_FADE=.9; // MUSIC_LOUD: with the slider all the way up. SONG_FADE: seconds from one song to the next
-let muted=false;try{muted=localStorage.getItem(MUTE_KEY)==='1'}catch(e){}
 let volume=.25; // the slider, 0 to 1, by ear: half of it sounds half as loud. It starts at a quarter, because james had the first version halved twice
-try{const v=parseFloat(localStorage.getItem(VOLUME_KEY));if(v>=0&&v<=1)volume=v}catch(e){}
+try{const v=parseFloat(localStorage.getItem(VOLUME_KEY));if(v>=0&&v<=1)volume=v;
+  if(localStorage.getItem(MUTE_KEY)==='1'){volume=0;localStorage.setItem(VOLUME_KEY,'0')}localStorage.removeItem(MUTE_KEY)}catch(e){} // there was a mute button once: who had pressed it keeps the silence
 const loudness=()=>MUSIC_LOUD*volume**1.66; // half as loud to the ear is a tenth of the power, 10 dB down
-let snd=null; // {ac, out, noise, waves}: made at the first click
+let snd=null; // {ac, out: the music, sfx: the sound effects, noise, waves}: made at the first click
 let tune=null; // the song that plays: {song, bars, gain, at: when its next step sounds, bar, step}
 const hz=n=>440*2**((n-69)/12);
 function soundOn(){ // makes the sound output; only works during a click, a tap or a key press
@@ -3739,10 +3821,11 @@ function soundOn(){ // makes the sound output; only works during a click, a tap 
   let ac;try{ac=new AC()}catch(e){return}
   const out=ac.createGain(),soft=ac.createBiquadFilter(),limit=ac.createDynamicsCompressor();
   out.gain.value=loudness();soft.type='lowpass';soft.frequency.value=7000;out.connect(soft).connect(limit).connect(ac.destination);
+  const fx=ac.createGain(),top=ac.createDynamicsCompressor();fx.gain.value=sfx?SFX_LOUD:0;fx.connect(top).connect(ac.destination); // apart from the music, so that a loud blast doesn't push it down
   const noise=ac.createBuffer(1,ac.sampleRate>>1,ac.sampleRate),d=noise.getChannelData(0);
   let v=0;const hold=Math.max(1,Math.round(ac.sampleRate/14000));for(let i=0;i<d.length;i++){if(i%hold===0)v=Math.random()<.5?-1:1;d[i]=v} // on or off, like the noise of an old console
   const pulse=duty=>{const n=32,a=new Float32Array(n),b=new Float32Array(n);for(let k=1;k<n;k++)a[k]=2/(k*Math.PI)*Math.sin(k*Math.PI*duty);return ac.createPeriodicWave(a,b)};
-  snd={ac,out,noise,waves:Object.fromEntries([.125,.25,.5].map(w=>[w,pulse(w)]))};
+  snd={ac,out,sfx:fx,noise,waves:Object.fromEntries([.125,.25,.5].map(w=>[w,pulse(w)]))};
 }
 // One note: n in MIDI numbers, at a time, for len seconds
 function tone(to,wave,n,at,len,vol,fall=.55){
@@ -3791,11 +3874,12 @@ function stopTune(){
   if(!tune)return;const g=tune.gain,now=snd.ac.currentTime;tune=null;
   g.gain.cancelScheduledValues(now);g.gain.setValueAtTime(g.gain.value,now);g.gain.linearRampToValueAtTime(0,now+SONG_FADE);setTimeout(()=>g.disconnect(),SONG_FADE*1000+300);
 }
-const quiet=()=>muted||document.hidden||elsewhere; // nobody listens, or another window plays
+const asleep=()=>document.hidden||elsewhere,quiet=()=>asleep()||(!volume&&!sfx); // nobody listens, or another window plays
 function music(){ // several times a second: writes down the next half second, so that a slow picture never makes the music stumble
   if(!snd)return;const{ac}=snd;
   if(quiet()){if(ac.state==='running')ac.suspend().catch(()=>{});return}
   if(ac.state!=='running'){ac.resume().catch(()=>{});return}
+  if(!volume){stopTune();return}
   const S=SONGS[mapAt(round)];
   if(!tune||tune.song!==S){const late=tune?SONG_FADE*.7:.08;stopTune();const gain=ac.createGain();gain.connect(snd.out);tune={song:S,bars:songBars(S),gain,at:ac.currentTime+late,bar:0,step:0}}
   if(tune.at<ac.currentTime)tune.at=ac.currentTime+.05; // the page was held up: go on from here instead of playing everything missed at once
@@ -3804,17 +3888,17 @@ function music(){ // several times a second: writes down the next half second, s
     if(++tune.step===S.bar){tune.step=0;tune.bar=(tune.bar+1)%tune.bars.length}
   }
 }
-function setMuted(on){muted=on;try{localStorage.setItem(MUTE_KEY,on?'1':'0')}catch(e){}music();say(on?'Music is off.':'Music is on.')}
-// The slider: its knob follows the finger until that lets go. Moving it turns muted music on again.
+// The slider: its knob follows the finger until that lets go. The note in front says that it is for the music.
 let sliding=false;
-const onSlider=p=>!overShop(p)&&inR(p,{x:VOL.x-4,y:VOL.y-2,w:VOL.w+8,h:VOL.h+8}),KNOB=5;
+const onSlider=p=>!overShop(p)&&inR(p,{x:VOL.x-NOTE-2,y:VOL.y-2,w:VOL.w+NOTE+6,h:VOL.h+8}),KNOB=5;
 function slideTo(x){
   volume=Math.min(1,Math.max(0,(x-VOL.x-2-KNOB/2)/(VOL.w-4-KNOB)));if(snd)snd.out.gain.setTargetAtTime(loudness(),snd.ac.currentTime,.03);
-  if(muted)setMuted(false);
+  wakeSound();
 }
 function slideEnd(){if(!sliding)return;sliding=false;try{localStorage.setItem(VOLUME_KEY,volume.toFixed(3))}catch(e){}}
 function drawSlider(){
-  const b=VOL,x=b.x+2+Math.round(volume*(b.w-4-KNOB)),y=b.y+(b.h>>1)-1,c=muted?C.stone:C.gold;
+  const b=VOL,x=b.x+2+Math.round(volume*(b.w-4-KNOB)),y=b.y+(b.h>>1)-1,c=volume?C.gold:C.stone,n=b.x-NOTE;
+  rect(n,y-4,8,11,C.ink);rect(n+3,y-3,1,7,c);rect(n+6,y-3,1,6,c);rect(n+3,y-3,4,2,c);rect(n+1,y+3,3,2,c);rect(n+4,y+2,3,2,c);
   rr(b.x,y-1,b.w,5,C.ink);rect(b.x+1,y,b.w-2,3,C.slate);rect(b.x+1,y,x-b.x,3,c);
   rr(x-1,b.y,KNOB+2,b.h,C.ink);rect(x,b.y+1,KNOB,b.h-2,c);rect(x+1,b.y+2,KNOB-2,b.h-4,C.night);
 }

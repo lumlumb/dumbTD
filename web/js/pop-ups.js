@@ -8,6 +8,7 @@ function popup(t,c,x,y,{life,by=null,name=false,v=0}){
   const p={type:'pop',t,c,v,life,max:life,by,name,x:0,y:0,y0:0},w=popW(p),top=BAR+2+Math.ceil(RISE*life);
   const fresh=f=>f.type==='pop'&&f.by===by&&f.name&&f.max-f.life<.7;
   if(name&&fx.some(f=>fresh(f)&&f.t===t))return; // cast again so soon: the name is still up
+  if(name&&by)abilitySound(t,by);
   if(by)fx=fx.filter(f=>f.type!=='pop'||f.by!==by||f.name!==name||fresh(f));
   const busy=fx.filter(f=>f.type==='pop'&&!(name&&!f.name&&!f.v)).map(f=>({...f,y:popY(f)})),alive=[...units,...foes].filter(o=>!o.dead);
   let best=null,least=Infinity;const far=name?90:30;
