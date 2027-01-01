@@ -49,7 +49,7 @@ LATER = {
 }
 # The heavies (james: "units with more HP, to compensate, lower enemy count per wave a little"), by the first round of their stage.
 # HEAVY_SHARE of a wave become heavies, and each takes the place of the others that have 1 / HEAVY_EXTRA of its health together.
-# So a wave has about a fifth fewer enemies and about an eighth more health than before. The heavies also hit hard, to make up for
+# So a wave has about a fifth fewer enemies and about a third more health than before. The heavies also hit hard, to make up for
 # the blows of the missing ones: with weaker hits teams won 83% of the boss rounds, it was 76% before there were heavies.
 # The small waves of the first rounds have none: a heavy would take the place of more than HEAVY_ROOM of them.
 HEAVIES = {
@@ -58,7 +58,7 @@ HEAVIES = {
 }  # fmt: skip
 HEAVY_SHARE = 0.07
 HEAVY_ROOM = 0.45
-HEAVY_EXTRA = 1.45
+HEAVY_EXTRA = 2.175
 MORE = 1.1  # and how many more in every wave with each round
 
 

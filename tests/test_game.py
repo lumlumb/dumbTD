@@ -124,7 +124,7 @@ class Rounds(unittest.TestCase):
                 heavies = sum(new.get(kind, 0) for kind in HEAVIES.values())
                 self.assertEqual(sum(new.values()) < sum(old.values()), heavies > 0, r)
                 self.assertGreater(sum(new.values()), 0.6 * sum(old.values()), r)
-                self.assertTrue(0.95 < health(new) / health(old) < 1.3, r)
+                self.assertTrue(0.95 < health(new) / health(old) < 1.6, r)
             self.assertTrue(r % 10 != 0 or any(HEAVIES[r - 9] in wave for wave in plan["waves"]))
 
     def test_enemies_have_pictures_and_shots(self):

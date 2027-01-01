@@ -106,18 +106,18 @@ FOES = dict(
     ),
     drake=dict(hp=10, dmg=5, drop=6, cd=2.2, range=32, spd=9, r=10, gap=11.5, breath=44, burns=True),
 
-    # The heavies (james): one per stage, slow, with the health of five or six of the others, and they take the place of three or
+    # The heavies (james): one per stage, slow, with the health of eight or nine of the others, and they take the place of three or
     # four: see HEAVIES in game/difficulty.py. bar: how wide the health bar over their head is.
-    hobgoblin=dict(hp=4.5, dmg=2, drop=3, cd=1.5, range=13, spd=11, r=7, gap=8.5, bar=14),
-    stonetroll=dict(hp=11.5, dmg=8.5, drop=6, cd=1.7, range=14, spd=9, r=8, gap=10, bar=14),
-    ironclad=dict(hp=13, dmg=9, drop=8, cd=1.7, range=15, spd=10, r=9, gap=10.5, bar=14),
-    bonecolossus=dict(hp=12.5, dmg=10.5, drop=10, cd=1.7, range=15, spd=9, r=9, gap=11, bar=14),
-    mammoth=dict(hp=20, dmg=13.5, drop=11, cd=1.8, range=17, spd=10, r=10, gap=12, knock=12, bar=16),
-    colossus=dict(hp=22, dmg=13.5, drop=11, cd=1.8, range=17, spd=8, r=10, gap=12, armor=11, bar=16),
-    juggernaut=dict(hp=19, dmg=13, drop=12, cd=1.7, range=17, spd=9, r=10, gap=12, armor=11, bar=16),
-    magmabeast=dict(hp=19, dmg=13, drop=11, cd=1.7, range=17, spd=10, r=10, gap=12, burns=True, bar=16),
-    voidhulk=dict(hp=20, dmg=14.5, drop=11, cd=1.7, range=17, spd=9, r=10, gap=12, bar=16),
-    dragonturtle=dict(hp=22, dmg=14.5, drop=12, cd=1.8, range=17, spd=8, r=11, gap=12.5, bar=16),
+    hobgoblin=dict(hp=6.75, dmg=2, drop=3, cd=1.5, range=13, spd=11, r=7, gap=8.5, bar=14),
+    stonetroll=dict(hp=17.25, dmg=8.5, drop=6, cd=1.7, range=14, spd=9, r=8, gap=10, bar=14),
+    ironclad=dict(hp=19.5, dmg=9, drop=8, cd=1.7, range=15, spd=10, r=9, gap=10.5, bar=14),
+    bonecolossus=dict(hp=18.75, dmg=10.5, drop=10, cd=1.7, range=15, spd=9, r=9, gap=11, bar=14),
+    mammoth=dict(hp=30, dmg=13.5, drop=11, cd=1.8, range=17, spd=10, r=10, gap=12, knock=12, bar=16),
+    colossus=dict(hp=33, dmg=13.5, drop=11, cd=1.8, range=17, spd=8, r=10, gap=12, armor=11, bar=16),
+    juggernaut=dict(hp=28.5, dmg=13, drop=12, cd=1.7, range=17, spd=9, r=10, gap=12, armor=11, bar=16),
+    magmabeast=dict(hp=28.5, dmg=13, drop=11, cd=1.7, range=17, spd=10, r=10, gap=12, burns=True, bar=16),
+    voidhulk=dict(hp=30, dmg=14.5, drop=11, cd=1.7, range=17, spd=9, r=10, gap=12, bar=16),
+    dragonturtle=dict(hp=33, dmg=14.5, drop=12, cd=1.8, range=17, spd=8, r=11, gap=12.5, bar=16),
 )
 
 # How fast each kind of shot flies.
