@@ -46,7 +46,6 @@ let paused=false; // PAUSE was pressed: everything stands still until START
 let speed=SPEED; // the speed button: SPEED times one of SPEEDS
 let noDamage=false; // admin menu switch
 let best=0; // highest round ever cleared
-let rerun=false; // auto-battle that plays the same round again after a win (james). Never on without auto
 let auto=false,autoT=0; // auto-battle: the next round starts by itself, unless a hero is being dragged
 // ROUNDS holds one entry per round, worked out in game/difficulty.py: who comes in each wave (before ARMY), how strong they are, and the copper they pay
 const thisRound=()=>ROUNDS[round-1];
@@ -57,9 +56,9 @@ const foeStats=()=>{const k=thisRound().strength;return{...GOBLIN,hp:Math.round(
 const easing=()=>thisRound().easing,dropValue=()=>thisRound().coin;
 let regroup=false; // between waves, surviving heroes walk back to their squares
 let phase='idle',round=1,wave=0,campHp=VMAX,units=[],foes=[],shots=[],zones=[],fx=[],spawnQ=0,queue=[],change=0,spawnT=0,waveT=0,banner=null,T=0;
-const STB={x:W-8-35,y:ZT-15,w:35,h:11},AUB={x:STB.x-4-39,y:STB.y,w:39,h:STB.h}; // START button, and the auto-battle switch left of it
-const SPB={...STB,y:STB.y-15},RRB={...AUB,y:SPB.y}; // the row above (james): PAUSE over START, rerun over auto
-const SPDB={...STB,y:STB.y+15}; // the speed button, below START (james)
+// The buttons at the bottom right (james: symmetrical): two rows of two, all the same size, and the two sliders below, as wide as both columns
+const STB={x:W-8-37,y:ZT-15,w:37,h:11},SPB={...STB,x:STB.x-4-STB.w}; // START, and PAUSE left of it
+const AUB={...SPB,y:STB.y+15},SPDB={...STB,y:AUB.y}; // the row below: the auto-battle switch and the speed
 const VOL={x:AUB.x,y:SPDB.y+15,w:STB.x+STB.w-AUB.x,h:STB.h},SFV={...VOL,y:VOL.y+15}; // the volume sliders for the music and the sound effects (james), as wide as two buttons, for fingers
 const canStop=()=>!paused&&(phase!=='idle'||auto); // is there anything to stop
 const home=k=>k<MAX?{x:spots[k].x+SIZE/2,y:spots[k].y+SIZE/2}:benchSpot(k-MAX);

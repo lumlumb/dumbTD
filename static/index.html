@@ -1196,9 +1196,9 @@ const cardRect=i=>{const row=JOBS.findIndex(j=>j.id===HEROES[i].job);return slot
 const soonAt=p=>shopOpen?JOBS.findIndex((_,j)=>!inJob(j).length&&inR(p,slotRect(j,0))):-1; // the SOON card of a job without heroes
 const inR=(p,r)=>p.x>=r.x&&p.x<r.x+r.w&&p.y>=r.y&&p.y<r.y+r.h;
 const cardAt=p=>shopOpen?HEROES.findIndex((_,i)=>inR(p,cardRect(i))):-1;
-const onButton=(p,b)=>inR(p,{x:b.x-2,y:b.y-(b.y<STB.y?6:2),w:b.w+4,h:b.h+(b.y===STB.y?4:8)}); // START, PAUSE and the auto switches: a bit larger than they look, for fingers, up to the row next to them
+const onButton=(p,b)=>inR(p,{x:b.x-2,y:b.y-(b.y===STB.y?6:2),w:b.w+4,h:b.h+(b.y===STB.y?8:4)}); // START, PAUSE, AUTO and the speed: a bit larger than they look, for fingers, up to the row next to them
 const overShop=p=>(shopOpen||mapOpen)&&inR(p,PANEL); // the open shop or map is in the way
-const uiAt=p=>inR(p,SB)||inR(p,MB)||reached(stageAt(p))||(QB()&&!overShop(p)&&inR(p,QB()))||[STB,SPB,AUB,RRB,SPDB].some(b=>onButton(p,b))||cardAt(p)>=0;
+const uiAt=p=>inR(p,SB)||inR(p,MB)||reached(stageAt(p))||(QB()&&!overShop(p)&&inR(p,QB()))||[STB,SPB,AUB,SPDB].some(b=>onButton(p,b))||cardAt(p)>=0;
 const tw=t=>t.length*4-1;
 function uiClick(p){
   const q=QB();if(q&&!overShop(p)&&inR(p,{x:q.x-4,y:q.y-4,w:q.w+8,h:q.h+6})){quickMove(sel);return true}
@@ -1210,7 +1210,6 @@ function uiClick(p){
   const i=cardAt(p);if(i>=0){buyHero(i);return true}
   if(onButton(p,AUB)){setAuto(!auto);return true}
   if(onButton(p,SPDB)){nextSpeed();return true}
-  if(onButton(p,RRB)){setRerun(!rerun);return true}
   const j=soonAt(p);if(j>=0){say('The first '+JOBS[j].id+' hero is coming soon.');return true}
   return overShop(p);
 }
@@ -1414,7 +1413,6 @@ let paused=false; // PAUSE was pressed: everything stands still until START
 let speed=SPEED; // the speed button: SPEED times one of SPEEDS
 let noDamage=false; // admin menu switch
 let best=0; // highest round ever cleared
-let rerun=false; // auto-battle that plays the same round again after a win (james). Never on without auto
 let auto=false,autoT=0; // auto-battle: the next round starts by itself, unless a hero is being dragged
 // ROUNDS holds one entry per round, worked out in game/difficulty.py: who comes in each wave (before ARMY), how strong they are, and the copper they pay
 const thisRound=()=>ROUNDS[round-1];
@@ -1425,9 +1423,9 @@ const foeStats=()=>{const k=thisRound().strength;return{...GOBLIN,hp:Math.round(
 const easing=()=>thisRound().easing,dropValue=()=>thisRound().coin;
 let regroup=false; // between waves, surviving heroes walk back to their squares
 let phase='idle',round=1,wave=0,campHp=VMAX,units=[],foes=[],shots=[],zones=[],fx=[],spawnQ=0,queue=[],change=0,spawnT=0,waveT=0,banner=null,T=0;
-const STB={x:W-8-35,y:ZT-15,w:35,h:11},AUB={x:STB.x-4-39,y:STB.y,w:39,h:STB.h}; // START button, and the auto-battle switch left of it
-const SPB={...STB,y:STB.y-15},RRB={...AUB,y:SPB.y}; // the row above (james): PAUSE over START, rerun over auto
-const SPDB={...STB,y:STB.y+15}; // the speed button, below START (james)
+// The buttons at the bottom right (james: symmetrical): two rows of two, all the same size, and the two sliders below, as wide as both columns
+const STB={x:W-8-37,y:ZT-15,w:37,h:11},SPB={...STB,x:STB.x-4-STB.w}; // START, and PAUSE left of it
+const AUB={...SPB,y:STB.y+15},SPDB={...STB,y:AUB.y}; // the row below: the auto-battle switch and the speed
 const VOL={x:AUB.x,y:SPDB.y+15,w:STB.x+STB.w-AUB.x,h:STB.h},SFV={...VOL,y:VOL.y+15}; // the volume sliders for the music and the sound effects (james), as wide as two buttons, for fingers
 const canStop=()=>!paused&&(phase!=='idle'||auto); // is there anything to stop
 const home=k=>k<MAX?{x:spots[k].x+SIZE/2,y:spots[k].y+SIZE/2}:benchSpot(k-MAX);
@@ -2780,8 +2778,7 @@ function endRound(win){
   headHome();
   banner=win?{t:'ROUND CLEAR',life:1.8,win}:{t:'REGROUP',life:1.8};
   if(win)best=Math.max(best,round);
-  if(win&&rerun)hush('Round '+round+' cleared! It starts again.');
-  else if(win&&round>=MAX_ROUND){banner={t:'VICTORY',life:2.2,win:true};say('You beat round '+MAX_ROUND+', the last one there is. You can play it again.')}
+  if(win&&round>=MAX_ROUND){banner={t:'VICTORY',life:2.2,win:true};say('You beat round '+MAX_ROUND+', the last one there is. You can play it again.')}
   else if(win){hush('Round '+round+' cleared! Heroes are heading home.');round++}
   else if(round>1){round=stageStart(round);say('Fell back to round '+round+'. You keep everything.')} // no way to lose: only the round number moves
   else say('Fell back. Round 1 again, nothing is lost.');
@@ -3642,9 +3639,9 @@ function drawBattle(){
   drawPops();drawBars();
 }
 // ======== web/js/hud.js ========
-// The boss message: gold in the round before a boss, red in the boss's own round, nothing in the others, nor while the same round is played over and over
+// The boss message: gold in the round before a boss, red in the boss's own round, nothing in the others
 const bossTag=r=>BOSSES[r].tag==='BOSS'?'STAGE BOSS':BOSSES[r].tag;
-const bossNote=()=>BOSSES[round]?bossTag(round)+' ROUND':BOSSES[round+1]&&!rerun?bossTag(round+1)+' NEXT ROUND':'';
+const bossNote=()=>BOSSES[round]?bossTag(round)+' ROUND':BOSSES[round+1]?bossTag(round+1)+' NEXT ROUND':'';
 const MID=126; // the middle of the wave and boss texts: halfway between the round number and five coins, not the middle of the bar
 function drawHud(){
   rect(0,0,W,BAR,'#000');
@@ -3663,7 +3660,6 @@ function drawLabels(){
   button(AUB,auto?'AUTO ON':'AUTO OFF',auto?C.gold:C.stone,auto?C.gold:C.mist);
   button(SPDB,'X'+speed/SPEED,speed!==SPEED?C.gold:C.stone,speed!==SPEED?C.gold:C.mist);
   drawSliders();
-  button(RRB,'RERUN '+(rerun?'ON':'OFF'),rerun?C.gold:C.stone,rerun?C.gold:C.mist);
   if(q)button(q,q.t,C.gold,C.gold);
 }
 // ---- the message on the field: what the game has to say, large, in the middle ----
@@ -3702,7 +3698,7 @@ function drawBanner(){
 const SAVE_KEY='pixel-defense-save',SAVE_V=1,SID=Math.random().toString(36).slice(2); // SID: this open page
 let seen=Date.now(); // last moment the game was running here; hidden pages stand still
 let mark=0,playedFor=0,elsewhere=false; // mark: how recent the save we continued from is. playedFor: time played here since then. elsewhere: another open page took over the game
-const state=()=>({v:SAVE_V,sid:SID,at:seen,cols:COLS,cap:MAX_ROUND,copper,round,best,auto,rerun,fast:speed/SPEED,ups:Object.fromEntries(HEROES.map((h,i)=>[h.id,ups[i]])),
+const state=()=>({v:SAVE_V,sid:SID,at:seen,cols:COLS,cap:MAX_ROUND,copper,round,best,auto,fast:speed/SPEED,ups:Object.fromEntries(HEROES.map((h,i)=>[h.id,ups[i]])),
   squares:[...grid,...bench].map((q,k)=>({k,who:q.hero==null?null:HEROES[q.hero].id,paid:q.paid||0,...(k>=MAX&&{seat:seatOf(q)})}))}); // k from MAX up: resting at the camp, at SEATS[seat]
 const whole=(v,min,max=Infinity)=>Number.isFinite(v)?Math.min(max,Math.max(min,Math.floor(v))):min;
 let paidBack=0; // copper the last load() gave back for squares and units that are no longer in the game
@@ -3728,7 +3724,7 @@ function load(d){ // puts a save into the game; anything missing or unknown fall
   ups=ups.map((n,i)=>owned[i]?n:0);boughtAny=owned.some(Boolean);
   best=whole(d.best,0,MAX_ROUND);round=whole(d.round,1,MAX_ROUND);if(round===(whole(d.cap,0)||20)&&best===round&&round<MAX_ROUND)round++; // it had beaten the last round there was (saves without a cap are from when that was 20): go on to the new ones
   seen=mark=whole(d.at,0);playedFor=0;gift=null;
-  phase='idle';regroup=false;units=[];foes=[];shots=[];zones=[];fx=[];banner=null;campHp=VMAX;sel=-1;drag=null;setAuto(!!d.auto);rerun=auto&&!!d.rerun;setSpeed(SPEED*(SPEEDS.includes(d.fast)?d.fast:1));
+  phase='idle';regroup=false;units=[];foes=[];shots=[];zones=[];fx=[];banner=null;campHp=VMAX;sel=-1;drag=null;setAuto(!!d.auto);setSpeed(SPEED*(SPEEDS.includes(d.fast)?d.fast:1));
   say(paidBack?PAID_BACK():'Welcome back. Round '+round+' is ready.');return true;
 }
 function readLocal(){try{return JSON.parse(localStorage.getItem(SAVE_KEY))}catch(e){return null}}
@@ -4082,8 +4078,7 @@ const $=id=>document.getElementById(id),fighting=()=>phase==='battle'||(say('Pre
 function setPaused(on){paused=on;$('pau')?.setAttribute('aria-pressed',on)} // PAUSE and START in the game, and the admin button
 function setSpeed(n){speed=n;const s=$('spd');if(s)s.value=n} // the speed button in the game, and the admin menu
 const nextSpeed=()=>setSpeed(SPEED*SPEEDS[(SPEEDS.indexOf(speed/SPEED)+1)%SPEEDS.length]);
-function setRerun(on){if(on)setAuto(true);rerun=on;say(on?'Rerun is on: this round repeats.':'Rerun is off.')}
-function setAuto(on){auto=on;autoT=0;if(!on)rerun=false;$('aut')?.setAttribute('aria-pressed',on);say(on?'Auto is on: rounds start by themselves.':'Auto is off.')} // the switch in the game and the admin button are the same thing
+function setAuto(on){auto=on;autoT=0;$('aut')?.setAttribute('aria-pressed',on);say(on?'Auto is on: rounds start by themselves.':'Auto is off.')} // the switch in the game and the admin button are the same thing
 const MOST_MONEY=999999e12; // 999999 diamonds, five times what every hero at the top level costs. Without a limit a huge number would break the save
 function openAdmin(){ // adds the admin menu to the page and makes its buttons work
   if($('adm'))return;$('admin-side').append($('admin').content.cloneNode(true));

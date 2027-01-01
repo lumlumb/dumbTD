@@ -1,6 +1,6 @@
-// The boss message: gold in the round before a boss, red in the boss's own round, nothing in the others, nor while the same round is played over and over
+// The boss message: gold in the round before a boss, red in the boss's own round, nothing in the others
 const bossTag=r=>BOSSES[r].tag==='BOSS'?'STAGE BOSS':BOSSES[r].tag;
-const bossNote=()=>BOSSES[round]?bossTag(round)+' ROUND':BOSSES[round+1]&&!rerun?bossTag(round+1)+' NEXT ROUND':'';
+const bossNote=()=>BOSSES[round]?bossTag(round)+' ROUND':BOSSES[round+1]?bossTag(round+1)+' NEXT ROUND':'';
 const MID=126; // the middle of the wave and boss texts: halfway between the round number and five coins, not the middle of the bar
 function drawHud(){
   rect(0,0,W,BAR,'#000');
@@ -19,7 +19,6 @@ function drawLabels(){
   button(AUB,auto?'AUTO ON':'AUTO OFF',auto?C.gold:C.stone,auto?C.gold:C.mist);
   button(SPDB,'X'+speed/SPEED,speed!==SPEED?C.gold:C.stone,speed!==SPEED?C.gold:C.mist);
   drawSliders();
-  button(RRB,'RERUN '+(rerun?'ON':'OFF'),rerun?C.gold:C.stone,rerun?C.gold:C.mist);
   if(q)button(q,q.t,C.gold,C.gold);
 }
 // ---- the message on the field: what the game has to say, large, in the middle ----

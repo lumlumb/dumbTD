@@ -2,8 +2,7 @@ const $=id=>document.getElementById(id),fighting=()=>phase==='battle'||(say('Pre
 function setPaused(on){paused=on;$('pau')?.setAttribute('aria-pressed',on)} // PAUSE and START in the game, and the admin button
 function setSpeed(n){speed=n;const s=$('spd');if(s)s.value=n} // the speed button in the game, and the admin menu
 const nextSpeed=()=>setSpeed(SPEED*SPEEDS[(SPEEDS.indexOf(speed/SPEED)+1)%SPEEDS.length]);
-function setRerun(on){if(on)setAuto(true);rerun=on;say(on?'Rerun is on: this round repeats.':'Rerun is off.')}
-function setAuto(on){auto=on;autoT=0;if(!on)rerun=false;$('aut')?.setAttribute('aria-pressed',on);say(on?'Auto is on: rounds start by themselves.':'Auto is off.')} // the switch in the game and the admin button are the same thing
+function setAuto(on){auto=on;autoT=0;$('aut')?.setAttribute('aria-pressed',on);say(on?'Auto is on: rounds start by themselves.':'Auto is off.')} // the switch in the game and the admin button are the same thing
 const MOST_MONEY=999999e12; // 999999 diamonds, five times what every hero at the top level costs. Without a limit a huge number would break the save
 function openAdmin(){ // adds the admin menu to the page and makes its buttons work
   if($('adm'))return;$('admin-side').append($('admin').content.cloneNode(true));

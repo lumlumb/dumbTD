@@ -8,8 +8,7 @@ function endRound(win){
   headHome();
   banner=win?{t:'ROUND CLEAR',life:1.8,win}:{t:'REGROUP',life:1.8};
   if(win)best=Math.max(best,round);
-  if(win&&rerun)hush('Round '+round+' cleared! It starts again.');
-  else if(win&&round>=MAX_ROUND){banner={t:'VICTORY',life:2.2,win:true};say('You beat round '+MAX_ROUND+', the last one there is. You can play it again.')}
+  if(win&&round>=MAX_ROUND){banner={t:'VICTORY',life:2.2,win:true};say('You beat round '+MAX_ROUND+', the last one there is. You can play it again.')}
   else if(win){hush('Round '+round+' cleared! Heroes are heading home.');round++}
   else if(round>1){round=stageStart(round);say('Fell back to round '+round+'. You keep everything.')} // no way to lose: only the round number moves
   else say('Fell back. Round 1 again, nothing is lost.');
