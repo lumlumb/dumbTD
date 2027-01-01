@@ -14,7 +14,7 @@ cv.addEventListener('pointerdown',e=>{
   if(peek){say(HEROES[card].name+(owned[card]?(ups[card]<MAX_UPS?': tap again for the next level, '+moneyWords(upPrice(card))+'.':' is at the top level.'):': tap again to recruit for '+(price(card)?moneyWords(price(card))+'.':'free.')));return} // no hover on touch: first tap shows stats
   if(target>=0&&tip<0&&onCard(p)){target=-1;info();return} // a click on the card closes it, and does nothing to what is behind it
   const who=heroAt(p);aim=e.pointerType!=='touch'?p:who==null?null:{hero:who,until:performance.now()+4000};
-  if(onSlider(p)){sliding=true;slideTo(p.x);cv.setPointerCapture(e.pointerId);return}
+  if(sliderAt(p)){sliding=sliderAt(p);slideTo(p.x);cv.setPointerCapture(e.pointerId);return}
   if(uiClick(p))return;const k=placeAt(p);
   if(sel>=MAX&&k>=0&&k<MAX){target=-1;movePlace(sel,k);return} // a hero at the camp was tapped before: it goes to this square
   if(k<0){sel=-1;aimAt(who??-1);info();return}
@@ -24,7 +24,7 @@ cv.addEventListener('pointerdown',e=>{
 cv.addEventListener('pointermove',e=>{
   const p=pos(e);if(sliding){slideTo(p.x);return}hover=drag?dropAt(p):placeAt(p);tip=cardAt(p);if(e.pointerType!=='touch')aim=p;
   if(drag){drag.x=p.x;drag.y=p.y;if(!drag.moved&&Math.hypot(p.x-drag.sx,p.y-drag.sy)>3)drag.moved=true}
-  cv.style.cursor=uiAt(p)||onSlider(p)||(!drag&&isEmpty(hover))?'pointer':drag&&drag.moved?'grabbing':at(hover)?'grab':'default';
+  cv.style.cursor=uiAt(p)||sliderAt(p)||(!drag&&isEmpty(hover))?'pointer':drag&&drag.moved?'grabbing':at(hover)?'grab':'default';
 });
 cv.addEventListener('pointerup',e=>{
   slideEnd();  if(!drag)return;const d=drag;drag=null;

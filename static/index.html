@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Pixel Defense</title>
-<meta name="claude:search" content="A minimal pixel-art idle tower defense game in portrait view. Recruit pixel heroes from a shop sorted by job (tanks, melee, ranged, casters, healers), raise their level by buying them again to unlock new abilities and passives, send up to eight of them out from squares above a camp with a campfire, a tent, a wagon and two big yellow riding birds while the others rest at the campfire, swap them at any time, then press Start: heroes march up the field to fight waves of goblins, joined later by trolls, orcs, the undead, giants with their wolves, golems and elementals, soldiers and war machines, demons, creatures of the void and at last dragons, some of them archers and spell casters, that drop coins: copper at first, then silver, gold, platinum and diamond, which pay for the levels of the heroes. There is no way to lose: when the camp is overrun the heroes fall back one round, and nothing is taken away. A map opens any stage that was beaten again. An auto switch starts the rounds by itself, another one plays the same round over and over, a pause button stops the fight, a speed button makes fights two, three or five times as fast, every stage has its own music, with a volume slider, every ability of the heroes has its own sound, with a button that turns the sounds off, a meter left of the game shows the damage and healing per second of every hero and the damage they take, progress is saved, and the team earns money while the game is closed.">
+<meta name="claude:search" content="A minimal pixel-art idle tower defense game in portrait view. Recruit pixel heroes from a shop sorted by job (tanks, melee, ranged, casters, healers), raise their level by buying them again to unlock new abilities and passives, send up to eight of them out from squares above a camp with a campfire, a tent, a wagon and two big yellow riding birds while the others rest at the campfire, swap them at any time, then press Start: heroes march up the field to fight waves of goblins, joined later by trolls, orcs, the undead, giants with their wolves, golems and elementals, soldiers and war machines, demons, creatures of the void and at last dragons, some of them archers and spell casters, that drop coins: copper at first, then silver, gold, platinum and diamond, which pay for the levels of the heroes. There is no way to lose: when the camp is overrun the heroes fall back one round, and nothing is taken away. A map opens any stage that was beaten again. An auto switch starts the rounds by itself, another one plays the same round over and over, a pause button stops the fight, a speed button makes fights two, three or five times as fast, every stage has its own music, every ability of the heroes has its own sound, music and sounds each have a volume slider, a meter left of the game shows the damage and healing per second of every hero and the damage they take, progress is saved, and the team earns money while the game is closed.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#e8eaf0;--fg:#1a1c2c;--mut:#566c86;--btn:#fff;--bd:#566c86;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -1138,7 +1138,7 @@ const inR=(p,r)=>p.x>=r.x&&p.x<r.x+r.w&&p.y>=r.y&&p.y<r.y+r.h;
 const cardAt=p=>shopOpen?HEROES.findIndex((_,i)=>inR(p,cardRect(i))):-1;
 const onButton=(p,b)=>inR(p,{x:b.x-2,y:b.y-(b.y<STB.y?6:2),w:b.w+4,h:b.h+(b.y===STB.y?4:8)}); // START, PAUSE and the auto switches: a bit larger than they look, for fingers, up to the row next to them
 const overShop=p=>(shopOpen||mapOpen)&&inR(p,PANEL); // the open shop or map is in the way
-const uiAt=p=>inR(p,SB)||inR(p,MB)||reached(stageAt(p))||(QB()&&!overShop(p)&&inR(p,QB()))||[STB,SPB,AUB,RRB,SPDB,SFB].some(b=>onButton(p,b))||cardAt(p)>=0;
+const uiAt=p=>inR(p,SB)||inR(p,MB)||reached(stageAt(p))||(QB()&&!overShop(p)&&inR(p,QB()))||[STB,SPB,AUB,RRB,SPDB].some(b=>onButton(p,b))||cardAt(p)>=0;
 const tw=t=>t.length*4-1;
 function uiClick(p){
   const q=QB();if(q&&!overShop(p)&&inR(p,{x:q.x-4,y:q.y-4,w:q.w+8,h:q.h+6})){quickMove(sel);return true}
@@ -1150,7 +1150,6 @@ function uiClick(p){
   const i=cardAt(p);if(i>=0){buyHero(i);return true}
   if(onButton(p,AUB)){setAuto(!auto);return true}
   if(onButton(p,SPDB)){nextSpeed();return true}
-  if(onButton(p,SFB)){setSfx(!sfx);return true}
   if(onButton(p,RRB)){setRerun(!rerun);return true}
   const j=soonAt(p);if(j>=0){say('The first '+JOBS[j].id+' hero is coming soon.');return true}
   return overShop(p);
@@ -1367,8 +1366,7 @@ let phase='idle',round=1,wave=0,campHp=VMAX,units=[],foes=[],shots=[],zones=[],f
 const STB={x:W-8-35,y:ZT-15,w:35,h:11},AUB={x:STB.x-4-39,y:STB.y,w:39,h:STB.h}; // START button, and the auto-battle switch left of it
 const SPB={...STB,y:STB.y-15},RRB={...AUB,y:SPB.y}; // the row above (james): PAUSE over START, rerun over auto
 const SPDB={...STB,y:STB.y+15}; // the speed button, below START (james)
-const SFB={...AUB,y:SPDB.y}; // the switch for the sound effects, left of the speed button (james)
-const NOTE=10,VOL={x:SFB.x+NOTE,y:SFB.y+15,w:STB.x+STB.w-SFB.x-NOTE,h:STB.h}; // the volume slider of the music, in the row below (james), with a note in front of it; as wide as both buttons, for fingers
+const VOL={x:AUB.x,y:SPDB.y+15,w:STB.x+STB.w-AUB.x,h:STB.h},SFV={...VOL,y:VOL.y+15}; // the volume sliders for the music and the sound effects (james), as wide as two buttons, for fingers
 const canStop=()=>!paused&&(phase!=='idle'||auto); // is there anything to stop
 const home=k=>k<MAX?{x:spots[k].x+SIZE/2,y:spots[k].y+SIZE/2}:benchSpot(k-MAX);
 const isOut=k=>phase!=='idle'&&units.some(u=>u.k===k);
@@ -3602,8 +3600,7 @@ function drawLabels(){
   button(SPB,'PAUSE',stop?'#e5484d':C.slate,stop?'#ff8a8a':C.stone);
   button(AUB,auto?'AUTO ON':'AUTO OFF',auto?C.gold:C.stone,auto?C.gold:C.mist);
   button(SPDB,'X'+speed/SPEED,speed!==SPEED?C.gold:C.stone,speed!==SPEED?C.gold:C.mist);
-  button(SFB,'SFX '+(sfx?'ON':'OFF'),sfx?C.gold:C.stone,sfx?C.gold:C.mist);
-  drawSlider();
+  drawSliders();
   button(RRB,'RERUN '+(rerun?'ON':'OFF'),rerun?C.gold:C.stone,rerun?C.gold:C.mist);
   if(q)button(q,q.t,C.gold,C.gold);
 }
@@ -3726,9 +3723,12 @@ function drawGift(){
 }
 // ======== web/js/sfx.js ========
 // ---- sound effects: every hero ability is heard as its name pops up. Made of sound waves like the music, no sound files ----
-// Which ability sounds how is written down in game/sounds.py (SOUNDS). The SFX button belongs to this device, like the volume of the music.
-const SFX_KEY='pixel-defense-sfx',SFX_LOUD=.1; // the slider is for the music only, so that either can be off without the other
-let sfx=true;try{sfx=localStorage.getItem(SFX_KEY)!=='0'}catch(e){}
+// Which ability sounds how is written down in game/sounds.py (SOUNDS). The volume belongs to this device, like that of the music.
+const SFX_KEY='pixel-defense-sfx-volume',SFX_OFF_KEY='pixel-defense-sfx',SFX_LOUD=.32; // SFX_LOUD: with the slider all the way up
+let sfxVolume=.5; // the slider, 0 to 1, by ear like the one of the music
+try{const v=parseFloat(localStorage.getItem(SFX_KEY));if(v>=0&&v<=1)sfxVolume=v;
+  if(localStorage.getItem(SFX_OFF_KEY)==='0'){sfxVolume=0;localStorage.setItem(SFX_KEY,'0')}localStorage.removeItem(SFX_OFF_KEY)}catch(e){} // there was a button for a moment: who had switched it off keeps the silence
+const sfxLoudness=()=>SFX_LOUD*sfxVolume**1.66;
 const SOUND_OF=Object.fromEntries(SPELLS.flat().filter(S=>SOUNDS[S.id]).map(S=>[S.name,{kind:SOUNDS[S.id][0],n:SOUNDS[S.id][1],top:S.top}]));
 // A tone that slides from note a to note b
 function slideTone(to,wave,a,b,at,len,vol){
@@ -3788,7 +3788,7 @@ const roll=(o,n,t)=>{run(o,.25,n,[-12,-5,0,4,7],t,.05,.07,.18);rush(o,'lowpass',
 const SFX_APART=.07,SFX_SAME=.3,SFX_MOST=5,SFX_SPAN=.5; // seconds between two sounds, between two of the same; at most so many in so many seconds
 let heard=[]; // {k,t}: the last sounds
 function abilitySound(name,by){
-  if(!sfx||!snd||asleep()||snd.ac.state!=='running')return;
+  if(!sfxVolume||!snd||asleep()||snd.ac.state!=='running')return;
   const S=by.hero==null?{kind:'foe',n:45}:SOUND_OF[name];if(!S)return;
   const now=snd.ac.currentTime,k=by.hero==null?'foe':name;heard=heard.filter(h=>now-h.t<SFX_SPAN);
   if(heard.some(h=>now-h.t<(h.k===k?SFX_SAME:S.top?0:SFX_APART))||(heard.length>=SFX_MOST&&!S.top))return;
@@ -3799,11 +3799,7 @@ function play(S,at,part=1){ // part: softer when there is a lot going on
   const g=snd.ac.createGain();g.gain.value=(LEVEL[S.kind]||1)*part;g.connect(snd.sfx);setTimeout(()=>g.disconnect(),3000);
   if(S.top)roll(g,S.n,at);KINDS[S.kind](g,S.n,at+(S.top?.25:0));
 }
-function setSfx(on){
-  sfx=on;try{localStorage.setItem(SFX_KEY,on?'1':'0')}catch(e){}
-  if(snd)snd.sfx.gain.setTargetAtTime(on?SFX_LOUD:0,snd.ac.currentTime,.02);
-  wakeSound();say(on?'Sound effects are on.':'Sound effects are off.');
-}
+function trySound(){if(sfxVolume&&snd&&snd.ac.state==='running')play(SOUND_OF['HOLY SHIELD'],snd.ac.currentTime+.05)} // as the slider is let go: how loud is it now
 // ======== web/js/music.js ========
 // ---- music: a song per stage, made of sound waves while the game runs, so there are no sound files ----
 // The songs are written down in game/music.py (SONGS). A browser lets a page make sound only after the first click, tap or key.
@@ -3821,7 +3817,7 @@ function soundOn(){ // makes the sound output; only works during a click, a tap 
   let ac;try{ac=new AC()}catch(e){return}
   const out=ac.createGain(),soft=ac.createBiquadFilter(),limit=ac.createDynamicsCompressor();
   out.gain.value=loudness();soft.type='lowpass';soft.frequency.value=7000;out.connect(soft).connect(limit).connect(ac.destination);
-  const fx=ac.createGain(),top=ac.createDynamicsCompressor();fx.gain.value=sfx?SFX_LOUD:0;fx.connect(top).connect(ac.destination); // apart from the music, so that a loud blast doesn't push it down
+  const fx=ac.createGain(),top=ac.createDynamicsCompressor();fx.gain.value=sfxLoudness();fx.connect(top).connect(ac.destination); // apart from the music, so that a loud blast doesn't push it down
   const noise=ac.createBuffer(1,ac.sampleRate>>1,ac.sampleRate),d=noise.getChannelData(0);
   let v=0;const hold=Math.max(1,Math.round(ac.sampleRate/14000));for(let i=0;i<d.length;i++){if(i%hold===0)v=Math.random()<.5?-1:1;d[i]=v} // on or off, like the noise of an old console
   const pulse=duty=>{const n=32,a=new Float32Array(n),b=new Float32Array(n);for(let k=1;k<n;k++)a[k]=2/(k*Math.PI)*Math.sin(k*Math.PI*duty);return ac.createPeriodicWave(a,b)};
@@ -3874,7 +3870,7 @@ function stopTune(){
   if(!tune)return;const g=tune.gain,now=snd.ac.currentTime;tune=null;
   g.gain.cancelScheduledValues(now);g.gain.setValueAtTime(g.gain.value,now);g.gain.linearRampToValueAtTime(0,now+SONG_FADE);setTimeout(()=>g.disconnect(),SONG_FADE*1000+300);
 }
-const asleep=()=>document.hidden||elsewhere,quiet=()=>asleep()||(!volume&&!sfx); // nobody listens, or another window plays
+const asleep=()=>document.hidden||elsewhere,quiet=()=>asleep()||(!volume&&!sfxVolume); // nobody listens, or another window plays
 function music(){ // several times a second: writes down the next half second, so that a slow picture never makes the music stumble
   if(!snd)return;const{ac}=snd;
   if(quiet()){if(ac.state==='running')ac.suspend().catch(()=>{});return}
@@ -3888,19 +3884,22 @@ function music(){ // several times a second: writes down the next half second, s
     if(++tune.step===S.bar){tune.step=0;tune.bar=(tune.bar+1)%tune.bars.length}
   }
 }
-// The slider: its knob follows the finger until that lets go. The note in front says that it is for the music.
-let sliding=false;
-const onSlider=p=>!overShop(p)&&inR(p,{x:VOL.x-NOTE-2,y:VOL.y-2,w:VOL.w+NOTE+6,h:VOL.h+8}),KNOB=5;
-function slideTo(x){
-  volume=Math.min(1,Math.max(0,(x-VOL.x-2-KNOB/2)/(VOL.w-4-KNOB)));if(snd)snd.out.gain.setTargetAtTime(loudness(),snd.ac.currentTime,.03);
-  wakeSound();
-}
-function slideEnd(){if(!sliding)return;sliding=false;try{localStorage.setItem(VOLUME_KEY,volume.toFixed(3))}catch(e){}}
-function drawSlider(){
-  const b=VOL,x=b.x+2+Math.round(volume*(b.w-4-KNOB)),y=b.y+(b.h>>1)-1,c=volume?C.gold:C.stone,n=b.x-NOTE;
-  rect(n,y-4,8,11,C.ink);rect(n+3,y-3,1,7,c);rect(n+6,y-3,1,6,c);rect(n+3,y-3,4,2,c);rect(n+1,y+3,3,2,c);rect(n+4,y+2,3,2,c);
-  rr(b.x,y-1,b.w,5,C.ink);rect(b.x+1,y,b.w-2,3,C.slate);rect(b.x+1,y,x-b.x,3,c);
-  rr(x-1,b.y,KNOB+2,b.h,C.ink);rect(x,b.y+1,KNOB,b.h-2,c);rect(x+1,b.y+2,KNOB-2,b.h-4,C.night);
+// The two sliders, MUSIC and SFX: the word stands on the bar, the knob slides behind it and follows the finger until that lets go.
+const SLIDERS=[
+  {...VOL,t:'MUSIC',get:()=>volume,set(v){volume=v;if(snd)snd.out.gain.setTargetAtTime(loudness(),snd.ac.currentTime,.03)},key:VOLUME_KEY},
+  {...SFV,t:'SFX',get:()=>sfxVolume,set(v){sfxVolume=v;if(snd)snd.sfx.gain.setTargetAtTime(sfxLoudness(),snd.ac.currentTime,.03)},key:SFX_KEY,done:trySound},
+],KNOB=5;
+let sliding=null; // the slider under the finger
+const sliderAt=p=>overShop(p)?null:SLIDERS.find(b=>inR(p,{x:b.x-4,y:b.y-2,w:b.w+8,h:b.h+4}))||null;
+function slideTo(x){const b=sliding;b.set(Math.min(1,Math.max(0,(x-b.x-1-KNOB/2)/(b.w-2-KNOB))));wakeSound()}
+function slideEnd(){if(!sliding)return;const b=sliding;sliding=null;try{localStorage.setItem(b.key,b.get().toFixed(3))}catch(e){}if(b.done)b.done()}
+function drawSliders(){
+  for(const b of SLIDERS){
+    const v=b.get(),x=b.x+1+Math.round(v*(b.w-2-KNOB)),c=v?C.gold:C.stone;
+    rr(b.x,b.y,b.w,b.h,C.ink);rr(b.x+1,b.y+1,b.w-2,b.h-2,C.stone);rect(b.x+2,b.y+2,b.w-4,b.h-4,C.night);if(v)rect(b.x+2,b.y+2,x-b.x,b.h-4,'#7a5230');
+    rr(x-1,b.y-1,KNOB+2,b.h+2,C.ink);rect(x,b.y,KNOB,b.h,c);
+    const old=halo;halo=true;text(b.t,b.x+((b.w-tw(b.t))>>1),b.y+3,v?WH:C.mist);halo=old; // on top, with a dark edge: the knob never hides it
+  }
 }
 const wakeSound=()=>{if(quiet()||snd&&snd.ac.state==='running')return;if(!snd)soundOn();if(snd)snd.ac.resume().then(music,()=>{})};
 for(const e of['pointerup','touchend','click','keydown'])addEventListener(e,wakeSound); // stays on: a phone call or another app can stop the sound later
@@ -3993,7 +3992,7 @@ cv.addEventListener('pointerdown',e=>{
   if(peek){say(HEROES[card].name+(owned[card]?(ups[card]<MAX_UPS?': tap again for the next level, '+moneyWords(upPrice(card))+'.':' is at the top level.'):': tap again to recruit for '+(price(card)?moneyWords(price(card))+'.':'free.')));return} // no hover on touch: first tap shows stats
   if(target>=0&&tip<0&&onCard(p)){target=-1;info();return} // a click on the card closes it, and does nothing to what is behind it
   const who=heroAt(p);aim=e.pointerType!=='touch'?p:who==null?null:{hero:who,until:performance.now()+4000};
-  if(onSlider(p)){sliding=true;slideTo(p.x);cv.setPointerCapture(e.pointerId);return}
+  if(sliderAt(p)){sliding=sliderAt(p);slideTo(p.x);cv.setPointerCapture(e.pointerId);return}
   if(uiClick(p))return;const k=placeAt(p);
   if(sel>=MAX&&k>=0&&k<MAX){target=-1;movePlace(sel,k);return} // a hero at the camp was tapped before: it goes to this square
   if(k<0){sel=-1;aimAt(who??-1);info();return}
@@ -4003,7 +4002,7 @@ cv.addEventListener('pointerdown',e=>{
 cv.addEventListener('pointermove',e=>{
   const p=pos(e);if(sliding){slideTo(p.x);return}hover=drag?dropAt(p):placeAt(p);tip=cardAt(p);if(e.pointerType!=='touch')aim=p;
   if(drag){drag.x=p.x;drag.y=p.y;if(!drag.moved&&Math.hypot(p.x-drag.sx,p.y-drag.sy)>3)drag.moved=true}
-  cv.style.cursor=uiAt(p)||onSlider(p)||(!drag&&isEmpty(hover))?'pointer':drag&&drag.moved?'grabbing':at(hover)?'grab':'default';
+  cv.style.cursor=uiAt(p)||sliderAt(p)||(!drag&&isEmpty(hover))?'pointer':drag&&drag.moved?'grabbing':at(hover)?'grab':'default';
 });
 cv.addEventListener('pointerup',e=>{
   slideEnd();  if(!drag)return;const d=drag;drag=null;

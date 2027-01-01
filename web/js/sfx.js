@@ -1,7 +1,10 @@
 // ---- sound effects: every hero ability is heard as its name pops up. Made of sound waves like the music, no sound files ----
-// Which ability sounds how is written down in game/sounds.py (SOUNDS). The SFX button belongs to this device, like the volume of the music.
-const SFX_KEY='pixel-defense-sfx',SFX_LOUD=.1; // the slider is for the music only, so that either can be off without the other
-let sfx=true;try{sfx=localStorage.getItem(SFX_KEY)!=='0'}catch(e){}
+// Which ability sounds how is written down in game/sounds.py (SOUNDS). The volume belongs to this device, like that of the music.
+const SFX_KEY='pixel-defense-sfx-volume',SFX_OFF_KEY='pixel-defense-sfx',SFX_LOUD=.32; // SFX_LOUD: with the slider all the way up
+let sfxVolume=.5; // the slider, 0 to 1, by ear like the one of the music
+try{const v=parseFloat(localStorage.getItem(SFX_KEY));if(v>=0&&v<=1)sfxVolume=v;
+  if(localStorage.getItem(SFX_OFF_KEY)==='0'){sfxVolume=0;localStorage.setItem(SFX_KEY,'0')}localStorage.removeItem(SFX_OFF_KEY)}catch(e){} // there was a button for a moment: who had switched it off keeps the silence
+const sfxLoudness=()=>SFX_LOUD*sfxVolume**1.66;
 const SOUND_OF=Object.fromEntries(SPELLS.flat().filter(S=>SOUNDS[S.id]).map(S=>[S.name,{kind:SOUNDS[S.id][0],n:SOUNDS[S.id][1],top:S.top}]));
 // A tone that slides from note a to note b
 function slideTone(to,wave,a,b,at,len,vol){
@@ -61,7 +64,7 @@ const roll=(o,n,t)=>{run(o,.25,n,[-12,-5,0,4,7],t,.05,.07,.18);rush(o,'lowpass',
 const SFX_APART=.07,SFX_SAME=.3,SFX_MOST=5,SFX_SPAN=.5; // seconds between two sounds, between two of the same; at most so many in so many seconds
 let heard=[]; // {k,t}: the last sounds
 function abilitySound(name,by){
-  if(!sfx||!snd||asleep()||snd.ac.state!=='running')return;
+  if(!sfxVolume||!snd||asleep()||snd.ac.state!=='running')return;
   const S=by.hero==null?{kind:'foe',n:45}:SOUND_OF[name];if(!S)return;
   const now=snd.ac.currentTime,k=by.hero==null?'foe':name;heard=heard.filter(h=>now-h.t<SFX_SPAN);
   if(heard.some(h=>now-h.t<(h.k===k?SFX_SAME:S.top?0:SFX_APART))||(heard.length>=SFX_MOST&&!S.top))return;
@@ -72,8 +75,4 @@ function play(S,at,part=1){ // part: softer when there is a lot going on
   const g=snd.ac.createGain();g.gain.value=(LEVEL[S.kind]||1)*part;g.connect(snd.sfx);setTimeout(()=>g.disconnect(),3000);
   if(S.top)roll(g,S.n,at);KINDS[S.kind](g,S.n,at+(S.top?.25:0));
 }
-function setSfx(on){
-  sfx=on;try{localStorage.setItem(SFX_KEY,on?'1':'0')}catch(e){}
-  if(snd)snd.sfx.gain.setTargetAtTime(on?SFX_LOUD:0,snd.ac.currentTime,.02);
-  wakeSound();say(on?'Sound effects are on.':'Sound effects are off.');
-}
+function trySound(){if(sfxVolume&&snd&&snd.ac.state==='running')play(SOUND_OF['HOLY SHIELD'],snd.ac.currentTime+.05)} // as the slider is let go: how loud is it now

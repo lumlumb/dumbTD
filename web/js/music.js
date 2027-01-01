@@ -14,7 +14,7 @@ function soundOn(){ // makes the sound output; only works during a click, a tap 
   let ac;try{ac=new AC()}catch(e){return}
   const out=ac.createGain(),soft=ac.createBiquadFilter(),limit=ac.createDynamicsCompressor();
   out.gain.value=loudness();soft.type='lowpass';soft.frequency.value=7000;out.connect(soft).connect(limit).connect(ac.destination);
-  const fx=ac.createGain(),top=ac.createDynamicsCompressor();fx.gain.value=sfx?SFX_LOUD:0;fx.connect(top).connect(ac.destination); // apart from the music, so that a loud blast doesn't push it down
+  const fx=ac.createGain(),top=ac.createDynamicsCompressor();fx.gain.value=sfxLoudness();fx.connect(top).connect(ac.destination); // apart from the music, so that a loud blast doesn't push it down
   const noise=ac.createBuffer(1,ac.sampleRate>>1,ac.sampleRate),d=noise.getChannelData(0);
   let v=0;const hold=Math.max(1,Math.round(ac.sampleRate/14000));for(let i=0;i<d.length;i++){if(i%hold===0)v=Math.random()<.5?-1:1;d[i]=v} // on or off, like the noise of an old console
   const pulse=duty=>{const n=32,a=new Float32Array(n),b=new Float32Array(n);for(let k=1;k<n;k++)a[k]=2/(k*Math.PI)*Math.sin(k*Math.PI*duty);return ac.createPeriodicWave(a,b)};
@@ -67,7 +67,7 @@ function stopTune(){
   if(!tune)return;const g=tune.gain,now=snd.ac.currentTime;tune=null;
   g.gain.cancelScheduledValues(now);g.gain.setValueAtTime(g.gain.value,now);g.gain.linearRampToValueAtTime(0,now+SONG_FADE);setTimeout(()=>g.disconnect(),SONG_FADE*1000+300);
 }
-const asleep=()=>document.hidden||elsewhere,quiet=()=>asleep()||(!volume&&!sfx); // nobody listens, or another window plays
+const asleep=()=>document.hidden||elsewhere,quiet=()=>asleep()||(!volume&&!sfxVolume); // nobody listens, or another window plays
 function music(){ // several times a second: writes down the next half second, so that a slow picture never makes the music stumble
   if(!snd)return;const{ac}=snd;
   if(quiet()){if(ac.state==='running')ac.suspend().catch(()=>{});return}
@@ -81,19 +81,22 @@ function music(){ // several times a second: writes down the next half second, s
     if(++tune.step===S.bar){tune.step=0;tune.bar=(tune.bar+1)%tune.bars.length}
   }
 }
-// The slider: its knob follows the finger until that lets go. The note in front says that it is for the music.
-let sliding=false;
-const onSlider=p=>!overShop(p)&&inR(p,{x:VOL.x-NOTE-2,y:VOL.y-2,w:VOL.w+NOTE+6,h:VOL.h+8}),KNOB=5;
-function slideTo(x){
-  volume=Math.min(1,Math.max(0,(x-VOL.x-2-KNOB/2)/(VOL.w-4-KNOB)));if(snd)snd.out.gain.setTargetAtTime(loudness(),snd.ac.currentTime,.03);
-  wakeSound();
-}
-function slideEnd(){if(!sliding)return;sliding=false;try{localStorage.setItem(VOLUME_KEY,volume.toFixed(3))}catch(e){}}
-function drawSlider(){
-  const b=VOL,x=b.x+2+Math.round(volume*(b.w-4-KNOB)),y=b.y+(b.h>>1)-1,c=volume?C.gold:C.stone,n=b.x-NOTE;
-  rect(n,y-4,8,11,C.ink);rect(n+3,y-3,1,7,c);rect(n+6,y-3,1,6,c);rect(n+3,y-3,4,2,c);rect(n+1,y+3,3,2,c);rect(n+4,y+2,3,2,c);
-  rr(b.x,y-1,b.w,5,C.ink);rect(b.x+1,y,b.w-2,3,C.slate);rect(b.x+1,y,x-b.x,3,c);
-  rr(x-1,b.y,KNOB+2,b.h,C.ink);rect(x,b.y+1,KNOB,b.h-2,c);rect(x+1,b.y+2,KNOB-2,b.h-4,C.night);
+// The two sliders, MUSIC and SFX: the word stands on the bar, the knob slides behind it and follows the finger until that lets go.
+const SLIDERS=[
+  {...VOL,t:'MUSIC',get:()=>volume,set(v){volume=v;if(snd)snd.out.gain.setTargetAtTime(loudness(),snd.ac.currentTime,.03)},key:VOLUME_KEY},
+  {...SFV,t:'SFX',get:()=>sfxVolume,set(v){sfxVolume=v;if(snd)snd.sfx.gain.setTargetAtTime(sfxLoudness(),snd.ac.currentTime,.03)},key:SFX_KEY,done:trySound},
+],KNOB=5;
+let sliding=null; // the slider under the finger
+const sliderAt=p=>overShop(p)?null:SLIDERS.find(b=>inR(p,{x:b.x-4,y:b.y-2,w:b.w+8,h:b.h+4}))||null;
+function slideTo(x){const b=sliding;b.set(Math.min(1,Math.max(0,(x-b.x-1-KNOB/2)/(b.w-2-KNOB))));wakeSound()}
+function slideEnd(){if(!sliding)return;const b=sliding;sliding=null;try{localStorage.setItem(b.key,b.get().toFixed(3))}catch(e){}if(b.done)b.done()}
+function drawSliders(){
+  for(const b of SLIDERS){
+    const v=b.get(),x=b.x+1+Math.round(v*(b.w-2-KNOB)),c=v?C.gold:C.stone;
+    rr(b.x,b.y,b.w,b.h,C.ink);rr(b.x+1,b.y+1,b.w-2,b.h-2,C.stone);rect(b.x+2,b.y+2,b.w-4,b.h-4,C.night);if(v)rect(b.x+2,b.y+2,x-b.x,b.h-4,'#7a5230');
+    rr(x-1,b.y-1,KNOB+2,b.h+2,C.ink);rect(x,b.y,KNOB,b.h,c);
+    const old=halo;halo=true;text(b.t,b.x+((b.w-tw(b.t))>>1),b.y+3,v?WH:C.mist);halo=old; // on top, with a dark edge: the knob never hides it
+  }
 }
 const wakeSound=()=>{if(quiet()||snd&&snd.ac.state==='running')return;if(!snd)soundOn();if(snd)snd.ac.resume().then(music,()=>{})};
 for(const e of['pointerup','touchend','click','keydown'])addEventListener(e,wakeSound); // stays on: a phone call or another app can stop the sound later
